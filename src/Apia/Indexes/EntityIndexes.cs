@@ -5,9 +5,8 @@ using Apia.Kinds;
 namespace Apia.Indexes;
 
 /// <summary>
-/// Indexes of one entity, each a member or several as an anonymous object, in the order of their columns:
-/// <c>new EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId, follow => new { follow.FollowerId, follow.FollowedId
-/// })</c>.
+/// Indexes of one entity, each a member or an anonymous object of several: <c>new EntityIndexes&lt;Follow&gt;(follow =>
+/// follow.FollowedId, follow => new { follow.FollowerId, follow.FollowedId })</c>.
 /// </summary>
 public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, object>>[] indexes) : IIndexes
 {
@@ -25,7 +24,7 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
         ownIndexes.KeptValue<Lazy<IReadOnlyList<EntityIndex<T>>>>()
             .Match(entityIndexes => entityIndexes.Value, _ => []);
 
-    /// <summary>The members the index holds, in the order it names them.</summary>
+    /// <summary>The members of the index, in the order it names them.</summary>
     private static IReadOnlyList<MemberInfo> Members(Expression<Func<TEntity, object>> index) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -38,7 +37,7 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>The member of the entity the argument reads.</summary>
+    /// <summary>The member of the entity that the argument reads.</summary>
     private static MemberInfo OwnMember(Expression argument, Expression<Func<TEntity, object>> index) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -47,7 +46,9 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
             : throw Refusal(index);
 #pragma warning restore STRICT1022
 
-    /// <summary>The expression without the conversion to object that a value member brings.</summary>
+    /// <summary>
+    /// The expression without the conversion to object, which C# adds around a member such as a number.
+    /// </summary>
     private static Expression Unboxed(Expression body) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -56,7 +57,7 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
             : body;
 #pragma warning restore STRICT1022
 
-    /// <summary>The exception naming an index that is neither a member nor an anonymous object of members.</summary>
+    /// <summary>The exception for an index that is neither a member nor an anonymous object of members.</summary>
     private static ArgumentException Refusal(Expression<Func<TEntity, object>> index) =>
         new(
             $"An index of {typeof(TEntity).Name} is given by {index}, which is neither a member of the entity itself "

@@ -3,10 +3,12 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>The given store of revisions, each read at the version it had when the first one was read.</summary>
+/// <summary>
+/// The given store of revisions, which reads the versions of all revisions at once, on the first read.
+/// </summary>
 public sealed class RevisionStore<T> : StoreEnvelope<Revision<T>>
 {
-    /// <summary>The given store of revisions, their versions read once.</summary>
+    /// <summary>The given store of revisions, with no versions read yet.</summary>
     public RevisionStore(IStore<Revision<T>> inner)
         : this(
             inner,

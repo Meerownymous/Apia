@@ -5,9 +5,8 @@ using Apia.Memory.Store;
 
 namespace Apia.Indexes;
 
-/// <summary>
-/// The values the given conditions ask of an index's first member by == or Contains; a part under || or ! asks none.
-/// </summary>
+/// <summary>The values that conditions ask for by == or Contains on the first member of an index.</summary>
+// Parts under || or ! are left out, for an entity can satisfy the condition without them.
 public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnumerable<Expression<Func<T, bool>>> conditions)
     : ReadOnlyCollectionEnvelope<MemberValues>(() =>
         conditions.SelectMany(condition =>
@@ -19,7 +18,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
         ).ToList()
     )
 {
-    /// <summary>The values each part of the condition joined by &amp;&amp; asks one of the members for.</summary>
+    /// <summary>The values that the parts of the condition joined by &amp;&amp; ask for.</summary>
     private static IEnumerable<MemberValues> Asked(Expression condition, IReadOnlySet<MemberInfo> members) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -41,7 +40,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>The values asked of the member, where it is indexed and compares by Equals; none otherwise.</summary>
+    /// <summary>The values asked of the member, or none if an index cannot find them.</summary>
     private static IEnumerable<MemberValues> Asked(Expression member, IEnumerable values, IReadOnlySet<MemberInfo> members) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -56,9 +55,8 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
             : [];
 #pragma warning restore STRICT1022
 
-    /// <summary>
-    /// Whether the values are an array or a list, whose Contains compares by Equals, each a value the given kind holds.
-    /// </summary>
+    /// <summary>Whether the values are an array or a list of values of the given kind.</summary>
+    // The Contains of these two compares by Equals. That of a set may use a comparer of its own.
     private static bool AreOwnValues(IEnumerable values, Type kind) =>
         // The values come as objects, so their class alone tells what they are.
 #pragma warning disable STRICT1022
@@ -70,7 +68,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
     /// <summary>Whether the kind is a list.</summary>
     private static bool IsList(Type kind) => kind.IsGenericType && kind.GetGenericTypeDefinition() == typeof(List<>);
 
-    /// <summary>Whether values of the kind equal by Equals exactly where they equal by ==.</summary>
+    /// <summary>Whether == and Equals agree for values of this kind.</summary>
     private static bool IsPlainValue(Type given) =>
         Underlying(given)
             .IsPrimitive
@@ -84,7 +82,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
                 Underlying(given)
             );
 
-    /// <summary>The kind underlying the given one: what it holds where it is a nullable, else the kind itself.</summary>
+    /// <summary>The kind itself, or the kind inside a nullable one, such as Guid for <c>Guid?</c>.</summary>
     private static Type Underlying(Type given) =>
         // Nullable.GetUnderlyingType answers null for a kind that is no nullable.
 #pragma warning disable STRICT1016

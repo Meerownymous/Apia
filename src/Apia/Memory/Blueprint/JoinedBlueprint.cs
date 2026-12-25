@@ -6,7 +6,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>The given blueprints as one; where two identify an entity, the later one holds.</summary>
+/// <summary>The given blueprints as one; if two contain the same entity, the later one gives its id.</summary>
 public sealed class JoinedBlueprint(params IBlueprint[] given) : IBlueprint
 {
     private readonly Lazy<IFeature> feature = new(() =>

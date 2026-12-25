@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 namespace Apia.Identity;
 
-/// <summary>An identity of bytes by their hash.</summary>
+/// <summary>An identity that makes an id from the hash of the bytes.</summary>
 public sealed class BytesIdentity()
     : IdentityEnvelope<byte[]>(
         new AsIdentity<byte[]>(bytes =>

@@ -4,24 +4,24 @@ using Apia.Memory.Entities;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>Saves and removals of entities, staged, and the reads they rest on.</summary>
+/// <summary>The staged saves and removals of one kind of entity, with the reads they depend on.</summary>
 public interface IStaging<T>
 {
-    /// <summary>Stages this entity to be saved, in place of whatever is staged under its id.</summary>
+    /// <summary>Stages the entity to be saved, in place of an earlier change to it.</summary>
     void Save(T entity);
 
-    /// <summary>Stages the entity under this id to be removed, in place of a save staged under it.</summary>
+    /// <summary>Stages the entity with this id to be removed, in place of a save staged for it.</summary>
     void Delete(Guid id);
 
-    /// <summary>
-    /// The entities of the given store with what is staged over them; a read by id notes the version found, or the
-    /// absence.
-    /// </summary>
+    /// <summary>The entities of the given store, with the staged changes applied.</summary>
+    // A read by id notes the version it found, or that it found nothing.
     IEntities<T> Entities(IStore<T> store);
 
-    /// <summary>What is staged, as a write into the given store that rests on every read noted.</summary>
+    /// <summary>
+    /// The staged changes as a write into the given store, refused if something read has changed since.
+    /// </summary>
     IStagedChanges Changes(IStore<T> store);
 
-    /// <summary>The saves and removals as they stand now, in a staging of their own that rests on no read.</summary>
+    /// <summary>A copy of the staged saves and removals, without the reads.</summary>
     IStaging<T> Snapshot();
 }

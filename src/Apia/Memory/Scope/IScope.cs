@@ -3,10 +3,10 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The rule which entities are visible, writable and deletable.</summary>
+/// <summary>The rule that decides which entities can be read, saved and removed.</summary>
 public interface IScope<T>
 {
-    /// <summary>Whether the given entity may be read; one that may not reads as not found.</summary>
+    /// <summary>Whether the given entity may be read; if not, it reads as not found.</summary>
     bool CanRead(T entity);
 
     /// <summary>Whether the given entity may be saved.</summary>
@@ -16,8 +16,9 @@ public interface IScope<T>
     bool CanDelete(T entity);
 
     /// <summary>
-    /// The rule of <see cref="CanRead"/> as a condition, as all or as none, or <see cref="None"/> where it lies outside
-    /// Apia's condition language.
+    /// The rule of <see cref="CanRead"/> as a condition, or <see cref="None"/> if Apia's condition language cannot
+    /// express it.
     /// </summary>
+    // AllIncluded means every entity, and NoneIncluded means no entity.
     OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Condition();
 }

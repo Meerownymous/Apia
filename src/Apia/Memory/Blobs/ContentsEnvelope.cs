@@ -1,6 +1,6 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>Contents that answer as the given functions do.</summary>
+/// <summary>Contents that write, read and remove through the given functions.</summary>
 public abstract class ContentsEnvelope(
     Func<Guid, Stream, Task> write,
     Func<Guid, Task<Stream>> locationAsStream,
@@ -8,7 +8,7 @@ public abstract class ContentsEnvelope(
 )
     : IContents
 {
-    /// <summary>The contents that answer as the ones given.</summary>
+    /// <summary>The contents that behave as the given ones.</summary>
     public ContentsEnvelope(IContents inner) : this(inner.Write, inner.Stream, inner.Remove) { }
 
     public Task Write(Guid location, Stream raw) => write(location, raw);

@@ -10,14 +10,13 @@ using OneOf;
 namespace Apia.Memory;
 
 /// <summary>
-/// The given memory, which asks each query twice and throws InvalidOperationException where the two answers differ.
+/// The given memory, which asks each query twice and throws InvalidOperationException if the two answers differ.
 /// </summary>
-/// <remarks>
-/// A query that throws when asked again throws InvalidOperationException naming it; an answer beside a write passes.
-/// </remarks>
+/// <remarks>A query that throws when it is asked again throws InvalidOperationException too.</remarks>
+// If something was written in between, a difference is ignored.
 public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 {
-    /// <summary>The given memory, verified.</summary>
+    /// <summary>The given memory, which asks each query twice.</summary>
     public DeterminismVerifyingMemory(IMemory inner)
         : this(
             inner,
@@ -41,7 +40,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The given recall, answering each query by asking it twice.</summary>
+    /// <summary>The given recall, which asks each query twice.</summary>
     private sealed class DeterminismVerifyingRecall(StrongBox<long> startedWrites, StrongBox<long> finishedWrites, IRecall inner)
         : IRecall
     {
@@ -76,14 +75,14 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
         public IEntities<T> Entities<T>() => inner.Entities<T>();
 
-        /// <summary>The one result of the answer.</summary>
+        /// <summary>The only result of the answer.</summary>
         private static async Task<T> Single<T>(Task<List<T>> answer) => (await answer)[0];
 
-        /// <summary>The result as an answer of one.</summary>
+        /// <summary>The result as a list of one.</summary>
         private static async Task<List<T>> Listed<T>(Task<T> result) => [await result];
 
-        /// <summary>Whether no write has run from this call until the function is asked.</summary>
-        // Read in this order, equal counts say that no write was on its way at the reading of the first.
+        /// <summary>Whether no write has run between this call and the call of the function.</summary>
+        // The finished writes are read first, so equal counts mean that no write was running at that moment.
         private static Func<bool> QuietSinceNow(StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
         {
             var finishedBefore = Interlocked.Read(ref finishedWrites.Value);
@@ -93,7 +92,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
                     && Interlocked.Read(ref startedWrites.Value) == startedBefore;
         }
 
-        /// <summary>The first of two answers, which agree where nothing was written beside the asks.</summary>
+        /// <summary>The first of two answers; throws if they differ although nothing was written in between.</summary>
         private static async Task<List<T>> VerifiedAnswer<T>(Func<bool> quiet, Func<Task<List<T>>> ask, IRecall recall, object query)
         {
             var (first, second) = await TwoAnswers(quiet, ask, query);
@@ -104,7 +103,9 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             return first;
         }
 
-        /// <summary>The answers of two asks; a second ask that throws beside a write answers as the first.</summary>
+        /// <summary>
+        /// The answers of two asks; if the second throws beside a write, the first answer stands for both.
+        /// </summary>
         private static async Task<(List<T> First, List<T> Second)> TwoAnswers<T>(Func<bool> quiet, Func<Task<List<T>>> ask, object query)
         {
             var first = await ask();
@@ -128,23 +129,23 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             return (first, second);
         }
 
-        /// <summary>Whether both answers are equal, or one of them may hide a value.</summary>
+        /// <summary>Whether both answers are equal, or cannot be compared for sure.</summary>
         private static Task<bool> AnswersAgree<T>(List<T> first, List<T> second, IRecall recall) =>
             new EqualAnswersQuery<T>(first, second, () => true)
                 .Result(recall);
 
-        /// <summary>The message of a query whose two answers differ.</summary>
+        /// <summary>The message for a query whose two answers differ.</summary>
         private static string DifferingAnswersMessage(object query) =>
             $"The query {query} answered differently when asked twice of the same entities. A query is free of clock and "
             + "chance, and a projection sorts what it collects.";
 
-        /// <summary>The message of a query that answered its first ask and threw its second.</summary>
+        /// <summary>The message for a query that answered at first and threw when it was asked again.</summary>
         private static string SecondAskThrowingMessage(object query) =>
             $"The query {query} answered when asked and threw when asked again of the same entities. A query is free of "
             + "clock and chance.";
     }
 
-    /// <summary>The given memorizing, whose branches are verified.</summary>
+    /// <summary>The given memorizing, whose branches ask each query twice.</summary>
     private sealed class DeterminismVerifyingMemorizing(StrongBox<long> startedWrites, StrongBox<long> finishedWrites, IMemorizing inner)
         : MemorizingEnvelope(() =>
             new DeterminismVerifyingBranch(
@@ -154,7 +155,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>The given branch, whose recall answers each query by asking it twice, its writes counted.</summary>
+    /// <summary>The given branch, which asks each query twice and counts its writes.</summary>
     private sealed class DeterminismVerifyingBranch(StrongBox<long> startedWrites, StrongBox<long> finishedWrites, IBranch inner)
         : IBranch
     {
@@ -180,17 +181,19 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
         public Task<OneOf<Committed, Stale>> Commit() => writes.Run(() => CommitNamingAskedAnswers(inner));
 
-        /// <summary>The commit of the branch, a changed answer named for every other one the branch noted.</summary>
+        /// <summary>
+        /// The outcome of the commit, which names a changed answer once for each time a caller asked for it.
+        /// </summary>
         private static async Task<OneOf<Committed, Stale>> CommitNamingAskedAnswers(IBranch branch)
         {
             var outcome = await branch.Commit();
-            // Match cannot infer its result from these cases, and measured on every commit it cost 16 bytes more (#49).
+            // Match cannot infer its result from these cases, and it cost 16 bytes more on every commit (#49).
             return outcome is { Value: Stale stale }
                 ? stale with { Answers = AskedAnswers(stale.Answers) }
                 : outcome;
         }
 
-        /// <summary>The answers as often as they were asked: half of those alike, the odd one included.</summary>
+        /// <summary>Half of the equal answers, rounded up, for each query was asked twice.</summary>
         private static IReadOnlyCollection<ChangedAnswer> AskedAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
             answers
                 .GroupBy(answer => answer)
@@ -198,7 +201,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
                 .ToList();
     }
 
-    /// <summary>A guard that lets every work run at once, counting it as it starts and as it finishes.</summary>
+    /// <summary>A guard that lets all work run at once and counts each start and each end.</summary>
     private sealed class WriteCountingGuard(StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
         : GuardEnvelope(
             new LambdaGuard(async work =>

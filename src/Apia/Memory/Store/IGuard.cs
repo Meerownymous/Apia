@@ -1,13 +1,10 @@
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// Turns for pieces of work, each taken before the work and given back after it; as many run at once as the guard is
-/// wide.
-/// </summary>
+/// <summary>Turns for pieces of work, of which a limited number run at the same time.</summary>
 public interface IGuard
 {
     /// <summary>
-    /// Runs the given work within a turn and answers as it does; a turn out of reach throws TimeoutException.
+    /// Runs the given work in a turn and gives its result; throws TimeoutException if it gets no turn.
     /// </summary>
     Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work);
 }

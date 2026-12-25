@@ -6,9 +6,8 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>
-/// A memorizing over the given stores, whose branches write through the commit; commits that ask again take turns.
-/// </summary>
+/// <summary>A memorizing whose branches read from stores and write through a commit.</summary>
+// A commit that asks its questions again waits for its turn at the guard.
 public sealed class StoreMemorizing(
     IStores stores,
     IIdentities identities,
@@ -21,7 +20,7 @@ public sealed class StoreMemorizing(
         new StoreBranch(stores, identities, guard, commit, revisionIds, shownValues)
     )
 {
-    /// <summary>The branches, each renewing the next revision in turn.</summary>
+    /// <summary>A memorizing whose branches take the revisions in turn.</summary>
     public StoreMemorizing(IStores stores, IIdentities identities, IGuard guard, ICommit commit)
         : this(
             stores,
@@ -34,7 +33,7 @@ public sealed class StoreMemorizing(
     {
     }
 
-    /// <summary>The branches with a guard of their own, one turn wide.</summary>
+    /// <summary>A memorizing whose guard lets one commit at a time ask its questions again.</summary>
     public StoreMemorizing(IStores stores, IIdentities identities, ICommit commit)
         : this(
             stores,

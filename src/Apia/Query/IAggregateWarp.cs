@@ -3,9 +3,10 @@ using Apia.Memory.Scope;
 
 namespace Apia.Query;
 
-/// <summary>A deterministic, shorter way to the results of an aggregate query, the same as the query gives.</summary>
+/// <summary>A faster way to the same results as an aggregate query, such as one SQL statement.</summary>
 public interface IAggregateWarp<in TTerms, T>
 {
-    /// <summary>The results for the given terms, each entity it reads narrowed by its scope before any limit.</summary>
+    /// <summary>The results for the given terms.</summary>
+    // A warp has to apply the scope of each entity it reads, and do so before it cuts the results off at a number.
     IAsyncEnumerable<T> Results(TTerms terms, IRecall recall, IScopes scopes);
 }

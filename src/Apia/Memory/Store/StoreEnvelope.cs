@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>A store that answers as the given functions do.</summary>
+/// <summary>A store made of the given functions.</summary>
 public abstract class StoreEnvelope<T>(
     Func<Guid, Task<OneOf<Versioned<T>, NotFound>>> idAsEntity,
     Func<IReadOnlyCollection<Guid>, Task<IReadOnlyDictionary<Guid, Guid>>> idsAsVersions,
@@ -13,7 +13,7 @@ public abstract class StoreEnvelope<T>(
 )
     : IStore<T>
 {
-    /// <summary>The store that answers as the one given.</summary>
+    /// <summary>The store that behaves as the given one.</summary>
     public StoreEnvelope(IStore<T> inner)
         : this(inner.Entity, inner.Versions, inner.All, inner.Matching, inner.Write)
     {

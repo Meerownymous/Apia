@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>Entities that read as the given functions do.</summary>
+/// <summary>Entities that the given functions read.</summary>
 public abstract class EntitiesEnvelope<T>(
     Func<Guid, Task<OneOf<T, NotFound>>> idAsEntity,
     Func<IAsyncEnumerable<T>> all,
@@ -12,7 +12,7 @@ public abstract class EntitiesEnvelope<T>(
 )
     : IEntities<T>
 {
-    /// <summary>The entities that read as the ones given.</summary>
+    /// <summary>Entities that behave as the given ones.</summary>
     public EntitiesEnvelope(IEntities<T> inner) : this(inner.Entity, inner.All, inner.Matching) { }
 
     public Task<OneOf<T, NotFound>> Entity(Guid id) => idAsEntity(id);

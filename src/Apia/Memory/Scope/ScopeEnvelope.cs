@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>A scope that answers as the given functions do.</summary>
+/// <summary>A scope made of the given functions.</summary>
 public abstract class ScopeEnvelope<T>(
     Func<T, bool> canRead,
     Func<T, bool> canWrite,
@@ -14,11 +14,12 @@ public abstract class ScopeEnvelope<T>(
 )
     : IScope<T>
 {
-    /// <summary>The scope that answers as the one given.</summary>
+    /// <summary>The scope that behaves as the given one.</summary>
     public ScopeEnvelope(IScope<T> inner) : this(inner.CanRead, inner.CanWrite, inner.CanDelete, inner.Condition) { }
 
-    /// <summary>A scope that answers as the given functions do, its condition a statement.</summary>
-    // A lambda that answers None fits both unions, and the statement is the one that authors of scopes write.
+    /// <summary>A scope made of the given functions, with the condition as an expression.</summary>
+    // A lambda that gives None fits two constructors. The priority picks this one, for authors of scopes write
+    // expressions.
     [OverloadResolutionPriority(1)]
     public ScopeEnvelope(
         Func<T, bool> canRead,
@@ -30,24 +31,24 @@ public abstract class ScopeEnvelope<T>(
     {
     }
 
-    /// <summary>A scope whose entities may be read, saved and removed alike.</summary>
+    /// <summary>A scope with one rule for reading, saving and removing.</summary>
     public ScopeEnvelope(Func<T, bool> holds, Func<OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>> condition)
         : this(holds, holds, holds, condition)
     {
     }
 
-    /// <summary>A scope whose entities may be read, saved and removed alike, its condition a statement.</summary>
+    /// <summary>A scope with one rule for reading, saving and removing, and the condition as an expression.</summary>
     [OverloadResolutionPriority(1)]
     public ScopeEnvelope(Func<T, bool> holds, Func<OneOf<Expression<Func<T, bool>>, None>> statement)
         : this(holds, holds, holds, statement)
     {
     }
 
-    /// <summary>A scope whose entities may be read, saved and removed where they meet the statement.</summary>
+    /// <summary>A scope that allows reading, saving and removing where the statement holds.</summary>
     public ScopeEnvelope(Expression<Func<T, bool>> statement)
         : this(
             statement,
-            // Interpreted: compiling costs more than testing the few entities a scope lives for.
+            // Interpreted, for compiling costs more than testing the few entities that a scope meets.
             new Lazy<Func<T, bool>>(() => statement.Compile(preferInterpretation: true))
         )
     {
@@ -74,7 +75,7 @@ public abstract class ScopeEnvelope<T>(
         OneOf<Expression<Func<T, bool>>, None> statement
     ) =>
         statement.Match(
-            // A condition is an interface, which becomes a union only through FromT0.
+            // C# does not convert an interface to a union by itself, so FromT0 does it.
             stated =>
                 OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(
                     new AsCondition<T>(stated)

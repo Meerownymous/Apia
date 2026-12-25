@@ -7,14 +7,15 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The given memorizing, whose branches read by id alone: a question throws UnauthorizedAccessException.</summary>
+/// <summary>The given memorizing, whose branches read by id only.</summary>
+// A query or a stream of entities throws UnauthorizedAccessException.
 public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : MemorizingEnvelope(() =>
     new QuestionForbiddingBranch(
         inner.NewBranch()
     )
 )
 {
-    /// <summary>The given branch, whose recall reads by id alone.</summary>
+    /// <summary>The given branch, whose recall reads by id only.</summary>
     private sealed class QuestionForbiddingBranch(IBranch inner)
         : BranchEnvelope(
             inner,
@@ -25,9 +26,7 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
             inner.Commit
         );
 
-    /// <summary>
-    /// The given recall, which reads by id alone: a query or a stream of entities throws UnauthorizedAccessException.
-    /// </summary>
+    /// <summary>The given recall, which reads by id only.</summary>
     private sealed class QuestionForbiddingRecall(IRecall inner) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => throw new UnauthorizedAccessException();
@@ -40,7 +39,7 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
             );
     }
 
-    /// <summary>The given entities, read by id alone: a stream of them throws an UnauthorizedAccessException.</summary>
+    /// <summary>The given entities, which are read by id only.</summary>
     private sealed class QuestionForbiddingEntities<T>(IEntities<T> inner)
         : EntitiesEnvelope<T>(
             inner.Entity,

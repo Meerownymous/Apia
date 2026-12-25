@@ -7,7 +7,7 @@ public abstract class IdentitiesEnvelope(Func<IIdentities> inner) : IIdentities
 {
     private readonly Lazy<IIdentities> inner = new(inner);
 
-    /// <summary>The identities that answer as the ones given.</summary>
+    /// <summary>The identities that behave as the given ones.</summary>
     public IdentitiesEnvelope(IIdentities inner) : this(() => inner) { }
 
     public OneOf<EntityId<T>, None> Identity<T>() => inner.Value.Identity<T>();

@@ -4,7 +4,9 @@ using Apia.Query;
 
 namespace Apia;
 
-/// <summary>Fluent asking of an aggregate query: <c>branch.Aggregate(new TagsByPostsQuery(postIds))</c>.</summary>
+/// <summary>
+/// Extensions that ask an aggregate query in one call: <c>branch.Aggregate(new TagsByPostsQuery(postIds))</c>.
+/// </summary>
 public static class AggregateSmarts
 {
     /// <summary>The results of the query, as this branch gives them.</summary>

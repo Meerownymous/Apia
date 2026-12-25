@@ -2,10 +2,10 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>The given store, whose first read notes every revision of its entity as read in the staging.</summary>
+/// <summary>The given store, which notes the revisions of its entity as read before the first read.</summary>
 public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
 {
-    /// <summary>The given store, noting the revisions.</summary>
+    /// <summary>The given store, which notes the revisions in the staging.</summary>
     public RevisionNotingStore(IStore<T> inner, IStore<Revision<T>> revisions, IStaging<Revision<T>> staging)
         : this(
             inner,
@@ -14,7 +14,7 @@ public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
     {
     }
 
-    // A revision noted ahead of the read is older than whatever a commit writes meanwhile.
+    // The revisions are noted before the read, so they show every commit that writes during the read.
     private RevisionNotingStore(IStore<T> inner, Lazy<Task> revisionNoting)
         : base(
             async id =>
@@ -34,7 +34,7 @@ public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
     {
     }
 
-    /// <summary>The entities, begun once the revisions are noted.</summary>
+    /// <summary>The entities, streamed once the revisions are noted.</summary>
     private static async IAsyncEnumerable<T> Begun(Lazy<Task> revisionNoting, IAsyncEnumerable<T> entities)
     {
         await revisionNoting.Value;
@@ -42,7 +42,7 @@ public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
             yield return entity;
     }
 
-    /// <summary>The noting of every revision the store holds or lacks.</summary>
+    /// <summary>Notes every revision as read, whether it is stored or not.</summary>
     private static async Task RevisionNoting(IStore<Revision<T>> revisions, IStaging<Revision<T>> staging)
     {
         var entities = staging.Entities(

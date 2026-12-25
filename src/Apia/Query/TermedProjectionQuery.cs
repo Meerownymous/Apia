@@ -11,7 +11,7 @@ public sealed class TermedProjectionQuery<TTerms, T>(TTerms terms, Func<TTerms, 
     public async Task<T> Result(IRecall recall) => await result(terms, recall);
 
     public OneOf<Task<T>, None> Result<TWarpTerms>(IProjectionWarp<TWarpTerms, T> warp, IRecall recall, IScopes scopes) =>
-        // A query meets every warp, and their terms and results alone tell which fits.
+        // A query is offered every warp, and only the types of the terms and results tell which one fits.
 #pragma warning disable STRICT1022
         terms is TWarpTerms fittingTerms
             ? OneOf<Task<T>, None>.FromT0(

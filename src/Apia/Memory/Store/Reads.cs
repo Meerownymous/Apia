@@ -1,4 +1,4 @@
 namespace Apia.Memory.Store;
 
-/// <summary>What was read of one entity: each id found, at its version, and each id found absent.</summary>
+/// <summary>What was read of one kind of entity: the version of each id found, and each id not found.</summary>
 public sealed record Reads(IReadOnlyDictionary<Guid, Guid> Found, IReadOnlyCollection<Guid> Absent);

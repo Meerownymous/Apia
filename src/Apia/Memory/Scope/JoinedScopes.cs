@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The given scopes as one, where the first that covers an entity decides.</summary>
+/// <summary>The given scopes as one; the first one that covers an entity decides.</summary>
 public sealed class JoinedScopes(params IScopes[] given) : IScopes
 {
     public OneOf<IScope<T>, None> Scope<T>()
@@ -14,16 +14,17 @@ public sealed class JoinedScopes(params IScopes[] given) : IScopes
         foreach (var scopes in given)
         {
             var answer = scopes.Scope<T>();
-            // Match reads the union without boxing the None it may hold.
-            // A scope that a blob takes from its details gives way to a given one, and its class alone tells it.
+            // Match reads the union without boxing a None.
+            // Only its class tells the scope that a blob takes from its details from a scope given for the blob itself.
 #pragma warning disable STRICT1022
             var direct = answer.Match(scope => scope is not BlobScope<T>, _ => false);
 #pragma warning restore STRICT1022
-            // A scope given for a blob comes ahead of the one the blob takes from its details, wherever it stands.
+            // A scope given for the blob itself wins over the one taken from its details, wherever the two are in the
+            // list.
             chosen = direct || Covers(answer) && !Covers(chosen)
                 ? answer
                 : chosen;
-            // A scope given for the entity itself decides, so the rest need not be asked.
+            // A scope given for the entity itself decides, so the others are not asked.
             if (direct)
                 break;
         }

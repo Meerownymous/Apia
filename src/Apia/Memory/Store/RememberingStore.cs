@@ -4,13 +4,14 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>A store that answers a read of all entities again while their commit count stands, and raises the count as it writes.</summary>
+/// <summary>A store that remembers all its entities until a commit changes one of them.</summary>
+// The commit count tells whether one has changed, and each write raises it.
 public sealed class RememberingStore<T> : StoreEnvelope<T>
 {
-    /// <summary>A count below every count of commits.</summary>
+    /// <summary>A count below every real commit count.</summary>
     private const long NO_COUNT = -1;
 
-    /// <summary>The given store, remembering all entities under the commit count the reads give beside them.</summary>
+    /// <summary>The given store, with nothing remembered yet.</summary>
     public RememberingStore(IStore<T> inner, ICountedReads reads, ICommitCounts counts)
         : this(
             inner,
@@ -41,7 +42,8 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             async (saved, removed, writeReads) =>
             {
                 await inner.Write(saved, removed, writeReads);
-                // Raised in the write of the commit, so the count moves with the entities, and only where they change.
+                // The count is raised in the same commit, so it moves together with the entities, and only if something
+                // was written.
                 if (saved.Count + removed.Count > 0)
                     await counts.Raise<T>();
             }
@@ -49,7 +51,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     {
     }
 
-    /// <summary>All entities, as remembered or read from the store and remembered.</summary>
+    /// <summary>All entities, from what is remembered or else from the store.</summary>
     private static IAsyncEnumerable<T> All(
         RememberedEntities remembered, IStore<T> store, StrongBox<RememberedEntities> rememberedEntities
     ) =>
@@ -58,7 +60,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             _ => Remembered(store.All(), rememberedEntities, remembered)
         );
 
-    /// <summary>The entities, remembered as all of them once read to their end.</summary>
+    /// <summary>The entities, which are remembered once they have been read to the end.</summary>
     private static async IAsyncEnumerable<T> Remembered(
         IAsyncEnumerable<T> entities, StrongBox<RememberedEntities> rememberedEntities, RememberedEntities remembered
     )
@@ -71,15 +73,14 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         }
         lock (rememberedEntities)
         {
-            // A count that moved meanwhile has renewed what is remembered, and the entities belong to the old count.
+            // If the count has moved meanwhile, these entities belong to the old count and are not remembered.
             if (ReferenceEquals(rememberedEntities.Value, remembered))
                 rememberedEntities.Value = remembered with { All = readEntities };
         }
     }
 
-    /// <summary>
-    /// The entities remembered under the count, forgotten where the count moved past them, and unread ones for a count behind.
-    /// </summary>
+    /// <summary>What is remembered for this count, which is nothing if the count has moved.</summary>
+    // A lower count comes from an older state of the data and leaves what is remembered in place.
     private static RememberedEntities Renewed(StrongBox<RememberedEntities> rememberedEntities, long count)
     {
         RememberedEntities remembered;
@@ -95,9 +96,9 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         return remembered;
     }
 
-    /// <summary>The entities under the count, none of them read yet.</summary>
+    /// <summary>The entities for this count, with nothing read yet.</summary>
     private static RememberedEntities UnreadEntities(long count) => new(count, new None());
 
-    /// <summary>All entities of the store under one commit count, where they were read.</summary>
+    /// <summary>All entities of the store at one commit count, if they have been read.</summary>
     private sealed record RememberedEntities(long Count, OneOf<IReadOnlyCollection<T>, None> All);
 }

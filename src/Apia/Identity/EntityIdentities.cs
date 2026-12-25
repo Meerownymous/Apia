@@ -11,7 +11,7 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
 {
     private readonly PresetKindValues<Lazy<EntityId<TEntity>>> ids = new(new Lazy<EntityId<TEntity>>(id));
 
-    /// <summary>Identities of one entity, whose id the member holds.</summary>
+    /// <summary>Identities of one entity, whose id is the given member.</summary>
     public EntityIdentities(Expression<Func<TEntity, Guid>> member)
         : this(() =>
             CompiledId(
@@ -21,7 +21,7 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
     {
     }
 
-    /// <summary>Identities of one entity, whose id the given identity derives.</summary>
+    /// <summary>Identities of one entity, whose id the given identity computes.</summary>
     public EntityIdentities(IIdentity<TEntity> identity)
         : this(() => new EntityId<TEntity>(identity.Statement(), identity.Of))
     {
@@ -31,10 +31,10 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
         ids.KeptValue<Lazy<EntityId<T>>>()
             .Match<OneOf<EntityId<T>, None>>(id => id.Value, _ => new None(typeof(T)));
 
-    /// <summary>The id that the member holds.</summary>
+    /// <summary>The id that is the given member.</summary>
     private static EntityId<TEntity> CompiledId(Expression<Func<TEntity, Guid>> member) => new(member, member.Compile());
 
-    /// <summary>The expression, where it reads a member of the entity itself.</summary>
+    /// <summary>The expression, refused if it reads no member of the entity itself.</summary>
     private static Expression<Func<TEntity, Guid>> OwnMember(Expression<Func<TEntity, Guid>> member) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022

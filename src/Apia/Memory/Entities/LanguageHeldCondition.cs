@@ -4,9 +4,9 @@ using OneOf;
 namespace Apia.Memory.Entities;
 
 /// <summary>
-/// A condition held to Apia's condition language; where a construct lies outside it, the condition is what the given
-/// function makes of that construct.
+/// The given condition if Apia's condition language has all of it, or else a condition that a function makes.
 /// </summary>
+// The function gets the first part that the language does not have.
 public sealed class LanguageHeldCondition<T>(
     Expression<Func<T, bool>> condition,
     Func<string, Expression<Func<T, bool>>> constructAsCondition
@@ -17,8 +17,7 @@ public sealed class LanguageHeldCondition<T>(
 )
 {
     /// <summary>
-    /// The first construct this piece holds outside the language, or <see cref="None"/> where the language holds
-    /// them all.
+    /// The first part of this piece that the language does not have, or <see cref="None"/> if it has all parts.
     /// </summary>
     private static OneOf<string, None> Refused(Expression piece) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
@@ -39,7 +38,7 @@ public sealed class LanguageHeldCondition<T>(
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>Whether every text of the value is storable, as it is where the value holds none.</summary>
+    /// <summary>Whether every text in the value can be stored; a value without texts passes.</summary>
     private static bool HoldsStorableTexts(object? value) =>
         // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
@@ -52,7 +51,7 @@ public sealed class LanguageHeldCondition<T>(
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>The first construct these pieces hold outside the language.</summary>
+    /// <summary>The first part of these pieces that the language does not have.</summary>
     private static OneOf<string, None> Refused(IEnumerable<Expression> pieces) =>
         pieces.Aggregate<Expression, OneOf<string, None>>(
             new None(typeof(string)),
@@ -62,13 +61,12 @@ public sealed class LanguageHeldCondition<T>(
             )
         );
 
-    /// <summary>What a call is made on, where it has an instance, followed by its arguments.</summary>
+    /// <summary>The object that the method is called on, if there is one, and then the arguments.</summary>
     private static IEnumerable<Expression> Pieces(MethodCallExpression call) =>
         call.Object is { } instance ? call.Arguments.Prepend(instance) : call.Arguments;
 
     /// <summary>
-    /// Whether the language holds this one-piece construct: a negation, or the conversion a compiler writes around
-    /// a member.
+    /// Whether the language has this operation: a negation, or a conversion that the compiler adds around a member.
     /// </summary>
     private static bool Holds(UnaryExpression unary) =>
         unary.NodeType is ExpressionType.Not
@@ -76,7 +74,7 @@ public sealed class LanguageHeldCondition<T>(
             or ExpressionType.ConvertChecked;
 
     /// <summary>
-    /// Whether the language holds this two-piece construct: a comparison, or a join of comparisons.
+    /// Whether the language has this operation: a comparison, or &amp;&amp; or || between two comparisons.
     /// </summary>
     private static bool Holds(BinaryExpression binary) =>
         binary.NodeType is ExpressionType.Equal
@@ -89,7 +87,7 @@ public sealed class LanguageHeldCondition<T>(
             or ExpressionType.OrElse;
 
     /// <summary>
-    /// Whether this call is a string's Contains, StartsWith or EndsWith, taking strings only and asked with values.
+    /// Whether this call is Contains, StartsWith or EndsWith of a string, called with string values only.
     /// </summary>
     private static bool NarrowsAString(MethodCallExpression call) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
@@ -102,8 +100,7 @@ public sealed class LanguageHeldCondition<T>(
 #pragma warning restore STRICT1022
 
     /// <summary>
-    /// Whether this call is Any over a member array, asking whether a collection of values holds a Guid or string
-    /// of the item.
+    /// Whether this call is Any over a member array, such as <c>post.Tags.Any(tag => ids.Contains(tag.Id))</c>.
     /// </summary>
     private static bool AsksAnItem(MethodCallExpression call) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
@@ -129,8 +126,7 @@ public sealed class LanguageHeldCondition<T>(
 #pragma warning restore STRICT1022
 
     /// <summary>
-    /// Whether this call asks a collection of values whether it holds a member's value, in either shape C# writes
-    /// it in.
+    /// Whether this call asks if a collection of values contains a member, in one of the two forms that C# gives it.
     /// </summary>
     private static bool TestsAContainment(MethodCallExpression call) =>
         call.Method.Name == "Contains" && (Enumerates(call) || Collects(call));
@@ -154,7 +150,7 @@ public sealed class LanguageHeldCondition<T>(
     private static bool IsCollection(Type shape) =>
         shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(ICollection<>);
 
-    /// <summary>The construct this piece is, named beside the C# the author wrote it as.</summary>
+    /// <summary>The name of this construct, with the C# code of the piece.</summary>
     private static string Construct(Expression piece) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022

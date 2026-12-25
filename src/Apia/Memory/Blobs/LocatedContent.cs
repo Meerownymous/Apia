@@ -5,8 +5,8 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>The raw data of the blob with the given id and details, under the location kept for it.</summary>
-/// <remarks>A location saved with other details, or none, throws InvalidOperationException.</remarks>
+/// <summary>The raw data of a blob, read from the location stored for it.</summary>
+/// <remarks>A blob that was replaced or deleted since it was read throws InvalidOperationException.</remarks>
 public sealed class LocatedContent<TDetails>(
     Guid id,
     TDetails details,
@@ -28,7 +28,7 @@ public sealed class LocatedContent<TDetails>(
         }
         catch (InvalidOperationException)
         {
-            // A commit since the location was read may have replaced the raw data alone, which the stored location names.
+            // A commit may have given the blob new raw data under the same details, so its location is read again.
             opened = await Opened(
                 id,
                 details,
@@ -39,8 +39,8 @@ public sealed class LocatedContent<TDetails>(
         return opened;
     })
 {
-    /// <summary>The raw data under the given location, where it was saved with these details.</summary>
-    // A location saved with other details belongs to a blob committed after these details were read.
+    /// <summary>The raw data at the location, refused if the location was saved with other details.</summary>
+    // Such a location belongs to a blob that was committed after these details were read.
     private static Task<Stream> Opened(
         Guid id, TDetails details, IContents contents, OneOf<BlobLocation<TDetails>, NotFound> located
     ) =>
@@ -51,12 +51,12 @@ public sealed class LocatedContent<TDetails>(
             _ => throw Outdated(id)
         );
 
-    /// <summary>The fingerprint of the given details, the same for all details with equal values.</summary>
+    /// <summary>The fingerprint of the details, the same for details with equal values.</summary>
     private static Guid Fingerprint(TDetails details) =>
         new JsonIdentity<TDetails>()
             .Of(details);
 
-    /// <summary>The refusal of raw data that belongs to other details than the blob with the given id holds.</summary>
+    /// <summary>The exception for a blob that was replaced or deleted since it was read.</summary>
     private static InvalidOperationException Outdated(Guid id) =>
         new(
             $"The blob {id} was replaced or deleted by a commit since it was read. Read the blob again."

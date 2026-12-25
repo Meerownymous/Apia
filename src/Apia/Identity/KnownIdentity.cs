@@ -1,6 +1,6 @@
 namespace Apia.Identity;
 
-/// <summary>The identity of an entity among the given identities, which throws InvalidOperationException where none is known.</summary>
+/// <summary>The identity of an entity, which throws InvalidOperationException if none is known.</summary>
 public sealed class KnownIdentity<T>(IIdentities identities)
     : IdentityEnvelope<T>(() =>
         identities.Identity<T>()

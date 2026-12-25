@@ -4,12 +4,14 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>The given stores, the store of each entity imprinted once by the blueprint.</summary>
+/// <summary>The given stores, each with the features that the blueprint gives its entity.</summary>
 public sealed class ImprintedStores(IBlueprint blueprint, IStores inner, ICountedReads reads, ICommitCounts counts) : IStores
 {
     private readonly KeptKindValues imprintedStores = new();
 
-    /// <summary>The given stores, imprinted by the blueprint, whose entities are read behind their commit counts.</summary>
+    /// <summary>
+    /// The given stores with the features of the blueprint, whose counted reads use the commit counts.
+    /// </summary>
     public ImprintedStores(IBlueprint blueprint, IStores inner, ICommitCounts counts)
         : this(
             blueprint,

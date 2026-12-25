@@ -4,7 +4,7 @@ using Apia.Memory.Entities;
 
 namespace Apia.Query;
 
-/// <summary>Counts of the entities that a recall gives, each of them being read.</summary>
+/// <summary>Counts that read each entity from a recall to count it.</summary>
 public sealed class RecallEntityCounts(IRecall recall) : IEntityCounts
 {
     public async Task<int> Count<T>(IReadOnlyList<Expression<Func<T, bool>>> conditions) => await
@@ -18,7 +18,7 @@ public sealed class RecallEntityCounts(IRecall recall) : IEntityCounts
         IEntities<T> entities,
         IReadOnlyList<Expression<Func<T, bool>>> conditions
     ) =>
-        // Blobs are read whole or by id alone, so a count without a condition asks for all.
+        // Blobs can only be read by id or all together, so a count without a condition asks for all.
         conditions.Count == 0
             ? entities.All()
             : entities.Matching(

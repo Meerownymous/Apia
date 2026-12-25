@@ -3,7 +3,7 @@ using System.Linq.Expressions;
 namespace Apia.Memory.Entities;
 
 /// <summary>
-/// The given condition, which throws where it lies outside Apia's condition language, naming the construct.
+/// The given condition, which throws if it uses something that Apia's condition language does not have.
 /// </summary>
 public sealed class LanguageVerifyingCondition<T>(Expression<Func<T, bool>> condition)
     : ConditionEnvelope<T>(

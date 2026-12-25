@@ -4,12 +4,12 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>A commit into the given stores, which answers Stale where a store refuses the write.</summary>
+/// <summary>A commit into the given stores, which is Stale if a store refuses the write.</summary>
 public sealed class StoreCommit(IStores stores)
     : CommitEnvelope(async staged =>
     {
         var changes = staged.Changes(stores);
-        // Named first, so an unidentifiable entity throws before the first write.
+        // The writes are named first, so an entity without a usable id throws before anything is written.
         var writes = changes.Writes();
         OneOf<Committed, Stale> outcome;
         try

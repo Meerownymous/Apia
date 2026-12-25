@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The branch of the given function, whose recall and commit are those of the other functions.</summary>
+/// <summary>The branch that a function gives, with a recall and a commit of its own.</summary>
 public abstract class BranchEnvelope(
     Func<IBranch> inner,
     Func<IRecall> recall,
@@ -11,13 +11,13 @@ public abstract class BranchEnvelope(
 )
     : IBranch
 {
-    /// <summary>The given branch, whose recall and commit the functions give.</summary>
+    /// <summary>The given branch, with another recall and another commit.</summary>
     public BranchEnvelope(IBranch inner, Func<IRecall> recall, Func<Task<OneOf<Committed, Stale>>> commit)
         : this(() => inner, recall, commit)
     {
     }
 
-    /// <summary>A branch that answers as the one given.</summary>
+    /// <summary>A branch that behaves as the given one.</summary>
     public BranchEnvelope(IBranch inner) : this(inner, inner.Recall, inner.Commit) { }
 
     /// <summary>A branch that the given function makes on first use.</summary>

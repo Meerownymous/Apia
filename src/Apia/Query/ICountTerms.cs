@@ -1,8 +1,8 @@
 namespace Apia.Query;
 
-/// <summary>The terms of a count, which know the entity they count.</summary>
+/// <summary>The terms of a count, which know the kind of entity they count.</summary>
 public interface ICountTerms
 {
-    /// <summary>The number of the entities, as the given counts have it.</summary>
+    /// <summary>The number of entities, taken from the given counts.</summary>
     Task<int> Number(IEntityCounts counts);
 }

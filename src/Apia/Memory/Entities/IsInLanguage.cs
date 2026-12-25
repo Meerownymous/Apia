@@ -2,10 +2,10 @@ using System.Linq.Expressions;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>The fact that Apia's condition language holds every construct of the condition.</summary>
+/// <summary>The fact that a condition uses only what Apia's condition language has.</summary>
 public sealed class IsInLanguage<T>(Expression<Func<T, bool>> condition)
     : FactEnvelope(() =>
-        // A condition the language holds comes back as it is.
+        // LanguageHeldCondition gives back the same condition if the language has all of it.
         ReferenceEquals(
             new LanguageHeldCondition<T>(
                 condition,

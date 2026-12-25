@@ -12,8 +12,8 @@ public static class BranchSmarts
     public static IBranch NewBranch(this IMemory memory) => new MemoryBranch(memory);
 
     /// <summary>
-    /// Writes every staged change as one; a commit that is <see cref="Stale"/> throws
-    /// <see cref="DBConcurrencyException"/>, with nothing written.
+    /// Writes all staged changes together, or throws <see cref="DBConcurrencyException"/> if the commit is <see
+    /// cref="Stale"/>.
     /// </summary>
     public static Task<Committed> CommitOrThrow(this IBranch branch) =>
         branch.Commit()
@@ -24,7 +24,7 @@ public static class BranchSmarts
                 )
             );
 
-    /// <summary>The changed entities and answers, named one after the other.</summary>
+    /// <summary>The names of the changed entities and answers, separated by commas.</summary>
     private static string Moved(Stale stale) =>
         string.Join(
             ", ",

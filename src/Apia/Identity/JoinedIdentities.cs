@@ -2,12 +2,12 @@ using OneOf;
 
 namespace Apia.Identity;
 
-/// <summary>The given identities as one; where two know an entity, the later one answers.</summary>
+/// <summary>The given identities as one; the last one that knows an entity answers.</summary>
 public sealed class JoinedIdentities(params IIdentities[] given) : IIdentities
 {
     public OneOf<EntityId<T>, None> Identity<T>()
     {
-        // The latest part knowing the entity answers, allocating nothing.
+        // The search runs from the last one to the first and allocates nothing.
         OneOf<EntityId<T>, None> answer = new None(typeof(T));
         for (var index = given.Length - 1; index >= 0 && answer.Match(static _ => false, static none => true); index--)
             answer = given[index].Identity<T>();

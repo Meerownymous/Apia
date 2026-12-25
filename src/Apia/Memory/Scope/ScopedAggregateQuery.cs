@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The given query within the scopes, which hold for its warp as well.</summary>
+/// <summary>The given query, which sees only what the scopes include, through its warp too.</summary>
 public sealed class ScopedAggregateQuery<T>(IAggregateQuery<T> query, IScopes scopes) : IAggregateQuery<T>
 {
     public IAsyncEnumerable<T> Results(IRecall recall) =>

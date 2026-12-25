@@ -6,18 +6,21 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>Entities, each with its id, its indexes and its features.</summary>
+/// <summary>The entities of a memory, each with its id, its indexes and its features.</summary>
 public interface IBlueprint
 {
-    /// <summary>The identities of these entities, and of what their features store.</summary>
+    /// <summary>The identities of these entities and of what their features store.</summary>
     IIdentities Identities();
 
     /// <summary>The indexes of these entities.</summary>
     IIndexes Indexes();
 
-    /// <summary>The given memory, offering the features of these entities as well, any raw data kept in the contents.</summary>
+    /// <summary>The given memory with the features of these entities added.</summary>
+    // A feature that has raw data keeps it in the contents.
     IMemory Imprinted(IMemory memory, IContents contents);
 
-    /// <summary>The given store, imprinted with the features of its entity where it is one of these.</summary>
+    /// <summary>
+    /// The given store with the features of its entity added, or unchanged if the entity is not in this blueprint.
+    /// </summary>
     IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts);
 }

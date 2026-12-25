@@ -1,9 +1,7 @@
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// The given store, every read and write taking a turn of the guard; All and Matching are read to their end within
-/// theirs.
-/// </summary>
+/// <summary>The given store, where every read and write waits for its turn at the guard.</summary>
+// All and Matching read every entity before their turn ends.
 public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner)
     : StoreEnvelope<T>(
         id => guard.Run(() => inner.Entity(id)),
@@ -18,7 +16,7 @@ public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner)
             })
     )
 {
-    /// <summary>The entities, read to their end within one turn.</summary>
+    /// <summary>The entities, all read within one turn.</summary>
     private static async IAsyncEnumerable<T> Settled(IGuard guard, Func<IAsyncEnumerable<T>> entities)
     {
         foreach (var entity in

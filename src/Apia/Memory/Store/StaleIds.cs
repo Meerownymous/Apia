@@ -2,10 +2,8 @@ using System.Collections;
 
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// The ids of the given reads that the stored versions contradict: found ids that moved or are gone, absent ids that
-/// arrived.
-/// </summary>
+/// <summary>The ids whose stored version differs from what was read.</summary>
+// Ids that were removed or added since the read count too.
 public sealed class StaleIds(Reads reads, IReadOnlyDictionary<Guid, Guid> stored) : IEnumerable<Guid>
 {
     public IEnumerator<Guid> GetEnumerator() =>

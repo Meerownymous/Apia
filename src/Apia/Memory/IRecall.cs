@@ -3,7 +3,7 @@ using Apia.Query;
 
 namespace Apia.Memory;
 
-/// <summary>What is kept, read through queries or entity by entity.</summary>
+/// <summary>The side of a memory that reads, through queries or entity by entity.</summary>
 public interface IRecall
 {
     /// <summary>The results of the given aggregate query.</summary>
@@ -12,6 +12,6 @@ public interface IRecall
     /// <summary>The result of the given projection query.</summary>
     Task<T> Projection<T>(IProjectionQuery<T> query);
 
-    /// <summary>The entities; those without an identity throw InvalidOperationException.</summary>
+    /// <summary>The entities of one kind; a kind without an identity throws InvalidOperationException.</summary>
     IEntities<T> Entities<T>();
 }

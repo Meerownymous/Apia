@@ -3,13 +3,11 @@ using Apia.Kinds;
 
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// The given stores, whose reads and writes throw InvalidOperationException for an entity without an identity; a read
-/// of the id of all zeroes passes.
-/// </summary>
+/// <summary>The given stores, which throw InvalidOperationException for an entity without an identity.</summary>
+// A read of an id of all zeroes needs no identity.
 public sealed class IdentityVerifyingStores(IIdentities identities, IStores inner) : IStores
 {
-    // A store is kept for each entity, so that a read looks its identity up once.
+    // A store is kept for each entity, so its identity is looked up once.
     private readonly KeptKindValues verifyingStores = new();
 
     public IStore<T> Store<T>() =>
@@ -22,14 +20,12 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
                 )
         );
 
-    /// <summary>
-    /// The given store, whose reads and writes throw InvalidOperationException for an entity without an identity; a
-    /// read of the id of all zeroes passes.
-    /// </summary>
+    /// <summary>The given store, which throws InvalidOperationException if its entity has no identity.</summary>
+    // A read of an id of all zeroes needs no identity.
     private sealed class IdentityVerifyingStore<T>(IIdentity<T> identity, IStore<T> inner)
         : StoreEnvelope<T>(
             id =>
-                // An id of all zeroes identifies nothing, so its read stands for every entity, one without an identity too.
+                // An id of all zeroes belongs to no entity, so its read needs no identity.
                 (id == Guid.Empty ? inner : Verified(identity, inner))
                     .Entity(id),
             ids =>
@@ -46,7 +42,7 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
                     .Write(saved, removed, reads)
         )
     {
-        /// <summary>The given store, where the identities know the entity.</summary>
+        /// <summary>The given store, refused if its entity has no identity.</summary>
         private static IStore<T> Verified(IIdentity<T> identity, IStore<T> inner)
         {
             identity.Statement();

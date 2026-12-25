@@ -3,15 +3,17 @@ using Apia.Memory.Branch;
 
 namespace Apia.Memory;
 
-/// <summary>Entities kept, read through a recall and changed through branches.</summary>
+/// <summary>
+/// The one object that an application's state goes through, read by a recall and changed by branches.
+/// </summary>
 public interface IMemory
 {
-    /// <summary>What this memory holds.</summary>
+    /// <summary>The side that reads what this memory has stored.</summary>
     IRecall Recall();
 
-    /// <summary>The side that changes what this memory holds.</summary>
+    /// <summary>The side that changes what this memory has stored.</summary>
     IMemorizing Memorizing();
 
-    /// <summary>This memory within the given scopes, its warps answering within them too.</summary>
+    /// <summary>This memory, limited to what the given scopes let a caller see and change.</summary>
     IMemory Scoped(IScopes scopes);
 }

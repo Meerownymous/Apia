@@ -4,10 +4,10 @@ using Apia.Query;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// The given memory within the scopes: an id outside them reads as NotFound, and a save or removal they forbid throws
-/// UnauthorizedAccessException.
+/// The given memory, which reads only what the scopes include and throws UnauthorizedAccessException for a change they
+/// forbid.
 /// </summary>
-/// <remarks>Over a memory that has scopes already, a warp reading past its recall reads past those.</remarks>
+/// <remarks>If the given memory has scopes already, a warp that reads past its recall ignores those.</remarks>
 public sealed class ScopedMemory(
     IMemory inner,
     IWarps warps,
@@ -20,7 +20,7 @@ public sealed class ScopedMemory(
         )
     )
 {
-    /// <summary>The given memory within the scopes, adding no warp to its own.</summary>
+    /// <summary>The given memory, limited by the scopes and without new warps.</summary>
     private sealed class UnwarpedMemory(IMemory inner, IScopes scopes)
         : MemoryEnvelope(
             () => new ScopedRecall(inner.Recall(), scopes),

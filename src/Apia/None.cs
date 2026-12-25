@@ -1,4 +1,4 @@
 namespace Apia;
 
-/// <summary>The answer of a lookup that found nothing, naming what it was about.</summary>
+/// <summary>The answer when nothing was found, with what was looked for.</summary>
 public readonly record struct None(Type Sought);
