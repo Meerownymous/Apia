@@ -23,7 +23,7 @@ the commits of its base alone.
 | Issue title | an order that begins with its verb | 15 words |
 | Issue | `**Goal:** …`, `## Why` in relation to the goal, `## Today`, `## Done when` | 150 words |
 | Pull request title | an order that begins with its verb, with what it changes and what that reaches | 15 words |
-| Pull request | `## What`, `## Why`, `## Verified` | 120 words |
+| Pull request | `## Goal`, `## What`, `## Why` in relation to the goal, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
 | README section | a user story, text, code, and a link to the ADR where a special decision stands behind it | 4 sentences in a row, 72 characters in a line of code |
 | Entry in a standing document | | 2 sentences |
@@ -33,6 +33,7 @@ Code blocks, tables and links count for nothing. An ADR that describes a format 
 in a block `## Format` or `## Measured`, which is free of the limit.
 
 An issue opens with its goal, a line of its own, `**Goal:** …`, which says what is reached once the issue is done.
+A pull request opens with it under `## Goal`.
 An issue that is part of work across several repos names the goal they share.
 
 ## Doc comment

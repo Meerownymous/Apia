@@ -14,7 +14,7 @@ SENTENCE_WORDS = 25
 FORMS = {
     "adr": (["Decision", "Why", "Consequences"], 250, ["Format", "Measured"]),
     "issue": (["Why", "Today", "Done when"], 150, []),
-    "pr": (["What", "Why", "Verified"], 120, []),
+    "pr": (["Goal", "What", "Why", "Verified"], 120, []),
 }
 OPENINGS = {"issue": "**Goal:**"}
 README_SENTENCES = 4
