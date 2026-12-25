@@ -40,10 +40,15 @@ An issue that is part of work across several repos names the goal they share.
 A doc comment tells a developer who is new to Apia what the object does by itself. They see its name and the comment,
 and nothing else. A comment that needs the code to be understood is not done.
 
+We look at the object from outside, as its caller does. How it works inside stays in the code. The test: the comment
+stays true if we write the body anew.
+
 The object stands alone in its comment. Where it is used, who calls it and what comes before or after stay out, in the
 `//` line below too. The test: the comment stays true and complete if we take the object to another project.
 
+- A name that explains itself needs no comment, unless the build demands one (STRICT1014, STRICT1015).
 - We take the shape for the kind of object from the table, and fill it with words of `GLOSSARY.md` or everyday words.
+- What a reader expects anyway stays out. We name a behaviour only if they would assume another one.
 - Short comes before grammar: a fragment is enough, and articles go if the meaning stays.
 - It makes one statement in 25 words at most, and most need fewer than twelve. A second fact goes to a `//` line below.
 - It leaves the parameters out, for the signature shows them. "The given" stands once at most.
@@ -66,6 +71,8 @@ These forms are signs of a comment that only its writer understands:
 | Sign | Before | After |
 | --- | --- | --- |
 | the place where the object is used | A recall that notes each question, so that a commit can ask it again. | Recall that notes each question with its answer. |
+| the inner workings | Query that reads from a recall decorated by the function. | Query asked of a decorated recall. |
+| something nobody doubts | Whether every backend can store the text and give it back unchanged. | Whether every backend can store the text. |
 | a semicolon, which hides a second sentence | …the same in whatever order they come; it prints as that query does. | …in any order. |
 | a word that only the code explains | A query for the fingerprint of the given query's results. | One number that stands for all results of a query. |
 | a thing named by what it does | What came of each member. | Outcome of each member. |
