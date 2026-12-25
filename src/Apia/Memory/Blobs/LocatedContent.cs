@@ -19,7 +19,12 @@ public sealed class LocatedContent<TDetails>(
         Stream opened;
         try
         {
-            opened = await Opened(id, details, contents, await location());
+            opened = await Opened(
+                id,
+                details,
+                contents,
+                await location()
+            );
         }
         catch (InvalidOperationException)
         {

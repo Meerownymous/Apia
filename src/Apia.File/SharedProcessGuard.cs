@@ -11,7 +11,12 @@ public sealed class SharedProcessGuard : GuardEnvelope
 {
     /// <summary>The turn behind the given permits.</summary>
     public SharedProcessGuard(SemaphoreSlim arrivals, SemaphoreSlim room)
-        : this(arrivals, room, new SemaphoreSlim(1, 1), new StrongBox<int>())
+        : this(
+            arrivals,
+            room,
+            new SemaphoreSlim(1, 1),
+            new StrongBox<int>()
+        )
     {
     }
 

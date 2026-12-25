@@ -14,5 +14,9 @@ public sealed class JoinedStagings(IStagings first, IStagings second)
                     second.Changes(stores)
                 ]
             ),
-        () => new JoinedStagings(first.Snapshot(), second.Snapshot())
+        () =>
+            new JoinedStagings(
+                first.Snapshot(),
+                second.Snapshot()
+            )
     );

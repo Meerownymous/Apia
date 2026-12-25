@@ -26,7 +26,10 @@ public sealed class QuestionNotingRecall(
         var identity = new ShownValuesIdentity<T>(shownValues);
         await Note(
             new AggregateFingerprintQuery<T>(query, identity),
-            new AggregateFingerprintQuery<T>(new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable()), identity),
+            new AggregateFingerprintQuery<T>(
+                new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable()),
+                identity
+            ),
             snapshot
         );
         foreach (var result in results)
@@ -42,14 +45,22 @@ public sealed class QuestionNotingRecall(
         var identity = new ShownValuesIdentity<T>(shownValues);
         await Note(
             new ProjectionFingerprintQuery<T>(query, identity),
-            new ProjectionFingerprintQuery<T>(new AsProjectionQuery<T>(_ => Task.FromResult(result)), identity),
+            new ProjectionFingerprintQuery<T>(
+                new AsProjectionQuery<T>(_ => Task.FromResult(result)),
+                identity
+            ),
             snapshot
         );
         return result;
     }
 
     public IEntities<T> Entities<T>() =>
-        new ConditionResolvingEntities<T>(new QuestionAskingEntities<T>(this, all.Entities<T>()));
+        new ConditionResolvingEntities<T>(
+            new QuestionAskingEntities<T>(
+                this,
+                all.Entities<T>()
+            )
+        );
 
     /// <summary>Notes the question whether the query answers as the answered one does.</summary>
     private async Task Note(IProjectionQuery<UInt128> query, IProjectionQuery<UInt128> answeredQuery, IStagings snapshot) =>
@@ -69,5 +80,10 @@ public sealed class QuestionNotingRecall(
 
     /// <summary>The given entities, streamed as queries of the recall.</summary>
     private sealed class QuestionAskingEntities<T>(IRecall recall, IEntities<T> inner)
-        : EntitiesEnvelope<T>(inner.Entity, () => recall.Aggregate(new AllEntitiesQuery<T>()), conditions => recall.Aggregate(new MatchingEntitiesQuery<T>(conditions)));
+        : EntitiesEnvelope<T>(
+            inner.Entity,
+            () => recall.Aggregate(new AllEntitiesQuery<T>()),
+            conditions =>
+                recall.Aggregate(new MatchingEntitiesQuery<T>(conditions))
+        );
 }

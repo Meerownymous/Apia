@@ -25,15 +25,23 @@ public sealed class PostgresWarpsTests
             new PostgresServer()
                 .ConnectionString(),
             $"apia_{Guid.NewGuid():N}",
-            documents => new AnsweredQueryNotingWarps(new PostgresWarps(documents), answeredQueryNames),
+            documents =>
+                new AnsweredQueryNotingWarps(
+                    new PostgresWarps(documents),
+                    answeredQueryNames
+                ),
             new SocialNetworkBlueprint()
         );
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
-        await new Scenario(new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)), new GreetingPost(Guid.NewGuid(), graceId, Audience.Followers))
-            .Plant(memory);
-        await memory.ScopedUseCase(wish => wish.MemberId, discussion => new FeedByMember(discussion.Recall()))
-            .Run(new(adaId));
+        await new Scenario(
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new GreetingPost(Guid.NewGuid(), graceId, Audience.Followers)
+        ).Plant(memory);
+        await memory.ScopedUseCase(
+            wish => wish.MemberId,
+            discussion => new FeedByMember(discussion.Recall())
+        ).Run(new(adaId));
 
         Assert.Equal([nameof(FeedQuery)], answeredQueryNames);
     }
@@ -52,8 +60,13 @@ public sealed class PostgresWarpsTests
             documents => new PostgresWarps(documents),
             new SocialNetworkBlueprint()
         );
-        await new Scenario(new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)), new Seed<Follow>(new(Guid.NewGuid(), adaId, alanId)), new GreetingPost(visiblePostId, graceId, Audience.Everyone), new GreetingPost(Guid.NewGuid(), graceId, Audience.Followers), new GreetingPost(Guid.NewGuid(), alanId, Audience.Everyone))
-            .Plant(memory);
+        await new Scenario(
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, alanId)),
+            new GreetingPost(visiblePostId, graceId, Audience.Everyone),
+            new GreetingPost(Guid.NewGuid(), graceId, Audience.Followers),
+            new GreetingPost(Guid.NewGuid(), alanId, Audience.Everyone)
+        ).Plant(memory);
 
         Assert.Equal(
             [visiblePostId],
@@ -78,8 +91,11 @@ public sealed class PostgresWarpsTests
             documents => new PostgresWarps(documents),
             new SocialNetworkBlueprint()
         );
-        await new Scenario(new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)), new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)), new GreetingPost(Guid.NewGuid(), graceId, Audience.Everyone))
-            .Plant(memory);
+        await new Scenario(
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new GreetingPost(Guid.NewGuid(), graceId, Audience.Everyone)
+        ).Plant(memory);
 
         Assert.Single(
             await memory.Recall()

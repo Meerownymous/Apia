@@ -17,27 +17,33 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes)
     {
         var reachedEntities = new ConcurrentDictionary<Type, bool>();
-        return inner.Results(query, new EntityNotingRecall(recall, reachedEntities), new EntityNotingScopes(scopes, reachedEntities))
-            .Match(
-                warpResults =>
-                    OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                        Verified(query, warpResults, recall, reachedEntities)
-                    ),
-                none => none
-            );
+        return inner.Results(
+            query,
+            new EntityNotingRecall(recall, reachedEntities),
+            new EntityNotingScopes(scopes, reachedEntities)
+        ).Match(
+            warpResults =>
+                OneOf<IAsyncEnumerable<T>, None>.FromT0(
+                    Verified(query, warpResults, recall, reachedEntities)
+                ),
+            none => none
+        );
     }
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes)
     {
         var reachedEntities = new ConcurrentDictionary<Type, bool>();
-        return inner.Result(query, new EntityNotingRecall(recall, reachedEntities), new EntityNotingScopes(scopes, reachedEntities))
-            .Match(
-                warpResult =>
-                    OneOf<Task<T>, None>.FromT0(
-                        Verified(query, warpResult, recall, reachedEntities)
-                    ),
-                none => none
-            );
+        return inner.Result(
+            query,
+            new EntityNotingRecall(recall, reachedEntities),
+            new EntityNotingScopes(scopes, reachedEntities)
+        ).Match(
+            warpResult =>
+                OneOf<Task<T>, None>.FromT0(
+                    Verified(query, warpResult, recall, reachedEntities)
+                ),
+            none => none
+        );
     }
 
     /// <summary>The warp's results, where the query itself answers the same.</summary>

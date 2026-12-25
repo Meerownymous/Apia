@@ -7,7 +7,10 @@ public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
 {
     /// <summary>The given store, noting the revisions.</summary>
     public RevisionNotingStore(IStore<T> inner, IStore<Revision<T>> revisions, IStaging<Revision<T>> staging)
-        : this(inner, new Lazy<Task>(() => RevisionNoting(revisions, staging)))
+        : this(
+            inner,
+            new Lazy<Task>(() => RevisionNoting(revisions, staging))
+        )
     {
     }
 

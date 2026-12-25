@@ -179,7 +179,10 @@ public sealed class ShopBlueprint() : BlueprintEnvelope(
 var prototype = new RamMemory(new ShopBlueprint());
 
 // We set up a memory in files, in this folder.
-var onDisk = new FileMemory("/var/lib/myapp", new ShopBlueprint());
+var onDisk = new FileMemory(
+    "/var/lib/myapp",
+    new ShopBlueprint()
+);
 
 // We set up a memory in Postgres, in this database.
 var inPostgres = new PostgresMemory(
@@ -712,7 +715,10 @@ We save and read the picture together with its details:
 ```csharp
 // We save a picture together with its details.
 await branch.Save<IBlob<Poster>>(
-    new AsBlob<Poster>(poster, new GivenContent(picture))
+    new AsBlob<Poster>(
+        poster,
+        new GivenContent(picture)
+    )
 );
 
 // We read the blob: the details and the picture.
@@ -990,7 +996,10 @@ If we need a situation often, we give it a name:
 ```csharp
 // We name the situation: a user who said hello.
 public sealed class GreetingUser(User user) : PlantableEnvelope(
-    new Seed<User>(user, new BelongingPost("Hello"))
+    new Seed<User>(
+        user,
+        new BelongingPost("Hello")
+    )
 );
 ```
 

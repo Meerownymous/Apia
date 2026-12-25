@@ -8,7 +8,10 @@ public sealed class RevisionStore<T> : StoreEnvelope<Revision<T>>
 {
     /// <summary>The given store of revisions, their versions read once.</summary>
     public RevisionStore(IStore<Revision<T>> inner)
-        : this(inner, new Lazy<Task<IReadOnlyDictionary<Guid, Guid>>>(() => inner.Versions(new RevisionIds())))
+        : this(
+            inner,
+            new Lazy<Task<IReadOnlyDictionary<Guid, Guid>>>(() => inner.Versions(new RevisionIds()))
+        )
     {
     }
 
@@ -16,7 +19,10 @@ public sealed class RevisionStore<T> : StoreEnvelope<Revision<T>>
         : base(
             async Task<OneOf<Versioned<Revision<T>>, NotFound>> (id) =>
                 (await versions.Value).TryGetValue(id, out var version)
-                    ? new Versioned<Revision<T>>(new Revision<T>(id), version)
+                    ? new Versioned<Revision<T>>(
+                        new Revision<T>(id),
+                        version
+                    )
                     : new NotFound(id),
             inner.Versions,
             inner.All,

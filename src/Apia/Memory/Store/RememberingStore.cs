@@ -53,7 +53,10 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     private static IAsyncEnumerable<T> All(
         RememberedEntities remembered, IStore<T> store, StrongBox<RememberedEntities> rememberedEntities
     ) =>
-        remembered.All.Match(entities => entities.ToAsyncEnumerable(), _ => Remembered(store.All(), rememberedEntities, remembered));
+        remembered.All.Match(
+            entities => entities.ToAsyncEnumerable(),
+            _ => Remembered(store.All(), rememberedEntities, remembered)
+        );
 
     /// <summary>The entities, remembered as all of them once read to their end.</summary>
     private static async IAsyncEnumerable<T> Remembered(

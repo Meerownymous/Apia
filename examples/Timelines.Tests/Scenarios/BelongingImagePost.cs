@@ -8,7 +8,15 @@ namespace Timelines.Tests.Scenarios;
 public sealed class BelongingImagePost(Guid postId, Guid imageId, string caption, params IBelonging<Post>[] belongings)
     : BelongingEnvelope<Timeline>(timeline =>
         new Seed<Post>(
-            new Post(postId, timeline.TimelineId, timeline.OwnerId, PostKind.Text, caption, new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), new PostContent(ContentKind.Image, imageId)),
+            new Post(
+                postId,
+                timeline.TimelineId,
+                timeline.OwnerId,
+                PostKind.Text,
+                caption,
+                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+                new PostContent(ContentKind.Image, imageId)
+            ),
             belongings
         )
     );

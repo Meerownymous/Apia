@@ -20,7 +20,9 @@ public sealed class UnshownContentsQuery(IReadOnlyCollection<Post> posts) : Aggr
             .SelectMany(post => post.Contents.ToAsyncEnumerable())
             .Select(content => content.BlobId)
             .ToHashSetAsync();
-        foreach (var content in contents.Where(content => !shownIds.Contains(content.BlobId)))
+        foreach (var content in
+            contents.Where(content => !shownIds.Contains(content.BlobId))
+        )
             yield return content;
     }
 }

@@ -19,8 +19,13 @@ public sealed class BundlingCommitTests
     public async Task Commit_WritesTheCommitsThatWaitTogetherInOneTransaction() =>
         Assert.Equal(
             ("committed committed committed committed", "8"),
-            await new GatheredBundle(new ExampleDocumentStore(new PostgresServer()), new AnyPost(), new AnyPost(), new AnyPost(), new AnyPost())
-                .Outcome()
+            await new GatheredBundle(
+                new ExampleDocumentStore(new PostgresServer()),
+                new AnyPost(),
+                new AnyPost(),
+                new AnyPost(),
+                new AnyPost()
+            ).Outcome()
         );
 
     [SkippableFact]
@@ -47,15 +52,25 @@ public sealed class BundlingCommitTests
     {
         var documents = new ExampleDocumentStore(new PostgresServer());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        var memory = new ExamplePostgresMemory(documents, new ExampleBlueprint(new BlobFeature(), [new SeldomWrittenFeature()]));
+        var memory = new ExamplePostgresMemory(
+            documents,
+            new ExampleBlueprint(
+                new BlobFeature(),
+                [new SeldomWrittenFeature()]
+            )
+        );
         await new Seed<Post>(post)
             .Plant(memory);
 
         Assert.Equal(
             "committed stale committed",
             (
-                await new GatheredBundle(documents, new AnyPost(), new OutrunPost(memory, post), new AnyPost())
-                    .Outcome()
+                await new GatheredBundle(
+                    documents,
+                    new AnyPost(),
+                    new OutrunPost(memory, post),
+                    new AnyPost()
+                ).Outcome()
             ).Outcomes
         );
     }
@@ -71,7 +86,10 @@ public sealed class BundlingCommitTests
             (
                 await new GatheredBundle(
                     documents,
-                    new PostRefusingCommit(new SeldomWrittenPostCommit(documents), poisoned.PostId),
+                    new PostRefusingCommit(
+                        new SeldomWrittenPostCommit(documents),
+                        poisoned.PostId
+                    ),
                     new AnyPost(),
                     new Seed<Post>(poisoned),
                     new AnyPost()
@@ -88,13 +106,23 @@ public sealed class BundlingCommitTests
         var absent = new Post(Guid.NewGuid(), Guid.NewGuid(), "absent", 0, DateTime.UnixEpoch);
         await new Seed<Post>(stored)
             .Plant(
-                new ExamplePostgresMemory(documents, new ExampleBlueprint(new BlobFeature(), [new SeldomWrittenFeature()]))
+                new ExamplePostgresMemory(
+                    documents,
+                    new ExampleBlueprint(
+                        new BlobFeature(),
+                        [new SeldomWrittenFeature()]
+                    )
+                )
             );
 
         Assert.Equal(
             ("committed stale", "2"),
             await new SortedBundle(
-                new GatheredBundle(documents, new PostAfterReading(stored.PostId, absent), new PostAfterReading(absent.PostId, stored with { LikeCount = 1 }))
+                new GatheredBundle(
+                    documents,
+                    new PostAfterReading(stored.PostId, absent),
+                    new PostAfterReading(absent.PostId, stored with { LikeCount = 1 })
+                )
             ).Outcome()
         );
     }
@@ -108,7 +136,11 @@ public sealed class BundlingCommitTests
         Assert.Equal(
             ("committed stale", "2"),
             await new SortedBundle(
-                new GatheredBundle(documents, new PostAfterCounting(author), new PostAfterCounting(author))
+                new GatheredBundle(
+                    documents,
+                    new PostAfterCounting(author),
+                    new PostAfterCounting(author)
+                )
             ).Outcome()
         );
     }
@@ -126,8 +158,9 @@ public sealed class BundlingCommitTests
                 new AnyPost(),
                 new Seeds<Post>(
                     Enumerable.Range(0, LARGE_MEMBER_POSTS)
-                        .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post {index}", 0, DateTime.UnixEpoch))
-                        .ToArray()
+                        .Select(index =>
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), $"post {index}", 0, DateTime.UnixEpoch)
+                        ).ToArray()
                 ),
                 new AnyPost()
             ).Outcome()
@@ -190,7 +223,12 @@ public sealed class BundlingCommitTests
     {
         var documents = new ExampleDocumentStore(new PostgresServer());
         var addedStores = new EmptyChangeStagingStores<IDocumentSession>()
-            .With(session => new PostgresStore<User>(session, new UserIdentity()));
+            .With(session =>
+                new PostgresStore<User>(
+                    session,
+                    new UserIdentity()
+                )
+            );
 
         Assert.Equal(
             ("committed committed committed", "2 4"),

@@ -24,8 +24,10 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Café Central"))
-            .Plant(memory);
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(postId, "Café Central")
+        ).Plant(memory);
         await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, "coffee"));
 
@@ -46,8 +48,10 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Café Central"))
-            .Plant(memory);
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(postId, "Café Central")
+        ).Plant(memory);
         await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, "vienna"));
         await new PostTagging(memory.Memorizing())
@@ -70,8 +74,10 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Café Central"))
-            .Plant(memory);
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(postId, "Café Central")
+        ).Plant(memory);
         await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, "coffee"));
         await new PostTagging(memory.Memorizing())
@@ -93,12 +99,16 @@ public sealed class PostTaggingTests
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"), new BelongingPost(postId, "Mine"))
-            .Plant(memory);
+        await new Seed<Timeline>(
+            new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
+            new BelongingPost(postId, "Mine")
+        ).Plant(memory);
 
         Assert.True(
-            await memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Memorizing()))
-                .Run(new(Guid.NewGuid(), postId, "stolen"))
+            await memory.OwnedUseCase(
+                wish => wish.OwnerId,
+                owned => new PostTagging(owned.Memorizing())
+            ).Run(new(Guid.NewGuid(), postId, "stolen"))
                 .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
@@ -110,8 +120,10 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Mine"))
-            .Plant(memory);
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(postId, "Mine")
+        ).Plant(memory);
 
         Assert.True(
             await new PostTagging(memory.Memorizing())
@@ -127,8 +139,10 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "mine"))
-            .Plant(memory);
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(postId, "mine")
+        ).Plant(memory);
         await new PostTagging(memory.Memorizing())
             .Run(new(travel.OwnerId, postId, " "));
 
@@ -145,10 +159,14 @@ public sealed class PostTaggingTests
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"), new BelongingPost(postId, "mine"))
-            .Plant(memory);
-        await memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Memorizing()))
-            .Run(new(Guid.NewGuid(), postId, "city"));
+        await new Seed<Timeline>(
+            new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
+            new BelongingPost(postId, "mine")
+        ).Plant(memory);
+        await memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new PostTagging(owned.Memorizing())
+        ).Run(new(Guid.NewGuid(), postId, "city"));
 
         Assert.Empty(
             await memory.Entities<Tag>()

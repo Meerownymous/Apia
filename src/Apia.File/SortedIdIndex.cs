@@ -10,7 +10,11 @@ namespace Apia.File;
 
 /// <summary>An index of the ids of entities, sorted and of a fixed width.</summary>
 public sealed class SortedIdIndex(string directory, string entity)
-    : IdIndexEnvelope(ids => Places(directory, entity, ids), () => Entities(directory, entity), (changes, sequence, waitingSequence) => MergeSteps(directory, entity, changes, sequence, waitingSequence))
+    : IdIndexEnvelope(
+        ids => Places(directory, entity, ids),
+        () => Entities(directory, entity),
+        (changes, sequence, waitingSequence) => MergeSteps(directory, entity, changes, sequence, waitingSequence)
+    )
 {
     // The digits of the widest long, of the widest int and of an id.
     private const int LONG_DIGITS = 19;
@@ -188,7 +192,11 @@ public sealed class SortedIdIndex(string directory, string entity)
                     var runBytes = Room(room, run.Length);
                     await Fill(entity, held, run.Offset, runBytes);
                     foreach (var (place, body) in Sliced(places, run, runBytes))
-                        yield return new StoredEntity(place.Id, new StoredPlace(bodies, place.Version, place.Offset, place.Length), body);
+                        yield return new StoredEntity(
+                            place.Id,
+                            new StoredPlace(bodies, place.Version, place.Offset, place.Length),
+                            body
+                        );
                 }
             }
         }
@@ -441,7 +449,10 @@ public sealed class SortedIdIndex(string directory, string entity)
             changes.TryGetNonEnumeratedCount(out var count) ? count : 0
         );
         foreach (var change in changes)
-            change.Switch(saved => latestBodies[saved.Id] = new FreshBody(saved.Id, saved.Version, saved.Body), removed => latestBodies[removed.Id] = new None(typeof(FreshBody)));
+            change.Switch(
+                saved => latestBodies[saved.Id] = new FreshBody(saved.Id, saved.Version, saved.Body),
+                removed => latestBodies[removed.Id] = new None(typeof(FreshBody))
+            );
         // An id compares as its 32 hexadecimal digits do, so the ids sort in index order before they are spelled.
         return latestBodies
             .OrderBy(change => change.Key)

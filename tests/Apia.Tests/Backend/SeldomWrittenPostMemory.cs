@@ -10,7 +10,13 @@ namespace Apia.Tests.Backend;
 public sealed class SeldomWrittenPostMemory(IFreshMemories memories, IFeature notingFeature)
     : MemoryEnvelope(() =>
         AskedForPosts(
-            memories.Memory(new EmptyWarps(), [notingFeature, new SeldomWrittenFeature()])
+            memories.Memory(
+                new EmptyWarps(),
+                [
+                    notingFeature,
+                    new SeldomWrittenFeature()
+                ]
+            )
         )
     )
 {

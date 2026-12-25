@@ -41,11 +41,22 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
 
     /// <summary>The post the wish asks for, showing the image and posted at this moment.</summary>
     private static Post NewPost(Wish wish, Guid imageId, Func<DateTime> now) =>
-        new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, PostKind.Text, wish.Caption, now(), new PostContent(ContentKind.Image, imageId));
+        new(
+            Guid.NewGuid(),
+            wish.TimelineId,
+            wish.OwnerId,
+            PostKind.Text,
+            wish.Caption,
+            now(),
+            new PostContent(ContentKind.Image, imageId)
+        );
 
     /// <summary>The image of the wish, its picture the given one.</summary>
     private static IBlob<Image> NewImage(Wish wish, IContent picture) =>
-        new AsBlob<Image>(new Image(Guid.NewGuid(), wish.OwnerId, wish.MediaType), picture);
+        new AsBlob<Image>(
+            new Image(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
+            picture
+        );
 
     /// <summary>Whether the raw data is in a media type of a picture that a browser shows without running anything.</summary>
     private static bool Acceptable(Wish wish) =>

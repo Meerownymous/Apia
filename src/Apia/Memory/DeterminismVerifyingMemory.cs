@@ -19,7 +19,11 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 {
     /// <summary>The given memory, verified.</summary>
     public DeterminismVerifyingMemory(IMemory inner)
-        : this(inner, new StrongBox<long>(), new StrongBox<long>())
+        : this(
+            inner,
+            new StrongBox<long>(),
+            new StrongBox<long>()
+        )
     {
     }
 
@@ -142,7 +146,13 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
     /// <summary>The given memorizing, whose branches are verified.</summary>
     private sealed class DeterminismVerifyingMemorizing(StrongBox<long> startedWrites, StrongBox<long> finishedWrites, IMemorizing inner)
-        : MemorizingEnvelope(() => new DeterminismVerifyingBranch(startedWrites, finishedWrites, inner.NewBranch()));
+        : MemorizingEnvelope(() =>
+            new DeterminismVerifyingBranch(
+                startedWrites,
+                finishedWrites,
+                inner.NewBranch()
+            )
+        );
 
     /// <summary>The given branch, whose recall answers each query by asking it twice, its writes counted.</summary>
     private sealed class DeterminismVerifyingBranch(StrongBox<long> startedWrites, StrongBox<long> finishedWrites, IBranch inner)

@@ -23,7 +23,11 @@ public sealed class GatheredBundle(
 
     /// <summary>The members over a commit of seldom written posts.</summary>
     public GatheredBundle(IDocumentStore documents, params IPlantable[] members)
-        : this(documents, new SeldomWrittenPostCommit(documents), members)
+        : this(
+            documents,
+            new SeldomWrittenPostCommit(documents),
+            members
+        )
     {
     }
 
@@ -86,7 +90,12 @@ public sealed class GatheredBundle(
             new RetryingCommit(
                 stores,
                 new EntryNotingCommit(
-                    new BundlingCommit(documents, changeStagingStores, new WriteNotingCommit(bundledCommit, writes), runningBundles),
+                    new BundlingCommit(
+                        documents,
+                        changeStagingStores,
+                        new WriteNotingCommit(bundledCommit, writes),
+                        runningBundles
+                    ),
                     entryCountdown
                 )
             )

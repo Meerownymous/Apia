@@ -20,7 +20,10 @@ public sealed class StoreMemorizingTests
         var askedResults = new List<object?>();
         var identities = new ExampleBlueprint()
             .Identities();
-        var stores = new RamStores(identities, new RamWritingChangeSet());
+        var stores = new RamStores(
+            identities,
+            new RamWritingChangeSet()
+        );
         var memorizing = new StoreMemorizing(
             stores,
             identities,

@@ -37,7 +37,10 @@ public sealed class CommitSmartsTests
                 {
                     await branch.Save(post);
                     return post;
-                }).Match(storedPost => storedPost, stale => throw new InvalidOperationException(stale.ToString()))
+                }).Match(
+                    storedPost => storedPost,
+                    stale => throw new InvalidOperationException(stale.ToString())
+                )
         );
     }
 
@@ -51,7 +54,10 @@ public sealed class CommitSmartsTests
 
         Assert.IsType<Stale>(
             (
-                await memory.Commit(new OutrunPost(memory, post).Stage)
+                await memory.Commit(
+                    new OutrunPost(memory, post)
+                        .Stage
+                )
             ).Value
         );
     }
@@ -132,7 +138,12 @@ public sealed class CommitSmartsTests
         await new Seed<Post>(post)
             .Plant(memory);
 
-        await Assert.ThrowsAsync<DBConcurrencyException>(() => memory.CommitOrThrow(new OutrunPost(memory, post).Stage));
+        await Assert.ThrowsAsync<DBConcurrencyException>(() =>
+            memory.CommitOrThrow(
+                new OutrunPost(memory, post)
+                    .Stage
+            )
+        );
     }
 
     [Fact]

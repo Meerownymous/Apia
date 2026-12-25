@@ -76,12 +76,17 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        await client.PostAsJsonAsync($"/people/ada/timelines/{timelineId}/posts", new { kind = "Link", text = "https://example.org/book" });
+        await client.PostAsJsonAsync(
+            $"/people/ada/timelines/{timelineId}/posts",
+            new { kind = "Link", text = "https://example.org/book" }
+        );
         var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
         await site.Close();
 
@@ -105,7 +110,10 @@ public sealed class TimelineSiteTests
         await new TravelTimeline(
             new Visitor("ada"),
             timelineId,
-            new BelongingPost(new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "Café Central")
+            new BelongingPost(
+                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+                "Café Central"
+            )
         ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
@@ -127,8 +135,11 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), Guid.NewGuid(), new BelongingPost(postId, "Café Central"))
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            Guid.NewGuid(),
+            new BelongingPost(postId, "Café Central")
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -154,8 +165,11 @@ public sealed class TimelineSiteTests
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId, new BelongingPost(postId, "Gone"))
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingPost(postId, "Gone")
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -175,12 +189,17 @@ public sealed class TimelineSiteTests
         var raw = Enumerable.Range(0, 100_000)
             .Select(index => (byte)(index % 251))
             .ToArray();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync($"/people/ada/timelines/{timelineId}/images?caption=Vienna", new ByteArrayContent(raw) { Headers = { ContentType = new("image/png") } });
+        var posting = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/images?caption=Vienna",
+            new ByteArrayContent(raw) { Headers = { ContentType = new("image/png") } }
+        );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
         var picture = await client.GetByteArrayAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/image");
         await site.Close();
@@ -194,12 +213,17 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync($"/people/ada/timelines/{timelineId}/images?caption=Vienna", new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } });
+        var posting = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/images?caption=Vienna",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } }
+        );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
         var response = await client.GetAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/image");
         await site.Close();
@@ -213,12 +237,17 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var response = await client.PostAsync($"/people/ada/timelines/{timelineId}/images?caption=Ticket", new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("application/pdf") } });
+        var response = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/images?caption=Ticket",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("application/pdf") } }
+        );
         await site.Close();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -241,7 +270,11 @@ public sealed class TimelineSiteTests
                 2,
                 3
             ),
-            new TravelTimeline(ada, Guid.NewGuid(), new BelongingImagePost(postId, imageId, "Vienna"))
+            new TravelTimeline(
+                ada,
+                Guid.NewGuid(),
+                new BelongingImagePost(postId, imageId, "Vienna")
+            )
         ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
@@ -261,12 +294,17 @@ public sealed class TimelineSiteTests
         var raw = Enumerable.Range(0, 100_000)
             .Select(index => (byte)(index % 251))
             .ToArray();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync($"/people/ada/timelines/{timelineId}/videos?caption=Vienna", new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } });
+        var posting = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/videos?caption=Vienna",
+            new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } }
+        );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
         var footage = await client.GetByteArrayAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video");
         await site.Close();
@@ -283,15 +321,23 @@ public sealed class TimelineSiteTests
         var raw = Enumerable.Range(0, 200_000)
             .Select(index => (byte)(index % 251))
             .ToArray();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync($"/people/ada/timelines/{timelineId}/videos?caption=Vienna", new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } });
+        var posting = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/videos?caption=Vienna",
+            new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } }
+        );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
         var response = await client.SendAsync(
-            new HttpRequestMessage(HttpMethod.Get, $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video")
+            new HttpRequestMessage(
+                HttpMethod.Get,
+                $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video"
+            )
             {
                 Headers = { Range = new(70_000, 79_999) }
             }
@@ -308,12 +354,17 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync($"/people/ada/timelines/{timelineId}/videos?caption=Vienna", new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("video/webm") } });
+        var posting = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/videos?caption=Vienna",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("video/webm") } }
+        );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
         var response = await client.GetAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video");
         await site.Close();
@@ -331,12 +382,17 @@ public sealed class TimelineSiteTests
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
         var raw = RandomNumberGenerator.GetBytes(LONG_VIDEO_BYTES);
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address(), Timeout = TimeSpan.FromMinutes(5) };
-        var posting = await client.PostAsync($"/people/ada/timelines/{timelineId}/videos?caption=Long", new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } });
+        var posting = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/videos?caption=Long",
+            new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } }
+        );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
         var footage = await client.GetByteArrayAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video");
         await site.Close();
@@ -350,12 +406,17 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var response = await client.PostAsync($"/people/ada/timelines/{timelineId}/videos?caption=Ticket", new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } });
+        var response = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/videos?caption=Ticket",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } }
+        );
         await site.Close();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -378,7 +439,11 @@ public sealed class TimelineSiteTests
                 2,
                 3
             ),
-            new TravelTimeline(ada, Guid.NewGuid(), new BelongingVideoPost(postId, videoId, "Vienna"))
+            new TravelTimeline(
+                ada,
+                Guid.NewGuid(),
+                new BelongingVideoPost(postId, videoId, "Vienna")
+            )
         ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
@@ -408,7 +473,11 @@ public sealed class TimelineSiteTests
                 2,
                 3
             ),
-            new TravelTimeline(ada, travelId, new BelongingImagePost(postId, imageId, "Vienna")),
+            new TravelTimeline(
+                ada,
+                travelId,
+                new BelongingImagePost(postId, imageId, "Vienna")
+            ),
             new TravelTimeline(ada, readingId)
         ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
@@ -441,7 +510,11 @@ public sealed class TimelineSiteTests
                 2,
                 3
             ),
-            new TravelTimeline(ada, travelId, new BelongingImagePost(postId, imageId, "Vienna"))
+            new TravelTimeline(
+                ada,
+                travelId,
+                new BelongingImagePost(postId, imageId, "Vienna")
+            )
         ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
@@ -458,8 +531,10 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -476,8 +551,10 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -493,8 +570,11 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId, new BelongingPost(Guid.NewGuid(), "Vienna"))
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingPost(Guid.NewGuid(), "Vienna")
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -510,12 +590,18 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId, new BelongingPost(Guid.NewGuid(), "Vienna"))
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingPost(Guid.NewGuid(), "Vienna")
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var response = await client.PostAsJsonAsync($"/people/bob/timelines/{timelineId}/posts", new { kind = "Text", text = "mine now" });
+        var response = await client.PostAsJsonAsync(
+            $"/people/bob/timelines/{timelineId}/posts",
+            new { kind = "Text", text = "mine now" }
+        );
         await site.Close();
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -527,12 +613,18 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId, new BelongingPost(Guid.NewGuid(), "Vienna"))
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingPost(Guid.NewGuid(), "Vienna")
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var response = await client.PostAsync($"/people/bob/timelines/{timelineId}/images?caption=Vienna", new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } });
+        var response = await client.PostAsync(
+            $"/people/bob/timelines/{timelineId}/images?caption=Vienna",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } }
+        );
         await site.Close();
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -544,8 +636,11 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), Guid.NewGuid(), new BelongingPost(postId, "Vienna"))
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            Guid.NewGuid(),
+            new BelongingPost(postId, "Vienna")
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -562,7 +657,11 @@ public sealed class TimelineSiteTests
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
         await new Scenario(
-            new TravelTimeline(new Visitor("ada"), Guid.NewGuid(), new BelongingPost(postId, "Vienna")),
+            new TravelTimeline(
+                new Visitor("ada"),
+                Guid.NewGuid(),
+                new BelongingPost(postId, "Vienna")
+            ),
             new Seed<Tag>(
                 new Tag(
                     Guid.NewGuid(),
@@ -588,8 +687,11 @@ public sealed class TimelineSiteTests
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), Guid.NewGuid(), new BelongingPost(postId, "Vienna"))
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            Guid.NewGuid(),
+            new BelongingPost(postId, "Vienna")
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
@@ -633,7 +735,10 @@ public sealed class TimelineSiteTests
         );
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var response = await client.PostAsync("/people/ada/timelines", new StringContent(body, Encoding.UTF8, "application/json"));
+        var response = await client.PostAsync(
+            "/people/ada/timelines",
+            new StringContent(body, Encoding.UTF8, "application/json")
+        );
         await site.Close();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -646,12 +751,17 @@ public sealed class TimelineSiteTests
     {
         var memory = new DeterminismVerifyingMemory(new RamMemory(new TimelineBlueprint()));
         var timelineId = Guid.NewGuid();
-        await new TravelTimeline(new Visitor("ada"), timelineId)
-            .Plant(memory);
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var response = await client.PostAsync($"/people/ada/timelines/{timelineId}/posts", new StringContent($"{{\"kind\":{kind},\"content\":\"x\"}}", Encoding.UTF8, "application/json"));
+        var response = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/posts",
+            new StringContent($"{{\"kind\":{kind},\"content\":\"x\"}}", Encoding.UTF8, "application/json")
+        );
         await site.Close();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

@@ -13,19 +13,28 @@ namespace Apia.Memory.Scope;
 public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 {
     public IRecall Recall() =>
-        new ScopedRecall(inner.Recall(), scopes);
+        new ScopedRecall(
+            inner.Recall(),
+            scopes
+        );
 
     public async Task Save<T>(T entity)
     {
         await scopes.Scope<T>()
-            .Match(scope => VerifySave(scope, entity), _ => throw Uncovered<T>("save"));
+            .Match(
+                scope => VerifySave(scope, entity),
+                _ => throw Uncovered<T>("save")
+            );
         await inner.Save(entity);
     }
 
     public async Task Delete<T>(Guid id)
     {
         await scopes.Scope<T>()
-            .Match(scope => VerifyRemoval(scope, id), _ => throw Uncovered<T>("delete"));
+            .Match(
+                scope => VerifyRemoval(scope, id),
+                _ => throw Uncovered<T>("delete")
+            );
         await inner.Delete<T>(id);
     }
 

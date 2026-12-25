@@ -170,8 +170,10 @@ public sealed class TimelinePostingTests
             .Plant(memory);
 
         Assert.True(
-            await memory.OwnedUseCase(wish => wish.OwnerId, owned => new TimelinePosting(owned.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)))
-                .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
+            await memory.OwnedUseCase(
+                wish => wish.OwnerId,
+                owned => new TimelinePosting(owned.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
+            ).Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "Not mine"))
                 .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
         );
     }
@@ -214,8 +216,10 @@ public sealed class TimelinePostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await memory.OwnedUseCase(wish => wish.OwnerId, owned => new TimelinePosting(owned.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)))
-            .Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
+        await memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelinePosting(owned.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
+        ).Run(new(Guid.NewGuid(), travel.TimelineId, PostKind.Text, "theirs"));
 
         Assert.Empty(
             await memory.Entities<Post>()

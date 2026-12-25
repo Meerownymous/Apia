@@ -18,7 +18,11 @@ public sealed class SeldomWrittenPostCommit : CommitEnvelope
 
     /// <summary>The commit into the Marten store, through the added stores where they keep the entity.</summary>
     public SeldomWrittenPostCommit(IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores)
-        : this(documents, changeStagingStores, new PostgresCountTable(documents))
+        : this(
+            documents,
+            changeStagingStores,
+            new PostgresCountTable(documents)
+        )
     {
     }
 
@@ -29,7 +33,16 @@ public sealed class SeldomWrittenPostCommit : CommitEnvelope
         : base(
             new CountTableCreatingCommit(
                 table,
-                new PostgresCommit(documents, new ExampleIdentities(), changeStagingStores, new ExampleBlueprint(new BlobFeature(), [new SeldomWrittenFeature()]), table)
+                new PostgresCommit(
+                    documents,
+                    new ExampleIdentities(),
+                    changeStagingStores,
+                    new ExampleBlueprint(
+                        new BlobFeature(),
+                        [new SeldomWrittenFeature()]
+                    ),
+                    table
+                )
             )
         )
     {

@@ -16,7 +16,18 @@ namespace Apia.Ram;
 /// <summary>A memory in the process, which keeps entities as the very instances saved.</summary>
 public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(
-        new ImprintedMemory(warps, new RamContents(), (identities, indexes) => StoreMemory(identities, indexes, changeStagingStores, new JoinedBlueprint(blueprints)), blueprints)
+        new ImprintedMemory(
+            warps,
+            new RamContents(),
+            (identities, indexes) =>
+                StoreMemory(
+                    identities,
+                    indexes,
+                    changeStagingStores,
+                    new JoinedBlueprint(blueprints)
+                ),
+            blueprints
+        )
     )
 {
     /// <summary>A memory of the blueprint, whose queries all answer by their own implementation.</summary>
@@ -40,28 +51,44 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     )
     {
         var publication = new StrongBox<Task>(Task.CompletedTask);
-        var changeSet = new PublicationNotingChangeSet(publication, new RamWritingChangeSet());
+        var changeSet = new PublicationNotingChangeSet(
+            publication,
+            new RamWritingChangeSet()
+        );
         var ownStores = new RamStores(identities, indexes, changeSet);
         var addedStores = new RememberingChangeStagingStores<IWritingChangeSet>(changeStagingStores);
         var commitStores = new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet);
         var commits = new ProcessGuard(new SemaphoreSlim(1, 1));
-        var countStore = new RamStore<CommitCount>(new AsIdentity<CommitCount>(count => count.Id), changeSet);
+        var countStore = new RamStore<CommitCount>(
+            new AsIdentity<CommitCount>(count => count.Id),
+            changeSet
+        );
         // The stores of the memory itself change in a publication alone. An added store may change at any point of a
         // commit, so its reads take the turn of the commits.
         var readStores = new IdentityVerifyingStores(
             identities,
             new OwnAndAddedStores<IWritingChangeSet>(
-                new TurnTakingStores(new PublicationAwaitingGuard(publication), ownStores),
+                new TurnTakingStores(
+                    new PublicationAwaitingGuard(publication),
+                    ownStores
+                ),
                 new TurnTakingStagingStores<IWritingChangeSet>(commits, addedStores),
                 changeSet
             )
         );
         var readCounts = new StoreCommitCounts(
-            new TurnTakingStore<CommitCount>(new PublicationAwaitingGuard(publication), countStore)
+            new TurnTakingStore<CommitCount>(
+                new PublicationAwaitingGuard(publication),
+                countStore
+            )
         );
         var commitCounts = new StoreCommitCounts(countStore);
         // A read writes nothing, so its counts are never raised.
-        var verifyingStores = new ImprintedStores(blueprint, readStores, readCounts);
+        var verifyingStores = new ImprintedStores(
+            blueprint,
+            readStores,
+            readCounts
+        );
         return new AsMemory(
             new AsRecall(new AllStoredEntities(verifyingStores)),
             new StoreMemorizing(
@@ -73,7 +100,11 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                         changeSet,
                         new StoreCommit(
                             // The stores of a seldom written entity raise its count in the change set of the commit.
-                            new ImprintedStores(blueprint, commitStores, commitCounts)
+                            new ImprintedStores(
+                                blueprint,
+                                commitStores,
+                                commitCounts
+                            )
                         )
                     )
                 )

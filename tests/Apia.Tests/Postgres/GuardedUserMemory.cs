@@ -10,6 +10,11 @@ namespace Apia.Tests.Postgres;
 public sealed class GuardedUserMemory(string connection, string schema, IGuard commits)
     : MemoryEnvelope(() =>
         new DeterminismVerifyingMemory(
-            new PostgresMemory(new ExampleDocumentStore($"{connection};Maximum Pool Size=4", schema), new EmptyWarps(), commits, new ExampleBlueprint())
+            new PostgresMemory(
+                new ExampleDocumentStore($"{connection};Maximum Pool Size=4", schema),
+                new EmptyWarps(),
+                commits,
+                new ExampleBlueprint()
+            )
         )
     );

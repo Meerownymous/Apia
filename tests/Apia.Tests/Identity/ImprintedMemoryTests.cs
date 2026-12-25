@@ -25,8 +25,12 @@ public sealed class ImprintedMemoryTests
                 new EmptyWarps()
                     .With(new GivenAllPostsWarp(answer)),
                 new RamContents(),
-                (_, _) => new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint())),
-                new EntityBlueprint<Poster>(poster => poster.PosterId, new BlobFeature())
+                (_, _) =>
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint())),
+                new EntityBlueprint<Poster>(
+                    poster => poster.PosterId,
+                    new BlobFeature()
+                )
             ).Aggregate(new AllPostsQuery())
                 .ToListAsync()
         );
@@ -70,8 +74,14 @@ public sealed class ImprintedMemoryTests
                 statedIndexes.Add(indexes);
                 return new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
             },
-            new EntityBlueprint<User>(user => user.UserId, new EntityIndexes<User>(user => user.Username)),
-            new EntityBlueprint<Post>(post => post.PostId, new EntityIndexes<Post>(post => new { post.AuthorId, post.CreatedAt }))
+            new EntityBlueprint<User>(
+                user => user.UserId,
+                new EntityIndexes<User>(user => user.Username)
+            ),
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new EntityIndexes<Post>(post => new { post.AuthorId, post.CreatedAt })
+            )
         ).Recall();
 
         Assert.Equal(

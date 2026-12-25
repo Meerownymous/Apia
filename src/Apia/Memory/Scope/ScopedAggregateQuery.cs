@@ -19,7 +19,11 @@ public sealed class ScopedAggregateQuery<T>(IAggregateQuery<T> query, IScopes sc
             new EmptyWarps()
                 .With(warp),
             scopes
-        ).Results(query, new ScopedRecall(recall, scopes), precedingScopes);
+        ).Results(
+            query,
+            new ScopedRecall(recall, scopes),
+            precedingScopes
+        );
 
     public override string ToString() => $"{query}";
 }

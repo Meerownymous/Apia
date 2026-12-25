@@ -25,7 +25,10 @@ public sealed class RamMemoryTests
                 new EmptyWarps(),
                 new GatedStore<Post>(
                     gate.Task,
-                    new RamStore<Post>(new IdVerifyingIdentity<Post>(new ExampleIdentities()), new RamWritingChangeSet())
+                    new RamStore<Post>(
+                        new IdVerifyingIdentity<Post>(new ExampleIdentities()),
+                        new RamWritingChangeSet()
+                    )
                 )
             );
         var user = new User(Guid.NewGuid(), "Ada");
@@ -58,7 +61,10 @@ public sealed class RamMemoryTests
     public async Task Entities_Matching_ReturnsWholeCommits_WhereManyWentByUnread()
     {
         var memory = new RamMemory(
-            new EntityBlueprint<Post>(post => post.PostId, new EntityIndexes<Post>(post => post.AuthorId))
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new EntityIndexes<Post>(post => post.AuthorId)
+            )
         );
         var authorId = Guid.NewGuid();
         var committing = Task.Run(async () =>

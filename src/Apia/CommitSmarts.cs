@@ -33,17 +33,26 @@ public static class CommitSmarts
 
     /// <summary>Writes what the work changes as one; work that throws writes nothing.</summary>
     public static Task<OneOf<Committed, Stale>> Commit(this IMemorizing memorizing, Func<IBranch, Task> work) =>
-        CommittedChanges(memorizing.NewBranch(), work);
+        CommittedChanges(
+            memorizing.NewBranch(),
+            work
+        );
 
     /// <summary>Writes what the work changes as one and gives its result; work that throws writes nothing.</summary>
     public static Task<OneOf<TResult, Stale>> Commit<TResult>(
         this IMemorizing memorizing, Func<IBranch, Task<TResult>> branchAsResult
     ) =>
-        CommittedResult(memorizing.NewBranch(), branchAsResult);
+        CommittedResult(
+            memorizing.NewBranch(),
+            branchAsResult
+        );
 
     /// <summary>Writes what the work changes as one; a <see cref="Stale"/> commit throws DBConcurrencyException.</summary>
     public static Task<Committed> CommitOrThrow(this IMemorizing memorizing, Func<IBranch, Task> work) =>
-        CommittedChangesOrThrow(memorizing.NewBranch(), work);
+        CommittedChangesOrThrow(
+            memorizing.NewBranch(),
+            work
+        );
 
     /// <summary>
     /// Writes what the work changes as one and gives its result; a <see cref="Stale"/> commit throws
@@ -52,7 +61,10 @@ public static class CommitSmarts
     public static Task<TResult> CommitOrThrow<TResult>(
         this IMemorizing memorizing, Func<IBranch, Task<TResult>> branchAsResult
     ) =>
-        CommittedResultOrThrow(memorizing.NewBranch(), branchAsResult);
+        CommittedResultOrThrow(
+            memorizing.NewBranch(),
+            branchAsResult
+        );
 
     /// <summary>The changes of the work, committed.</summary>
     private static Task<OneOf<Committed, Stale>> CommittedChanges(IBranch branch, Func<IBranch, Task> work) =>

@@ -179,11 +179,23 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
-            await log.Append(await log.State(), new PostChanges("first"), []);
+            await log.Append(
+                await log.State(),
+                new PostChanges("first"),
+                []
+            );
             var firstState = await log.State();
-            await log.Append(await log.State(), new PostChanges("second"), []);
+            await log.Append(
+                await log.State(),
+                new PostChanges("second"),
+                []
+            );
             var secondState = await log.State();
-            await log.Append(await log.State(), new PostChanges("third"), []);
+            await log.Append(
+                await log.State(),
+                new PostChanges("third"),
+                []
+            );
             // A crash left the second frame's bytes unwritten, while the third one reached the disk.
             await using (var file = new FileStream(firstState.Log, FileMode.Open, FileAccess.Write, FileShare.ReadWrite))
             {
@@ -211,8 +223,16 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
-            await log.Append(await log.State(), new PostChanges("first"), []);
-            await log.Append(await log.State(), new PostChanges("second"), []);
+            await log.Append(
+                await log.State(),
+                new PostChanges("first"),
+                []
+            );
+            await log.Append(
+                await log.State(),
+                new PostChanges("second"),
+                []
+            );
             await log.Flush();
             Assert.Equal(
                 2,
@@ -258,10 +278,22 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
-            await log.Append(await log.State(), new PostChanges("first"), []);
+            await log.Append(
+                await log.State(),
+                new PostChanges("first"),
+                []
+            );
             var firstState = await log.State();
-            await log.Append(await log.State(), new PostChanges("second"), []);
-            await log.Append(await log.State(), new PostChanges("third"), []);
+            await log.Append(
+                await log.State(),
+                new PostChanges("second"),
+                []
+            );
+            await log.Append(
+                await log.State(),
+                new PostChanges("third"),
+                []
+            );
             var text = await System.IO.File.ReadAllTextAsync(firstState.Log);
             await System.IO.File.WriteAllTextAsync(
                 firstState.Log,
@@ -296,7 +328,10 @@ public sealed class FileCommitLogTests
                 Path.Combine(directory, ".apia.1.log"),
                 $"{0:D19}\n{letter} {1:D19} {change.Length:D19}\n{change}{new string('0', 32)}\n"
             );
-            await Assert.ThrowsAsync<InvalidOperationException>(new FileCommitLog(directory).State);
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                new FileCommitLog(directory)
+                    .State
+            );
         }
         finally
         {
@@ -311,7 +346,10 @@ public sealed class FileCommitLogTests
         try
         {
             // As an earlier version wrote the removal of an entity whose directory has a tab in its name.
-            await Assert.ThrowsAsync<InvalidOperationException>(new OneFrameCommitLog(directory, $"R\tposts of a\ttab\tPost\t{Guid.NewGuid():N}").State);
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                new OneFrameCommitLog(directory, $"R\tposts of a\ttab\tPost\t{Guid.NewGuid():N}")
+                    .State
+            );
         }
         finally
         {
@@ -347,7 +385,11 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
-            await log.Append(await log.State(), [new EntityRemoval("C:\\new\\tenants 100%", "Post", Guid.NewGuid())], []);
+            await log.Append(
+                await log.State(),
+                [new EntityRemoval("C:\\new\\tenants 100%", "Post", Guid.NewGuid())],
+                []
+            );
             Assert.Contains(
                 "R\tC:\\new\\tenants 100%\tPost\t",
                 await System.IO.File.ReadAllTextAsync((await log.State()).Log)

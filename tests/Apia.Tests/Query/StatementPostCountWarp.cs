@@ -17,7 +17,10 @@ public sealed class StatementPostCountWarp(IDocumentStore documents) : Projectio
             .Statement();
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync();
-        await using var statement = new NpgsqlCommand($"select count(*)::int from {documents.Options.Schema.For<Post>()} where data->>'AuthorId' = '{terms.AuthorId}'", connection);
+        await using var statement = new NpgsqlCommand(
+            $"select count(*)::int from {documents.Options.Schema.For<Post>()} where data->>'AuthorId' = '{terms.AuthorId}'",
+            connection
+        );
         return Convert.ToInt32(await statement.ExecuteScalarAsync());
     }
 );

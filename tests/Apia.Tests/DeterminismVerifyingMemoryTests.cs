@@ -123,7 +123,9 @@ public sealed class DeterminismVerifyingMemoryTests
                     new VerifiedRamMemory()
                         .Recall()
                         .Projection(
-                            new AsProjectionQuery<int>(recall => recall.Projection(new TimesAskedQuery(askings)))
+                            new AsProjectionQuery<int>(recall =>
+                                recall.Projection(new TimesAskedQuery(askings))
+                            )
                         )
                 )
             ).Message
@@ -514,7 +516,9 @@ public sealed class DeterminismVerifyingMemoryTests
                 await new VerifiedRamMemory()
                     .Recall()
                     .Projection(
-                        new AsProjectionQuery<CaselessTitle>(_ => Task.FromResult(new CaselessTitle(titles.Dequeue())))
+                        new AsProjectionQuery<CaselessTitle>(_ =>
+                            Task.FromResult(new CaselessTitle(titles.Dequeue()))
+                        )
                     )
             ).Title
         );

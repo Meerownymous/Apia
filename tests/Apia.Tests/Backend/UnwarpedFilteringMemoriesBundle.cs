@@ -11,6 +11,11 @@ public sealed class UnwarpedFilteringMemoriesBundle : TheoryData<IFreshMemories>
     {
         Add(new FreshRamMemories([new UnwarpedFilteringFeature()]));
         Add(new FreshFileMemories([new UnwarpedFilteringFeature()]));
-        Add(new FreshPostgresMemories(new PostgresServer(), [new UnwarpedFilteringFeature()]));
+        Add(
+            new FreshPostgresMemories(
+                new PostgresServer(),
+                [new UnwarpedFilteringFeature()]
+            )
+        );
     }
 }

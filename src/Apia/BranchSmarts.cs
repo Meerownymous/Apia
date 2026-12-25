@@ -17,7 +17,10 @@ public static class BranchSmarts
     /// </summary>
     public static Task<Committed> CommitOrThrow(this IBranch branch) =>
         branch.Commit()
-            .Match(committed => committed, stale => throw new DBConcurrencyException($"Nothing was written, for this changed since the branch read it: {Moved(stale)}."));
+            .Match(
+                committed => committed,
+                stale => throw new DBConcurrencyException($"Nothing was written, for this changed since the branch read it: {Moved(stale)}.")
+            );
 
     /// <summary>The changed entities and answers, named one after the other.</summary>
     private static string Moved(Stale stale) =>

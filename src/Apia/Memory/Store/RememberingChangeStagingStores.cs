@@ -9,5 +9,8 @@ public sealed class RememberingChangeStagingStores<TChangeSet>(IChangeStagingSto
     private readonly KeptKindValues answers = new();
 
     public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet) =>
-        answers.Value((Stores: inner, ChangeSet: changeSet), static asked => asked.Stores.Store<T>(asked.ChangeSet));
+        answers.Value(
+            (Stores: inner, ChangeSet: changeSet),
+            static asked => asked.Stores.Store<T>(asked.ChangeSet)
+        );
 }

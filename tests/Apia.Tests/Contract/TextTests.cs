@@ -16,7 +16,9 @@ public sealed class TextTests
         var branch = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId))
             .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Note(Guid.NewGuid(), "a\0b")));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
+            branch.Save(new Note(Guid.NewGuid(), "a\0b"))
+        );
     }
 
     [SkippableTheory]
@@ -26,7 +28,9 @@ public sealed class TextTests
         var branch = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId))
             .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Note(Guid.NewGuid(), "a\ud800b")));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
+            branch.Save(new Note(Guid.NewGuid(), "a\ud800b"))
+        );
     }
 
     [SkippableTheory]
@@ -36,7 +40,9 @@ public sealed class TextTests
         var branch = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId))
             .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Note(Guid.NewGuid(), "a\udc00\ud800b")));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
+            branch.Save(new Note(Guid.NewGuid(), "a\udc00\ud800b"))
+        );
     }
 
     [SkippableTheory]
@@ -46,7 +52,9 @@ public sealed class TextTests
         var branch = memories.Memory(new EntityBlueprint<Sign>(sign => sign.SignId))
             .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Sign(Guid.NewGuid(), '\0', new Dictionary<string, string>())));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
+            branch.Save(new Sign(Guid.NewGuid(), '\0', new Dictionary<string, string>()))
+        );
     }
 
     [SkippableTheory]
@@ -56,19 +64,28 @@ public sealed class TextTests
         var branch = memories.Memory(new EntityBlueprint<Sign>(sign => sign.SignId))
             .NewBranch();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Sign(Guid.NewGuid(), 'A', new Dictionary<string, string> { ["a\0b"] = "alpha" })));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await
+            branch.Save(new Sign(Guid.NewGuid(), 'A', new Dictionary<string, string> { ["a\0b"] = "alpha" }))
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Branch_Save_Fails_ForABlobWhoseDetailsHoldANul(ITheoryMemory memories)
     {
-        var branch = memories.Memory(new EntityBlueprint<Note>(note => note.NoteId, new BlobFeature()))
-            .NewBranch();
+        var branch = memories.Memory(
+            new EntityBlueprint<Note>(
+                note => note.NoteId,
+                new BlobFeature()
+            )
+        ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
             branch.Save<IBlob<Note>>(
-                new AsBlob<Note>(new Note(Guid.NewGuid(), "a\0b"), new GivenContent(new MemoryStream()))
+                new AsBlob<Note>(
+                    new Note(Guid.NewGuid(), "a\0b"),
+                    new GivenContent(new MemoryStream())
+                )
             )
         );
     }
@@ -83,7 +100,9 @@ public sealed class TextTests
         Assert.Contains(
             "The Note holds a text at $.Text",
             (
-                await Assert.ThrowsAsync<InvalidOperationException>(async () => await branch.Save(new Note(Guid.NewGuid(), "a\0b")))
+                await Assert.ThrowsAsync<InvalidOperationException>(async () => await
+                    branch.Save(new Note(Guid.NewGuid(), "a\0b"))
+                )
             ).Message
         );
     }

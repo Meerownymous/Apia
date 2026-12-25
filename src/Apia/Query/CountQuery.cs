@@ -10,7 +10,8 @@ public sealed class CountQuery<T>(params Expression<Func<T, bool>>[] conditions)
         new TermedProjectionQuery<ICountTerms, int>(
 #pragma warning restore APIA6001
             new MatchingCountTerms<T>(conditions),
-            (terms, recall) => terms.Number(new RecallEntityCounts(recall))
+            (terms, recall) =>
+                terms.Number(new RecallEntityCounts(recall))
         )
     )
 {

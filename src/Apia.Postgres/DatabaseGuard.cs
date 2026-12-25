@@ -17,7 +17,12 @@ public sealed class DatabaseGuard : GuardEnvelope
 
     /// <summary>A turn that admits as many callers of this process at once as it is wide.</summary>
     public DatabaseGuard(NpgsqlDataSource database, string name, int width)
-        : this(database, name, width, new SemaphoreSlim(width, width))
+        : this(
+            database,
+            name,
+            width,
+            new SemaphoreSlim(width, width)
+        )
     {
     }
 
@@ -26,8 +31,17 @@ public sealed class DatabaseGuard : GuardEnvelope
         : this(
             new ProcessGuard(gate),
             new DatabaseSlots(database, name, width),
-            new HeldSlots(new SemaphoreSlim(1, 1), new ConcurrentDictionary<string, Lazy<Task<NpgsqlConnection>>>(), new ConcurrentDictionary<int, long>(), new ConcurrentDictionary<int, long>()),
-            new IdleSlots(new ConcurrentQueue<(Lease Lease, long IdleSince)>(), new SemaphoreSlim(0, int.MaxValue), new SemaphoreSlim(1, 1))
+            new HeldSlots(
+                new SemaphoreSlim(1, 1),
+                new ConcurrentDictionary<string, Lazy<Task<NpgsqlConnection>>>(),
+                new ConcurrentDictionary<int, long>(),
+                new ConcurrentDictionary<int, long>()
+            ),
+            new IdleSlots(
+                new ConcurrentQueue<(Lease Lease, long IdleSince)>(),
+                new SemaphoreSlim(0, int.MaxValue),
+                new SemaphoreSlim(1, 1)
+            )
         )
     {
     }
@@ -150,8 +164,9 @@ public sealed class DatabaseGuard : GuardEnvelope
     private static int[] ExcludedSlots(HeldSlots held) =>
         held.Leases.Keys
             .Concat(
-                held.Yielded.Where(yielded => Stopwatch.GetElapsedTime(yielded.Value).TotalMilliseconds < YIELD_MILLISECONDS)
-                    .Select(yielded => yielded.Key)
+                held.Yielded.Where(yielded =>
+                    Stopwatch.GetElapsedTime(yielded.Value).TotalMilliseconds < YIELD_MILLISECONDS
+                ).Select(yielded => yielded.Key)
             ).ToArray();
 
     /// <summary>Whether this process still holds the slot under the lease.</summary>
@@ -258,7 +273,10 @@ public sealed class DatabaseGuard : GuardEnvelope
 
     /// <summary>The command that unlocks the slot of the lease on the connection.</summary>
     private static NpgsqlCommand UnlockCommand(DatabaseSlots slots, Lease lease, NpgsqlConnection connection) =>
-        new("select pg_advisory_unlock(hashtext($1), $2)", connection)
+        new(
+            "select pg_advisory_unlock(hashtext($1), $2)",
+            connection
+        )
         {
             Parameters =
             {

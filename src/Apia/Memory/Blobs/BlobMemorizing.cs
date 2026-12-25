@@ -24,5 +24,16 @@ public sealed class BlobMemorizing<TDetails>(
         List<Guid> writtenLocations,
         List<Guid> unnamedLocations
     ) =>
-        new BlobBranch<TDetails>(recallAsBlobRecall, new LocationNotingContents(contents, writtenLocations, unnamedLocations), identity, new RawDataRemovingBranch<TDetails>(contents, writtenLocations, unnamedLocations, inner.Recall(), inner.NewBranch()));
+        new BlobBranch<TDetails>(
+            recallAsBlobRecall,
+            new LocationNotingContents(contents, writtenLocations, unnamedLocations),
+            identity,
+            new RawDataRemovingBranch<TDetails>(
+                contents,
+                writtenLocations,
+                unnamedLocations,
+                inner.Recall(),
+                inner.NewBranch()
+            )
+        );
 }

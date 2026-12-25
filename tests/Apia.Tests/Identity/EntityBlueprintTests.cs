@@ -39,7 +39,10 @@ public sealed class EntityBlueprintTests
                 poster => poster.PosterId,
                 new BlobFeature(new RWChangeNotingContents(new RamContents(), posters, []))
             ),
-            new EntityBlueprint<Scan>(scan => scan.ScanId, new BlobFeature(new RamContents()))
+            new EntityBlueprint<Scan>(
+                scan => scan.ScanId,
+                new BlobFeature(new RamContents())
+            )
         ).In(backend)
             .NewBranch();
         await branch.Save<IBlob<Poster>>(
@@ -84,10 +87,15 @@ public sealed class EntityBlueprintTests
     public async Task Memory_ReadsAllPostsOnce_WhenTheirBlueprintIsSeldomWritten(ITheoryMemory backend)
     {
         var allReads = new List<Type>();
-        var memory = new EntityBlueprint<Post>(post => post.PostId, new AllReadNotingFeature(allReads))
-            .SeldomWritten()
+        var memory = new EntityBlueprint<Post>(
+            post => post.PostId,
+            new AllReadNotingFeature(allReads)
+        ).SeldomWritten()
             .In(backend);
-        await memory.Commit(branch => branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch)));
+        await memory.Commit(
+            branch =>
+                branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch))
+        );
         allReads.Clear();
         foreach (var _ in Enumerable.Range(0, 3))
             await memory.Entities<Post>()
@@ -102,8 +110,10 @@ public sealed class EntityBlueprintTests
     public async Task Memory_ImprintsTheStoreOfAnEntityOnce_WhenReadManyTimes(ITheoryMemory backend)
     {
         var notedReads = new List<ICountedReads>();
-        var memory = new EntityBlueprint<Post>(post => post.PostId, new CountedReadsNotingFeature(notedReads))
-            .In(backend);
+        var memory = new EntityBlueprint<Post>(
+            post => post.PostId,
+            new CountedReadsNotingFeature(notedReads)
+        ).In(backend);
         foreach (var _ in Enumerable.Range(0, 3))
             await memory.Entities<Post>()
                 .Entity(Guid.NewGuid());
@@ -117,7 +127,10 @@ public sealed class EntityBlueprintTests
     {
         var notedReads = new List<ICountedReads>();
         await new JoinedBlueprint(
-            new EntityBlueprint<Post>(post => post.PostId, new CountedReadsNotingFeature(notedReads)),
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new CountedReadsNotingFeature(notedReads)
+            ),
             new EntityBlueprint<User>(user => user.UserId)
         ).In(backend)
             .Entities<User>()
@@ -132,8 +145,14 @@ public sealed class EntityBlueprintTests
     {
         var allReads = new List<Type>();
         var memory = new JoinedBlueprint(
-            new EntityBlueprint<Post>(post => post.PostId, new AllReadNotingFeature(allReads)),
-            new EntityBlueprint<Post>(post => post.PostId, new SeldomWrittenFeature())
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new AllReadNotingFeature(allReads)
+            ),
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new SeldomWrittenFeature()
+            )
         ).In(backend);
         foreach (var _ in Enumerable.Range(0, 3))
             await memory.Entities<Post>()
@@ -147,8 +166,10 @@ public sealed class EntityBlueprintTests
     [ClassData(typeof(MemberlessIdentityMemoryBundle))]
     public async Task Memory_FindsABlob_UnderTheIdAHandWrittenIdentityDerives(ITheoryMemory backend)
     {
-        var memory = new EntityBlueprint<Poster>(new AsIdentity<Poster>(poster => poster.PosterId), new BlobFeature())
-            .In(backend);
+        var memory = new EntityBlueprint<Poster>(
+            new AsIdentity<Poster>(poster => poster.PosterId),
+            new BlobFeature()
+        ).In(backend);
         var night = new Poster(Guid.NewGuid(), "Night");
         var branch = memory.NewBranch();
         await branch.Save<IBlob<Poster>>(
@@ -189,7 +210,10 @@ public sealed class EntityBlueprintTests
     [ClassData(typeof(DurableTheoryMemoryBundle))]
     public async Task Memory_HoldsTheRawData_ThatAnEarlierMemoryAtItsLocationCommitted(ITheoryMemory backend)
     {
-        var blueprint = new EntityBlueprint<Poster>(poster => poster.PosterId, new BlobFeature());
+        var blueprint = new EntityBlueprint<Poster>(
+            poster => poster.PosterId,
+            new BlobFeature()
+        );
         var night = new Poster(Guid.NewGuid(), "Night");
         await new BlobSeed<Poster>(night, [1])
             .Plant(

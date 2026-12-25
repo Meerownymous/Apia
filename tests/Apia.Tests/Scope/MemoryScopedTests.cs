@@ -152,7 +152,11 @@ public sealed class MemoryScopedTests
             await memories.Memory(
                 new EmptyWarps()
                     .With(
-                        new GivenAllPostsWarp(chosen, new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow), new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
+                        new GivenAllPostsWarp(
+                            chosen,
+                            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow),
+                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+                        )
                     )
             ).Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
                 .Scoped(new OwnerScopes<Post>(post => post.PostId, chosen.PostId))
@@ -176,7 +180,10 @@ public sealed class MemoryScopedTests
                 memories.Memory(
                     new EmptyWarps()
                         .With(
-                            new GivenAllPostsWarp(chosen, new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow))
+                            new GivenAllPostsWarp(
+                                chosen,
+                                new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+                            )
                         )
                 )
             ).Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))

@@ -17,6 +17,10 @@ public sealed class MediaPostgresMemory(IServer server)
                         .AddSubClass<Photo>()
                         .AddSubClass<Clip>()
             ),
-            new JoinedBlueprint(new EntityBlueprint<Medium>(medium => medium.MediumId), new EntityBlueprint<Photo>(photo => photo.MediumId), new EntityBlueprint<Clip>(clip => clip.MediumId))
+            new JoinedBlueprint(
+                new EntityBlueprint<Medium>(medium => medium.MediumId),
+                new EntityBlueprint<Photo>(photo => photo.MediumId),
+                new EntityBlueprint<Clip>(clip => clip.MediumId)
+            )
         )
     );

@@ -41,66 +41,97 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     }
 
     private static Task<IReadOnlyList<PostAndLabels>> Tagged(IMemory memory, string person, string label) =>
-        memory.OwnedUseCase(wish => wish.OwnerId, owned => new TaggedPostsByOwner(owned.Recall()))
-            .Run(
-                new(
-                    Id(person),
-                    label
-                )
-            );
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TaggedPostsByOwner(owned.Recall())
+        ).Run(
+            new(
+                Id(person),
+                label
+            )
+        );
 
     private static Task<IResult> Labelled(IMemory memory, string person, Guid postId, NewTag tag) =>
-        memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Memorizing()))
-            .Run(
-                new(
-                    Id(person),
-                    postId,
-                    tag.Label
-                )
-            ).Match(labelled => Results.Ok(labelled), _ => Results.NotFound(), unacceptable => Results.BadRequest(unacceptable), _ => Results.Conflict());
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new PostTagging(owned.Memorizing())
+        ).Run(
+            new(
+                Id(person),
+                postId,
+                tag.Label
+            )
+        ).Match(
+            labelled => Results.Ok(labelled),
+            _ => Results.NotFound(),
+            unacceptable => Results.BadRequest(unacceptable),
+            _ => Results.Conflict()
+        );
 
     /// <summary>The picture of the post's image, streamed out of the memory in its own media type.</summary>
     private static Task<IResult> ImageShown(IMemory memory, string person, Guid postId) =>
-        memory.OwnedUseCase(wish => wish.OwnerId, owned => new ImageByPost(owned.Recall()))
-            .Run(
-                new(
-                    Id(person),
-                    postId
-                )
-            ).Match(image => Streamed(image, image.Details().MediaType), _ => Task.FromResult<IResult>(Results.NotFound()))
-            .Unwrap();
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new ImageByPost(owned.Recall())
+        ).Run(
+            new(
+                Id(person),
+                postId
+            )
+        ).Match(
+            image => Streamed(image, image.Details().MediaType),
+            _ => Task.FromResult<IResult>(Results.NotFound())
+        ).Unwrap();
 
     /// <summary>The footage of the post's video, streamed out of the memory in its own media type.</summary>
     private static Task<IResult> VideoShown(IMemory memory, string person, Guid postId) =>
-        memory.OwnedUseCase(wish => wish.OwnerId, owned => new VideoByPost(owned.Recall()))
-            .Run(
-                new(
-                    Id(person),
-                    postId
-                )
-            ).Match(video => Streamed(video, video.Details().MediaType), _ => Task.FromResult<IResult>(Results.NotFound()))
-            .Unwrap();
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new VideoByPost(owned.Recall())
+        ).Run(
+            new(
+                Id(person),
+                postId
+            )
+        ).Match(
+            video => Streamed(video, video.Details().MediaType),
+            _ => Task.FromResult<IResult>(Results.NotFound())
+        ).Unwrap();
 
     /// <summary>The post that shows what the given post shows, in the timeline the request names.</summary>
     private static Task<IResult> Reposted(IMemory memory, Func<DateTime> now, string person, Guid postId, NewRepost repost) =>
-        memory.OwnedUseCase(wish => wish.OwnerId, owned => new TimelineReposting(owned.Memorizing(), now))
-            .Run(
-                new(
-                    Id(person),
-                    repost.TimelineId,
-                    postId,
-                    repost.Caption
-                )
-            ).Match(posted => Results.Ok(posted), _ => Results.NotFound(), _ => Results.NotFound(), unacceptable => Results.BadRequest(unacceptable), _ => Results.Conflict());
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelineReposting(owned.Memorizing(), now)
+        ).Run(
+            new(
+                Id(person),
+                repost.TimelineId,
+                postId,
+                repost.Caption
+            )
+        ).Match(
+            posted => Results.Ok(posted),
+            _ => Results.NotFound(),
+            _ => Results.NotFound(),
+            unacceptable => Results.BadRequest(unacceptable),
+            _ => Results.Conflict()
+        );
 
     private static Task<IResult> Forgotten(IMemory memory, string person, Guid postId) =>
-        memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostDeletion(owned.Memorizing()))
-            .Run(
-                new(
-                    Id(person),
-                    postId
-                )
-            ).Match(_ => Results.NoContent(), _ => Results.NotFound(), _ => Results.Conflict());
+        memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new PostDeletion(owned.Memorizing())
+        ).Run(
+            new(
+                Id(person),
+                postId
+            )
+        ).Match(
+            _ => Results.NoContent(),
+            _ => Results.NotFound(),
+            _ => Results.Conflict()
+        );
 
     private static Guid Id(string person) =>
         new VisitorIdentity()
@@ -108,7 +139,11 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
 
     /// <summary>The raw data of the blob as the response, in the given media type and ranges as the request asks.</summary>
     private static async Task<IResult> Streamed<TDetails>(IBlob<TDetails> blob, string mediaType) =>
-        Results.Stream(await blob.Stream(), mediaType, enableRangeProcessing: true);
+        Results.Stream(
+            await blob.Stream(),
+            mediaType,
+            enableRangeProcessing: true
+        );
 
     /// <summary>The label to put on a post.</summary>
     private sealed record NewTag(string Label);

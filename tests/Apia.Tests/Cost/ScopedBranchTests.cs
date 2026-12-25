@@ -19,8 +19,10 @@ public sealed class ScopedBranchTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var memorizing = new IdNotingStoreMemorizing(askedIds);
         await memorizing.Commit(branch => branch.Save(post));
-        var branch = new ScopedMemorizing(memorizing, new AuthorScopes(post.AuthorId))
-            .NewBranch();
+        var branch = new ScopedMemorizing(
+            memorizing,
+            new AuthorScopes(post.AuthorId)
+        ).NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         askedIds.Clear();
@@ -36,8 +38,10 @@ public sealed class ScopedBranchTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var memorizing = new IdNotingStoreMemorizing(askedIds);
         await memorizing.Commit(branch => branch.Save(post));
-        var branch = new ScopedMemorizing(memorizing, new AuthorScopes(post.AuthorId))
-            .NewBranch();
+        var branch = new ScopedMemorizing(
+            memorizing,
+            new AuthorScopes(post.AuthorId)
+        ).NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         askedIds.Clear();

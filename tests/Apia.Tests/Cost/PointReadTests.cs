@@ -67,11 +67,18 @@ public sealed class PointReadTests
             new IdVerifyingIdentity<User>(new ExampleIdentities()),
             new DirectoryFileChangeSet(
                 directory,
-                new DirectoryGuard(directory, ".apia.visible", new SemaphoreSlim(1, 1)),
+                new DirectoryGuard(
+                    directory,
+                    ".apia.visible",
+                    new SemaphoreSlim(1, 1)
+                ),
                 new FileCommitLog(directory)
             ),
             new SharedDirectoryGuard(directory, ".apia.visible"),
-            new IndexedEntityFiles<User>(directory, new BodySizeNotingJson<User>(new SystemTextEntityJson<User>(), bodySizes))
+            new IndexedEntityFiles<User>(
+                directory,
+                new BodySizeNotingJson<User>(new SystemTextEntityJson<User>(), bodySizes)
+            )
         ).Entity(
             Guid.ParseExact($"{stored:x32}", "N")
         );

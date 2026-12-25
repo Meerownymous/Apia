@@ -34,7 +34,10 @@ public sealed class AnswerComparisonTests
         Assert.Equal(
             new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
             await askingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -61,7 +64,10 @@ public sealed class AnswerComparisonTests
         Assert.Equal(
             new[] { new ChangedAnswer($"{new UserFeedQuery(author.UserId, 10)}") },
             await askingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -88,7 +94,10 @@ public sealed class AnswerComparisonTests
         Assert.Equal(
             new[] { new ChangedAnswer("AllEntitiesQuery { Entity = Apia.Tests.Entities.User }") },
             await streamingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -134,7 +143,10 @@ public sealed class AnswerComparisonTests
         Assert.StartsWith(
             "MatchingEntitiesQuery { Entity = Apia.Tests.Entities.Post, Conditions = [post => (post.AuthorId == ",
             await askingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers.Single().Query)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers.Single().Query
+                )
         );
     }
 
@@ -276,7 +288,10 @@ public sealed class AnswerComparisonTests
         var id = Guid.NewGuid();
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(new Poster(id, "Night"), new GivenContent(new MemoryStream()))
+            new AsBlob<Poster>(
+                new Poster(id, "Night"),
+                new GivenContent(new MemoryStream())
+            )
         );
         await seedingBranch.Commit();
         var askingBranch = memory.NewBranch();
@@ -286,12 +301,18 @@ public sealed class AnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(new Poster(id, "Day"), new GivenContent(new MemoryStream()))
+            new AsBlob<Poster>(
+                new Poster(id, "Day"),
+                new GivenContent(new MemoryStream())
+            )
         );
         await meddlingBranch.Commit();
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
-        Assert.IsType<Stale>((await askingBranch.Commit()).Value);
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -313,7 +334,10 @@ public sealed class AnswerComparisonTests
         await meddlingBranch.Commit();
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
-        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -335,7 +359,10 @@ public sealed class AnswerComparisonTests
         await meddlingBranch.Commit();
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
-        Assert.IsType<Stale>((await askingBranch.Commit()).Value);
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -361,7 +388,10 @@ public sealed class AnswerComparisonTests
         await meddlingBranch.Commit();
         await askingBranch.Save(new User(author, "Ada"));
 
-        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -390,7 +420,10 @@ public sealed class AnswerComparisonTests
         Assert.Equal(
             new[] { new ChangedAnswer($"{new AllPostsQuery()}") },
             await askingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -444,7 +477,10 @@ public sealed class AnswerComparisonTests
         Assert.Equal(
             new[] { new Changed(typeof(User), user.UserId) },
             await askingBranch.Commit()
-                .Match(_ => Array.Empty<Changed>(), stale => stale.Changes)
+                .Match(
+                    _ => Array.Empty<Changed>(),
+                    stale => stale.Changes
+                )
         );
     }
 
@@ -470,7 +506,10 @@ public sealed class AnswerComparisonTests
         await meddlingBranch.Commit();
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
 
-        Assert.IsType<Stale>((await askingBranch.Commit()).Value);
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -501,7 +540,10 @@ public sealed class AnswerComparisonTests
         await meddlingBranch.Delete<Post>(countedPost.PostId);
         await meddlingBranch.Commit();
 
-        Assert.IsType<Stale>((await askingBranch.Commit()).Value);
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -529,7 +571,10 @@ public sealed class AnswerComparisonTests
         await restoringBranch.Commit();
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
 
-        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
     [Fact]
     public async Task Commit_ReportsStale_WhenTheAnswerToAQueryAskedAfterASaveChanged()
@@ -548,7 +593,10 @@ public sealed class AnswerComparisonTests
             var meddlingBranch = memory.NewBranch();
             await meddlingBranch.Save(new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow));
             await meddlingBranch.Commit();
-            outcomes.Add((await askingBranch.Commit()).Value);
+            outcomes.Add(
+                (await askingBranch.Commit())
+                    .Value
+            );
         }
 
         Assert.All(outcomes, outcome => Assert.IsType<Stale>(outcome));
@@ -584,7 +632,10 @@ public sealed class AnswerComparisonTests
             var meddlingBranch = memory.NewBranch();
             await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"round-{round}", 0, DateTime.UtcNow));
             await meddlingBranch.Commit();
-            outcomes.Add((await askingBranch.Commit()).Value);
+            outcomes.Add(
+                (await askingBranch.Commit())
+                    .Value
+            );
         }
 
         Assert.All(outcomes, outcome => Assert.IsType<Stale>(outcome));

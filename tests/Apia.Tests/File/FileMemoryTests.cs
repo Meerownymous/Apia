@@ -882,6 +882,9 @@ public sealed class FileMemoryTests
             );
         }
 
-        Assert.Equal(new[] { 10, 1110, 1120 }, counts);
+        Assert.Equal(
+            new[] { 10, 1110, 1120 },
+            counts
+        );
     }
 }

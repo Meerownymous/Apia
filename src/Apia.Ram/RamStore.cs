@@ -130,7 +130,10 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         reads.Found.Count + reads.Absent.Count > 0
             && new StaleIds(
                 reads,
-                StoredVersions(kept, new ReadIds(reads))
+                StoredVersions(
+                    kept,
+                    new ReadIds(reads)
+                )
             ).Any()
             ? Task.FromException(new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it."))
             : Staged(
@@ -193,7 +196,10 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 reached.Changes.TakeWhile(change => change.Sequence >= sequence)
             )
         )
-            change.Value.Switch(entity => entities[change.Key] = entity, _ => entities.Remove(change.Key));
+            change.Value.Switch(
+                entity => entities[change.Key] = entity,
+                _ => entities.Remove(change.Key)
+            );
         // Where the log has begun anew behind this commit, the changes are gone and the copy is taken again.
         return reached.Start < sequence
             ? new StoredState(
@@ -223,7 +229,10 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     ? new[] { KeyValuePair.Create(value, entity.Key) }
                     : []
             ).GroupBy(id => id.Key, id => id.Value)
-            .ToImmutableDictionary(ids => ids.Key, ids => ids.ToImmutableSortedSet());
+            .ToImmutableDictionary(
+                ids => ids.Key,
+                ids => ids.ToImmutableSortedSet()
+            );
 
     /// <summary>The value of the box as the latest write left it.</summary>
     private static TValue Published<TValue>(StrongBox<TValue> box)
@@ -317,7 +326,13 @@ public sealed class RamStore<T> : StoreEnvelope<T>
 
     /// <summary>The state of a store that holds no entity yet.</summary>
     private static StoredState NothingStored() =>
-        new(0, ImmutableSortedDictionary<Guid, Versioned<T>>.Empty, ImmutableDictionary<MemberInfo, MemberIds>.Empty, new StrongBox<int>(0), new StrongBox<IReadOnlyCollection<T>>([]));
+        new(
+            0,
+            ImmutableSortedDictionary<Guid, Versioned<T>>.Empty,
+            ImmutableDictionary<MemberInfo, MemberIds>.Empty,
+            new StrongBox<int>(0),
+            new StrongBox<IReadOnlyCollection<T>>([])
+        );
 
     /// <summary>What the changes, the latest first, leave of each id: its entity, or nothing.</summary>
     private static IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> LastChanges(IEnumerable<LoggedChange> changes)
@@ -326,7 +341,10 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         foreach (var change in changes)
         {
             foreach (var id in change.Removed)
-                lastChanges.TryAdd(id, new NotFound(id));
+                lastChanges.TryAdd(
+                    id,
+                    new NotFound(id)
+                );
             foreach (var entity in change.Saved.Reverse())
                 lastChanges.TryAdd(entity.Key, entity.Value);
         }
@@ -372,7 +390,10 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     {
         var changed = entities.ToBuilder();
         foreach (var change in changes)
-            change.Value.Switch(entity => changed[change.Key] = entity, absent => changed.Remove(absent.Id));
+            change.Value.Switch(
+                entity => changed[change.Key] = entity,
+                absent => changed.Remove(absent.Id)
+            );
         return changed.ToImmutable();
     }
 
@@ -402,7 +423,12 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         }
         return ids
             .SetItems(
-                changedIds.Select(changed => KeyValuePair.Create(changed.Key, changed.Value.ToImmutable()))
+                changedIds.Select(changed =>
+                    KeyValuePair.Create(
+                        changed.Key,
+                        changed.Value.ToImmutable()
+                    )
+                )
             ).RemoveRange(
                 changedIds.Where(changed => changed.Value.Count == 0)
                     .Select(changed => changed.Key)
@@ -504,7 +530,10 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             );
             // No stream has asked for a while, so the state of the last one holds on to entities for nothing.
             if (startsAnew && Written(sorted).Sequence < before.Sequence)
-                Volatile.Write(ref sorted.Value, NothingStored());
+                Volatile.Write(
+                    ref sorted.Value,
+                    NothingStored()
+                );
             foreach (var entity in change.Saved)
                 latest[entity.Key] = entity.Value;
             foreach (var id in removed)
@@ -518,7 +547,14 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         /// <summary>The entities, each under a fresh version.</summary>
         private static KeyValuePair<Guid, Versioned<T>>[] Versioned(IReadOnlyCollection<KeyValuePair<Guid, T>> saved) =>
             saved
-                .Select(entity => KeyValuePair.Create(entity.Key, new Versioned<T>(entity.Value, Guid.NewGuid())))
-                .ToArray();
+                .Select(entity =>
+                    KeyValuePair.Create(
+                        entity.Key,
+                        new Versioned<T>(
+                            entity.Value,
+                            Guid.NewGuid()
+                        )
+                    )
+                ).ToArray();
     }
 }

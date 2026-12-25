@@ -52,7 +52,10 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     private IStaging<T> Kept<T>(IStaging<T> staging)
     {
         lock (changesAndCopies)
-            return stagings.Value((changesAndCopies, staging), static kept => Noted(kept.changesAndCopies, kept.staging));
+            return stagings.Value(
+                (changesAndCopies, staging),
+                static kept => Noted(kept.changesAndCopies, kept.staging)
+            );
     }
 
     /// <summary>The given staging, its changes and its copy noted among the others.</summary>

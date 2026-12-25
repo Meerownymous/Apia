@@ -11,10 +11,23 @@ public sealed class ImprintedStores(IBlueprint blueprint, IStores inner, ICounte
 
     /// <summary>The given stores, imprinted by the blueprint, whose entities are read behind their commit counts.</summary>
     public ImprintedStores(IBlueprint blueprint, IStores inner, ICommitCounts counts)
-        : this(blueprint, inner, new StoreCountedReads(inner, counts), counts)
+        : this(
+            blueprint,
+            inner,
+            new StoreCountedReads(inner, counts),
+            counts
+        )
     {
     }
 
     public IStore<T> Store<T>() =>
-        imprintedStores.Value((blueprint, inner, reads, counts), static parts => parts.blueprint.Imprinted(parts.inner.Store<T>(), parts.reads, parts.counts));
+        imprintedStores.Value(
+            (blueprint, inner, reads, counts),
+            static parts =>
+                parts.blueprint.Imprinted(
+                    parts.inner.Store<T>(),
+                    parts.reads,
+                    parts.counts
+                )
+        );
 }

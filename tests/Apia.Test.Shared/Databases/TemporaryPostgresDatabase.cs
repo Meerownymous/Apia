@@ -26,7 +26,12 @@ public sealed class TemporaryPostgresDatabase : TemporaryDatabaseEnvelope
             () =>
             {
                 Execute(server.Value, $"create database {name.Value}");
-                Environment.SetEnvironmentVariable(variable, server.Value.Length == 0 ? string.Empty : new NpgsqlConnectionStringBuilder(server.Value) { Database = name.Value }.ConnectionString);
+                Environment.SetEnvironmentVariable(
+                    variable,
+                    server.Value.Length == 0
+                        ? string.Empty
+                        : new NpgsqlConnectionStringBuilder(server.Value) { Database = name.Value }.ConnectionString
+                );
             },
             () =>
             {

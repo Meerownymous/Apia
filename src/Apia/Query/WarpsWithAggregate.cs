@@ -17,7 +17,10 @@ public sealed class WarpsWithAggregate<TTerms, TResult>(
         warp is IAggregateWarp<TTerms, T> fittingWarp
 #pragma warning restore STRICT1022
             ? query.Results(fittingWarp, recall, scopes)
-                .Match(OneOf<IAsyncEnumerable<T>, None>.FromT0, _ => inner.Results(query, recall, scopes))
+                .Match(
+                    OneOf<IAsyncEnumerable<T>, None>.FromT0,
+                    _ => inner.Results(query, recall, scopes)
+                )
             : inner.Results(query, recall, scopes);
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>

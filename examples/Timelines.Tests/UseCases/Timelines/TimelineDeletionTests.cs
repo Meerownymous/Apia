@@ -52,7 +52,10 @@ public sealed class TimelineDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            )
         ).Plant(memory);
         await new TimelineDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, travel.TimelineId));
@@ -72,7 +75,11 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(Guid.NewGuid(), "Vienna", new BelongingTags("city"))
+            new BelongingPost(
+                Guid.NewGuid(),
+                "Vienna",
+                new BelongingTags("city")
+            )
         ).Plant(memory);
         await new TimelineDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, travel.TimelineId));
@@ -90,8 +97,10 @@ public sealed class TimelineDeletionTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(travel, new BelongingPost(postId, "Vienna"))
-            .Plant(memory);
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(postId, "Vienna")
+        ).Plant(memory);
         await new TimelineDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, travel.TimelineId));
 
@@ -111,8 +120,14 @@ public sealed class TimelineDeletionTests
         var goneTimeline = new Timeline(Guid.NewGuid(), person, "Travel");
         var keptTimeline = new Timeline(Guid.NewGuid(), person, "Reading");
         await new Scenario(
-            new Seed<Timeline>(goneTimeline, new BelongingPost("gone")),
-            new Seed<Timeline>(keptTimeline, new BelongingPost("kept"))
+            new Seed<Timeline>(
+                goneTimeline,
+                new BelongingPost("gone")
+            ),
+            new Seed<Timeline>(
+                keptTimeline,
+                new BelongingPost("kept")
+            )
         ).Plant(memory);
         await new TimelineDeletion(memory.Memorizing())
             .Run(new(person, goneTimeline.TimelineId));
@@ -136,8 +151,10 @@ public sealed class TimelineDeletionTests
             .Plant(memory);
 
         Assert.True(
-            await memory.OwnedUseCase(wish => wish.OwnerId, owned => new TimelineDeletion(owned.Memorizing()))
-                .Run(new(Guid.NewGuid(), travel.TimelineId))
+            await memory.OwnedUseCase(
+                wish => wish.OwnerId,
+                owned => new TimelineDeletion(owned.Memorizing())
+            ).Run(new(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, noSuchTimeline => true, _ => false)
         );
     }
@@ -150,8 +167,10 @@ public sealed class TimelineDeletionTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        await memory.OwnedUseCase(wish => wish.OwnerId, owned => new TimelineDeletion(owned.Memorizing()))
-            .Run(new(Guid.NewGuid(), travel.TimelineId));
+        await memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelineDeletion(owned.Memorizing())
+        ).Run(new(Guid.NewGuid(), travel.TimelineId));
 
         Assert.Single(
             await memory.Entities<Timeline>()
@@ -166,10 +185,14 @@ public sealed class TimelineDeletionTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel, new BelongingPost(Guid.NewGuid(), "mine"))
-            .Plant(memory);
-        await memory.OwnedUseCase(wish => wish.OwnerId, owned => new TimelineDeletion(owned.Memorizing()))
-            .Run(new(Guid.NewGuid(), travel.TimelineId));
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(Guid.NewGuid(), "mine")
+        ).Plant(memory);
+        await memory.OwnedUseCase(
+            wish => wish.OwnerId,
+            owned => new TimelineDeletion(owned.Memorizing())
+        ).Run(new(Guid.NewGuid(), travel.TimelineId));
 
         Assert.Single(
             await memory.Entities<Post>()
@@ -188,8 +211,14 @@ public sealed class TimelineDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")),
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Reading"), new BelongingImagePost(Guid.NewGuid(), imageId, "Again"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            ),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Reading"),
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Again")
+            )
         ).Plant(memory);
         await new TimelineDeletion(memory.Memorizing())
             .Run(new(person, travel.TimelineId));
@@ -212,8 +241,14 @@ public sealed class TimelineDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")),
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Reading"), new BelongingImagePost(readingPostId, imageId, "Again"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            ),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Reading"),
+                new BelongingImagePost(readingPostId, imageId, "Again")
+            )
         ).Plant(memory);
         await new TimelineDeletion(memory.Memorizing())
             .Run(new(person, travel.TimelineId));
@@ -234,7 +269,11 @@ public sealed class TimelineDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night"), new BelongingImagePost(Guid.NewGuid(), imageId, "Again"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night"),
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Again")
+            )
         ).Plant(memory);
         await new TimelineDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, travel.TimelineId));
@@ -255,7 +294,10 @@ public sealed class TimelineDeletionTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingVideoPost(Guid.NewGuid(), videoId, "Vienna at night"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingVideoPost(Guid.NewGuid(), videoId, "Vienna at night")
+            )
         ).Plant(memory);
         await new TimelineDeletion(memory.Memorizing())
             .Run(new(travel.OwnerId, travel.TimelineId));
@@ -279,7 +321,10 @@ public sealed class TimelineDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingImagePost(postId, imageId, "Vienna at night")),
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(postId, imageId, "Vienna at night")
+            ),
             new Seed<Timeline>(reading)
         ).Plant(memory);
 
@@ -288,8 +333,10 @@ public sealed class TimelineDeletionTests
                 new CommitDelayingMemorizing(
                     memory.Memorizing(),
                     () =>
-                        new TimelineReposting(memory.Memorizing(), () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc))
-                            .Run(new(person, reading.TimelineId, postId, "Again"))
+                        new TimelineReposting(
+                            memory.Memorizing(),
+                            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+                        ).Run(new(person, reading.TimelineId, postId, "Again"))
                 )
             ).Run(new(person, travel.TimelineId))
                 .Match(_ => false, _ => false, stale => true)
@@ -307,8 +354,14 @@ public sealed class TimelineDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")),
-            new Seed<Timeline>(reading, new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna again"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            ),
+            new Seed<Timeline>(
+                reading,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna again")
+            )
         ).Plant(memory);
 
         Assert.True(

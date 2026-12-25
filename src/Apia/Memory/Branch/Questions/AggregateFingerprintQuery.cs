@@ -20,7 +20,10 @@ public sealed class AggregateFingerprintQuery<T>(IAggregateQuery<T> query, IIden
 
     /// <summary>The sum of the results' fingerprints.</summary>
     private static async Task<UInt128> Sum(IIdentity<T> identity, IAsyncEnumerable<T> results) => await
-        results.AggregateAsync(UInt128.Zero, (sum, result) => unchecked(sum + Fingerprint(identity, result)));
+        results.AggregateAsync(
+            UInt128.Zero,
+            (sum, result) => unchecked(sum + Fingerprint(identity, result))
+        );
 
     /// <summary>The id of the result, as a number.</summary>
     private static UInt128 Fingerprint(IIdentity<T> identity, T result) =>

@@ -17,6 +17,13 @@ public sealed class PostgresCountWarp(
 #pragma warning restore APIA6002
     (terms, recall, scopes) =>
         terms.Number(
-            new PostgresEntityCounts(recallDocuments, memorizingDocuments, identities, changeStagingStores, scopes, new RecallEntityCounts(recall))
+            new PostgresEntityCounts(
+                recallDocuments,
+                memorizingDocuments,
+                identities,
+                changeStagingStores,
+                scopes,
+                new RecallEntityCounts(recall)
+            )
         )
 );

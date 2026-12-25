@@ -15,8 +15,10 @@ answers by itself within the scopes. It passes a warp on through `ScopedWarps`, 
 as well.
 
 ```csharp
-new AsMemory(memory.Recall(), new AsMemorizing(branch))
-    .Scoped(scopes)
+new AsMemory(
+    memory.Recall(),
+    new AsMemorizing(branch)
+).Scoped(scopes)
 ```
 
 A warp of `memory` answers within `scopes` here, and so it does behind a `ScopedBranch`.

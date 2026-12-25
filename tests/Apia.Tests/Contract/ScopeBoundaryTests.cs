@@ -469,7 +469,10 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(
                     new EmptyWarps()
                         .With(
-                            new GivenAllPostsWarp(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch))
+                            new GivenAllPostsWarp(
+                                new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch),
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+                            )
                         )
                 )
             ).Scoped(new OwnerScopes<Post>(post => post.AuthorId, reader))
@@ -490,7 +493,10 @@ public sealed class ScopeBoundaryTests
                 memories.Memory(
                     new EmptyWarps()
                         .With(
-                            new GivenAllPostsWarp(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch))
+                            new GivenAllPostsWarp(
+                                new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch),
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+                            )
                         )
                 ).NewBranch(),
                 new OwnerScopes<Post>(post => post.AuthorId, reader)

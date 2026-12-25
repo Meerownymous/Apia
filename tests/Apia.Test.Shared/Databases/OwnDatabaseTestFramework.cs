@@ -13,7 +13,10 @@ public sealed class OwnDatabaseTestFramework(ITestFramework tests, ITemporaryDat
 {
     /// <summary>The tests of xUnit, in a database of their own where APIA_POSTGRES_CONNECTION names a server.</summary>
     public OwnDatabaseTestFramework(IMessageSink messages)
-        : this(new XunitTestFramework(messages), new TemporaryPostgresDatabase("APIA_POSTGRES_CONNECTION"))
+        : this(
+            new XunitTestFramework(messages),
+            new TemporaryPostgresDatabase("APIA_POSTGRES_CONNECTION")
+        )
     {
     }
 

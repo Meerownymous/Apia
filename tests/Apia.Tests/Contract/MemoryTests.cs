@@ -104,7 +104,10 @@ public sealed class MemoryTests
         Assert.Equal(
             new HashSet<Changed> { new(typeof(User), user.UserId), new(typeof(Post), post.PostId) },
             await changingBranch.Commit()
-                .Match(committed => committed.Changes.ToHashSet(), _ => throw new InvalidOperationException("Stale"))
+                .Match(
+                    committed => committed.Changes.ToHashSet(),
+                    _ => throw new InvalidOperationException("Stale")
+                )
         );
     }
 
@@ -681,7 +684,10 @@ public sealed class MemoryTests
         Assert.Equal(
             new[] { new Changed(typeof(User), user.UserId) },
             await readingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Changes)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Changes
+                )
         );
     }
 
@@ -709,7 +715,10 @@ public sealed class MemoryTests
         Assert.Equal(
             new[] { new Changed(typeof(User), movedUser.UserId) },
             await readingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Changes)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Changes
+                )
         );
     }
 
@@ -741,7 +750,10 @@ public sealed class MemoryTests
                 new(typeof(Post), post.PostId)
             },
             await readingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Changes.ToHashSet())
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Changes.ToHashSet()
+                )
         );
     }
 
@@ -762,7 +774,10 @@ public sealed class MemoryTests
         Assert.Equal(
             new[] { new Changed(typeof(User), user.UserId) },
             await readingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Changes)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Changes
+                )
         );
     }
 
@@ -787,7 +802,10 @@ public sealed class MemoryTests
         Assert.Equal(
             new[] { new Changed(typeof(User), user.UserId) },
             await readingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Changes)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Changes
+                )
         );
     }
 
@@ -1071,7 +1089,9 @@ public sealed class MemoryTests
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();
 
-        await Assert.ThrowsAnyAsync<InvalidOperationException>(() => branch.Save(new User(Guid.Empty, "Ada")));
+        await Assert.ThrowsAnyAsync<InvalidOperationException>(() =>
+            branch.Save(new User(Guid.Empty, "Ada"))
+        );
     }
 
     [SkippableTheory]
@@ -1184,7 +1204,10 @@ public sealed class MemoryTests
         Assert.Equal(
             new[] { new Changed(typeof(Post), posts[42].PostId) },
             await readingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Changes)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Changes
+                )
         );
     }
 
@@ -1245,7 +1268,10 @@ public sealed class MemoryTests
         Assert.Equal(
             new[] { new Changed(typeof(Comment), comment.CommentId) },
             (await branch.Commit())
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Changes)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Changes
+                )
         );
     }
 
@@ -1275,7 +1301,10 @@ public sealed class MemoryTests
         Assert.Equal(
             new[] { new Changed(typeof(Post), posts[42].PostId) },
             await readingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Changes)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Changes
+                )
         );
     }
 
@@ -1357,7 +1386,10 @@ public sealed class MemoryTests
         Assert.Equal(
             new[] { new Changed(typeof(Post), posts[42].PostId) },
             await removingBranch.Commit()
-                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Changes)
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Changes
+                )
         );
     }
 

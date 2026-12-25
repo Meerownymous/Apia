@@ -40,8 +40,10 @@ public sealed class ScenarioTests
         var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
-        await new Scenario(new Seed<User>(ada), new Seed<User>(ada with { Username = "Grace" }))
-            .Plant(memory);
+        await new Scenario(
+            new Seed<User>(ada),
+            new Seed<User>(ada with { Username = "Grace" })
+        ).Plant(memory);
 
         Assert.Equal(
             "Grace",
@@ -93,8 +95,10 @@ public sealed class ScenarioTests
             .In(backend);
 
         Assert.True(
-            await new OvertakenSeed(memory, new User(Guid.NewGuid(), "Ada"))
-                .Plant(memory)
+            await new OvertakenSeed(
+                memory,
+                new User(Guid.NewGuid(), "Ada")
+            ).Plant(memory)
                 .Match(_ => false, stale => true)
         );
     }

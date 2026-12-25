@@ -38,6 +38,8 @@ public sealed class EqualAnswersQuery<T>(
 
     /// <summary>The fingerprint of the results, the same in whatever order they come.</summary>
     private static Task<UInt128> Fingerprint(IIdentity<T> identity, IReadOnlyList<T> results, IRecall recall) =>
-        new AggregateFingerprintQuery<T>(new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable()), identity)
-            .Result(recall);
+        new AggregateFingerprintQuery<T>(
+            new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable()),
+            identity
+        ).Result(recall);
 }

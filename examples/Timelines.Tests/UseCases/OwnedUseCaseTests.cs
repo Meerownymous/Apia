@@ -93,7 +93,10 @@ public sealed class OwnedUseCaseTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            )
         ).Plant(memory);
 
         Assert.True(
@@ -120,7 +123,10 @@ public sealed class OwnedUseCaseTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            )
         ).Plant(memory);
 
         Assert.False(
@@ -147,7 +153,10 @@ public sealed class OwnedUseCaseTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
+            )
         ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
@@ -175,7 +184,10 @@ public sealed class OwnedUseCaseTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(travel, new BelongingVideoPost(Guid.NewGuid(), videoId, "Vienna at night"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingVideoPost(Guid.NewGuid(), videoId, "Vienna at night")
+            )
         ).Plant(memory);
 
         Assert.False(

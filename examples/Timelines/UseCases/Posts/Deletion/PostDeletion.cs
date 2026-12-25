@@ -39,7 +39,9 @@ public sealed class PostDeletion(IMemorizing memorizing)
     /// <summary>Deletes every tag on the post.</summary>
     private static async Task DeleteTags(IBranch branch, Guid postId)
     {
-        await foreach (var tag in branch.Aggregate(new TagsByPostsQuery([postId])))
+        await foreach (var tag in
+            branch.Aggregate(new TagsByPostsQuery([postId]))
+        )
             await branch.Delete<Tag>(tag.TagId);
     }
 

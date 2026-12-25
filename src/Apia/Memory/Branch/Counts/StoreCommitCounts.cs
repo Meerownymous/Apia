@@ -37,9 +37,15 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
 
     /// <summary>The count found under the id, raised by one, or a first count where none was stored.</summary>
     private static CommitCount Raised(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
-        found.Match(stored => stored.Entity with { Count = stored.Entity.Count + 1 }, _ => new CommitCount(id, 1));
+        found.Match(
+            stored => stored.Entity with { Count = stored.Entity.Count + 1 },
+            _ => new CommitCount(id, 1)
+        );
 
     /// <summary>The read of the count under the id: its version where it was stored, its absence otherwise.</summary>
     private static Reads FoundReads(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
-        found.Match(stored => new Reads(new Dictionary<Guid, Guid> { [id] = stored.Version }, []), _ => new Reads(new Dictionary<Guid, Guid>(), [id]));
+        found.Match(
+            stored => new Reads(new Dictionary<Guid, Guid> { [id] = stored.Version }, []),
+            _ => new Reads(new Dictionary<Guid, Guid>(), [id])
+        );
 }

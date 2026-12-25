@@ -50,9 +50,16 @@ public sealed class TimelineSite : SiteEnvelope
         {
             [] => new RamMemory(new TimelineBlueprint()),
             ["--files", var directory] =>
-                new FileMemory(directory, new TimelineBlueprint()),
+                new FileMemory(
+                    directory,
+                    new TimelineBlueprint()
+                ),
             ["--postgres", var connection] =>
-                new PostgresMemory(connection, "timelines", new TimelineBlueprint()),
+                new PostgresMemory(
+                    connection,
+                    "timelines",
+                    new TimelineBlueprint()
+                ),
             _ => throw new ArgumentException("Start with no arguments, with --files <directory> or with --postgres <connection string>.")
         };
 

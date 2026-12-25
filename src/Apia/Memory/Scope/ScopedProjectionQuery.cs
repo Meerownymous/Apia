@@ -19,7 +19,11 @@ public sealed class ScopedProjectionQuery<T>(IProjectionQuery<T> query, IScopes 
             new EmptyWarps()
                 .With(warp),
             scopes
-        ).Result(query, new ScopedRecall(recall, scopes), precedingScopes);
+        ).Result(
+            query,
+            new ScopedRecall(recall, scopes),
+            precedingScopes
+        );
 
     public override string ToString() => $"{query}";
 }

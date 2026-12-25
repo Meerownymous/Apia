@@ -41,7 +41,16 @@ public sealed class RacingAllocation(IMemory memory)
     /// <summary>Whether the wish comes true, its commit delayed by the given work.</summary>
     private static async Task<bool> ComesTrue(IMemory memory, AllocationCreation.Wish wish, Func<Task> workAhead) =>
         (
-            await memory.ScopedUseCase(given => given.ManagerId, (scopedMemory, scopes) => new AllocationCreation(new CommitDelayingMemorizing(scopedMemory.Memorizing(), workAhead), scopes))
-                .Run(wish)
+            await memory.ScopedUseCase(
+                given => given.ManagerId,
+                (scopedMemory, scopes) =>
+                    new AllocationCreation(
+                        new CommitDelayingMemorizing(
+                            scopedMemory.Memorizing(),
+                            workAhead
+                        ),
+                        scopes
+                    )
+            ).Run(wish)
         ).Match(allocation => true, _ => false, _ => false, _ => false, _ => false, _ => false);
 }

@@ -45,7 +45,12 @@ public sealed class BundlingCommit : CommitEnvelope
     public BundlingCommit(
         IDocumentStore store, IChangeStagingStores<IDocumentSession> changeStagingStores, ICommit inner
     )
-        : this(store, changeStagingStores, inner, new SemaphoreSlim(MAX_RUNNING_BUNDLES, MAX_RUNNING_BUNDLES))
+        : this(
+            store,
+            changeStagingStores,
+            inner,
+            new SemaphoreSlim(MAX_RUNNING_BUNDLES, MAX_RUNNING_BUNDLES)
+        )
     {
     }
 
@@ -56,7 +61,14 @@ public sealed class BundlingCommit : CommitEnvelope
         ICommit inner,
         SemaphoreSlim leads
     )
-        : this(store, changeStagingStores, inner, new ConcurrentQueue<Member>(), leads, new StrongBox<int>(0))
+        : this(
+            store,
+            changeStagingStores,
+            inner,
+            new ConcurrentQueue<Member>(),
+            leads,
+            new StrongBox<int>(0)
+        )
     {
     }
 
@@ -82,8 +94,10 @@ public sealed class BundlingCommit : CommitEnvelope
             if ((Interlocked.CompareExchange(ref running.Value, 0, 0) == 0 || waiting.Count >= MIN_WAITING_MEMBERS) && lead.Wait(0))
                 await Led(store, changeStagingStores, inner, waiting, lead, running);
             return await member.Answer.Task
-                .Match(committed => Task.FromResult<OneOf<Committed, Stale>>(committed), _ => inner.Write(staged))
-                .Unwrap();
+                .Match(
+                    committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
+                    _ => inner.Write(staged)
+                ).Unwrap();
         })
     {
     }

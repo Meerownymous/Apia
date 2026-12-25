@@ -12,7 +12,10 @@ public sealed class ConditionedUserFeedWarp() : AggregateWarpEnvelope<UserFeedQu
         await foreach (var summary in
             await recall.Entities<User>()
                 .Entity(terms.UserId)
-                .Match(author => Summaries(author, terms.Limit, recall), _ => AsyncEnumerable.Empty<UserPostSummary>())
+                .Match(
+                    author => Summaries(author, terms.Limit, recall),
+                    _ => AsyncEnumerable.Empty<UserPostSummary>()
+                )
         )
             yield return summary;
     }

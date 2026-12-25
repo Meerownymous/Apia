@@ -20,7 +20,13 @@ public sealed class JoinedFeature(params IFeature[] given) : IFeature
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         given.Length == 0
             ? store
-            : Imprinted(given[^1], new JoinedFeature(given[..^1]), store, reads, counts);
+            : Imprinted(
+                given[^1],
+                new JoinedFeature(given[..^1]),
+                store,
+                reads,
+                counts
+            );
 
     /// <summary>The store imprinted with the features ahead and then the last, which reads through those ahead too.</summary>
     private static IStore<T> Imprinted<T>(

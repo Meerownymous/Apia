@@ -110,7 +110,10 @@ public sealed class EntityCountTests
         Assert.Equal(
             1,
             await memory.Scoped(
-                new EntityScopes<Post>(post => post.AuthorId == author, () => new None(typeof(Post)))
+                new EntityScopes<Post>(
+                    post => post.AuthorId == author,
+                    () => new None(typeof(Post))
+                )
             ).Recall()
                 .Projection(new CountQuery<Post>())
         );

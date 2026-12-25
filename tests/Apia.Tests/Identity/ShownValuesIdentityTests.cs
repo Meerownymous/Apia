@@ -31,8 +31,14 @@ public sealed class ShownValuesIdentityTests
     public void Of_Differs_WhereAnHeirInACollectionShowsAnotherValue()
     {
         var identity = new ShownValuesIdentity<IReadOnlyList<Picture>>();
-        IReadOnlyList<Picture> result = [new LabelledPicture(1, "sunrise")];
-        IReadOnlyList<Picture> otherValue = [new LabelledPicture(1, "sunset")];
+        IReadOnlyList<Picture> result =
+        [
+            new LabelledPicture(1, "sunrise")
+        ];
+        IReadOnlyList<Picture> otherValue =
+        [
+            new LabelledPicture(1, "sunset")
+        ];
 
         Assert.NotEqual(
             identity.Of(result),
@@ -137,7 +143,10 @@ public sealed class ShownValuesIdentityTests
     public void Of_Differs_EachTime_ForAResultThatShowsNoValue()
     {
         var identity = new ShownValuesIdentity<IBlob<Poster>>();
-        var blob = new AsBlob<Poster>(new Poster(Guid.NewGuid(), "Night"), new GivenContent(new MemoryStream()));
+        var blob = new AsBlob<Poster>(
+            new Poster(Guid.NewGuid(), "Night"),
+            new GivenContent(new MemoryStream())
+        );
 
         Assert.NotEqual(
             identity.Of(blob),

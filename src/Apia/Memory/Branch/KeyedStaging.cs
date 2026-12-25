@@ -14,7 +14,16 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
 {
     /// <summary>A staging by the given identity, with nothing staged.</summary>
     public KeyedStaging(IIdentity<T> identity)
-        : this(identity, new StagedState(new Dictionary<Guid, T>(), new HashSet<Guid>(), new Dictionary<Guid, Guid>(), new HashSet<Guid>()), new ShapeRememberingConditions<T>())
+        : this(
+            identity,
+            new StagedState(
+                new Dictionary<Guid, T>(),
+                new HashSet<Guid>(),
+                new Dictionary<Guid, Guid>(),
+                new HashSet<Guid>()
+            ),
+            new ShapeRememberingConditions<T>()
+        )
     {
     }
 

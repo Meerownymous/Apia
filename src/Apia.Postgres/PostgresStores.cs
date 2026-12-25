@@ -15,5 +15,12 @@ public sealed class PostgresStores(
 {
     public IStore<T> Store<T>() =>
         changeStagingStores.Store<T>(session)
-            .Match(store => store, _ => new PostgresStore<T>(session, new IdVerifyingIdentity<T>(identities)));
+            .Match(
+                store => store,
+                _ =>
+                    new PostgresStore<T>(
+                        session,
+                        new IdVerifyingIdentity<T>(identities)
+                    )
+            );
 }

@@ -8,8 +8,10 @@ namespace Apia.Query;
 public sealed class RecallEntityCounts(IRecall recall) : IEntityCounts
 {
     public async Task<int> Count<T>(IReadOnlyList<Expression<Func<T, bool>>> conditions) => await
-        MatchingEntities(recall.Entities<T>(), conditions)
-            .CountAsync();
+        MatchingEntities(
+            recall.Entities<T>(),
+            conditions
+        ).CountAsync();
 
     /// <summary>The entities to count.</summary>
     private static IAsyncEnumerable<T> MatchingEntities<T>(

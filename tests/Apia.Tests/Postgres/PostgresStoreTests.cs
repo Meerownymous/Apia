@@ -24,9 +24,15 @@ public sealed class PostgresStoreTests
     public async Task Commit_OfAPost_ReadsNoRowBack()
     {
         var statements = new List<string>();
-        using var documents = new ExampleDocumentStore(new PostgresServer(), options => options.Logger(new StatementNotingLogger(statements)));
+        using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Logger(new StatementNotingLogger(statements))
+        );
         await new ExamplePostgresMemory(documents)
-            .CommitOrThrow(branch => branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch)));
+            .CommitOrThrow(branch =>
+                branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+            );
 
         Assert.DoesNotContain(statements, statement => statement.StartsWith("select") && statement.Contains("mt_upsert_post("));
     }
@@ -160,7 +166,10 @@ public sealed class PostgresStoreTests
         await using var session = documents.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        await using var scans = new NpgsqlCommand($"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'", database);
+        await using var scans = new NpgsqlCommand(
+            $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
+            database
+        );
         var before = await scans.ExecuteScalarAsync();
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
@@ -216,7 +225,10 @@ public sealed class PostgresStoreTests
                 new Reads(new Dictionary<Guid, Guid>(), [])
             );
         await session.SaveChangesAsync();
-        await using var scans = new NpgsqlCommand($"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'", database);
+        await using var scans = new NpgsqlCommand(
+            $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
+            database
+        );
         var before = await scans.ExecuteScalarAsync();
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
@@ -263,7 +275,10 @@ public sealed class PostgresStoreTests
         await using var session = documents.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        await using var scans = new NpgsqlCommand($"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'", database);
+        await using var scans = new NpgsqlCommand(
+            $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
+            database
+        );
         var before = await scans.ExecuteScalarAsync();
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
@@ -304,7 +319,10 @@ public sealed class PostgresStoreTests
         await warmingBranch.Commit();
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
-        await using (var command = new NpgsqlCommand($"alter table {schema}.mt_doc_post add check ((data ->> 'LikeCount')::int < 1200)", database)
+        await using (var command = new NpgsqlCommand(
+                         $"alter table {schema}.mt_doc_post add check ((data ->> 'LikeCount')::int < 1200)",
+                         database
+        )
         )
             await command.ExecuteNonQueryAsync();
         var branch = memory.NewBranch();
@@ -340,7 +358,9 @@ public sealed class PostgresStoreTests
         await branch.Commit();
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
-        await using var query = new NpgsqlCommand($"select distinct mt_dotnet_type from {schema}.mt_doc_post", database);
+        await using var query = new NpgsqlCommand(
+            $"select distinct mt_dotnet_type from {schema}.mt_doc_post", database
+        );
         var names = new List<string>();
         await using var rows = await query.ExecuteReaderAsync();
         while (await rows.ReadAsync())
@@ -482,7 +502,11 @@ public sealed class PostgresStoreTests
         }
         await using var session = documents.LightweightSession();
         await new PostgresStore<Photo>(session, new PhotoIdentity())
-            .Write([], [clip.MediumId], new Reads(new Dictionary<Guid, Guid>(), []));
+            .Write(
+                [],
+                [clip.MediumId],
+                new Reads(new Dictionary<Guid, Guid>(), [])
+            );
         await session.SaveChangesAsync();
 
         Assert.Equal(

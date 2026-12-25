@@ -9,12 +9,14 @@ public sealed class JoinedGuardTests
     public async Task Run_TakesTheFirstTurnAheadOfTheSecond_AndThenWorks()
     {
         var order = new List<string>();
-        await new JoinedGuard(new OrderGuard("first", order), new OrderGuard("second", order))
-            .Run(() =>
-            {
-                order.Add("work");
-                return Task.FromResult(0);
-            });
+        await new JoinedGuard(
+            new OrderGuard("first", order),
+            new OrderGuard("second", order)
+        ).Run(() =>
+        {
+            order.Add("work");
+            return Task.FromResult(0);
+        });
         Assert.Equal(["first", "second", "work"], order);
     }
 }

@@ -152,7 +152,10 @@ public sealed class WarpTests
                 memories.Memory(
                     new EmptyWarps()
                         .With(
-                            new GivenAllPostsWarp(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch), new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch))
+                            new GivenAllPostsWarp(
+                                new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UnixEpoch),
+                                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
+                            )
                         )
                 ),
                 new EmptyWarps()

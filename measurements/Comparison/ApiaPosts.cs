@@ -21,7 +21,10 @@ public sealed class ApiaPosts(string connection) : IPosts
                 new EmptyWarps()
                     .With(new PostCountWarp(documents))
                     .With(new AuthorPostCountWarp(documents)),
-            new EntityBlueprint<Post>(post => post.PostId, new EntityIndexes<Post>(post => post.AuthorId))
+            new EntityBlueprint<Post>(
+                post => post.PostId,
+                new EntityIndexes<Post>(post => post.AuthorId)
+            )
         );
 
     public async Task<Post> Post(Guid postId) =>

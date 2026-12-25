@@ -16,7 +16,11 @@ namespace Apia.Memory.Branch.Questions;
 // It keeps nothing of a value, so one serves every answer of a memory.
 public sealed class ReadableValues : IShownValues
 {
-    private readonly KnownWritings known = new(new Lazy<JsonSerializerOptions>(JsonOptions), new Lazy<JsonSerializerOptions>(NothingRequiringOptions), new ConcurrentDictionary<Type, Action<ResultJson, object>>());
+    private readonly KnownWritings known = new(
+        new Lazy<JsonSerializerOptions>(JsonOptions),
+        new Lazy<JsonSerializerOptions>(NothingRequiringOptions),
+        new ConcurrentDictionary<Type, Action<ResultJson, object>>()
+    );
 
     public byte[] Bytes<T>(T result, Func<Type, object, Guid> sharedId)
     {
@@ -26,7 +30,11 @@ public sealed class ReadableValues : IShownValues
         {
             // The writer throws past a depth of 1 000, so a result that leads back to itself ends here.
             using (var json = new Utf8JsonWriter(shownValues))
-                WriteValue(known, new ResultJson(json, sharedId), result);
+                WriteValue(
+                    known,
+                    new ResultJson(json, sharedId),
+                    result
+                );
             values = shownValues.WrittenSpan.ToArray();
         }
         catch (Exception)
@@ -138,16 +146,25 @@ public sealed class ReadableValues : IShownValues
         return IsSdkObject(shape)
             ? SdkObjectWriting(shape.Type)
             : IsPlain(known, shape, hidesState)
-                ? NamedWriting(shape.Type, (target, value) => JsonSerializer.Serialize(target.Writer, value, shape))
+                ? NamedWriting(
+                    shape.Type,
+                    (target, value) => JsonSerializer.Serialize(target.Writer, value, shape)
+                )
                 : shape.Kind == JsonTypeInfoKind.None
                     || (shape.Kind == JsonTypeInfoKind.Object ? members.Count == 0 : LeavesOutValues(shape.Type))
                     || hidesState.Holds()
                     ? FreshWriting()
                     : shape.Kind == JsonTypeInfoKind.Object
-                        ? NamedWriting(shape.Type, (target, value) => WriteMembers(known, target, value, members))
+                        ? NamedWriting(
+                            shape.Type,
+                            (target, value) => WriteMembers(known, target, value, members)
+                        )
                         // A value that streams its elements refuses the cast, and so gets a fresh id.
 #pragma warning disable STRICT1021
-                        : ElementsWriting(shape.Type, (target, value) => WriteElements(known, target, (IEnumerable)value));
+                        : ElementsWriting(
+                            shape.Type,
+                            (target, value) => WriteElements(known, target, (IEnumerable)value)
+                        );
 #pragma warning restore STRICT1021
     }
 
@@ -164,7 +181,11 @@ public sealed class ReadableValues : IShownValues
         new IsFromSdk(given)
             .Holds()
             && given.GetInterfaces()
-                .Any(shape => shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(IEquatable<>) && shape.GetGenericArguments()[0] == given)
+                .Any(shape =>
+                    shape.IsGenericType
+                        && shape.GetGenericTypeDefinition() == typeof(IEquatable<>)
+                        && shape.GetGenericArguments()[0] == given
+                )
                 ? SharedIdWriting(given)
                 : FreshWriting();
 
@@ -193,7 +214,8 @@ public sealed class ReadableValues : IShownValues
 
     /// <summary>What writes each value as one that equals none.</summary>
     private static Action<ResultJson, object> FreshWriting() =>
-        (target, _) => target.Writer.WriteStringValue(Guid.NewGuid());
+        (target, _) =>
+            target.Writer.WriteStringValue(Guid.NewGuid());
 
     private static void WriteUnion(KnownWritings known, ResultJson target, IOneOf union) =>
         WriteElements(known, target, new[] { union.Index, union.Value });
@@ -249,7 +271,10 @@ public sealed class ReadableValues : IShownValues
     /// <summary>What reads the member of an object.</summary>
     private static Func<object, object?> IgnoredValue(Type holder, MemberInfo source)
     {
-        var value = Expression.Parameter(typeof(object), "value");
+        var value = Expression.Parameter(
+            typeof(object),
+            "value"
+        );
         return Expression.Lambda<Func<object, object?>>(
             Expression.Convert(
                 Expression.MakeMemberAccess(

@@ -31,13 +31,18 @@ public sealed class CommentsByPostTests
                     noon.AddMinutes(1)
                 )
             ),
-            new GreetingPost(Guid.NewGuid(), new BelongingComment("elsewhere", noon))
+            new GreetingPost(
+                Guid.NewGuid(),
+                new BelongingComment("elsewhere", noon)
+            )
         ).Plant(memory);
 
         Assert.Equal(
             ["first", "second"],
-            await memory.ScopedUseCase(wish => wish.MemberId, discussion => new CommentsByPost(discussion.Recall()))
-                .Run(new(Guid.NewGuid(), postId))
+            await memory.ScopedUseCase(
+                wish => wish.MemberId,
+                discussion => new CommentsByPost(discussion.Recall())
+            ).Run(new(Guid.NewGuid(), postId))
                 .Match(comments => comments.Select(comment => comment.Text), _ => [])
         );
     }
@@ -47,8 +52,10 @@ public sealed class CommentsByPostTests
     public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
         Assert.True(
             await memories.Memory()
-                .ScopedUseCase(wish => wish.MemberId, discussion => new CommentsByPost(discussion.Recall()))
-                .Run(new(Guid.NewGuid(), Guid.NewGuid()))
+                .ScopedUseCase(
+                    wish => wish.MemberId,
+                    discussion => new CommentsByPost(discussion.Recall())
+                ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
                 .Match(_ => false, noSuchPost => true)
         );
 
@@ -62,12 +69,17 @@ public sealed class CommentsByPostTests
             postId,
             Guid.NewGuid(),
             Audience.Followers,
-            new BelongingComment("among followers", new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc))
+            new BelongingComment(
+                "among followers",
+                new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
         ).Plant(memory);
 
         Assert.True(
-            await memory.ScopedUseCase(wish => wish.MemberId, discussion => new CommentsByPost(discussion.Recall()))
-                .Run(new(Guid.NewGuid(), postId))
+            await memory.ScopedUseCase(
+                wish => wish.MemberId,
+                discussion => new CommentsByPost(discussion.Recall())
+            ).Run(new(Guid.NewGuid(), postId))
                 .Match(_ => false, noSuchPost => true)
         );
     }

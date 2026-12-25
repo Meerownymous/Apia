@@ -6,7 +6,9 @@ namespace Apia.Test.Shared.Theories;
 
 /// <summary>A theory memory in the process, whose memories are empty and answer through the given warps.</summary>
 public sealed class RamTheoryMemory(IWarps warps)
-    : TheoryMemoryEnvelope(blueprints => new DeterminismVerifyingMemory(new RamMemory(warps, blueprints)))
+    : TheoryMemoryEnvelope(blueprints =>
+        new DeterminismVerifyingMemory(new RamMemory(warps, blueprints))
+    )
 {
     /// <summary>A theory memory whose memories answer every query by its own implementation.</summary>
     public RamTheoryMemory() : this(new EmptyWarps()) { }

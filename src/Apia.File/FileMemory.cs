@@ -23,7 +23,14 @@ public sealed class FileMemory(
             new FileContents(
                 Path.Combine(directory, CONTENTS_DIRECTORY_NAME)
             ),
-            (identities, indexes) => StoreMemory(directory, identities, indexes, changeStagingStores, new JoinedBlueprint(blueprints)),
+            (identities, indexes) =>
+                StoreMemory(
+                    directory,
+                    identities,
+                    indexes,
+                    changeStagingStores,
+                    new JoinedBlueprint(blueprints)
+                ),
             blueprints
         )
     )
@@ -53,7 +60,11 @@ public sealed class FileMemory(
         IBlueprint blueprint
     )
     {
-        var commits = new DirectoryGuard(directory, TURN_FILE_NAME, new SemaphoreSlim(1, 1));
+        var commits = new DirectoryGuard(
+            directory,
+            TURN_FILE_NAME,
+            new SemaphoreSlim(1, 1)
+        );
         var log = new FileCommitLog(directory);
         var arrivals = new SemaphoreSlim(1, 1);
         var room = new SemaphoreSlim(1, 1);
@@ -61,16 +72,30 @@ public sealed class FileMemory(
         var changeSet = new DirectoryFileChangeSet(
             directory,
             new JoinedGuard(
-                new JoinedGuard(new ProcessGuard(arrivals), new ProcessGuard(room)),
-                new DirectoryGuard(directory, VISIBLE_FILE_NAME, new SemaphoreSlim(1, 1))
+                new JoinedGuard(
+                    new ProcessGuard(arrivals),
+                    new ProcessGuard(room)
+                ),
+                new DirectoryGuard(
+                    directory,
+                    VISIBLE_FILE_NAME,
+                    new SemaphoreSlim(1, 1)
+                )
             ),
             log
         );
-        var readers = new JoinedGuard(new SharedProcessGuard(arrivals, room), new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME));
+        var readers = new JoinedGuard(
+            new SharedProcessGuard(arrivals, room),
+            new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME)
+        );
         var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(new PublicationFinishingStagingStores(changeStagingStores, readers));
         var readStores = new IdentityVerifyingStores(
             identities,
-            new OwnAndAddedStores<IFileChangeSet>(new FileStores(directory, identities, indexes, changeSet, readers), addedStores, changeSet)
+            new OwnAndAddedStores<IFileChangeSet>(
+                new FileStores(directory, identities, indexes, changeSet, readers),
+                addedStores,
+                changeSet
+            )
         );
         // A commit holds the directory alone, and every publication runs within one. So its own stores read without the
         // turn of the readers: the guard they get is theirs alone.
@@ -96,7 +121,11 @@ public sealed class FileMemory(
             )
         );
         // A read writes nothing, so its counts are never raised.
-        var verifyingStores = new ImprintedStores(blueprint, readStores, readCounts);
+        var verifyingStores = new ImprintedStores(
+            blueprint,
+            readStores,
+            readCounts
+        );
         return new AsMemory(
             new AsRecall(new AllStoredEntities(verifyingStores)),
             new StoreMemorizing(
@@ -104,14 +133,21 @@ public sealed class FileMemory(
                 identities,
                 // The flush takes a turn of its own behind the commits that wait, so they share one.
                 new LogFlushingCommit(
-                    new FlushSharingCommitLog(commits, new ChangeSettlingCommitLog(changeSet, log)),
+                    new FlushSharingCommitLog(
+                        commits,
+                        new ChangeSettlingCommitLog(changeSet, log)
+                    ),
                     new TurnTakingCommit(
                         commits,
                         new FilePublishingCommit(
                             changeSet,
                             new StoreCommit(
                                 // The stores of a seldom written entity raise its count in the change set of the commit.
-                                new ImprintedStores(blueprint, commitStores, commitCounts)
+                                new ImprintedStores(
+                                    blueprint,
+                                    commitStores,
+                                    commitCounts
+                                )
                             )
                         )
                     )
@@ -122,5 +158,10 @@ public sealed class FileMemory(
 
     /// <summary>The store of the commit counts under the directory.</summary>
     private static IStore<CommitCount> CountStore(string directory, IFileChangeSet changeSet, IGuard guard) =>
-        new FileStore<CommitCount>(new AsIdentity<CommitCount>(count => count.Id), changeSet, guard, new IndexedEntityFiles<CommitCount>(directory, new SystemTextEntityJson<CommitCount>()));
+        new FileStore<CommitCount>(
+            new AsIdentity<CommitCount>(count => count.Id),
+            changeSet,
+            guard,
+            new IndexedEntityFiles<CommitCount>(directory, new SystemTextEntityJson<CommitCount>())
+        );
 }

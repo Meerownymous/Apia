@@ -15,7 +15,11 @@ public sealed class ChangeForbiddingScopesTests
         Assert.True(
             new ChangeForbiddingScopes(new StatedAuthorScopes(author))
                 .Scope<Post>()
-                .Match(scope => scope.CanRead(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)), _ => false)
+                .Match(
+                    scope =>
+                        scope.CanRead(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)),
+                    _ => false
+                )
         );
     }
 
@@ -27,7 +31,11 @@ public sealed class ChangeForbiddingScopesTests
         Assert.False(
             new ChangeForbiddingScopes(new StatedAuthorScopes(author))
                 .Scope<Post>()
-                .Match(scope => scope.CanWrite(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)), _ => true)
+                .Match(
+                    scope =>
+                        scope.CanWrite(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)),
+                    _ => true
+                )
         );
     }
 

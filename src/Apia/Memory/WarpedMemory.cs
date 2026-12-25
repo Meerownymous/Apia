@@ -12,7 +12,12 @@ namespace Apia.Memory;
 /// <remarks>Scoped, its warps answer within the scopes; built over a scoped memory, they read past its scopes.</remarks>
 public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory inner)
     : MemoryEnvelope(
-        () => new WarpedRecall(recallWarps, inner.Recall(), (_, _) => new EmptyScopes()),
+        () =>
+            new WarpedRecall(
+                recallWarps,
+                inner.Recall(),
+                (_, _) => new EmptyScopes()
+            ),
         () => new WarpedMemorizing(branchWarps, inner.Memorizing()),
         scopes =>
             new WarpedMemory(
@@ -49,7 +54,12 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
     ) : IAggregateQuery<T>
     {
         public IAsyncEnumerable<T> Results(IRecall recall) =>
-            Results(warps, query, new WarpedRecall(warps, recall, scopes), scopes);
+            Results(
+                warps,
+                query,
+                new WarpedRecall(warps, recall, scopes),
+                scopes
+            );
 
         public OneOf<IAsyncEnumerable<T>, None> Results<TTerms>(
             IAggregateWarp<TTerms, T> warp,
@@ -57,7 +67,11 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
             IScopes precedingScopes
         ) =>
             // A warp of a memory beneath answers the query within the scopes it is asked within.
-            query.Results(warp, new WarpedRecall(warps, recall, scopes), precedingScopes);
+            query.Results(
+                warp,
+                new WarpedRecall(warps, recall, scopes),
+                precedingScopes
+            );
 
         public override string ToString() => $"{query}";
 
@@ -95,7 +109,12 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
     ) : IProjectionQuery<T>
     {
         public Task<T> Result(IRecall recall) =>
-            Result(warps, query, new WarpedRecall(warps, recall, scopes), scopes);
+            Result(
+                warps,
+                query,
+                new WarpedRecall(warps, recall, scopes),
+                scopes
+            );
 
         public OneOf<Task<T>, None> Result<TTerms>(
             IProjectionWarp<TTerms, T> warp,
@@ -103,7 +122,11 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
             IScopes precedingScopes
         ) =>
             // A warp of a memory beneath answers the query within the scopes it is asked within.
-            query.Result(warp, new WarpedRecall(warps, recall, scopes), precedingScopes);
+            query.Result(
+                warp,
+                new WarpedRecall(warps, recall, scopes),
+                precedingScopes
+            );
 
         public override string ToString() => $"{query}";
 
@@ -141,11 +164,25 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
 
     /// <summary>The given memorizing, whose branches answer a query through its warp.</summary>
     private sealed class WarpedMemorizing(IWarps warps, IMemorizing inner)
-        : MemorizingEnvelope(() => new WarpedBranch(warps, inner.NewBranch()));
+        : MemorizingEnvelope(() =>
+            new WarpedBranch(
+                warps,
+                inner.NewBranch()
+            )
+        );
 
     /// <summary>The given branch, whose recall answers a query through its warp.</summary>
     private sealed class WarpedBranch(IWarps warps, IBranch inner)
-        : BranchEnvelope(inner, () => new WarpedRecall(warps, inner.Recall(), (recall, reads) => new ReadNotingEmptyScopes(recall, reads)), inner.Commit);
+        : BranchEnvelope(
+            inner,
+            () =>
+                new WarpedRecall(
+                    warps,
+                    inner.Recall(),
+                    (recall, reads) => new ReadNotingEmptyScopes(recall, reads)
+                ),
+            inner.Commit
+        );
 
     /// <summary>The given reads, run one after another.</summary>
     private static async Task Sequenced(IEnumerable<Func<Task>> reads)

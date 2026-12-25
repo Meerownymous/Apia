@@ -22,7 +22,10 @@ public sealed class DatabaseGuardTests
         var memory = new GuardedUserMemory(
             connection,
             schema,
-            new WorkCountNotingGuard(new DatabaseGuard(database, $"commits-{Guid.NewGuid():N}", 2), notedCounts)
+            new WorkCountNotingGuard(
+                new DatabaseGuard(database, $"commits-{Guid.NewGuid():N}", 2),
+                notedCounts
+            )
         );
         await new Seed<User>(new User(Guid.NewGuid(), "seed"))
             .Plant(memory);
@@ -53,12 +56,20 @@ public sealed class DatabaseGuardTests
         var firstMemory = new GuardedUserMemory(
             connection,
             schema,
-            new WorkCountNotingGuard(new DatabaseGuard(firstDatabase, name, 2), notedCounts, insideCount)
+            new WorkCountNotingGuard(
+                new DatabaseGuard(firstDatabase, name, 2),
+                notedCounts,
+                insideCount
+            )
         );
         var secondMemory = new GuardedUserMemory(
             connection,
             schema,
-            new WorkCountNotingGuard(new DatabaseGuard(secondDatabase, name, 2), notedCounts, insideCount)
+            new WorkCountNotingGuard(
+                new DatabaseGuard(secondDatabase, name, 2),
+                notedCounts,
+                insideCount
+            )
         );
         await new Seed<User>(new User(Guid.NewGuid(), "first seed"))
             .Plant(firstMemory);
@@ -70,7 +81,11 @@ public sealed class DatabaseGuardTests
             Enumerable.Range(0, 16)
                 .Select(index =>
                     new Seed<User>(new User(Guid.NewGuid(), $"user-{index}"))
-                        .Plant(index % 2 == 0 ? firstMemory : secondMemory)
+                        .Plant(
+                            index % 2 == 0
+                                ? firstMemory
+                                : secondMemory
+                        )
                 )
         );
 
@@ -100,7 +115,11 @@ public sealed class DatabaseGuardTests
             await stopping.ExecuteNonQueryAsync();
         var outcome = await new Seed<User>(new User(Guid.NewGuid(), "Ada"))
             .Plant(
-                new GuardedUserMemory(connection, $"apia_{Guid.NewGuid():N}", new DatabaseGuard(database, name, 1))
+                new GuardedUserMemory(
+                    connection,
+                    $"apia_{Guid.NewGuid():N}",
+                    new DatabaseGuard(database, name, 1)
+                )
             );
         stopped.SetResult();
         await Record.ExceptionAsync(() => holding);

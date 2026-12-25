@@ -14,5 +14,8 @@ public static class IdentitySmarts
 
     /// <summary>These identities, extended by one more entity, whose id the given member holds.</summary>
     public static IIdentities With<T>(this IIdentities identities, Expression<Func<T, Guid>> member) =>
-        new JoinedIdentities(identities, new EntityIdentities<T>(member));
+        new JoinedIdentities(
+            identities,
+            new EntityIdentities<T>(member)
+        );
 }

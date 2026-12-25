@@ -28,7 +28,12 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
-        ExampleMemory(warps, new BlobFeature(contents), new EmptyChangeStagingStores<IWritingChangeSet>(), commonPostFeatures);
+        ExampleMemory(
+            warps,
+            new BlobFeature(contents),
+            new EmptyChangeStagingStores<IWritingChangeSet>(),
+            commonPostFeatures
+        );
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
         ExampleMemory(
@@ -47,6 +52,10 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
         IFeature[] postFeatures
     ) =>
         new DeterminismVerifyingMemory(
-            new RamMemory(warps, changeStagingStores, new ExampleBlueprint(blobs, postFeatures))
+            new RamMemory(
+                warps,
+                changeStagingStores,
+                new ExampleBlueprint(blobs, postFeatures)
+            )
         );
 }

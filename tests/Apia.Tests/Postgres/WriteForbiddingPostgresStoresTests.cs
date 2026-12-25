@@ -19,7 +19,11 @@ public sealed class WriteForbiddingPostgresStoresTests
                 new ExampleIdentities(),
                 new EmptyChangeStagingStores<IDocumentSession>()
             ).Store<Post>()
-                .Write([], [], new Reads(new Dictionary<Guid, Guid>(), []))
+                .Write(
+                    [],
+                    [],
+                    new Reads(new Dictionary<Guid, Guid>(), [])
+                )
         );
     }
 }

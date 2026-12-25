@@ -22,14 +22,20 @@ public sealed class IdNotingStoreMemorizing : MemorizingEnvelope
         var identities = new ExampleBlueprint()
             .Identities();
         var changeSet = new RamWritingChangeSet();
-        var stores = new IdNotingStores(new RamStores(identities, changeSet), askedIds);
+        var stores = new IdNotingStores(
+            new RamStores(identities, changeSet),
+            askedIds
+        );
         var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         return new StoreMemorizing(
             new TurnTakingStores(guard, stores),
             identities,
             new TurnTakingCommit(
                 guard,
-                new WritingPublishingCommit(changeSet, new StoreCommit(stores))
+                new WritingPublishingCommit(
+                    changeSet,
+                    new StoreCommit(stores)
+                )
             )
         );
     }

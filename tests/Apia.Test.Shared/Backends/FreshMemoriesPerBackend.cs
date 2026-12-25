@@ -15,13 +15,21 @@ public sealed class FreshMemoriesPerBackend(
     Func<string, IMemory> directoryAsMemory,
     Func<string, string, IMemory> postgresMemory
 ) : EnumerableEnvelope<object[]>(
-    new TheoryData<IFreshMemories>(new FreshRamMemories(ramMemory), new FreshFileMemories(directoryAsMemory), new FreshPostgresMemories(new PostgresServer(), postgresMemory))
+    new TheoryData<IFreshMemories>(
+        new FreshRamMemories(ramMemory),
+        new FreshFileMemories(directoryAsMemory),
+        new FreshPostgresMemories(new PostgresServer(), postgresMemory)
+    )
 )
 {
     /// <summary>The fresh memories built from the given blueprints.</summary>
     public FreshMemoriesPerBackend(params IBlueprint[] blueprints) : this(new EmptyWarps(), blueprints) { }
 
     /// <summary>The fresh memories built from the blueprints, which answer queries through the given warps.</summary>
-    public FreshMemoriesPerBackend(IWarps warps, params IBlueprint[] blueprints) : this(() => new RamMemory(warps, blueprints), directory => new FileMemory(directory, warps, blueprints), (connection, schema) => new PostgresMemory(connection, schema, warps, blueprints))
+    public FreshMemoriesPerBackend(IWarps warps, params IBlueprint[] blueprints) : this(
+        () => new RamMemory(warps, blueprints),
+        directory => new FileMemory(directory, warps, blueprints),
+        (connection, schema) => new PostgresMemory(connection, schema, warps, blueprints)
+    )
     { }
 }

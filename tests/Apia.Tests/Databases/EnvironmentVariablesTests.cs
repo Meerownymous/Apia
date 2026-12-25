@@ -60,12 +60,17 @@ public sealed class EnvironmentVariablesTests
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(variable, "set");
 
-        Assert.Equal("set", new EnvironmentVariables()[variable]);
+        Assert.Equal(
+            "set",
+            new EnvironmentVariables()[variable]
+        );
     }
 
     [Fact]
     public void Indexer_Throws_ForAVariableNotSet() =>
-        Assert.Throws<KeyNotFoundException>(() => new EnvironmentVariables()[$"APIA_{Guid.NewGuid():N}"]);
+        Assert.Throws<KeyNotFoundException>(() =>
+            new EnvironmentVariables()[$"APIA_{Guid.NewGuid():N}"]
+        );
 
     [Fact]
     public void Enumeration_HoldsASetVariable()
@@ -73,7 +78,10 @@ public sealed class EnvironmentVariablesTests
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(variable, "set");
 
-        Assert.Contains(new KeyValuePair<string, string>(variable, "set"), new EnvironmentVariables());
+        Assert.Contains(
+            new KeyValuePair<string, string>(variable, "set"),
+            new EnvironmentVariables()
+        );
     }
 
     [Fact]
@@ -82,7 +90,11 @@ public sealed class EnvironmentVariablesTests
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(variable, "set");
 
-        Assert.Contains(variable, new EnvironmentVariables().Keys);
+        Assert.Contains(
+            variable,
+            new EnvironmentVariables()
+                .Keys
+        );
     }
 
     [Fact]
@@ -91,7 +103,11 @@ public sealed class EnvironmentVariablesTests
         var text = $"set {Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable($"APIA_{Guid.NewGuid():N}", text);
 
-        Assert.Contains(text, new EnvironmentVariables().Values);
+        Assert.Contains(
+            text,
+            new EnvironmentVariables()
+                .Values
+        );
     }
 
     [Fact]
@@ -99,6 +115,11 @@ public sealed class EnvironmentVariablesTests
     {
         Environment.SetEnvironmentVariable($"APIA_{Guid.NewGuid():N}", "set");
 
-        Assert.InRange(new EnvironmentVariables().Count, 1, int.MaxValue);
+        Assert.InRange(
+            new EnvironmentVariables()
+                .Count,
+            1,
+            int.MaxValue
+        );
     }
 }

@@ -11,8 +11,10 @@ public sealed class JoinedScopesTests
     [Fact]
     public void Scope_IsThere_ForTheEntityOfALaterScopes() =>
         Assert.True(
-            new JoinedScopes(new AuthorScopes(Guid.NewGuid()), new UsernameScopes("ada"))
-                .Scope<User>()
+            new JoinedScopes(
+                new AuthorScopes(Guid.NewGuid()),
+                new UsernameScopes("ada")
+            ).Scope<User>()
                 .Match(scope => true, _ => false)
         );
 
@@ -31,8 +33,10 @@ public sealed class JoinedScopesTests
 
         Assert.Same(
             first,
-            new JoinedScopes(new EntityScopes<Post>(first), new EntityScopes<Post>(new UnrestrictedScope<Post>()))
-                .Scope<Post>()
+            new JoinedScopes(
+                new EntityScopes<Post>(first),
+                new EntityScopes<Post>(new UnrestrictedScope<Post>())
+            ).Scope<Post>()
                 .Match(scope => scope, _ => throw new InvalidOperationException("None"))
         );
     }
@@ -44,8 +48,10 @@ public sealed class JoinedScopesTests
 
         Assert.Same(
             blobs,
-            new JoinedScopes(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()), new EntityScopes<IBlob<Scan>>(blobs))
-                .Scope<IBlob<Scan>>()
+            new JoinedScopes(
+                new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()),
+                new EntityScopes<IBlob<Scan>>(blobs)
+            ).Scope<IBlob<Scan>>()
                 .Match(scope => scope, _ => throw new InvalidOperationException("None"))
         );
     }

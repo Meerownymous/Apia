@@ -50,7 +50,10 @@ public sealed class EntityIdentitiesTests
     {
         var identities = new EntityIdentities<User>(user => user.UserId);
 
-        Assert.Equal(identities.Identity<User>(), identities.Identity<User>());
+        Assert.Equal(
+            identities.Identity<User>(),
+            identities.Identity<User>()
+        );
     }
 
     [Fact]

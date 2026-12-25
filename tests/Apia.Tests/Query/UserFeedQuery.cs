@@ -6,7 +6,10 @@ namespace Apia.Tests.Query;
 
 /// <summary>The user's feed: their posts, most recent first, with comment counts.</summary>
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
-    new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(new Terms(userId, limit), Feed)
+    new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
+        new Terms(userId, limit),
+        Feed
+    )
 )
 {
     /// <summary>The user whose posts the feed holds, and how many it holds at most.</summary>
@@ -17,7 +20,10 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
         await foreach (var summary in
             await recall.Entities<User>()
                 .Entity(terms.UserId)
-                .Match(author => Summaries(author, terms.Limit, recall), _ => AsyncEnumerable.Empty<UserPostSummary>())
+                .Match(
+                    author => Summaries(author, terms.Limit, recall),
+                    _ => AsyncEnumerable.Empty<UserPostSummary>()
+                )
         )
             yield return summary;
     }

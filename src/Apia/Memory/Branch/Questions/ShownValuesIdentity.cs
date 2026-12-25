@@ -15,7 +15,10 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 
     /// <summary>An identity of results by the values they show.</summary>
     public ShownValuesIdentity(IShownValues shownValues)
-        : this(shownValues, new Lazy<ConcurrentDictionary<(Type, object), Guid>>())
+        : this(
+            shownValues,
+            new Lazy<ConcurrentDictionary<(Type, object), Guid>>()
+        )
     {
     }
 
@@ -25,7 +28,14 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
             new AsIdentity<T>(result =>
                 new BytesIdentity()
                     .Of(
-                        shownValues.Bytes(result, (given, value) => sharedIds.Value.GetOrAdd((given, value), _ => Guid.NewGuid()))
+                        shownValues.Bytes(
+                            result,
+                            (given, value) =>
+                                sharedIds.Value.GetOrAdd(
+                                    (given, value),
+                                    _ => Guid.NewGuid()
+                                )
+                        )
                     )
             )
         )

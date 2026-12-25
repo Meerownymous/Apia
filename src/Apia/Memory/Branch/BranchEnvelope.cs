@@ -27,7 +27,11 @@ public abstract class BranchEnvelope(
     }
 
     private BranchEnvelope(Lazy<IBranch> inner)
-        : this(() => inner.Value, () => inner.Value.Recall(), () => inner.Value.Commit())
+        : this(
+            () => inner.Value,
+            () => inner.Value.Recall(),
+            () => inner.Value.Commit()
+        )
     {
     }
 

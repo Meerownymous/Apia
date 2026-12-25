@@ -22,8 +22,10 @@ public sealed class ScopedUseCaseTests
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        await new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada"), new BelongingTeam(managerId))
-            .Plant(memory);
+        await new Seed<Employee>(
+            new Employee(Guid.NewGuid(), "Ada"),
+            new BelongingTeam(managerId)
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -47,8 +49,10 @@ public sealed class ScopedUseCaseTests
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
-        await new Seed<Employee>(ada, new BelongingTeam(Guid.NewGuid()))
-            .Plant(memory);
+        await new Seed<Employee>(
+            ada,
+            new BelongingTeam(Guid.NewGuid())
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -71,8 +75,10 @@ public sealed class ScopedUseCaseTests
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
-        await new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada"), new BelongingTeam(managerId))
-            .Plant(memory);
+        await new Seed<Employee>(
+            new Employee(Guid.NewGuid(), "Ada"),
+            new BelongingTeam(managerId)
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -95,8 +101,10 @@ public sealed class ScopedUseCaseTests
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
-        await new Seed<Employee>(ada, new BelongingTeam(Guid.NewGuid()))
-            .Plant(memory);
+        await new Seed<Employee>(
+            ada,
+            new BelongingTeam(Guid.NewGuid())
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -122,8 +130,15 @@ public sealed class ScopedUseCaseTests
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada"), new BelongingTeam(Guid.NewGuid()), new BelongingAllocation(allocationId, monday, monday, 100)),
-            new Seed<Employee>(new Employee(Guid.NewGuid(), "Grace"), new BelongingTeam(otherManagerId))
+            new Seed<Employee>(
+                new Employee(Guid.NewGuid(), "Ada"),
+                new BelongingTeam(Guid.NewGuid()),
+                new BelongingAllocation(allocationId, monday, monday, 100)
+            ),
+            new Seed<Employee>(
+                new Employee(Guid.NewGuid(), "Grace"),
+                new BelongingTeam(otherManagerId)
+            )
         ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
@@ -148,8 +163,10 @@ public sealed class ScopedUseCaseTests
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
         var teamId = Guid.NewGuid();
-        await new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada"), new BelongingTeam(teamId, managerId))
-            .Plant(memory);
+        await new Seed<Employee>(
+            new Employee(Guid.NewGuid(), "Ada"),
+            new BelongingTeam(teamId, managerId)
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -174,8 +191,11 @@ public sealed class ScopedUseCaseTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        await new Seed<Employee>(ada, new BelongingTeam(Guid.NewGuid()), new BelongingAllocation(allocationId, monday, monday, 100))
-            .Plant(memory);
+        await new Seed<Employee>(
+            ada,
+            new BelongingTeam(Guid.NewGuid()),
+            new BelongingAllocation(allocationId, monday, monday, 100)
+        ).Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -199,8 +219,10 @@ public sealed class ScopedUseCaseTests
         var memory = memories.Memory();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        await new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada"), new BelongingAllocation(allocationId, monday, monday, 100))
-            .Plant(memory);
+        await new Seed<Employee>(
+            new Employee(Guid.NewGuid(), "Ada"),
+            new BelongingAllocation(allocationId, monday, monday, 100)
+        ).Plant(memory);
 
         Assert.False(
             await memory.ScopedUseCase<Guid, bool>(
@@ -224,14 +246,19 @@ public sealed class ScopedUseCaseTests
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
-        await new Seed<Employee>(new Employee(Guid.NewGuid(), "Grace"), new BelongingTeam(managerId), new BelongingAllocation(monday, friday, 30))
-            .Plant(memory);
+        await new Seed<Employee>(
+            new Employee(Guid.NewGuid(), "Grace"),
+            new BelongingTeam(managerId),
+            new BelongingAllocation(monday, friday, 30)
+        ).Plant(memory);
 
         Assert.Equal(
             [70],
             (
-                await memory.ScopedUseCase(wish => wish.ViewerId, scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall()))
-                    .Run(new(managerId, monday, friday))
+                await memory.ScopedUseCase(
+                    wish => wish.ViewerId,
+                    scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
+                ).Run(new(managerId, monday, friday))
             ).Select(listed => listed.PeakLoad.CapacityPercent)
         );
     }
@@ -245,8 +272,14 @@ public sealed class ScopedUseCaseTests
         var grace = new Employee(Guid.NewGuid(), "Grace");
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Employee>(ada, new BelongingAllocation(monday, monday, 30)),
-            new Seed<Employee>(grace, new BelongingAllocation(monday, monday, 30))
+            new Seed<Employee>(
+                ada,
+                new BelongingAllocation(monday, monday, 30)
+            ),
+            new Seed<Employee>(
+                grace,
+                new BelongingAllocation(monday, monday, 30)
+            )
         ).Plant(memory);
 
         Assert.Equal(

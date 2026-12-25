@@ -35,7 +35,14 @@ public sealed class StoreBranch(
 
     /// <summary>The branch that stages its entities under the ids of these identities.</summary>
     public StoreBranch(IStores stores, IIdentities identities, IGuard guard, ICommit commit)
-        : this(stores, identities, guard, commit, new RotatedRevisionIds(new RevisionIds()), new ReadableValues())
+        : this(
+            stores,
+            identities,
+            guard,
+            commit,
+            new RotatedRevisionIds(new RevisionIds()),
+            new ReadableValues()
+        )
     {
     }
 
@@ -48,7 +55,16 @@ public sealed class StoreBranch(
         IEnumerable<Guid> revisionIds,
         IShownValues shownValues
     )
-        : this(stores, identities, new KeyedStagings(identities), new KeyedStagings(identities), guard, commit, revisionIds, shownValues)
+        : this(
+            stores,
+            identities,
+            new KeyedStagings(identities),
+            new KeyedStagings(identities),
+            guard,
+            commit,
+            revisionIds,
+            shownValues
+        )
     {
     }
 
@@ -56,12 +72,27 @@ public sealed class StoreBranch(
     public StoreBranch(
         IStores stores, IIdentities identities, IStagings staged, IStagings revisions, IGuard guard, ICommit commit
     )
-        : this(stores, identities, staged, revisions, guard, commit, new RotatedRevisionIds(new RevisionIds()), new ReadableValues())
+        : this(
+            stores,
+            identities,
+            staged,
+            revisions,
+            guard,
+            commit,
+            new RotatedRevisionIds(new RevisionIds()),
+            new ReadableValues()
+        )
     {
     }
 
     public IRecall Recall() =>
-        new QuestionNotingRecall(new AllStoredStagedEntities(stores, staged), revisionNotingStores, staged, shownValues, (question, snapshot) => questions.Push((question, snapshot)));
+        new QuestionNotingRecall(
+            new AllStoredStagedEntities(stores, staged),
+            revisionNotingStores,
+            staged,
+            shownValues,
+            (question, snapshot) => questions.Push((question, snapshot))
+        );
 
     public Task Save<T>(T entity)
     {
@@ -88,7 +119,10 @@ public sealed class StoreBranch(
     public async Task<OneOf<Committed, Stale>> Commit()
     {
         var outcome = await Outcome(revisions);
-        return await outcome.Match(committed => Task.FromResult<OneOf<Committed, Stale>>(committed), stale => guard.Run(() => ConfirmedOutcome(stale, revisions)));
+        return await outcome.Match(
+            committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
+            stale => guard.Run(() => ConfirmedOutcome(stale, revisions))
+        );
     }
 
     /// <summary>Saves a revision of the entity along with the commit.</summary>
@@ -123,7 +157,10 @@ public sealed class StoreBranch(
     private async Task<OneOf<Committed, Stale>> RepeatedOutcome(IStagings revisionReads)
     {
         var outcome = await Outcome(revisionReads);
-        return await outcome.Match(committed => Task.FromResult<OneOf<Committed, Stale>>(committed), stale => ConfirmedOutcome(stale, revisionReads));
+        return await outcome.Match(
+            committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
+            stale => ConfirmedOutcome(stale, revisionReads)
+        );
     }
 
     /// <summary>

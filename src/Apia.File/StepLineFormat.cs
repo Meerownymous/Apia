@@ -19,7 +19,11 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
 
     /// <summary>The fields of a step.</summary>
     private static string[] Fields(OneOf<PendingMove, Erasure, Leftover> step) =>
-        step.Match<string[]>(move => ["M", move.Pending, move.Target], erasure => ["E", erasure.File, $"{erasure.Offset}", $"{erasure.Length}", erasure.Waiting.Directory, erasure.Waiting.Name, $"{erasure.Waiting.Generation}"], leftover => ["L", leftover.File, leftover.Waiting.Directory, leftover.Waiting.Name, $"{leftover.Waiting.Generation}"]);
+        step.Match<string[]>(
+            move => ["M", move.Pending, move.Target],
+            erasure => ["E", erasure.File, $"{erasure.Offset}", $"{erasure.Length}", erasure.Waiting.Directory, erasure.Waiting.Name, $"{erasure.Waiting.Generation}"],
+            leftover => ["L", leftover.File, leftover.Waiting.Directory, leftover.Waiting.Name, $"{leftover.Waiting.Generation}"]
+        );
 
     /// <summary>The step these fields name, or <see cref="None"/> where they name none.</summary>
     private static OneOf<OneOf<PendingMove, Erasure, Leftover>, None> Step(IReadOnlyList<string> fields) =>
@@ -30,12 +34,20 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
             ["E", var file, var offset, var length, var directory, var name, var generation]
                 when long.TryParse(offset, out var start) && int.TryParse(length, out var byteCount) && long.TryParse(generation, out var lastGeneration) =>
                 OneOf<OneOf<PendingMove, Erasure, Leftover>, None>.FromT0(
-                    new Erasure(file, start, byteCount, new Readers(directory, name, lastGeneration))
+                    new Erasure(
+                        file,
+                        start,
+                        byteCount,
+                        new Readers(directory, name, lastGeneration)
+                    )
                 ),
             ["L", var file, var directory, var name, var generation]
                 when long.TryParse(generation, out var lastGeneration) =>
                 OneOf<OneOf<PendingMove, Erasure, Leftover>, None>.FromT0(
-                    new Leftover(file, new Readers(directory, name, lastGeneration))
+                    new Leftover(
+                        file,
+                        new Readers(directory, name, lastGeneration)
+                    )
                 ),
             _ => new None(typeof(OneOf<PendingMove, Erasure, Leftover>))
         };

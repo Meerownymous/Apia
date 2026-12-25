@@ -34,7 +34,10 @@ public sealed class WarpedAnswerComparisonTests
         Assert.Equal(
             new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
             await askingBranch.Commit()
-                .Match(_ => Array.Empty<ChangedAnswer>(), stale => stale.Answers)
+                .Match(
+                    _ => Array.Empty<ChangedAnswer>(),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -58,7 +61,10 @@ public sealed class WarpedAnswerComparisonTests
         Assert.Equal(
             new[] { new ChangedAnswer($"{new AllPostsQuery()}") },
             await askingBranch.Commit()
-                .Match(_ => Array.Empty<ChangedAnswer>(), stale => stale.Answers)
+                .Match(
+                    _ => Array.Empty<ChangedAnswer>(),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -82,7 +88,10 @@ public sealed class WarpedAnswerComparisonTests
         Assert.Equal(
             new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
             await askingBranch.Commit()
-                .Match(_ => Array.Empty<ChangedAnswer>(), stale => stale.Answers)
+                .Match(
+                    _ => Array.Empty<ChangedAnswer>(),
+                    stale => stale.Answers
+                )
         );
     }
 
@@ -109,7 +118,10 @@ public sealed class WarpedAnswerComparisonTests
         await meddlingBranch.Commit();
         await askingBranch.Save(new User(author, "Ada"));
 
-        Assert.IsType<Stale>((await askingBranch.Commit()).Value);
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -135,7 +147,10 @@ public sealed class WarpedAnswerComparisonTests
         await meddlingBranch.Commit();
         await askingBranch.Save(new User(author, "Ada"));
 
-        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -156,7 +171,10 @@ public sealed class WarpedAnswerComparisonTests
         await otherBranch.Commit();
         await askingBranch.Save(new User(author, "Ada"));
 
-        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -177,7 +195,10 @@ public sealed class WarpedAnswerComparisonTests
         await otherBranch.Commit();
         await askingBranch.Save(new Post(Guid.NewGuid(), author, "counted from now on", 0, DateTime.UtcNow));
 
-        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 
     [SkippableTheory]
@@ -194,7 +215,10 @@ public sealed class WarpedAnswerComparisonTests
             .ToListAsync();
         await askingBranch.Save(user);
 
-        Assert.IsType<Committed>((await askingBranch.Commit()).Value);
+        Assert.IsType<Committed>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
@@ -215,6 +239,9 @@ public sealed class WarpedAnswerComparisonTests
         await meddlingBranch.Commit();
         await askingBranch.Save(new User(author, "Ada"));
 
-        Assert.IsType<Stale>((await askingBranch.Commit()).Value);
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit())
+                .Value
+        );
     }
 }

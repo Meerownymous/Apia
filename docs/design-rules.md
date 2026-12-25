@@ -119,7 +119,11 @@ commit and the contents of its blobs:
 ```csharp
 new AsMemory(
     new AsRecall(new AllStoredEntities(stores)),
-    new StoreMemorizing(stores, identities, commit)
+    new StoreMemorizing(
+        stores,
+        identities,
+        commit
+    )
 )
 ```
 
@@ -190,7 +194,10 @@ A test starts from entities planted into the memory, and runs only the use case 
 ```csharp
 await new Seed<Timeline>(
     travel,
-    new BelongingPost("Café Central", new BelongingTags("vienna"))
+    new BelongingPost(
+        "Café Central",
+        new BelongingTags("vienna")
+    )
 ).Plant(memory);
 ```
 

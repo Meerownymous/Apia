@@ -8,11 +8,18 @@ using OneOf;
 namespace Apia.Memory.Branch;
 
 /// <summary>The given memorizing, whose branches read by id alone: a question throws UnauthorizedAccessException.</summary>
-public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : MemorizingEnvelope(() => new QuestionForbiddingBranch(inner.NewBranch()))
+public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : MemorizingEnvelope(() =>
+    new QuestionForbiddingBranch(inner.NewBranch())
+)
 {
     /// <summary>The given branch, whose recall reads by id alone.</summary>
     private sealed class QuestionForbiddingBranch(IBranch inner)
-        : BranchEnvelope(inner, () => new QuestionForbiddingRecall(inner.Recall()), inner.Commit);
+        : BranchEnvelope(
+            inner,
+            () =>
+                new QuestionForbiddingRecall(inner.Recall()),
+            inner.Commit
+        );
 
     /// <summary>
     /// The given recall, which reads by id alone: a query or a stream of entities throws UnauthorizedAccessException.
@@ -29,5 +36,9 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
 
     /// <summary>The given entities, read by id alone: a stream of them throws an UnauthorizedAccessException.</summary>
     private sealed class QuestionForbiddingEntities<T>(IEntities<T> inner)
-        : EntitiesEnvelope<T>(inner.Entity, () => throw new UnauthorizedAccessException(), _ => throw new UnauthorizedAccessException());
+        : EntitiesEnvelope<T>(
+            inner.Entity,
+            () => throw new UnauthorizedAccessException(),
+            _ => throw new UnauthorizedAccessException()
+        );
 }

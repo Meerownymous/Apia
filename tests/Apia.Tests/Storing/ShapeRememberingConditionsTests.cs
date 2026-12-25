@@ -27,8 +27,15 @@ public sealed class ShapeRememberingConditionsTests
         Assert.Equal(
             2500,
             Enumerable.Range(0, 5000)
-                .Select(index => new Comment(Guid.NewGuid(), index % 2 == 0 ? posts[1] : Guid.NewGuid(), Guid.NewGuid(), "text", DateTime.UnixEpoch))
-                .ToList()
+                .Select(index =>
+                    new Comment(
+                        Guid.NewGuid(),
+                        index % 2 == 0 ? posts[1] : Guid.NewGuid(),
+                        Guid.NewGuid(),
+                        "text",
+                        DateTime.UnixEpoch
+                    )
+                ).ToList()
                 .Count(
                     new ShapeRememberingConditions<Comment>()
                         .Compiled(comment => posts.Contains(comment.PostId))

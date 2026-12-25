@@ -54,7 +54,13 @@ public sealed class LanguageHeldCondition<T>(
 
     /// <summary>The first construct these pieces hold outside the language.</summary>
     private static OneOf<string, None> Refused(IEnumerable<Expression> pieces) =>
-        pieces.Aggregate<Expression, OneOf<string, None>>(new None(typeof(string)), (found, piece) => found.Match(_ => found, _ => Refused(piece)));
+        pieces.Aggregate<Expression, OneOf<string, None>>(
+            new None(typeof(string)),
+            (found, piece) => found.Match(
+                _ => found,
+                _ => Refused(piece)
+            )
+        );
 
     /// <summary>What a call is made on, where it has an instance, followed by its arguments.</summary>
     private static IEnumerable<Expression> Pieces(MethodCallExpression call) =>

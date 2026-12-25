@@ -76,7 +76,15 @@ public sealed class PostgresMemory : MemoryEnvelope
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         params IBlueprint[] blueprints
     )
-        : this(new Lazy<NpgsqlConnectionStringBuilder>(() => Settings(connection)), schema, documentsAsWarps, changeStagingStores, new ConcurrentDictionary<Type, MemberInfo>(), new ConcurrentDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>>(), new JoinedBlueprint(blueprints))
+        : this(
+            new Lazy<NpgsqlConnectionStringBuilder>(() => Settings(connection)),
+            schema,
+            documentsAsWarps,
+            changeStagingStores,
+            new ConcurrentDictionary<Type, MemberInfo>(),
+            new ConcurrentDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>>(),
+            new JoinedBlueprint(blueprints)
+        )
     {
     }
 
@@ -94,7 +102,14 @@ public sealed class PostgresMemory : MemoryEnvelope
         IGuard commits,
         params IBlueprint[] blueprints
     )
-        : this(recallDocuments, memorizingDocuments, warps, commits, new EmptyChangeStagingStores<IDocumentSession>(), blueprints)
+        : this(
+            recallDocuments,
+            memorizingDocuments,
+            warps,
+            commits,
+            new EmptyChangeStagingStores<IDocumentSession>(),
+            blueprints
+        )
     {
     }
 
@@ -150,7 +165,10 @@ public sealed class PostgresMemory : MemoryEnvelope
                         recallDocuments,
                         memorizingDocuments,
                         new RememberingIdentities(
-                            new IdMemberVerifyingIdentities(recallDocuments, new IdMemberVerifyingIdentities(memorizingDocuments, identities))
+                            new IdMemberVerifyingIdentities(
+                                recallDocuments,
+                                new IdMemberVerifyingIdentities(memorizingDocuments, identities)
+                            )
                         ),
                         commits,
                         changeStagingStores,
@@ -219,13 +237,28 @@ public sealed class PostgresMemory : MemoryEnvelope
                     indexMembers,
                     new Lazy<IWarps>(() =>
                         warps.Value.With(
-                            new PostgresCountWarp(documents.Value, documents.Value, new MemberVerifyingIdentities(blueprint.Identities()), changeStagingStores)
+                            new PostgresCountWarp(
+                                documents.Value,
+                                documents.Value,
+                                new MemberVerifyingIdentities(blueprint.Identities()),
+                                changeStagingStores
+                            )
                         )
                     )
                 ),
                 new MemberNotingWarps(blueprint, idMembers, indexMembers, warps),
                 new PostgresContents(documents),
-                (identities, indexes) => StoreMemory(documents.Value, settings.Value, identities, indexes, idMembers, indexMembers, changeStagingStores, blueprint),
+                (identities, indexes) =>
+                    StoreMemory(
+                        documents.Value,
+                        settings.Value,
+                        identities,
+                        indexes,
+                        idMembers,
+                        indexMembers,
+                        changeStagingStores,
+                        blueprint
+                    ),
                 blueprint
             )
         )
@@ -350,7 +383,15 @@ public sealed class PostgresMemory : MemoryEnvelope
             documents,
             new MemberVerifyingIdentities(identities),
             new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)),
-            new MemberNotingStagingStores(identities, members, new IndexNotingStagingStores(indexes, indexMembers, changeStagingStores)),
+            new MemberNotingStagingStores(
+                identities,
+                members,
+                new IndexNotingStagingStores(
+                    indexes,
+                    indexMembers,
+                    changeStagingStores
+                )
+            ),
             blueprint
         );
 
@@ -381,13 +422,32 @@ public sealed class PostgresMemory : MemoryEnvelope
                         // A replica takes no table, so the primary creates each missing one, and replication carries it
                         // over.
                         ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores),
-                        new PostgresCountedReads(recallDocuments, session => SessionStores(session, memorizingDocuments, identities, changeStagingStores), recallCountTable),
-                        new PostgresCommitCounts(recallDocuments.LightweightSession(), recallCountTable)
+                        new PostgresCountedReads(
+                            recallDocuments,
+                            session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
+                            recallCountTable
+                        ),
+                        new PostgresCommitCounts(
+                            recallDocuments.LightweightSession(),
+                            recallCountTable
+                        )
                     )
                 )
             ),
             new StoreMemorizing(
-                new ImprintedStores(blueprint, stores, new PostgresCountedReads(memorizingDocuments, session => SessionStores(session, memorizingDocuments, identities, changeStagingStores), countTable), new PostgresCommitCounts(memorizingDocuments.LightweightSession(), countTable)),
+                new ImprintedStores(
+                    blueprint,
+                    stores,
+                    new PostgresCountedReads(
+                        memorizingDocuments,
+                        session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
+                        countTable
+                    ),
+                    new PostgresCommitCounts(
+                        memorizingDocuments.LightweightSession(),
+                        countTable
+                    )
+                ),
                 identities,
                 new RetryingCommit(
                     stores,
@@ -396,7 +456,16 @@ public sealed class PostgresMemory : MemoryEnvelope
                         new BundlingCommit(
                             memorizingDocuments,
                             changeStagingStores,
-                            new CountTableCreatingCommit(countTable, new PostgresCommit(memorizingDocuments, identities, changeStagingStores, blueprint, countTable))
+                            new CountTableCreatingCommit(
+                                countTable,
+                                new PostgresCommit(
+                                    memorizingDocuments,
+                                    identities,
+                                    changeStagingStores,
+                                    blueprint,
+                                    countTable
+                                )
+                            )
                         )
                     )
                 )
@@ -416,7 +485,14 @@ public sealed class PostgresMemory : MemoryEnvelope
     ) =>
         new IdentityVerifyingStores(
             identities,
-            new TableCreatingStores(memorizingDocuments, new WriteForbiddingPostgresStores(documents.LightweightSession(), identities, changeStagingStores))
+            new TableCreatingStores(
+                memorizingDocuments,
+                new WriteForbiddingPostgresStores(
+                    documents.LightweightSession(),
+                    identities,
+                    changeStagingStores
+                )
+            )
         );
 
     /// <summary>The stores that read Marten's tables through the session, each missing table created ahead.</summary>
@@ -428,14 +504,20 @@ public sealed class PostgresMemory : MemoryEnvelope
     ) =>
         new IdentityVerifyingStores(
             identities,
-            new TableCreatingStores(memorizingDocuments, new PostgresStores(session, identities, changeStagingStores))
+            new TableCreatingStores(
+                memorizingDocuments,
+                new PostgresStores(session, identities, changeStagingStores)
+            )
         );
 
     /// <summary>The given stores, which create each missing table the Marten store maps ahead of every read.</summary>
     private sealed class TableCreatingStores(IDocumentStore documents, IStores inner) : IStores
     {
         public IStore<T> Store<T>() =>
-            new TableCreatingStore<T>(documents, inner.Store<T>());
+            new TableCreatingStore<T>(
+                documents,
+                inner.Store<T>()
+            );
 
         /// <summary>The given store, which creates each missing table the Marten store maps ahead of every read.</summary>
         private sealed class TableCreatingStore<T>(IDocumentStore documents, IStore<T> inner)
@@ -446,8 +528,10 @@ public sealed class PostgresMemory : MemoryEnvelope
                 ids =>
                     TablesCreated(documents, inner)
                         .Then(() => inner.Versions(ids)),
-                () => AfterTablesCreated(documents, inner, store => store.All()),
-                conditions => AfterTablesCreated(documents, inner, store => store.Matching(conditions)),
+                () =>
+                    AfterTablesCreated(documents, inner, store => store.All()),
+                conditions =>
+                    AfterTablesCreated(documents, inner, store => store.Matching(conditions)),
                 inner.Write
             )
         {

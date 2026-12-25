@@ -10,13 +10,20 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
 {
     /// <summary>A theory memory on the server, whose memories answer every query by its own implementation.</summary>
     public PostgresTheoryMemory(IServer server)
-        : this(server, new Lazy<string>(Fresh))
+        : this(
+            server,
+            new Lazy<string>(Fresh)
+        )
     {
     }
 
     /// <summary>A theory memory on the server, whose memories answer through the given warps.</summary>
     public PostgresTheoryMemory(IServer server, IWarps warps)
-        : this(server, new Lazy<string>(Fresh), warps)
+        : this(
+            server,
+            new Lazy<string>(Fresh),
+            warps
+        )
     {
     }
 

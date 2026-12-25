@@ -15,7 +15,13 @@ public sealed class PostgresCountedReadsTests
     public async Task Entities_ReadsThePostsAtTheStateOfTheCount_WhenACommitLandsBetween()
     {
         var documents = new ExampleDocumentStore(new PostgresServer());
-        var memory = new ExamplePostgresMemory(documents, new ExampleBlueprint(new BlobFeature(), [new SeldomWrittenFeature()]));
+        var memory = new ExamplePostgresMemory(
+            documents,
+            new ExampleBlueprint(
+                new BlobFeature(),
+                [new SeldomWrittenFeature()]
+            )
+        );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
         await memory.Commit(branch => branch.Save(post));
 
@@ -23,14 +29,24 @@ public sealed class PostgresCountedReadsTests
         async IAsyncEnumerable<Post> RewriteCommittingPosts(IStore<Post> store)
         {
             await memory.Commit(branch => branch.Save(post with { Content = "second" }));
-            await foreach (var stored in store.All())
+            await foreach (var stored in
+                store.All()
+            )
                 yield return stored;
         }
 
         Assert.Equal(
             "first",
-            await new PostgresCountedReads(documents, session => new PostgresStores(session, new ExampleIdentities(), new EmptyChangeStagingStores<IDocumentSession>()), new PostgresCountTable(documents))
-                .Entities<Post>((_, store) => RewriteCommittingPosts(store))
+            await new PostgresCountedReads(
+                documents,
+                session =>
+                    new PostgresStores(
+                        session,
+                        new ExampleIdentities(),
+                        new EmptyChangeStagingStores<IDocumentSession>()
+                    ),
+                new PostgresCountTable(documents)
+            ).Entities<Post>((_, store) => RewriteCommittingPosts(store))
                 .Select(stored => stored.Content)
                 .SingleAsync()
         );

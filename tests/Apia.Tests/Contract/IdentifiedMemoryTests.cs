@@ -30,8 +30,17 @@ public sealed class IdentifiedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Entity_ReturnsTheEntity_WhenEveryEntitysIdentityIsListed(ITheoryMemory memories)
     {
-        var memory = memories.Memory(new EntityBlueprint<User>(user => user.UserId), new EntityBlueprint<Post>(post => post.PostId));
-        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var memory = memories.Memory(
+            new EntityBlueprint<User>(user => user.UserId),
+            new EntityBlueprint<Post>(post => post.PostId)
+        );
+        var post = new Post(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            "hello",
+            0,
+            new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+        );
         var branch = memory.NewBranch();
         await branch.Save(post);
         await branch.Commit();

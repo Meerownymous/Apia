@@ -61,13 +61,17 @@ public sealed class DeadlockCount(
         var patience = Stopwatch.StartNew();
         while (
             patience.ElapsedMilliseconds < MAX_BACKEND_EXIT_MS &&
-            await new StatementCount(source, "select count(*) from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()")
-                .Number() > 0
+            await new StatementCount(
+                source,
+                "select count(*) from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()"
+            ).Number() > 0
         )
             await Task.Delay(50);
         await new StatementCount(source, "select count(*) from (select pg_stat_clear_snapshot()) cleared")
             .Number();
-        return await new StatementCount(source, "select deadlocks from pg_stat_database where datname = current_database()")
-            .Number();
+        return await new StatementCount(
+            source,
+            "select deadlocks from pg_stat_database where datname = current_database()"
+        ).Number();
     }
 }

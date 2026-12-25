@@ -28,7 +28,11 @@ public sealed class WorkCountNotingGuard(IGuard inner, List<int> notedCounts, St
 {
     /// <summary>The given guard, noting how many pieces of work are inside as each one starts.</summary>
     public WorkCountNotingGuard(IGuard inner, List<int> notedCounts)
-        : this(inner, notedCounts, new StrongBox<int>())
+        : this(
+            inner,
+            notedCounts,
+            new StrongBox<int>()
+        )
     {
     }
 }

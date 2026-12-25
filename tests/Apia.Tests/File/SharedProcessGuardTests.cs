@@ -9,7 +9,10 @@ public sealed class SharedProcessGuardTests
     [Fact]
     public async Task Run_LetsTwoSharersWorkAtOnce()
     {
-        var guard = new SharedProcessGuard(new SemaphoreSlim(1, 1), new SemaphoreSlim(1, 1));
+        var guard = new SharedProcessGuard(
+            new SemaphoreSlim(1, 1),
+            new SemaphoreSlim(1, 1)
+        );
         var secondAtWork = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var first = guard.Run(async () =>
         {
@@ -41,14 +44,16 @@ public sealed class SharedProcessGuardTests
         var room = new SemaphoreSlim(1, 1);
         var order = new List<string>();
         var soleAtWork = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var sole = new JoinedGuard(new ProcessGuard(arrivals), new ProcessGuard(room))
-            .Run(async () =>
-            {
-                soleAtWork.SetResult();
-                await Task.Delay(100);
-                order.Add("sole");
-                return 0;
-            });
+        var sole = new JoinedGuard(
+            new ProcessGuard(arrivals),
+            new ProcessGuard(room)
+        ).Run(async () =>
+        {
+            soleAtWork.SetResult();
+            await Task.Delay(100);
+            order.Add("sole");
+            return 0;
+        });
         await soleAtWork.Task;
         await new SharedProcessGuard(arrivals, room)
             .Run(() =>
@@ -76,12 +81,14 @@ public sealed class SharedProcessGuardTests
             return 0;
         });
         await firstSharerAtWork.Task;
-        var sole = new JoinedGuard(new ProcessGuard(arrivals), new ProcessGuard(room))
-            .Run(() =>
-            {
-                order.Add("sole");
-                return Task.FromResult(0);
-            });
+        var sole = new JoinedGuard(
+            new ProcessGuard(arrivals),
+            new ProcessGuard(room)
+        ).Run(() =>
+        {
+            order.Add("sole");
+            return Task.FromResult(0);
+        });
         // The sole holder has taken the arrivals by now and waits for the room.
         await Task.Delay(100);
         var laterSharer = sharers.Run(() =>

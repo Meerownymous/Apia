@@ -14,5 +14,20 @@ namespace SocialNetwork.Tests.Memory;
 /// </summary>
 public sealed class FreshMemoriesBundle()
     : EnumerableEnvelope<object[]>(
-        new FreshMemoriesPerBackend(() => new RamMemory(new SocialNetworkBlueprint()), directory => new FileMemory(directory, new SocialNetworkBlueprint()), (connection, schema) => new PostgresMemory(connection, schema, documents => new AnswerVerifyingWarps(new PostgresWarps(documents)), new SocialNetworkBlueprint()))
+        new FreshMemoriesPerBackend(
+            () => new RamMemory(new SocialNetworkBlueprint()),
+            directory =>
+                new FileMemory(
+                    directory,
+                    new SocialNetworkBlueprint()
+                ),
+            (connection, schema) =>
+                new PostgresMemory(
+                    connection,
+                    schema,
+                    documents =>
+                        new AnswerVerifyingWarps(new PostgresWarps(documents)),
+                    new SocialNetworkBlueprint()
+                )
+        )
     );

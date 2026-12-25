@@ -11,7 +11,9 @@ public sealed class MartenFilterClauses(IDocumentType mapping, Type entity) : Re
     UndeletedRowClauses(mapping)
         .Concat(
             mapping.SubClasses.Where(subclass => subclass.DocumentType == entity)
-                .Select(subclass => $" and d.{mapping.Metadata.DocumentType.Name} in ('{string.Join("', '", subclass.Aliases)}')")
+                .Select(subclass =>
+                    $" and d.{mapping.Metadata.DocumentType.Name} in ('{string.Join("', '", subclass.Aliases)}')"
+                )
         ).ToArray()
 )
 {

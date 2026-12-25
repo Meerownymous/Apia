@@ -17,8 +17,10 @@ public sealed class PostCreationTests
         var memory = memories.Memory();
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var adaId = Guid.NewGuid();
-        await memory.ScopedUseCase(wish => wish.AuthorId, discussion => new PostCreation(discussion.Memorizing(), () => noon))
-            .Run(new(adaId, "Hello", Audience.Everyone));
+        await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCreation(discussion.Memorizing(), () => noon)
+        ).Run(new(adaId, "Hello", Audience.Everyone));
 
         Assert.Equal(
             [(adaId, "Hello", noon)],
@@ -34,8 +36,13 @@ public sealed class PostCreationTests
     public async Task Run_KeepsThePostForTheFollowers_WhenTheMemberWishesIt(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        await memory.ScopedUseCase(wish => wish.AuthorId, discussion => new PostCreation(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)))
-            .Run(new(Guid.NewGuid(), "Among us", Audience.Followers));
+        await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCreation(
+                discussion.Memorizing(),
+                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        ).Run(new(Guid.NewGuid(), "Among us", Audience.Followers));
 
         Assert.Equal(
             [Audience.Followers],
@@ -51,7 +58,13 @@ public sealed class PostCreationTests
     public async Task Run_PostsOneTextTwice_WhenTheMemberWishesItTwice(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        var creation = memory.ScopedUseCase(wish => wish.AuthorId, discussion => new PostCreation(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)));
+        var creation = memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCreation(
+                discussion.Memorizing(),
+                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        );
         var wish = new PostCreation.Wish(Guid.NewGuid(), "Good morning", Audience.Everyone);
         await creation.Run(wish);
         await creation.Run(wish);
@@ -69,8 +82,13 @@ public sealed class PostCreationTests
     public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories) =>
         Assert.True(
             await memories.Memory()
-                .ScopedUseCase(wish => wish.AuthorId, discussion => new PostCreation(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)))
-                .Run(new(Guid.NewGuid(), " ", Audience.Everyone))
+                .ScopedUseCase(
+                    wish => wish.AuthorId,
+                    discussion => new PostCreation(
+                        discussion.Memorizing(),
+                        () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+                    )
+                ).Run(new(Guid.NewGuid(), " ", Audience.Everyone))
                 .Match(_ => false, unacceptable => true, _ => false)
         );
 
@@ -79,8 +97,13 @@ public sealed class PostCreationTests
     public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        await memory.ScopedUseCase(wish => wish.AuthorId, discussion => new PostCreation(discussion.Memorizing(), () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)))
-            .Run(new(Guid.NewGuid(), " ", Audience.Everyone));
+        await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCreation(
+                discussion.Memorizing(),
+                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        ).Run(new(Guid.NewGuid(), " ", Audience.Everyone));
 
         Assert.Empty(
             await memory.Entities<Post>()

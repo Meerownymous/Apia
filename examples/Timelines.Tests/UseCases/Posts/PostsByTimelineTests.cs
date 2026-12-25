@@ -22,9 +22,18 @@ public sealed class PostsByTimelineTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(
             travel,
-            new BelongingPost(new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "first"),
-            new BelongingPost(new DateTime(2026, 1, 1, 12, 2, 0, DateTimeKind.Utc), "second"),
-            new BelongingPost(new DateTime(2026, 1, 1, 12, 3, 0, DateTimeKind.Utc), "third")
+            new BelongingPost(
+                new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+                "first"
+            ),
+            new BelongingPost(
+                new DateTime(2026, 1, 1, 12, 2, 0, DateTimeKind.Utc),
+                "second"
+            ),
+            new BelongingPost(
+                new DateTime(2026, 1, 1, 12, 3, 0, DateTimeKind.Utc),
+                "third"
+            )
         ).Plant(memory);
 
         Assert.Equal(
@@ -60,8 +69,14 @@ public sealed class PostsByTimelineTests
         var person = Guid.NewGuid();
         var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         await new Scenario(
-            new Seed<Timeline>(travel, new BelongingPost("Vienna")),
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Reading"), new BelongingPost("A book"))
+            new Seed<Timeline>(
+                travel,
+                new BelongingPost("Vienna")
+            ),
+            new Seed<Timeline>(
+                new Timeline(Guid.NewGuid(), person, "Reading"),
+                new BelongingPost("A book")
+            )
         ).Plant(memory);
 
         Assert.Equal(
@@ -82,8 +97,10 @@ public sealed class PostsByTimelineTests
             .Plant(memory);
 
         Assert.True(
-            await memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostsByTimeline(owned.Recall()))
-                .Run(new(Guid.NewGuid(), travel.TimelineId))
+            await memory.OwnedUseCase(
+                wish => wish.OwnerId,
+                owned => new PostsByTimeline(owned.Recall())
+            ).Run(new(Guid.NewGuid(), travel.TimelineId))
                 .Match(_ => false, noSuchTimeline => true)
         );
     }

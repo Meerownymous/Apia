@@ -45,7 +45,10 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
         public Task<T> Projection<T>(IProjectionQuery<T> query) => inner.Projection(query);
 
         public IEntities<T> Entities<T>() =>
-            entities.Value<IEntities<T>, IRecall>(inner, static recall => new RememberingEntities<T>(recall.Entities<T>()));
+            entities.Value<IEntities<T>, IRecall>(
+                inner,
+                static recall => new RememberingEntities<T>(recall.Entities<T>())
+            );
     }
 
     /// <summary>The given entities, answering a repeated read by id with the entity it read before.</summary>
@@ -53,7 +56,11 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
     {
         /// <summary>The given entities, with no answer yet.</summary>
         public RememberingEntities(IEntities<T> inner)
-            : this(inner, inner.Entity, new ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>>(1, 2))
+            : this(
+                inner,
+                inner.Entity,
+                new ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>>(1, 2)
+            )
         {
         }
 

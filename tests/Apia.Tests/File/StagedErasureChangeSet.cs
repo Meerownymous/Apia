@@ -22,7 +22,13 @@ public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
     }
 
     private StagedErasureChangeSet(Lazy<IFileChangeSet> inner)
-        : base(steps => inner.Value.Stage(steps), () => inner.Value.Publish(), () => inner.Value.Discard(), () => inner.Value.Resume(), () => inner.Value.LogState())
+        : base(
+            steps => inner.Value.Stage(steps),
+            () => inner.Value.Publish(),
+            () => inner.Value.Discard(),
+            () => inner.Value.Resume(),
+            () => inner.Value.LogState()
+        )
     {
     }
 
@@ -30,10 +36,19 @@ public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
     {
         var keptPath = Path.Combine(directory, "kept");
         System.IO.File.WriteAllText(keptPath, "visible secret");
-        var changeSet = new DirectoryFileChangeSet(directory, visibilityGuard, new FileCommitLog(directory));
+        var changeSet = new DirectoryFileChangeSet(
+            directory,
+            visibilityGuard,
+            new FileCommitLog(directory)
+        );
         changeSet.Stage(
             [
-                new Erasure(keptPath, 8, 6, new Readers(directory, "Kept", 1))
+                new Erasure(
+                    keptPath,
+                    8,
+                    6,
+                    new Readers(directory, "Kept", 1)
+                )
             ]
         );
         return changeSet;

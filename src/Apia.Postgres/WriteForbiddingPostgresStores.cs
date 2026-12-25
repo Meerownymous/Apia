@@ -21,8 +21,20 @@ public sealed class WriteForbiddingPostgresStores(
         IChangeStagingStores<IDocumentSession> changeStagingStores
     )
         : StoreEnvelope<T>(
-            id => Answer(session, identities, changeStagingStores, store => store.Entity(id)),
-            ids => Answer(session, identities, changeStagingStores, store => store.Versions(ids)),
+            id =>
+                Answer(
+                    session,
+                    identities,
+                    changeStagingStores,
+                    store => store.Entity(id)
+                ),
+            ids =>
+                Answer(
+                    session,
+                    identities,
+                    changeStagingStores,
+                    store => store.Versions(ids)
+                ),
             // Marten adds a table of versions to a session at the first stream of an entity, unguarded against a stream
             // beside it.
             () =>
@@ -61,7 +73,10 @@ public sealed class WriteForbiddingPostgresStores(
                     // every read by id of its tables.
                     _ =>
                         storeAsAnswer(
-                            new PostgresStore<T>(session, new IdVerifyingIdentity<T>(identities))
+                            new PostgresStore<T>(
+                                session,
+                                new IdVerifyingIdentity<T>(identities)
+                            )
                         )
                 );
 

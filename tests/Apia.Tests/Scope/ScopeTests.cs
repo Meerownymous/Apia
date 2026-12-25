@@ -22,7 +22,10 @@ public sealed class ScopeTests
                     new ChangeForbiddingScopes(new AuthorScopes(author))
                 ).NewBranch();
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            async () =>
+                await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow))
+        );
     }
 
     [Fact]
@@ -106,7 +109,10 @@ public sealed class ScopeTests
         await seedingBranch.Commit();
         var recall =
             memory.Scoped(
-                new JoinedScopes(new AuthorScopes(author), new UsernameScopes("Ralph"))
+                new JoinedScopes(
+                    new AuthorScopes(author),
+                    new UsernameScopes("Ralph")
+                )
             ).Recall();
 
         Assert.Equal(

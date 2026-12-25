@@ -28,7 +28,11 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
 
     /// <summary>An entity whose id the given member holds, found by the indexes.</summary>
     public EntityBlueprint(Expression<Func<TEntity, Guid>> id, EntityIndexes<TEntity> indexes, params IFeature[] features)
-        : this(new EntityIdentities<TEntity>(id), indexes, new JoinedFeature([new ConditionVerifyingFeature(), .. features]))
+        : this(
+            new EntityIdentities<TEntity>(id),
+            indexes,
+            new JoinedFeature([new ConditionVerifyingFeature(), .. features])
+        )
     {
     }
 
@@ -40,13 +44,21 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
 
     /// <summary>An entity whose id the given identity derives, found by the indexes.</summary>
     public EntityBlueprint(IIdentity<TEntity> identity, EntityIndexes<TEntity> indexes, params IFeature[] features)
-        : this(new EntityIdentities<TEntity>(identity), indexes, new JoinedFeature([new ConditionVerifyingFeature(), .. features]))
+        : this(
+            new EntityIdentities<TEntity>(identity),
+            indexes,
+            new JoinedFeature([new ConditionVerifyingFeature(), .. features])
+        )
     {
     }
 
     /// <summary>The given blueprint of the entity, with the feature as well.</summary>
     public EntityBlueprint(EntityBlueprint<TEntity> blueprint, IFeature feature)
-        : this(blueprint.identities, blueprint.indexes, new JoinedFeature(blueprint.feature, feature))
+        : this(
+            blueprint.identities,
+            blueprint.indexes,
+            new JoinedFeature(blueprint.feature, feature)
+        )
     {
     }
 

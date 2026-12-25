@@ -14,7 +14,12 @@ public sealed class OneFrameCommitLog : CommitLogEnvelope
     }
 
     private OneFrameCommitLog(Lazy<ICommitLog> inner)
-        : base(() => inner.Value.State(), (basis, changes, waitingSteps) => inner.Value.Append(basis, changes, waitingSteps), () => inner.Value.Flush(), (basis, sequence) => inner.Value.Successor(basis, sequence))
+        : base(
+            () => inner.Value.State(),
+            (basis, changes, waitingSteps) => inner.Value.Append(basis, changes, waitingSteps),
+            () => inner.Value.Flush(),
+            (basis, sequence) => inner.Value.Successor(basis, sequence)
+        )
     {
     }
 
