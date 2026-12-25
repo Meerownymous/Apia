@@ -50,7 +50,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         return copy;
     }
 
-    public IStagings Stagings(IReadOnlyCollection<Type> kinds)
+    public IStagings SharedStagings(IReadOnlyCollection<Type> kinds)
     {
         var shared = new KeyedStagings(identities);
         lock (stagingFunctions)

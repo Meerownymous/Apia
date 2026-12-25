@@ -21,7 +21,7 @@ public sealed class JoinedStagings(IStagings first, IStagings second)
             ),
         kinds =>
             new JoinedStagings(
-                first.Stagings(kinds),
-                second.Stagings(kinds)
+                first.SharedStagings(kinds),
+                second.SharedStagings(kinds)
             )
     );

@@ -23,7 +23,7 @@ on the revisions together, so one new user made a branch count its posts again.
 
 ## Consequences
 
-- `IStagings` has a method `Stagings`, which keeps the reads of some entities.
+- `IStagings` has a method `SharedStagings`, which keeps the reads of some entities.
 - A stream that a query asks for and never reads notes nothing.
 - A commit without a conflict reads as many revisions as before.
 

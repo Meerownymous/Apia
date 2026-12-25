@@ -6,6 +6,7 @@ status: accepted
 
 Amended by [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md): the warp is handed noting scopes, and
 `Bypasses` is gone.
+Amended by [ADR-0086](0086-a-warp-answers-once-its-reads-are-noted.md): the revisions are noted ahead of the warp.
 
 ## Decision
 

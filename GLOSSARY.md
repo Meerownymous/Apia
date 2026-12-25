@@ -133,7 +133,7 @@ _Avoid_: Module, subdomain, separate memory
 
 **Question**:
 A **Query**, answered by itself or its **Warp**, or a stream of **Entities**, asked through a **Branch** and remembered
-with its answer and the entities it opened, so the commit asks it again
+with its answer and the entities it read, so the commit asks it again
 ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
 [ADR-0039](docs/adr/0039-a-query-its-warp-answers-is-a-question-too.md)).
 

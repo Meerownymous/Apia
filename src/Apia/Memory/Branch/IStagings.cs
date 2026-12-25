@@ -18,5 +18,5 @@ public interface IStagings
 
     /// <summary>Stagings of these kinds alone, with their reads.</summary>
     // What is staged in the result is staged here too.
-    IStagings Stagings(IReadOnlyCollection<Type> kinds);
+    IStagings SharedStagings(IReadOnlyCollection<Type> kinds);
 }

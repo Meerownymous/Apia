@@ -13,7 +13,7 @@ public abstract class StagingsEnvelope(
     : IStagings
 {
     /// <summary>Stagings that behave as the given ones.</summary>
-    public StagingsEnvelope(IStagings inner) : this(inner, inner.Changes, inner.Snapshot, inner.Stagings) { }
+    public StagingsEnvelope(IStagings inner) : this(inner, inner.Changes, inner.Snapshot, inner.SharedStagings) { }
 
     public IStaging<T> Staging<T>() => inner.Staging<T>();
 
@@ -21,5 +21,5 @@ public abstract class StagingsEnvelope(
 
     public IStagings Snapshot() => snapshot();
 
-    public IStagings Stagings(IReadOnlyCollection<Type> kinds) => kindsAsStagings(kinds);
+    public IStagings SharedStagings(IReadOnlyCollection<Type> kinds) => kindsAsStagings(kinds);
 }

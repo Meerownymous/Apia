@@ -197,7 +197,7 @@ public sealed class StoreBranch(
             .ToHashSet();
         // A question that is not asked again still depends on the revisions it was last answered with. They stay noted,
         // even if a question asked again reads the same entities.
-        var nextReads = revisionReads.Stagings(
+        var nextReads = revisionReads.SharedStagings(
             askedQuestions.Where(question => !IsAffected(question, movedKinds))
                 .SelectMany(question => question.ReadKinds.Keys)
                 .ToHashSet()
@@ -228,7 +228,7 @@ public sealed class StoreBranch(
             );
 
     /// <summary>Every question, and whether its answer is still the same.</summary>
-    // Only a question that read a moved kind is asked again. This notes the current revisions in the given stagings.
+    // Asks only questions whose entities were written.
     private async Task<IReadOnlyCollection<(AskedQuestion Question, bool Same)>> ComparedQuestions(
         IReadOnlyCollection<AskedQuestion> askedQuestions,
         IReadOnlySet<Type> movedKinds,
