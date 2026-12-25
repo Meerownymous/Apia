@@ -3,17 +3,18 @@ using Apia.Identity;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>An identity of results by the values they show; a result that may hide a value gets fresh ids.</summary>
+/// <summary>An identity that gives two results one id if a caller reads the same values from both.</summary>
+// A result that may hide a value gets a new id each time.
 // It alone knows the ids it gave to equal values, so two answers are compared by one identity.
 public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 {
-    /// <summary>An identity of results by their own equality, else by all a caller can read.</summary>
+    /// <summary>An identity that looks at each class for the first time.</summary>
     public ShownValuesIdentity()
         : this(new ReadableValues())
     {
     }
 
-    /// <summary>An identity of results by the values they show.</summary>
+    /// <summary>An identity by the given shown values.</summary>
     public ShownValuesIdentity(IShownValues shownValues)
         : this(
             shownValues,

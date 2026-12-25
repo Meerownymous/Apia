@@ -111,7 +111,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     {
         // Some answers cannot be compared in full. For those, the JSON of both answers has to be equal.
         if (
-            !await new EqualAnswersQuery<T>(
+            !await new AreAnswersEqualQuery<T>(
                 warpAnswer,
                 queryAnswer,
                 () => answerAsJson(warpAnswer) == answerAsJson(queryAnswer)

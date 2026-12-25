@@ -4,10 +4,8 @@ using Apia.Query;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>
-/// A query for the fingerprint of the given query's results, the same in whatever order they come; it prints as that
-/// query does.
-/// </summary>
+/// <summary>A query for one number that stands for all results of a query, in any order.</summary>
+// Equal results give the same number, so a commit compares two numbers in place of all results.
 public sealed class AggregateFingerprintQuery<T>(IAggregateQuery<T> query, IIdentity<T> identity)
     : ProjectionQueryEnvelope<UInt128>(recall =>
         Sum(
@@ -16,9 +14,10 @@ public sealed class AggregateFingerprintQuery<T>(IAggregateQuery<T> query, IIden
         )
     )
 {
+    // A Stale commit prints the question whose answer changed, and we look for the query there.
     public override string ToString() => $"{query}";
 
-    /// <summary>The sum of the results' fingerprints.</summary>
+    /// <summary>The sum of the numbers of all results, which is the same in any order.</summary>
     private static async Task<UInt128> Sum(IIdentity<T> identity, IAsyncEnumerable<T> results) => await
         results.AggregateAsync(
             UInt128.Zero,

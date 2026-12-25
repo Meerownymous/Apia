@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The fact that a class holds a field whose value none of the given members shows.</summary>
+/// <summary>The fact that a class has a field whose value no given member shows.</summary>
 public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers)
     : FactEnvelope(() =>
         Ancestry(holder)
@@ -15,7 +15,7 @@ public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers
             ).Any()
     )
 {
-    /// <summary>The class and those it derives from.</summary>
+    /// <summary>The class and every class it derives from.</summary>
     private static IEnumerable<Type> Ancestry(Type given)
     {
         // System.Type answers null for the base of object.
@@ -29,7 +29,8 @@ public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers
             .GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
             .Select(field => (field.DeclaringType, field.Name));
 
-    /// <summary>The fields the member may show: itself, or the one the compiler keeps a property in.</summary>
+    /// <summary>The fields that the member may show.</summary>
+    // A property shows the field that the compiler makes for it.
     private static IEnumerable<(Type? Holder, string Name)> ShownFields(MemberInfo member) =>
     [
         (member.DeclaringType, member.Name),
