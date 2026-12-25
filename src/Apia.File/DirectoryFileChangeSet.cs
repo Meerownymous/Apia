@@ -230,7 +230,9 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 body.AsSpan(readBytes),
                 place.Offset + readBytes
             );
-            readBytes += broughtBytes > 0 ? broughtBytes : throw new EndOfStreamException($"{place.File} ends before the bytes its log names.");
+            readBytes += broughtBytes > 0
+                ? broughtBytes
+                : throw new EndOfStreamException($"{place.File} ends before the bytes its log names.");
         }
         return body;
     }

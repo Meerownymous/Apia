@@ -14,6 +14,9 @@ public sealed class PostgresServer : IServer
     /// <summary>The connection string the variable holds; empty, it skips the test.</summary>
     private static string ConnectionString(string connectionString) =>
         connectionString.Length == 0
-            ? throw new SkipException("Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available to run against")
+            ? throw new SkipException(
+                "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available to "
+                + "run against"
+            )
             : connectionString;
 }

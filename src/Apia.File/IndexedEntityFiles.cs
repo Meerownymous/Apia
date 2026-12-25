@@ -488,7 +488,9 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         var readBytes = RandomAccess.Read(file, into, offset);
         return readBytes > 0
             ? readBytes
-            : throw new EndOfStreamException($"The files of {typeof(T)} end before the bytes their index or log names.");
+            : throw new EndOfStreamException(
+                $"The files of {typeof(T)} end before the bytes their index or log names."
+            );
     }
 
     /// <summary>The places of the entities by the value their member holds, in one state of the index of ids.</summary>

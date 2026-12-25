@@ -19,7 +19,9 @@ public static class BranchSmarts
         branch.Commit()
             .Match(
                 committed => committed,
-                stale => throw new DBConcurrencyException($"Nothing was written, for this changed since the branch read it: {Moved(stale)}.")
+                stale => throw new DBConcurrencyException(
+                    $"Nothing was written, for this changed since the branch read it: {Moved(stale)}."
+                )
             );
 
     /// <summary>The changed entities and answers, named one after the other.</summary>

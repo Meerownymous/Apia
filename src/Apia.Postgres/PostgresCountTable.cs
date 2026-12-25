@@ -129,7 +129,9 @@ public sealed class PostgresCountTable : ICountTable
     /// <summary>The count of the entity summed over its rows, as the session reads it.</summary>
     private static async Task<long> StoredCount(IDocumentSession session, IDocumentStore store, Type entity)
     {
-        var query = new NpgsqlCommand($"select coalesce(sum(count), 0)::bigint from {QualifiedName(store)} where entity = @entity");
+        var query = new NpgsqlCommand(
+            $"select coalesce(sum(count), 0)::bigint from {QualifiedName(store)} where entity = @entity"
+        );
         query.Parameters.AddWithValue(
             "entity",
             EntityName(entity)

@@ -111,7 +111,9 @@ public sealed class DatabaseGuardTests
                 return 0;
             });
         await taken.Task;
-        await using (var stopping = database.CreateCommand($"select pg_terminate_backend(pid) from pg_stat_activity where application_name = '{holder}'"))
+        await using (var stopping = database.CreateCommand(
+            $"select pg_terminate_backend(pid) from pg_stat_activity where application_name = '{holder}'"
+        ))
             await stopping.ExecuteNonQueryAsync();
         var outcome = await new Seed<User>(new User(Guid.NewGuid(), "Ada"))
             .Plant(
@@ -153,7 +155,9 @@ public sealed class DatabaseGuardTests
         await Task.WhenAll(
             taken.Select(each => each.Task)
         );
-        await using var counting = database.CreateCommand($"select count(*) from pg_stat_activity where application_name = '{holder}'");
+        await using var counting = database.CreateCommand(
+            $"select count(*) from pg_stat_activity where application_name = '{holder}'"
+        );
         await using var rows = await counting.ExecuteReaderAsync();
         await rows.ReadAsync();
         var connections = rows.GetInt64(0);

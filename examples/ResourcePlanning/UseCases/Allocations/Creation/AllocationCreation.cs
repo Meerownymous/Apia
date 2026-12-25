@@ -26,8 +26,13 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
                 new EntityScope<Allocation>(scopes)
                     .CanWrite(allocation),
                 () => new NotInTeam(wish.EmployeeId)
-            ).Require(acceptable, () => new Unacceptable($"An allocation takes 1 to {FULL_CAPACITY_PERCENT} percent of capacity and ends no earlier than it begins."))
-            .Require(peakPercent <= FULL_CAPACITY_PERCENT, () => new Overbooked(wish.EmployeeId, peakPercent))
+            ).Require(
+                acceptable,
+                () => new Unacceptable(
+                    $"An allocation takes 1 to {FULL_CAPACITY_PERCENT} percent of capacity and ends "
+                    + "no earlier than it begins."
+                )
+            ).Require(peakPercent <= FULL_CAPACITY_PERCENT, () => new Overbooked(wish.EmployeeId, peakPercent))
             .Then(async () =>
             {
                 await branch.Save(allocation);

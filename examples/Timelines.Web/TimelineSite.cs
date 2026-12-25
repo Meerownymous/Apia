@@ -60,7 +60,9 @@ public sealed class TimelineSite : SiteEnvelope
                     "timelines",
                     new TimelineBlueprint()
                 ),
-            _ => throw new ArgumentException("Start with no arguments, with --files <directory> or with --postgres <connection string>.")
+            _ => throw new ArgumentException(
+                "Start with no arguments, with --files <directory> or with --postgres <connection string>."
+            )
         };
 
     private static WebApplication Application(IMemory memory, Func<DateTime> now, string url)

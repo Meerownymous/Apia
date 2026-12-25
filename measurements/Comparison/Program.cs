@@ -61,7 +61,9 @@ try
         foreach (var way in ways)
         {
             var sorted = rates[(task.Name, way.Name)].Order().ToList();
-            Console.WriteLine($"{task.Name,-30}{way.Name,-9}{sorted[ROUNDS / 2],9:F0}   ({sorted[0]:F0}-{sorted[^1]:F0})");
+            Console.WriteLine(
+                $"{task.Name,-30}{way.Name,-9}{sorted[ROUNDS / 2],9:F0}   ({sorted[0]:F0}-{sorted[^1]:F0})"
+            );
         }
 }
 finally
@@ -139,7 +141,9 @@ async Task Check(string way, IPosts checkedPosts)
         && won < 50 * WORKERS
         && await checkedPosts.Save(saved)
         && await checkedPosts.Post(saved.PostId) == saved;
-    Console.WriteLine($"{way}: {(holds ? "answers right, no change lost" : "ANSWERS WRONG")}, {won} of {50 * WORKERS} changes won");
+    Console.WriteLine(
+        $"{way}: {(holds ? "answers right, no change lost" : "ANSWERS WRONG")}, {won} of {50 * WORKERS} changes won"
+    );
     if (!holds)
         throw new InvalidOperationException($"{way} answers wrong");
 }

@@ -46,7 +46,9 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
     private async Task VerifySave<T>(IScope<T> scope, T entity)
     {
         if (!scope.CanWrite(entity) || await ForbidsReplacing(scope, entity))
-            throw new UnauthorizedAccessException($"Cannot save {typeof(T).Name}: the scope in force does not permit writing it.");
+            throw new UnauthorizedAccessException(
+                $"Cannot save {typeof(T).Name}: the scope in force does not permit writing it."
+            );
     }
 
     /// <summary>Whether the scope forbids writing the entity that this one replaces.</summary>
@@ -64,10 +66,14 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
                 .Entity(id)
                 .Match(removed => scope.CanDelete(removed), notFound => true)
         )
-            throw new UnauthorizedAccessException($"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it.");
+            throw new UnauthorizedAccessException(
+                $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
+            );
     }
 
     /// <summary>The refusal of a change to an entity that no scope covers.</summary>
     private static UnauthorizedAccessException Uncovered<T>(string change) =>
-        new($"Cannot {change} {typeof(T).Name}: no scope covers it, and a scoped branch changes only what a scope permits.");
+        new(
+            $"Cannot {change} {typeof(T).Name}: no scope covers it, and a scoped branch changes only what a scope permits."
+        );
 }

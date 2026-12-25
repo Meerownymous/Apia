@@ -135,7 +135,9 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     new ReadIds(reads)
                 )
             ).Any()
-            ? Task.FromException(new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it."))
+            ? Task.FromException(new DBConcurrencyException(
+                $"A read of {typeof(T).Name} has moved since the branch made it."
+            ))
             : Staged(
                 changeSet,
                 kept,

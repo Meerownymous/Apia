@@ -51,7 +51,9 @@ public sealed class PostgresNumberTests
     [SkippableFact]
     public async Task Value_IsRead_WhereThePoolHoldsOneConnection()
     {
-        await using var documents = new ExampleDocumentStore($"{new PostgresServer().ConnectionString()};Maximum Pool Size=1;Timeout=3");
+        await using var documents = new ExampleDocumentStore(
+            $"{new PostgresServer().ConnectionString()};Maximum Pool Size=1;Timeout=3"
+        );
 
         Assert.Equal(
             0,

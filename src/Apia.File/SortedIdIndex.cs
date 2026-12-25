@@ -778,7 +778,9 @@ public sealed class SortedIdIndex(string directory, string entity)
     private static void Spell(string entity, Span<byte> into, [InterpolatedStringHandlerArgument(nameof(into))] ref Utf8.TryWriteInterpolatedStringHandler text)
     {
         if (!Utf8.TryWrite(into, ref text, out var writtenBytes) || writtenBytes != into.Length)
-            throw new InvalidOperationException($"A line of the index of {entity} came out at {writtenBytes} bytes where it takes {into.Length}.");
+            throw new InvalidOperationException(
+                $"A line of the index of {entity} came out at {writtenBytes} bytes where it takes {into.Length}."
+            );
     }
 
     /// <summary>Appends an entity's bytes as a line of its own.</summary>

@@ -250,7 +250,9 @@ public sealed class PostgresContents : ContentsEnvelope
     /// </summary>
     private static async Task Copy(ContentsTable table, NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
     {
-        await using var import = await connection.BeginBinaryImportAsync($"copy {Table(table)} (id, part, data) from stdin (format binary)");
+        await using var import = await connection.BeginBinaryImportAsync(
+            $"copy {Table(table)} (id, part, data) from stdin (format binary)"
+        );
         var part = 0;
         var filledBytes = buffer.Length;
         while (filledBytes > 0)

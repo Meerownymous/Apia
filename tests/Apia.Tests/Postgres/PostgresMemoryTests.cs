@@ -316,7 +316,9 @@ public sealed class PostgresMemoryTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow));
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        await using var command = database.CreateCommand($"select count(*) from pg_indexes where schemaname = '{schema}' and indexdef like '%member_author_id%'");
+        await using var command = database.CreateCommand(
+            $"select count(*) from pg_indexes where schemaname = '{schema}' and indexdef like '%member_author_id%'"
+        );
 
         Assert.Equal(2L, await command.ExecuteScalarAsync());
     }
@@ -358,7 +360,9 @@ public sealed class PostgresMemoryTests
         Assert.Contains(
             new StatementPlan(
                 connection,
-                new NpgsqlCommand($"select count(*) from {schema}.mt_doc_post_ab04df70 where member_author_id = '{author}'")
+                new NpgsqlCommand(
+                    $"select count(*) from {schema}.mt_doc_post_ab04df70 where member_author_id = '{author}'"
+                )
             ),
             step => step.Contains("Index Only Scan")
         );
@@ -437,7 +441,9 @@ public sealed class PostgresMemoryTests
         await branch.Save(ada);
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        await using var command = database.CreateCommand($"select count(*) from public.mt_doc_user_8e03d6be where id = '{ada.UserId}'");
+        await using var command = database.CreateCommand(
+            $"select count(*) from public.mt_doc_user_8e03d6be where id = '{ada.UserId}'"
+        );
 
         Assert.Equal(1L, await command.ExecuteScalarAsync());
     }
@@ -482,7 +488,10 @@ public sealed class PostgresMemoryTests
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
         // The document now names another id than its row, so only a search of the row's key finds it.
-        await using var command = database.CreateCommand($"update {schema}.mt_doc_post_ab04df70 set data = jsonb_set(data, '{{PostId}}', to_jsonb(gen_random_uuid()))");
+        await using var command = database.CreateCommand(
+            $"update {schema}.mt_doc_post_ab04df70 set data = jsonb_set(data, '{{PostId}}', "
+            + "to_jsonb(gen_random_uuid()))"
+        );
         await command.ExecuteNonQueryAsync();
 
         Assert.True(
@@ -737,7 +746,10 @@ public sealed class PostgresMemoryTests
             new PostgresMemory(
                 DocumentStore.For(options =>
                 {
-                    options.Connection($"{connection};Maximum Pool Size=2;Timeout=3;Connection Idle Lifetime=1;Connection Pruning Interval=1");
+                    options.Connection(
+                        $"{connection};Maximum Pool Size=2;Timeout=3;"
+                        + "Connection Idle Lifetime=1;Connection Pruning Interval=1"
+                    );
                     options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
                     options.Schema.For<User>()
                         .Identity(user => user.UserId);
