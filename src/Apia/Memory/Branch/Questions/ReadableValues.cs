@@ -12,8 +12,8 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The values a caller can read, by the equality of their class or by its shape; how to write a class is kept.</summary>
-// It keeps nothing of a value, so one serves every answer of a memory.
+/// <summary>The values of a result that a caller can read.</summary>
+// It remembers how each class is written and keeps no value, so one serves every answer of a memory.
 public sealed class ReadableValues : IShownValues
 {
     private readonly KnownWritings known = new(
@@ -45,7 +45,7 @@ public sealed class ReadableValues : IShownValues
         return values;
     }
 
-    /// <summary>The options of JSON, fields counting beside properties.</summary>
+    /// <summary>The options of JSON, which include fields.</summary>
     private static JsonSerializerOptions JsonOptions()
     {
         var options = new JsonSerializerOptions(JsonSerializerOptions.Default) { IncludeFields = true };
@@ -54,7 +54,7 @@ public sealed class ReadableValues : IShownValues
         return options;
     }
 
-    /// <summary>The same options, by which no class requires a member.</summary>
+    /// <summary>The same options for a class that requires a member JSON ignores.</summary>
     private static JsonSerializerOptions NothingRequiringOptions()
     {
         var options = new JsonSerializerOptions
@@ -72,7 +72,7 @@ public sealed class ReadableValues : IShownValues
             member.IsRequired = false;
     }
 
-    /// <summary>The shape by which JSON writes a class.</summary>
+    /// <summary>The members and the kind that JSON finds in a class.</summary>
     private static JsonTypeInfo Shape(KnownWritings known, Type given)
     {
         JsonTypeInfo shape;
@@ -89,7 +89,7 @@ public sealed class ReadableValues : IShownValues
         return shape;
     }
 
-    /// <summary>Writes the value as its class is written.</summary>
+    /// <summary>Writes the value in the way of its class.</summary>
     private static void WriteValue(KnownWritings known, ResultJson target, object? value)
     {
         if (IsAbsent(value))
@@ -105,7 +105,8 @@ public sealed class ReadableValues : IShownValues
             )(target, value);
     }
 
-    /// <summary>What writes the values of a class: by the equality it defines, as a union, or by its shape.</summary>
+    /// <summary>How values of the class are written.</summary>
+    // An Equals of its own comes first, then a union, then the members.
     private static Action<ResultJson, object> Writing(KnownWritings known, Type given) =>
         new DefinesEquality(given)
             .Holds()
@@ -117,7 +118,7 @@ public sealed class ReadableValues : IShownValues
                         Shape(known, given)
                     );
 
-    /// <summary>What writes unions, each as the outcome it holds.</summary>
+    /// <summary>How a union is written: as the case it holds.</summary>
     private static Action<ResultJson, object> UnionWriting(KnownWritings known, Type given) =>
         new HidesState(given, [])
             .Holds()
@@ -130,10 +131,8 @@ public sealed class ReadableValues : IShownValues
 #pragma warning restore STRICT1021
                 );
 
-    /// <summary>
-    /// What writes values of this shape: objects by their members, collections by their elements, those that may hide
-    /// something as fresh values.
-    /// </summary>
+    /// <summary>How objects, collections and single values are written.</summary>
+    // A value that may hide something is written as a new one each time, so it equals no other.
     private static Action<ResultJson, object> ShapeWriting(KnownWritings known, JsonTypeInfo shape)
     {
         var members = shape.Properties
@@ -168,14 +167,15 @@ public sealed class ReadableValues : IShownValues
 #pragma warning restore STRICT1021
     }
 
-    /// <summary>What writes collections: those of an app by their class too, for a query may pick any of the SDK.</summary>
+    /// <summary>How a collection is written: by its elements.</summary>
+    // A query may answer with any collection of the SDK, so the class counts only for a collection of an app.
     private static Action<ResultJson, object> ElementsWriting(Type given, Action<ResultJson, object> inner) =>
         new IsWrittenByHand(given)
             .Holds()
                 ? NamedWriting(given, inner)
                 : inner;
 
-    /// <summary>What writes objects of the SDK by their equality, and others or those derived from one as fresh.</summary>
+    /// <summary>How an object of the SDK is written: by its IEquatable, or as a new one each time.</summary>
     // Their members may leave out what they hold, and an equality of the SDK knows nothing of what an app adds.
     private static Action<ResultJson, object> SdkObjectWriting(Type given) =>
         new IsFromSdk(given)
@@ -189,7 +189,8 @@ public sealed class ReadableValues : IShownValues
                 ? SharedIdWriting(given)
                 : FreshWriting();
 
-    /// <summary>What writes the name of the class ahead of each value, for a caller can tell two classes apart.</summary>
+    /// <summary>The given writing with the name of the class ahead.</summary>
+    // A caller can tell two classes apart, even where both hold the same values.
     private static Action<ResultJson, object> NamedWriting(Type given, Action<ResultJson, object> inner)
     {
         var name = JsonEncodedText.Encode($"{given}");
@@ -202,7 +203,7 @@ public sealed class ReadableValues : IShownValues
         };
     }
 
-    /// <summary>What writes the one id that all equal values of the class share.</summary>
+    /// <summary>How values with an Equals of their own are written: equal ones by one id.</summary>
     private static Action<ResultJson, object> SharedIdWriting(Type given) =>
         NamedWriting(
             given,
@@ -212,7 +213,7 @@ public sealed class ReadableValues : IShownValues
                 )
         );
 
-    /// <summary>What writes each value as one that equals none.</summary>
+    /// <summary>How a value is written that equals no other: by a new id.</summary>
     private static Action<ResultJson, object> FreshWriting() =>
         (target, _) =>
             target.Writer.WriteStringValue(
@@ -247,13 +248,14 @@ public sealed class ReadableValues : IShownValues
         target.Writer.WriteEndArray();
     }
 
-    /// <summary>Whether the given value is absent.</summary>
+    /// <summary>Whether there is no value.</summary>
     // System.Text.Json hands the value of a property that holds none as null.
 #pragma warning disable STRICT1016
     private static bool IsAbsent([NotNullWhen(false)] object? value) => value is null;
 #pragma warning restore STRICT1016
 
-    /// <summary>The member where a caller can read it, one that JSON ignores included.</summary>
+    /// <summary>The member, if a caller can read it.</summary>
+    // A member that JSON ignores counts too.
     // System.Text.Json gives no getter for a member it ignores, and names a member by a wider interface.
 #pragma warning disable STRICT1022
     private static IEnumerable<ReadableMember> ReadableMembers(Type holder, JsonPropertyInfo member) =>
@@ -270,7 +272,7 @@ public sealed class ReadableValues : IShownValues
             : [];
 #pragma warning restore STRICT1022
 
-    /// <summary>What reads the member of an object.</summary>
+    /// <summary>The function that reads the member of an object.</summary>
     private static Func<object, object?> IgnoredValue(Type holder, MemberInfo source)
     {
         var value = Expression.Parameter(
@@ -289,7 +291,7 @@ public sealed class ReadableValues : IShownValues
         ).Compile(preferInterpretation: true);
     }
 
-    /// <summary>Whether JSON writes all that every such value holds, as its members are declared.</summary>
+    /// <summary>Whether JSON alone shows everything that such a value holds.</summary>
     private static bool IsPlain(KnownWritings known, JsonTypeInfo shape, IFact hidesState) =>
         IsSingleValue(shape)
             || shape.Kind == JsonTypeInfoKind.Object
@@ -297,7 +299,7 @@ public sealed class ReadableValues : IShownValues
                 && shape.Properties.All(member => IsWrittenWhole(known, member))
                 && !hidesState.Holds();
 
-    /// <summary>Whether JSON always writes the member, as one value that shows all it holds.</summary>
+    /// <summary>Whether JSON shows everything that the member holds.</summary>
     // System.Text.Json marks a member without a getter, a converter or a condition by null.
 #pragma warning disable STRICT1016
     private static bool IsWrittenWhole(KnownWritings known, JsonPropertyInfo member) =>
@@ -311,7 +313,7 @@ public sealed class ReadableValues : IShownValues
             );
 #pragma warning restore STRICT1016
 
-    /// <summary>Whether a converter of System.Text.Json itself writes such a value as one JSON value.</summary>
+    /// <summary>Whether System.Text.Json itself writes the class as one value, such as a number or a text.</summary>
     // A converter of an app may leave out what a caller can read, and its class alone tells it apart.
 #pragma warning disable STRICT1022
     private static bool IsSingleValue(JsonTypeInfo shape) =>
@@ -319,16 +321,15 @@ public sealed class ReadableValues : IShownValues
             && shape.Converter.GetType().Assembly == typeof(JsonSerializer).Assembly;
 #pragma warning restore STRICT1022
 
-    /// <summary>The class of the value where it may be left out, or the class itself.</summary>
+    /// <summary>The class without its Nullable, such as int for int?.</summary>
     // System.Text.Json writes such a value by the converter of its class, yet names a converter of its own.
     private static Type WithoutNullable(Type given) =>
         given.IsGenericType && given.GetGenericTypeDefinition() == typeof(Nullable<>)
             ? given.GetGenericArguments()[0]
             : given;
 
-    /// <summary>
-    /// Whether the SDK brings the object or a class it derives from, save pairs and tuples, whose members show all.
-    /// </summary>
+    /// <summary>Whether the object is of the SDK or derives from a class of it.</summary>
+    // Pairs and tuples are left out, for their members show all they hold.
     private static bool IsSdkObject(JsonTypeInfo shape) =>
         shape.Kind == JsonTypeInfoKind.Object
             && HasSdkPart(shape.Type)
@@ -336,7 +337,8 @@ public sealed class ReadableValues : IShownValues
             && shape.Type != typeof(DictionaryEntry)
             && !(shape.Type.IsGenericType && shape.Type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>));
 
-    /// <summary>Whether the SDK brings the class or one it derives from, save those that every class derives from.</summary>
+    /// <summary>Whether the class or one it derives from is part of the SDK.</summary>
+    // Every class derives from object, and every struct from ValueType, so these two are left out.
     // System.Type answers null for the base of object.
     private static bool HasSdkPart(Type given) =>
         given.BaseType is { } parent
@@ -347,7 +349,7 @@ public sealed class ReadableValues : IShownValues
                     || HasSdkPart(parent)
             );
 
-    /// <summary>Whether such a collection keeps values beside its elements: a key, attributes, or named values.</summary>
+    /// <summary>Whether the collection holds more than its elements, such as the key of a group.</summary>
     // A collection without a count and without a class for its elements, such as a node of XML, is more than a list.
     private static bool LeavesOutValues(Type given) =>
         given.IsAssignableTo(typeof(NameObjectCollectionBase))
@@ -359,13 +361,14 @@ public sealed class ReadableValues : IShownValues
                 .GetInterfaces()
                 .Any(shape => shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(IGrouping<,>));
 
-    /// <summary>A member a caller can read, and what reads it of an object.</summary>
+    /// <summary>A member that a caller can read, with the function that reads it.</summary>
     private sealed record ReadableMember(MemberInfo Source, Func<object, object?> HolderAsMemberValue);
 
-    /// <summary>What is written on: the JSON of one result, and what gives equal values of a class their id.</summary>
+    /// <summary>The JSON of one result while it is written.</summary>
+    // Equal values of a class share one id.
     private sealed record ResultJson(Utf8JsonWriter Writer, Func<Type, object, Guid> SharedId);
 
-    /// <summary>What was found out so far: how each class is written.</summary>
+    /// <summary>How each class met so far is written.</summary>
     private sealed record KnownWritings(
         Lazy<JsonSerializerOptions> JsonOptions,
         Lazy<JsonSerializerOptions> NothingRequiringOptions,

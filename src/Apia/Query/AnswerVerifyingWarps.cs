@@ -113,7 +113,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     {
         // Answers that may hide a value are held to what JSON shows of them.
         if (
-            !await new EqualAnswersQuery<T>(
+            !await new AreAnswersEqualQuery<T>(
                 warpAnswer,
                 queryAnswer,
                 () => answerAsJson(warpAnswer) == answerAsJson(queryAnswer)

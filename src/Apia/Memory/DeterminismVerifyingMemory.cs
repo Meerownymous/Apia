@@ -130,7 +130,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
         /// <summary>Whether both answers are equal, or one of them may hide a value.</summary>
         private static Task<bool> AnswersAgree<T>(List<T> first, List<T> second, IRecall recall) =>
-            new EqualAnswersQuery<T>(first, second, () => true)
+            new AreAnswersEqualQuery<T>(first, second, () => true)
                 .Result(recall);
 
         /// <summary>The message of a query whose two answers differ.</summary>
