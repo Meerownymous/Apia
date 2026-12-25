@@ -37,13 +37,36 @@ An issue that is part of work across several repos names the goal they share.
 
 ## Doc comment
 
-- A doc comment is one sentence. It says what the object is, in the words of its name.
+A doc comment tells a developer who is new to Apia what the object is. They see its name and the comment, and nothing
+else. A comment that needs the code to be understood is not done.
+
+- We take the shape for the kind of object from the table, and fill it with words of `GLOSSARY.md` or everyday words.
+- It is one sentence of 25 words at most, and twelve are often enough. A second fact goes to a `//` line below.
 - It leaves the parameters out, for the signature shows them. "The given" stands once at most.
 
-| Object | Before | After |
+| Kind | Example |
+| --- | --- |
+| Class or interface | A commit into the given stores, which is Stale if a store refuses the write. |
+| Decorator | The given branch, which remembers each entity read by id. |
+| Envelope | A projection query that behaves as the given one. |
+| Constructor | A memory that the given function composes on first use. |
+| Made of functions | A store made of the given functions. |
+| Query | A query for every post of a user. |
+| Fact, `bool` | Whether the exception comes from a lost connection to the database. |
+| Method with a result | The entity with the given id, or NotFound if there is none. |
+| Method without a result | Removes the raw data that no blob needs any more. |
+| Class of tests | Tests of one branch that several tasks use at the same time. |
+
+These forms are signs of a comment that only its writer understands:
+
+| Sign | Before | After |
 | --- | --- | --- |
-| `TermedProjectionQuery` | A projection query asked with the given terms, answering as the given function does and handing the terms to a warp made for them. | A projection query with terms, which answers by itself or through a warp made for the same terms. |
-| `MemoryEnvelope` constructor | The memory that answers as the one the given function composes, once, when it is first asked. | A memory that the given function composes on first use. |
+| a semicolon, which hides a second sentence | …the same in whatever order they come; it prints as that query does. | …in any order. |
+| a word that only the code explains | A query for the fingerprint of the given query's results. | A query for one number that stands for all results of a query. |
+| a thing named by what it does | What came of each member. | The outcome of each member. |
+| "that", "one" or "it" with two possible meanings | The equality a class defines; one it inherits leaves it false. | The fact that a class has an Equals of its own. |
+| "where" for a condition | NotFound where no entity has it. | NotFound if there is no such entity. |
+| a verb that does not fit the thing: a class answers, holds, stands, hands | A store that answers as the given functions do. | A store made of the given functions. |
 
 ## AGENTS.md of the template
 
