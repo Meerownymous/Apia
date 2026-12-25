@@ -3,7 +3,7 @@ using ResourcePlanning.UseCases.Allocations;
 
 namespace ResourcePlanning.UseCases;
 
-/// <summary>A use case that runs a second time if the first outcome is StalePlan.</summary>
+/// <summary>Use case that runs a second time if the first outcome is StalePlan.</summary>
 public sealed class RetryingUseCase<TWish, TOutcome>(IUseCase<TWish, TOutcome> inner)
     : UseCaseEnvelope<TWish, TOutcome>(async wish =>
     {

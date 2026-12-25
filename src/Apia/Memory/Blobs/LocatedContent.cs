@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>The raw data of a blob, read from the location stored for it.</summary>
+/// <summary>Raw data of a blob, read from its stored location.</summary>
 /// <remarks>A blob that was replaced or deleted since it was read throws InvalidOperationException.</remarks>
 public sealed class LocatedContent<TDetails>(
     Guid id,
@@ -39,7 +39,7 @@ public sealed class LocatedContent<TDetails>(
         return opened;
     })
 {
-    /// <summary>The raw data at the location, refused if the location was saved with other details.</summary>
+    /// <summary>Raw data at the location, refused if it was saved with other details.</summary>
     private static Task<Stream> Opened(
         Guid id, TDetails details, IContents contents, OneOf<BlobLocation<TDetails>, NotFound> located
     ) =>
@@ -51,12 +51,12 @@ public sealed class LocatedContent<TDetails>(
             _ => throw Outdated(id)
         );
 
-    /// <summary>The fingerprint of the details, the same for details with equal values.</summary>
+    /// <summary>Fingerprint of the details.</summary>
     private static Guid Fingerprint(TDetails details) =>
         new JsonIdentity<TDetails>()
             .Of(details);
 
-    /// <summary>The exception for a blob that was replaced or deleted since it was read.</summary>
+    /// <summary>Exception for a blob replaced or deleted since it was read.</summary>
     private static InvalidOperationException Outdated(Guid id) =>
         new(
             $"The blob {id} was replaced or deleted by a commit since it was read. Read the blob again."

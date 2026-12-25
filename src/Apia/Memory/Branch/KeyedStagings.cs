@@ -5,17 +5,17 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>Stagings that are made on first use, one for each kind of entity.</summary>
+/// <summary>One staging for each kind of entity.</summary>
 public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
     private readonly KeptKindValues stagings = new();
     // How to get the changes and the copy of each staging, for these two are asked of all stagings together.
     private readonly Dictionary<Type, (StagingChanges Changes, StagingCopy Copy)> changesAndCopies = new();
 
-    /// <summary>The function that gives the changes of one staging.</summary>
+    /// <summary>Gives the changes of one staging.</summary>
     private delegate IStagedChanges StagingChanges(IStores stores);
 
-    /// <summary>The function that copies one staging into other stagings.</summary>
+    /// <summary>Copies one staging into other stagings.</summary>
     private delegate void StagingCopy(KeyedStagings copy);
 
     public IStaging<T> Staging<T>()
@@ -50,7 +50,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         return copy;
     }
 
-    /// <summary>The given staging, kept here.</summary>
+    /// <summary>Staging, now kept here.</summary>
     private IStaging<T> Kept<T>(IStaging<T> staging)
     {
         lock (changesAndCopies)
@@ -60,7 +60,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
             );
     }
 
-    /// <summary>The given staging, once its changes and its copy are noted.</summary>
+    /// <summary>Staging, once its changes and copy are noted.</summary>
     private static IStaging<T> Noted<T>(
         Dictionary<Type, (StagingChanges Changes, StagingCopy Copy)> noted,
         IStaging<T> staging

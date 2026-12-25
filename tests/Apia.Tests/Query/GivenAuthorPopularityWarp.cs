@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="AuthorPopularityQuery"/> that always gives the same number of likes.</summary>
+/// <summary>Warp of <see cref="AuthorPopularityQuery"/> that always gives the same number of likes.</summary>
 public sealed class GivenAuthorPopularityWarp(int likes)
     : ProjectionWarpEnvelope<AuthorPopularityQuery.Terms, AuthorPopularity>(
         (terms, _, scopes) =>

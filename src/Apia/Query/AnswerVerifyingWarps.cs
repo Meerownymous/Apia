@@ -8,8 +8,8 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>The given warps, which throw if a warp and its query answer differently.</summary>
-// They also throw if the query reads an entity that the warp neither read nor asked a scope for.
+/// <summary>Warps that throw if a warp and its query answer differently.</summary>
+// They also throw if the query reads an entity the warp neither read nor asked a scope for.
 public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes)
@@ -44,7 +44,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         );
     }
 
-    /// <summary>The results of the warp, once the query itself has given the same.</summary>
+    /// <summary>Results of the warp, once the query gave the same.</summary>
     private static async IAsyncEnumerable<T> Verified<T>(
         IAggregateQuery<T> query,
         IAsyncEnumerable<T> warpResults,
@@ -71,7 +71,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             yield return result;
     }
 
-    /// <summary>The result of the warp, once the query itself has given the same.</summary>
+    /// <summary>Result of the warp, once the query gave the same.</summary>
     private static async Task<T> Verified<T>(
         IProjectionQuery<T> query,
         Task<T> warpResult,
@@ -99,7 +99,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         return answer;
     }
 
-    /// <summary>Throws if the two answers differ or if the warp missed an entity that the query reads.</summary>
+    /// <summary>Throws if the answers differ, or if the warp missed an entity the query reads.</summary>
     private static async Task Verify<T>(
         Type query,
         IReadOnlyList<T> warpAnswer,
@@ -134,26 +134,25 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             );
     }
 
-    /// <summary>The message for a warp that answers differently than its query.</summary>
     private static string DifferingAnswersMessage(Type query, string warpAnswer, string queryAnswer) =>
         $"The warp of {query.Name} answers {warpAnswer} where {query.Name} itself answers {queryAnswer}."
             + (warpAnswer == queryAnswer ? " They differ in what JSON leaves out." : "");
 
-    /// <summary>The entities that the query read and the warp did not reach.</summary>
+    /// <summary>Entities the query read and the warp did not reach.</summary>
     private static IEnumerable<Type> UnreachedEntities(
         IReadOnlyDictionary<Type, bool> openedEntities,
         IReadOnlyDictionary<Type, bool> reachedEntities
     ) =>
         openedEntities.Keys.Where(entity => !reachedEntities.ContainsKey(entity));
 
-    /// <summary>The only result of the answer, as JSON.</summary>
+    /// <summary>Only result of the answer, as JSON.</summary>
     private static string AsJson<T>(IReadOnlyList<T> answer) => JsonSerializer.Serialize(answer[0]);
 
-    /// <summary>The given results as a JSON array, in the order of their texts.</summary>
+    /// <summary>Results as a JSON array, sorted by their text.</summary>
     private static string AsSortedJson<T>(IReadOnlyList<T> results) =>
         $"[{string.Join(",", results.Select(result => JsonSerializer.Serialize(result)).Order(StringComparer.Ordinal))}]";
 
-    /// <summary>The given recall, which notes every entity that is read and uses no warp.</summary>
+    /// <summary>Recall that notes every entity read and uses no warp.</summary>
     private sealed class EntityNotingRecall(IRecall inner, ConcurrentDictionary<Type, bool> openedEntities) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);
@@ -167,7 +166,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         }
     }
 
-    /// <summary>The given scopes, which note every entity they are asked for.</summary>
+    /// <summary>Scopes that note every entity they are asked for.</summary>
     private sealed class EntityNotingScopes(IScopes inner, ConcurrentDictionary<Type, bool> askedEntities) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>()

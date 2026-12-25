@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Tests that a Postgres memory counts in its database, even without a warp from the caller.</summary>
 public sealed class PostgresCountWarpTests
 {
     [SkippableFact]

@@ -4,14 +4,13 @@ using Xunit;
 
 namespace Apia.Test.Shared.Theories;
 
-/// <summary>The theory memories of every backend.</summary>
-// Postgres takes part only if APIA_POSTGRES_CONNECTION names a database.
+/// <summary>Theory memories of every backend.</summary>
+// Postgres only if APIA_POSTGRES_CONNECTION names a database.
 public sealed class TheoryMemoryBundle : TheoryData<ITheoryMemory>
 {
-    /// <summary>The theory memories without warps.</summary>
+    /// <summary>Theory memories without warps.</summary>
     public TheoryMemoryBundle() : this(new EmptyWarps()) { }
 
-    /// <summary>The theory memories that answer queries through the given warps.</summary>
     public TheoryMemoryBundle(IWarps warps)
     {
         Add(

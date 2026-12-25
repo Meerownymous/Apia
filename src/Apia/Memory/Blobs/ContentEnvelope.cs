@@ -1,9 +1,9 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>Raw data that the given function streams.</summary>
+/// <summary>Raw data, streamed by the given function.</summary>
 public abstract class ContentEnvelope(Func<Task<Stream>> inner) : IContent
 {
-    /// <summary>The raw data of the given content.</summary>
+    /// <summary>Content that behaves as the given one.</summary>
     public ContentEnvelope(IContent inner) : this(inner.Stream) { }
 
     public Task<Stream> Stream() => inner();

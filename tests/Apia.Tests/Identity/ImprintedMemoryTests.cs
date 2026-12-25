@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>Tests of the memory that a blueprint makes: what it keeps, and what answers its queries.</summary>
 public sealed class ImprintedMemoryTests
 {
     [Fact]

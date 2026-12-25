@@ -5,8 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>Tests that two answers are equal if they show the same values.</summary>
-// If one of them may hide a value, the given function decides.
 public sealed class AreAnswersEqualQueryTests
 {
     [Theory]

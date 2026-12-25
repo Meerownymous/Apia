@@ -4,7 +4,7 @@ using ResourcePlanning.Memory;
 
 namespace ResourcePlanning.Tests.Memory;
 
-/// <summary>Empty memories of a department, one for each backend.</summary>
+/// <summary>Empty department memories, one for each backend.</summary>
 public sealed class FreshMemoriesBundle()
     : EnumerableEnvelope<object[]>(
         new FreshMemoriesPerBackend(new DepartmentBlueprint())

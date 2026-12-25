@@ -3,11 +3,10 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>A turn in this process that many callers have at the same time.</summary>
-// A caller that needs the turn alone waits for them, and callers that arrive later wait for it.
+/// <summary>Turn in this process that many callers have at the same time.</summary>
+// A caller that needs the turn alone waits for them, and later callers wait for it.
 public sealed class SharedProcessGuard : GuardEnvelope
 {
-    /// <summary>The turn that uses the given semaphores.</summary>
     public SharedProcessGuard(SemaphoreSlim arrivals, SemaphoreSlim room)
         : this(
             arrivals,

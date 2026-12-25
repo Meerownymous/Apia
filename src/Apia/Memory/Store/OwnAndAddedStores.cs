@@ -2,7 +2,7 @@ using Apia.Kinds;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The added store of each entity that has one, and the memory's own store for every other entity.</summary>
+/// <summary>Added store of each entity that has one, own store for every other.</summary>
 public sealed class OwnAndAddedStores<TChangeSet>(
     IStores ownStores,
     IChangeStagingStores<TChangeSet> addedStores,

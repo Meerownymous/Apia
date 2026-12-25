@@ -3,17 +3,15 @@ using Apia.Memory.Branch;
 
 namespace Apia.Memory;
 
-/// <summary>
-/// The one object that an application's state goes through, read by a recall and changed by branches.
-/// </summary>
+/// <summary>One object for all state of an application, read by a recall and changed by branches.</summary>
 public interface IMemory
 {
-    /// <summary>The side that reads what this memory has stored.</summary>
+    /// <summary>Side that reads what is stored.</summary>
     IRecall Recall();
 
-    /// <summary>The side that changes what this memory has stored.</summary>
+    /// <summary>Side that changes what is stored.</summary>
     IMemorizing Memorizing();
 
-    /// <summary>This memory, limited to what the given scopes let a caller see and change.</summary>
+    /// <summary>Memory limited to what the scopes let a caller see and change.</summary>
     IMemory Scoped(IScopes scopes);
 }

@@ -5,7 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>Tests that a query for matching entities prints what it reads and its conditions.</summary>
 public sealed class MatchingEntitiesQueryTests
 {
     [Fact]

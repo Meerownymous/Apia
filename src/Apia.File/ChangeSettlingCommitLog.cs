@@ -1,6 +1,6 @@
 namespace Apia.File;
 
-/// <summary>The given log, whose flush also removes the bytes that its commits have replaced.</summary>
+/// <summary>Commit log whose flush also removes the bytes that its commits have replaced.</summary>
 public sealed class ChangeSettlingCommitLog(IFileChangeSet changeSet, ICommitLog inner)
     : CommitLogEnvelope(
         inner,

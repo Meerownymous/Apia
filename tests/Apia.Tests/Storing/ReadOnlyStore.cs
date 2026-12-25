@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Tests.Storing;
 
-/// <summary>A store without entities that throws at every write.</summary>
+/// <summary>Store without entities that throws at every write.</summary>
 public sealed class ReadOnlyStore<T>()
     : StoreEnvelope<T>(
         id =>

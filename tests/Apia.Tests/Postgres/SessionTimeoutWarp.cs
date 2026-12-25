@@ -5,8 +5,8 @@ using Npgsql;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>A warp that always counts zero posts, and changes the statement timeout of its session.</summary>
-// Before that, it notes the old timeout.
+/// <summary>Warp that always counts zero posts, and changes the statement timeout of its session.</summary>
+// Notes the old timeout first.
 public sealed class SessionTimeoutWarp(IDocumentStore documents, ICollection<string> timeouts)
     : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
         async (_, _, _) =>

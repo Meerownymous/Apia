@@ -1,6 +1,6 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>The given staged changes as one.</summary>
+/// <summary>Several staged changes as one.</summary>
 public sealed class JoinedStagedChanges(IReadOnlyCollection<IStagedChanges> changes)
     : StagedChangesEnvelope(
         async () =>

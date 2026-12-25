@@ -6,9 +6,7 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// An operation that locks the stored rows with these ids, in the order in which Postgres sorts them.
-/// </summary>
+/// <summary>Operation that locks the stored rows with these ids, in Postgres's order of ids.</summary>
 public sealed class RowLockingOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
     // Marten's interface asks for the document type whose table is locked.

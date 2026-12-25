@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>A blob with a scan that the given owner has.</summary>
+/// <summary>Blob with a scan of an owner.</summary>
 public sealed class ScanBlob(Guid ownerId)
     : BlobEnvelope<Scan>(
         new AsBlob<Scan>(

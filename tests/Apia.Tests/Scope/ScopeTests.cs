@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Tests of which entities a scope allows to be saved and removed.</summary>
 public sealed class ScopeTests
 {
     [Fact]

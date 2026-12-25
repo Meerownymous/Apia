@@ -12,8 +12,6 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>Tests of how much a commit reads to check its branch.</summary>
-// They count the ids read from the store and the queries asked again.
 public sealed class CommitComparisonTests
 {
     [Theory]

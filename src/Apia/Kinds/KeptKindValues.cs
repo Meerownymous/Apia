@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Kinds;
 
-/// <summary>One value for each kind, made once and then kept.</summary>
+/// <summary>One value for each kind, kept once made.</summary>
 public sealed class KeptKindValues : IKindValues
 {
     // Up to four kinds, a search through a list is as fast as one in a hash table, and a list has no unused places.
@@ -20,8 +20,8 @@ public sealed class KeptKindValues : IKindValues
     {
     }
 
-    /// <summary>One value that is there from the start, for the kind beside it.</summary>
-    // The value must be of the type that the kind names.
+    /// <summary>One value from the start, for its kind.</summary>
+    // The value must be of the type the kind names.
     public KeptKindValues((nint Kind, object Value) given) : this([given])
     {
     }
@@ -45,7 +45,7 @@ public sealed class KeptKindValues : IKindValues
             Volatile.Read(ref kept[0].Values)
         );
 
-    /// <summary>The value of the kind among the values, or None if there is none.</summary>
+    /// <summary>Value of the kind, or None.</summary>
     private static OneOf<TValue, None> KeptValue<TValue>((nint Kind, object Value)[] values)
         where TValue : notnull
     {
@@ -55,7 +55,7 @@ public sealed class KeptKindValues : IKindValues
             : new None(typeof(TValue));
     }
 
-    /// <summary>The value of the kind among the values, or a new one made from the state.</summary>
+    /// <summary>Value of the kind, or a new one made from the state.</summary>
     private TValue Found<TValue, TState>((nint Kind, object Value)[] values, TState state, Func<TState, TValue> stateAsValue)
         where TValue : notnull
     {
@@ -71,7 +71,7 @@ public sealed class KeptKindValues : IKindValues
         );
     }
 
-    /// <summary>The kept value, cast to its kind.</summary>
+    /// <summary>Kept value, cast to its kind.</summary>
     private static TValue AsKind<TValue>(object value) =>
         // This is the only place that casts a kept value back. Each value is kept under its own kind, so the cast is
         // safe. PresetKindValues pairs a given value with its kind.
@@ -79,7 +79,7 @@ public sealed class KeptKindValues : IKindValues
         (TValue)value;
 #pragma warning restore STRICT1021
 
-    /// <summary>The value kept for the kind: the given one, or the one that another call has kept first.</summary>
+    /// <summary>Value kept for the kind: this one, or one another call kept first.</summary>
     private object Kept((nint Kind, object Value) value)
     {
         // The value is made outside the lock, so a factory that asks for other values blocks no other call.
@@ -102,13 +102,13 @@ public sealed class KeptKindValues : IKindValues
         }
     }
 
-    /// <summary>The place of the kind among the values, or their length if none of them has it.</summary>
+    /// <summary>Place of the kind, or the number of places if absent.</summary>
     private static int Place((nint Kind, object Value)[] values, nint kind) =>
         values.Length <= LISTED_KINDS
             ? ListedPlace(values, kind)
             : HashedPlace(values, kind);
 
-    /// <summary>The place of the kind in a list, or the length of the list if no value has the kind.</summary>
+    /// <summary>Place of the kind in a list, or its length if absent.</summary>
     private static int ListedPlace((nint Kind, object Value)[] values, nint kind)
     {
         var place = 0;
@@ -117,7 +117,7 @@ public sealed class KeptKindValues : IKindValues
         return place;
     }
 
-    /// <summary>The place of the kind in a hash table, or the length of the table if no value has the kind.</summary>
+    /// <summary>Place of the kind in a hash table, or its length if absent.</summary>
     private static int HashedPlace((nint Kind, object Value)[] values, nint kind)
     {
         var place = OpenPlace(values, kind);
@@ -125,7 +125,7 @@ public sealed class KeptKindValues : IKindValues
         return Volatile.Read(ref values[place].Kind) == kind ? place : values.Length;
     }
 
-    /// <summary>The place of the kind in a hash table, or the free place it would take.</summary>
+    /// <summary>Place of the kind in a hash table, or the free place it would take.</summary>
     private static int OpenPlace((nint Kind, object Value)[] values, nint kind)
     {
         var place = Hash(kind, values.Length);
@@ -135,7 +135,7 @@ public sealed class KeptKindValues : IKindValues
         return place;
     }
 
-    /// <summary>The values and one more, as a longer list or, once there are many, as a hash table.</summary>
+    /// <summary>Values and one more, as a list or, once there are many, a hash table.</summary>
     private static (nint Kind, object Value)[] Grown(
         (nint Kind, object Value)[] values,
         (nint Kind, object Value) value,
@@ -145,7 +145,7 @@ public sealed class KeptKindValues : IKindValues
             ? [.. values, value]
             : Hashed(values, value, count);
 
-    /// <summary>A hash table of the values and one more, with at least half of its places free.</summary>
+    /// <summary>Hash table of the values and one more, at least half free.</summary>
     private static (nint Kind, object Value)[] Hashed(
         (nint Kind, object Value)[] values,
         (nint Kind, object Value) value,
@@ -163,7 +163,7 @@ public sealed class KeptKindValues : IKindValues
         return table;
     }
 
-    /// <summary>Puts the value into its free place of the table.</summary>
+    /// <summary>Puts the value into its free place.</summary>
     private static void Put((nint Kind, object Value)[] table, (nint Kind, object Value) value)
     {
         var place = OpenPlace(table, value.Kind);
@@ -171,6 +171,6 @@ public sealed class KeptKindValues : IKindValues
         Volatile.Write(ref table[place].Kind, value.Kind);
     }
 
-    /// <summary>The first place to look for the kind in a hash table, whose length is a power of two.</summary>
+    /// <summary>First place to look for the kind in a hash table, its length a power of two.</summary>
     private static int Hash(nint kind, int length) => (int)(((ulong)kind * HASH_FACTOR) >> 40) & (length - 1);
 }

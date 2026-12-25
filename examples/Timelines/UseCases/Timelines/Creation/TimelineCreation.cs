@@ -20,6 +20,6 @@ public sealed class TimelineCreation(IMemorizing memorizing)
         });
     })
 {
-    /// <summary>A person's wish for a new timeline with this title.</summary>
+    /// <summary>Wish for a new timeline.</summary>
     public sealed record Wish(Guid OwnerId, string Title);
 }

@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>A logger of one Marten session that notes every statement.</summary>
+/// <summary>Logger of one Marten session that notes every statement.</summary>
 // Each statement of a batch is noted on its own.
 public sealed class StatementNotingSessionLogger(List<string> statements) : IMartenSessionLogger
 {

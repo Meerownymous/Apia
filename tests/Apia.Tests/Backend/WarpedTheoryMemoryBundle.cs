@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>The theory memories of every backend, with a warp that always counts seven posts.</summary>
+/// <summary>Theory memories of every backend, with a warp that always counts seven posts.</summary>
 public sealed class WarpedTheoryMemoryBundle : TheoryData<ITheoryMemory>
 {
     public WarpedTheoryMemoryBundle()

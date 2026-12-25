@@ -6,17 +6,15 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>
-/// The feature that keeps raw data beside an entity, saved and read as <see cref="IBlob{TDetails}"/>.
-/// </summary>
+/// <summary>Feature that keeps raw data beside an entity, saved and read as <see cref="IBlob{TDetails}"/>.</summary>
 public sealed class BlobFeature : IFeature
 {
     private readonly Func<IContents, IContents> givenAsBlobContents;
 
-    /// <summary>Blobs whose raw data the memory itself keeps.</summary>
+    /// <summary>Raw data kept in the memory.</summary>
     public BlobFeature() : this(given => given) { }
 
-    /// <summary>Blobs whose raw data the given contents keep.</summary>
+    /// <summary>Raw data kept in the contents.</summary>
     public BlobFeature(IContents contents) : this(_ => contents) { }
 
     private BlobFeature(Func<IContents, IContents> givenAsBlobContents)

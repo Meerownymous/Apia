@@ -7,7 +7,7 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>A feature whose stores note every read of all entities, by the kind of entity.</summary>
+/// <summary>Feature whose stores note every read of all entities, by kind of entity.</summary>
 public sealed class AllReadNotingFeature(List<Type> allReads) : IFeature
 {
     public IIdentities Identities<T>() => new EmptyIdentities();

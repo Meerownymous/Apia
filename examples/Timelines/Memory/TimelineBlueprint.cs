@@ -9,7 +9,7 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.Memory;
 
-/// <summary>The blueprint of the timelines, with their posts, tags, images and videos.</summary>
+/// <summary>Blueprint of timelines with their posts, tags, images and videos.</summary>
 public sealed class TimelineBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<Timeline>(
         new TimelineIdentity(),

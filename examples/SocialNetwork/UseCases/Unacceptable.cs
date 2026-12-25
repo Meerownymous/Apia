@@ -1,4 +1,4 @@
 namespace SocialNetwork.UseCases;
 
-/// <summary>The outcome that a request has invalid values, with the reason.</summary>
+/// <summary>Outcome: the request has invalid values.</summary>
 public sealed record Unacceptable(string Reason);

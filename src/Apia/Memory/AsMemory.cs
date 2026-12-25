@@ -2,7 +2,7 @@ using Apia.Memory.Branch;
 
 namespace Apia.Memory;
 
-/// <summary>A memory of the given recall and branches.</summary>
+/// <summary>Memory made of a recall and a memorizing.</summary>
 public sealed class AsMemory(IRecall recall, IMemorizing memorizing)
     : MemoryEnvelope(
         () => recall,

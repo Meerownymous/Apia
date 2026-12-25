@@ -4,9 +4,7 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The given commit, which creates the table of commit counts if it is missing, and then writes again.
-/// </summary>
+/// <summary>Commit that creates a missing table of commit counts.</summary>
 public sealed class CountTableCreatingCommit(ICountTable table, ICommit inner)
     : CommitEnvelope(async staged =>
     {
@@ -25,7 +23,7 @@ public sealed class CountTableCreatingCommit(ICountTable table, ICommit inner)
         return outcome;
     })
 {
-    /// <summary>Whether the exception, or one inside it, says that Postgres did not find a table.</summary>
+    /// <summary>Whether the exception, or an inner one, reports a missing table.</summary>
     private static bool MissesATable(Exception exception) =>
         // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
 #pragma warning disable STRICT1022

@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The given scopes, which forbid every save and removal.</summary>
+/// <summary>Scopes that forbid every save and removal.</summary>
 public sealed class ChangeForbiddingScopes(IScopes inner) : IScopes
 {
     public OneOf<IScope<T>, None> Scope<T>() =>

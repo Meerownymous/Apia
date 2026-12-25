@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>Tests of what only File does, such as after a failed write or with two memories in one directory.</summary>
 public sealed class FileMemoryTests
 {
     [Fact]

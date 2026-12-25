@@ -10,9 +10,8 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>An operation in which the database checks the given reads of one kind of entity.</summary>
-// If a read has moved, it throws a DBConcurrencyException with the moved reads in its data, under the key
-// <c>typeof(Changed)</c>.
+/// <summary>Operation in which the database checks the reads of one kind of entity.</summary>
+// Throws DBConcurrencyException if a read has moved, with the moved reads in its data under <c>typeof(Changed)</c>.
 public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, Reads reads) : IStorageOperation
 {
     // BatchCommittingTransformOperation reads this setting, which stays at yes until the transaction ends.
@@ -85,7 +84,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
 
     public OperationRole Role() => OperationRole.Other;
 
-    /// <summary>Adds a DBConcurrencyException to the exceptions of the batch if a read has moved.</summary>
+    /// <summary>Adds a DBConcurrencyException to the exceptions if a read has moved.</summary>
     private void Report(Guid[] movedIds, IList<Exception> exceptions)
     {
         if (movedIds.Length > 0)

@@ -5,7 +5,7 @@ namespace Apia.File;
 /// <summary>Entities as System.Text.Json writes them, each on one line.</summary>
 public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
 {
-    /// <summary>The JSON of entities, whose property names are read in any mix of capitals and small letters.</summary>
+    /// <summary>JSON whose property names are read in any mix of capitals and small letters.</summary>
     public SystemTextEntityJson()
         : this(
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
@@ -24,7 +24,7 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
     {
     }
 
-    /// <summary>The entity, refused if the line has none.</summary>
+    /// <summary>Entity, refused if the line has none.</summary>
     private static T Entity(T? entity) =>
         // System.Text.Json answers null for the JSON literal null.
 #pragma warning disable STRICT1016

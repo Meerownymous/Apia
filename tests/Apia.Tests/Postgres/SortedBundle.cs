@@ -1,6 +1,6 @@
 namespace Apia.Tests.Postgres;
 
-/// <summary>The given bundle, with its outcomes sorted by name.</summary>
+/// <summary>Bundle with its outcomes sorted by name.</summary>
 public sealed class SortedBundle(IBundle inner) : IBundle
 {
     public async Task<(string Outcomes, string Writes)> Outcome()

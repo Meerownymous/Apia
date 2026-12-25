@@ -2,8 +2,8 @@ using System.Collections;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The ids whose stored version differs from what was read.</summary>
-// Ids that were removed or added since the read count too.
+/// <summary>Ids whose stored version differs from the one read.</summary>
+// Ids removed or added since the read count too.
 public sealed class StaleIds(Reads reads, IReadOnlyDictionary<Guid, Guid> stored) : IEnumerable<Guid>
 {
     public IEnumerator<Guid> GetEnumerator() =>

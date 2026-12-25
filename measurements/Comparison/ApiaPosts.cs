@@ -10,7 +10,7 @@ using Marten;
 
 namespace Comparison;
 
-/// <summary>The posts in a memory of Apia, whose counts are answered by warps.</summary>
+/// <summary>Posts in a memory of Apia, counted by warps.</summary>
 public sealed class ApiaPosts(string connection) : IPosts
 {
     private readonly IMemory memory =
@@ -47,7 +47,6 @@ public sealed class ApiaPosts(string connection) : IPosts
 
     public Task<int> CountOf(Guid authorId) => memory.Recall().Projection(new AuthorPostCountQuery(authorId));
 
-    /// <summary>Saves the posts in one commit.</summary>
     public async Task<bool> SaveAll(IEnumerable<Post> posts)
     {
         var branch = memory.NewBranch();

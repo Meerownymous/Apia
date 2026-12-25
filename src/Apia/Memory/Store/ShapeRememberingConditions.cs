@@ -6,9 +6,8 @@ using System.Text;
 
 namespace Apia.Memory.Store;
 
-/// <summary>Compiled conditions, kept once for each shape.</summary>
+/// <summary>Conditions that remember each shape they have met.</summary>
 // A shape is a condition without its values: post.AuthorId == ada and post.AuthorId == bob share one.
-// A new shape is interpreted until its compiled test is ready.
 public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, Shape<T>> shapes)
     : ConditionsEnvelope<T>(condition => Compiled(shapes, condition))
 {
@@ -19,10 +18,9 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     // tests, a read waits for the compiled test.
     private const int TESTS_BEFORE_COMPILING = 2048;
 
-    /// <summary>No shapes yet.</summary>
     public ShapeRememberingConditions() : this(new ConcurrentDictionary<string, Shape<T>>()) { }
 
-    /// <summary>The condition as a function, made from the shape that is kept for it.</summary>
+    /// <summary>Condition as a function, made from its kept shape.</summary>
     private static Func<T, bool> Compiled(ConcurrentDictionary<string, Shape<T>> shapes, Expression<Func<T, bool>> condition)
     {
         var key = new StringBuilder();
@@ -47,7 +45,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             );
     }
 
-    /// <summary>The test of the shape, with the values of the condition.</summary>
+    /// <summary>Test of the shape, with the values of the condition.</summary>
     private static Func<T, bool> Tested(Shape<T> shape, IEnumerable<Lifted> lifted)
     {
         var values = shape.ValuesAsReady(
@@ -57,7 +55,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         return entity => shape.Current.Value(values, entity);
     }
 
-    /// <summary>The shape of the condition, kept if there is room for it.</summary>
+    /// <summary>Shape of the condition, kept if there is room.</summary>
     private static Shape<T> Shaped(
         ConcurrentDictionary<string, Shape<T>> shapes,
         Expression<Func<T, bool>> condition,
@@ -70,7 +68,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 ? shapes.GetOrAdd(key, _ => NewShape(condition, lifted))
                 : NewShape(condition, lifted);
 
-    /// <summary>A new shape, whose test is interpreted until the compiled one is ready.</summary>
+    /// <summary>New shape, interpreted until the compiled test is ready.</summary>
     private static Shape<T> NewShape(Expression<Func<T, bool>> condition, IReadOnlyList<Lifted> lifted)
     {
         var values = Expression.Parameter(
@@ -108,7 +106,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         );
     }
 
-    /// <summary>The constant, and the expression that reads it from the prepared values.</summary>
+    /// <summary>Constant, and the expression that reads it from the prepared values.</summary>
     private static KeyValuePair<ConstantExpression, Expression> Replacement(
         ParameterExpression values,
         Lifted lifted,
@@ -126,7 +124,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             )
         );
 
-    /// <summary>The interpreted test, which switches to the compiled one after a certain number of entities.</summary>
+    /// <summary>Interpreted test that switches to the compiled one after a certain number of entities.</summary>
     private static Func<object?[], T, bool> Counted(
         Func<object?[], T, bool> interpreted,
         Lazy<Func<object?[], T, bool>> compiled,
@@ -140,7 +138,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             return interpreted(values, entity);
         };
 
-    /// <summary>A value prepared for the test, as a hash set if the condition searches in it.</summary>
+    /// <summary>Value prepared for the test, as a hash set if the condition searches in it.</summary>
     private static Expression Prepared(ParameterExpression values, Lifted lifted, int index)
     {
         var value = Expression.Convert(
@@ -162,7 +160,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             : value;
     }
 
-    /// <summary>What kind of items an array or a list has.</summary>
+    /// <summary>Class of the items in an array or a list.</summary>
     private static Type Element(Type collection) =>
         // System.Type answers null for the element of what is no array.
 #pragma warning disable STRICT1016
@@ -173,10 +171,8 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         };
 #pragma warning restore STRICT1016
 
-    /// <summary>
-    /// Whether this call searches an array or a list of values, where a hash set gives the same answer.
-    /// </summary>
-    // C# 14 turns the Contains of an array into MemoryExtensions.Contains on a span of the array.
+    /// <summary>Whether this searches an array or a list, where a hash set gives the same answer.</summary>
+    // C# 14 turns the Contains of an array into MemoryExtensions.Contains on a span.
     private static bool SearchesValues(MethodCallExpression call) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -194,7 +190,6 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             );
 #pragma warning restore STRICT1022
 
-    /// <summary>The values that the call searches.</summary>
     private static ConstantExpression SearchedValues(MethodCallExpression call) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1021, STRICT1022
@@ -205,7 +200,6 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 : (ConstantExpression)call.Arguments[0];
 #pragma warning restore STRICT1021, STRICT1022
 
-    /// <summary>The item that the call looks for.</summary>
     private static Expression SoughtItem(MethodCallExpression call) => call.Arguments[^1];
 
     private static bool IsArray(Type collection) => collection.IsArray && collection.GetArrayRank() == 1;
@@ -213,11 +207,11 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     private static bool IsList(Type collection) =>
         collection.IsGenericType && collection.GetGenericTypeDefinition() == typeof(List<>);
 
-    /// <summary>A value taken out of a condition, and whether the condition searches in it.</summary>
+    /// <summary>Value taken out of a condition, and whether the condition searches in it.</summary>
     private readonly record struct Lifted(ConstantExpression Constant, bool Searched);
 
-    /// <summary>A visitor that writes the shape of a condition into the given key and collects its values.</summary>
-    // It refuses a condition with a node that the key cannot describe.
+    /// <summary>Visitor that writes the shape of a condition into the key and collects its values.</summary>
+    // It refuses a node the key cannot describe.
     private sealed class ShapeNotingVisitor(
         StringBuilder key,
         List<Lifted> lifted,
@@ -355,7 +349,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         }
 
         /// <summary>
-        /// Adds the value, and refuses a constant that occurs twice, for its two places would share one variable.
+        /// Adds the value, refuses a constant that occurs twice, for both places would share one variable.
         /// </summary>
         private void Lift(ConstantExpression constant, bool searched)
         {
@@ -365,12 +359,12 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             );
         }
 
-        /// <summary>Adds the class of a value to the key.</summary>
+        /// <summary>Adds the class to the key.</summary>
         private void NoteKind(Type kind) =>
             key.Append(kind.TypeHandle.Value)
                 .Append(';');
 
-        /// <summary>Adds the member to the key, by its class and its metadata token.</summary>
+        /// <summary>Adds the member to the key, by class and metadata token.</summary>
         private void NoteMember(MemberInfo member)
         {
             if (member.DeclaringType is { } holder)
@@ -379,7 +373,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 .Append(';');
         }
 
-        /// <summary>The object that the method is called on, if there is one, and the arguments.</summary>
+        /// <summary>Object the method is called on, if any, then the arguments.</summary>
         private static IEnumerable<Expression> KeyedParts(MethodCallExpression call) =>
             (call.Object is { } instance ? [instance] : Array.Empty<Expression>()).Concat(call.Arguments);
 
@@ -419,9 +413,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 or ExpressionType.Coalesce;
     }
 
-    /// <summary>
-    /// A visitor that replaces each value with the given expression, and each search with a search in a hash set.
-    /// </summary>
+    /// <summary>Visitor that replaces each value by its expression, and each search by one in a hash set.</summary>
     private sealed class ConstantReplacingVisitor(IReadOnlyDictionary<ConstantExpression, Expression> replacements)
         : ExpressionVisitor
     {
@@ -445,5 +437,5 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     }
 }
 
-/// <summary>The shape of a condition: a function that prepares its values, and the test that is used now.</summary>
+/// <summary>Shape of a condition: a function that prepares its values, and the test in use now.</summary>
 public sealed record Shape<T>(Func<object?[], object?[]> ValuesAsReady, StrongBox<Func<object?[], T, bool>> Current);

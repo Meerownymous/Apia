@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The number of deadlocks that Postgres finds while pairs of commits race in a new database.</summary>
+/// <summary>Number of deadlocks Postgres finds while pairs of commits race in a new database.</summary>
 public sealed class DeadlockCount(
     Func<IBranch, Task> seeding, Func<IBranch, Task> firstStaging, Func<IBranch, Task> secondStaging
 )
@@ -14,7 +14,7 @@ public sealed class DeadlockCount(
 {
     private const int COMMIT_PAIRS = 10;
 
-    /// <summary>The longest time to wait until Postgres has ended the processes of closed connections.</summary>
+    /// <summary>Longest wait until Postgres has ended the processes of closed connections.</summary>
     private const int MAX_BACKEND_EXIT_MS = 10_000;
 
     public async Task<long> Number()
@@ -52,8 +52,8 @@ public sealed class DeadlockCount(
         }
     }
 
-    /// <summary>The number of deadlocks that Postgres counted in the database.</summary>
-    // It is read once all other connections have ended, so each of them has reported its deadlocks.
+    /// <summary>Number of deadlocks Postgres counted in the database.</summary>
+    // Read once all other connections have ended, for each reports its deadlocks by then.
     private static async Task<long> Deadlocks(string connection)
     {
         await using var source = NpgsqlDataSource.Create(connection);

@@ -2,7 +2,7 @@ using System.Collections;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>The given revision ids, where each enumeration starts one id further than the last.</summary>
+/// <summary>Revision ids, each enumeration starts one id further than the last.</summary>
 public sealed class RotatedRevisionIds(IReadOnlyCollection<Guid> ids) : IEnumerable<Guid>
 {
     // Each process starts at a random id, so two of them seldom renew the same revision at once.
@@ -17,7 +17,7 @@ public sealed class RotatedRevisionIds(IReadOnlyCollection<Guid> ids) : IEnumera
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>The ids from the position to the end, and then those before the position.</summary>
+    /// <summary>Ids from the position on, then those before it.</summary>
     private static IEnumerable<Guid> Rotated(IReadOnlyCollection<Guid> ids, int position) =>
         ids.Skip(position)
             .Concat(

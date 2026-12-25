@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Tests that a scoped memory and its warps never go outside the scopes.</summary>
 public sealed class MemoryScopedTests
 {
     [Fact]

@@ -3,12 +3,12 @@ using Npgsql;
 namespace Apia.Test.Shared.Databases;
 
 /// <summary>
-/// A temporary Postgres database, whose connection string is in an environment variable while it exists.
+/// Temporary Postgres database, with its connection string in an environment variable while it exists.
 /// </summary>
-// If the variable is not set, no database is created.
+// Creates no database if the variable is not set.
 public sealed class TemporaryPostgresDatabase : TemporaryDatabaseEnvelope
 {
-    /// <summary>A database with a new name, on the server that the variable names.</summary>
+    /// <summary>Database with a new name, on the server the variable names.</summary>
     public TemporaryPostgresDatabase(string variable)
         : this(
             variable,

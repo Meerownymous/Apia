@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Tests of how many commands a read sends to Postgres.</summary>
 public sealed class PostgresReadRoundTripTests
 {
     [SkippableFact]

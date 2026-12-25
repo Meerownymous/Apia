@@ -5,7 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>Tests of several identities as one, given as a list or joined by <c>With</c>.</summary>
 public sealed class JoinedIdentitiesTests
 {
     [Fact]

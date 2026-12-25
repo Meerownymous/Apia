@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Counts;
 
-/// <summary>Commit counts that are kept in a store, as one <see cref="CommitCount"/> for each kind of entity.</summary>
+/// <summary>Commit counts in a store, one <see cref="CommitCount"/> for each kind of entity.</summary>
 public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
 {
     public Task<long> Count<T>() =>
@@ -27,7 +27,7 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
         );
     }
 
-    /// <summary>The id of the count for a kind of entity, the same in every process.</summary>
+    /// <summary>Id of the count for a kind of entity, the same in every process.</summary>
     private static Guid CountId(Type entity) =>
         new(
             MD5.HashData(
@@ -35,14 +35,14 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
             )
         );
 
-    /// <summary>The found count raised by one, or a count of one if there was none.</summary>
+    /// <summary>Found count raised by one, or one if there was none.</summary>
     private static CommitCount Raised(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
         found.Match(
             stored => stored.Entity with { Count = stored.Entity.Count + 1 },
             _ => new CommitCount(id, 1)
         );
 
-    /// <summary>The version of the count that was read, or its absence if there was none.</summary>
+    /// <summary>Version of the count read, or its absence.</summary>
     private static Reads FoundReads(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
         found.Match(
             stored => new Reads(new Dictionary<Guid, Guid> { [id] = stored.Version }, []),

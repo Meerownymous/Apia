@@ -37,10 +37,9 @@ public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now
             });
     })
 {
-    /// <summary>A person's wish to show the images and videos of one of their posts in a timeline again.</summary>
+    /// <summary>Wish to post the images and videos of a post again.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, Guid PostId, string Caption);
 
-    /// <summary>The post that the wish asks for, with these images and videos, posted now.</summary>
     private static Post NewPost(Wish wish, PostContent[] contents, Func<DateTime> now) =>
         new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, PostKind.Text, wish.Caption, now(), contents);
 }

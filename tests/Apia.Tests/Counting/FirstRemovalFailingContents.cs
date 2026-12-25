@@ -3,10 +3,10 @@ using Apia.Memory.Blobs;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given contents, whose first removal fails.</summary>
+/// <summary>Contents whose first removal fails.</summary>
 public sealed class FirstRemovalFailingContents : ContentsEnvelope
 {
-    /// <summary>The given contents, before the first removal.</summary>
+    /// <summary>Contents before the first removal.</summary>
     public FirstRemovalFailingContents(IContents inner) : this(inner, new StrongBox<int>()) { }
 
     private FirstRemovalFailingContents(IContents inner, StrongBox<int> removals)

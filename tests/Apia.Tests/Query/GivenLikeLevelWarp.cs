@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="LikeLevelQuery"/> that always gives the level of the same number of likes.</summary>
+/// <summary>Warp of <see cref="LikeLevelQuery"/> that always gives the level of the same number of likes.</summary>
 public sealed class GivenLikeLevelWarp(int likes) : ProjectionWarpEnvelope<LikeLevelQuery.Terms, LikeLevel>(
     (_, _, scopes) =>
     {

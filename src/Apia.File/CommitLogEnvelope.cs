@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>A commit log made of the given functions.</summary>
+/// <summary>Commit log made of functions.</summary>
 public abstract class CommitLogEnvelope(
     Func<Task<LogState>> state,
     Func<LogState, IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>>, IReadOnlyCollection<string>, Task> append,
@@ -11,10 +11,10 @@ public abstract class CommitLogEnvelope(
 )
     : ICommitLog
 {
-    /// <summary>The commit log that behaves as the given one.</summary>
+    /// <summary>Commit log that behaves as the given one.</summary>
     public CommitLogEnvelope(ICommitLog inner) : this(inner, inner.Flush) { }
 
-    /// <summary>The given commit log, which the function flushes.</summary>
+    /// <summary>Commit log, flushed by the function.</summary>
     public CommitLogEnvelope(ICommitLog inner, Func<Task> flush) : this(inner.State, inner.Append, flush, inner.Successor) { }
 
     public Task<LogState> State() => state();

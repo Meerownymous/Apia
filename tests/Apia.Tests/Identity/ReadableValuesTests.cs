@@ -3,7 +3,6 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>Tests that reading the values of a result needs less memory once its class is known.</summary>
 public sealed class ReadableValuesTests
 {
     [Fact]

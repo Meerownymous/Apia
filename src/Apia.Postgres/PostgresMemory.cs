@@ -19,16 +19,16 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>A memory in Postgres, which uses Marten to store its entities.</summary>
+/// <summary>Memory in Postgres, which stores its entities with Marten.</summary>
 /// <remarks>
 /// Throws InvalidOperationException if the document store uses another id member for an entity than its identity names.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
 {
-    /// <summary>The most connections of the pool, if the connection string names no number.</summary>
+    /// <summary>Most connections of the pool, if the connection string names no number.</summary>
     private const int DEFAULT_POOL_SIZE = 20;
 
-    /// <summary>How many statements a connection keeps prepared, if the connection string names no number.</summary>
+    /// <summary>Statements a connection keeps prepared, if the connection string names no number.</summary>
     private const int DEFAULT_PREPARED_STATEMENTS = 32;
 
     // The most letters that Marten adds to the alias of an entity: pkey_mt_doc_<alias>_id.
@@ -39,25 +39,25 @@ public sealed class PostgresMemory : MemoryEnvelope
     private const int KEPT_ALIAS_LETTERS =
         PostgresqlIdentifier.DefaultMaxLength - MARTEN_AFFIX_LETTERS - DIGEST_DIGITS - 1;
 
-    /// <summary>A memory in the public schema of the database, which creates and updates its tables there.</summary>
+    /// <summary>Memory in the public schema, which creates and updates its tables there.</summary>
     public PostgresMemory(string connection, params IBlueprint[] blueprints)
         : this(connection, "public", blueprints)
     {
     }
 
-    /// <summary>A memory in a schema of the database.</summary>
+    /// <summary>Memory in a schema of the database.</summary>
     public PostgresMemory(string connection, string schema, params IBlueprint[] blueprints)
         : this(connection, schema, new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>A memory in a schema of the database that answers queries through the given warps.</summary>
+    /// <summary>Memory in a schema of the database, with warps.</summary>
     public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprint[] blueprints)
         : this(connection, schema, _ => warps, blueprints)
     {
     }
 
-    /// <summary>A memory in a schema of the database, whose warps are made from its Marten store.</summary>
+    /// <summary>Memory in a schema of the database, with warps made from its Marten store.</summary>
     public PostgresMemory(
         string connection, string schema, Func<IDocumentStore, IWarps> documentsAsWarps, params IBlueprint[] blueprints
     )
@@ -65,9 +65,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// A memory in a schema of the database, with change staging stores that use a session of Marten.
-    /// </summary>
+    /// <summary>Memory in a schema of the database, with added stores in a Marten session.</summary>
     public PostgresMemory(
         string connection,
         string schema,
@@ -87,15 +85,13 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>A memory in the given Marten store, with one table for each kind of entity.</summary>
+    /// <summary>Memory in a Marten store, with one table for each kind of entity.</summary>
     public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprint[] blueprints)
         : this(store, store, warps, commits, blueprints)
     {
     }
 
-    /// <summary>
-    /// A memory that recalls from one Marten store, while its branches read and commit in another one.
-    /// </summary>
+    /// <summary>Memory that recalls from one Marten store, while its branches read and commit in another.</summary>
     public PostgresMemory(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
@@ -114,7 +110,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>A memory in the given Marten store, with change staging stores that use a session of Marten.</summary>
+    /// <summary>Memory in a Marten store, with added stores in a Marten session.</summary>
     public PostgresMemory(
         IDocumentStore store,
         IWarps warps,
@@ -126,9 +122,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// A memory with one Marten store for the recall, one for its branches, and change staging stores.
-    /// </summary>
+    /// <summary>Memory with one Marten store for the recall, one for its branches, and added stores.</summary>
     public PostgresMemory(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
@@ -178,7 +172,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The memory of these settings, whose Marten store uses the noted id members.</summary>
+    /// <summary>Memory of these settings, whose Marten store uses the noted id members.</summary>
     private PostgresMemory(
         Lazy<NpgsqlConnectionStringBuilder> settings,
         string schema,
@@ -212,9 +206,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// The memory in this Marten store, which runs as many commits at once as its pool has connections.
-    /// </summary>
+    /// <summary>Memory in a Marten store that runs as many commits at once as its pool has connections.</summary>
     private PostgresMemory(
         Lazy<NpgsqlConnectionStringBuilder> settings,
         Lazy<IDocumentStore> documents,
@@ -263,7 +255,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The connection string, set to reuse connections without a reset unless it says otherwise.</summary>
+    /// <summary>Connection string that reuses connections without a reset, unless it says otherwise.</summary>
     private static string Unreset(NpgsqlConnectionStringBuilder settings)
     {
         var unreset = new NpgsqlConnectionStringBuilder(settings.ConnectionString);
@@ -273,9 +265,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         return unreset.ConnectionString;
     }
 
-    /// <summary>
-    /// The connection string with a default pool size and prepared statements, unless it names its own.
-    /// </summary>
+    /// <summary>Connection string with a default pool size and prepared statements, unless it names its own.</summary>
     private static NpgsqlConnectionStringBuilder Settings(string connection)
     {
         var settings = new NpgsqlConnectionStringBuilder(connection);
@@ -286,7 +276,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         return settings;
     }
 
-    /// <summary>A Marten store in this schema, which uses the noted id members and indexes.</summary>
+    /// <summary>Marten store in this schema, with the noted id members and indexes.</summary>
     private static IDocumentStore Documents(
         string connection,
         string schema,
@@ -312,7 +302,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             });
         });
 
-    /// <summary>The alias, shortened if it is long, with a digest of the full name at its end.</summary>
+    /// <summary>Alias, shortened if long, with a digest of the full name at its end.</summary>
     private static string DigestSuffixed(string alias, string fullName) =>
         string.Concat(
             alias.AsSpan(
@@ -327,7 +317,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             ).AsSpan(0, DIGEST_DIGITS)
         );
 
-    /// <summary>Gives each indexed member a column of its own, if a column can keep its exact value.</summary>
+    /// <summary>Gives each indexed member its own column, if a column can keep its exact value.</summary>
     private static void AddColumns(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
     {
         foreach (var member in
@@ -346,7 +336,6 @@ public sealed class PostgresMemory : MemoryEnvelope
         }
     }
 
-    /// <summary>Adds each index to the table of the entity.</summary>
     private static void AddIndexes(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
     {
         foreach (var index in indexes)
@@ -362,7 +351,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         }
     }
 
-    /// <summary>The memory made of the stores in this Marten store.</summary>
+    /// <summary>Memory made of the stores in a Marten store.</summary>
     // It runs as many commits at once as its pool has connections.
     private static IMemory StoreMemory(
         IDocumentStore documents,
@@ -393,9 +382,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             blueprint
         );
 
-    /// <summary>
-    /// The memory that recalls from one Marten store, while its branches read and commit in another one.
-    /// </summary>
+    /// <summary>Memory that recalls from one Marten store, while its branches read and commit in another.</summary>
     private static IMemory StoreMemory(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
@@ -469,7 +456,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         );
     }
 
-    /// <summary>The stores that read one Marten store and throw at every write.</summary>
+    /// <summary>Stores that read one Marten store and throw at every write.</summary>
     private static IStores ReadOnlyStores(
         IDocumentStore documents,
         IDocumentStore memorizingDocuments,
@@ -489,7 +476,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>The stores that read through this session, once their missing tables are created.</summary>
+    /// <summary>Stores that read through this session, once their missing tables are created.</summary>
     private static IStores SessionStores(
         IDocumentSession session,
         IDocumentStore memorizingDocuments,
@@ -504,7 +491,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>The given stores, which create missing tables before every read.</summary>
+    /// <summary>Stores that create missing tables before every read.</summary>
     private sealed class TableCreatingStores(IDocumentStore documents, IStores inner) : IStores
     {
         public IStore<T> Store<T>() =>
@@ -513,7 +500,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                 inner.Store<T>()
             );
 
-        /// <summary>The given store, which creates missing tables before every read.</summary>
+        /// <summary>Store that creates missing tables before every read.</summary>
         private sealed class TableCreatingStore<T>(IDocumentStore documents, IStore<T> inner)
             : StoreEnvelope<T>(
                 id =>
@@ -529,7 +516,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                 inner.Write
             )
         {
-            /// <summary>The given store, once the missing tables are created.</summary>
+            /// <summary>Store, once the missing tables are created.</summary>
             private static async Task<IStore<T>> TablesCreated(IDocumentStore documents, IStore<T> inner)
             {
                 // The first read creates the tables of all mapped entities. An entity that is mapped only on its first
@@ -539,7 +526,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                 return inner;
             }
 
-            /// <summary>The entities of this read, once the missing tables are created.</summary>
+            /// <summary>Entities of this read, once the missing tables are created.</summary>
             private static async IAsyncEnumerable<T> AfterTablesCreated(
                 IDocumentStore documents,
                 IStore<T> inner,

@@ -3,14 +3,14 @@ using Apia.Memory.Branch;
 
 namespace Apia.Memory;
 
-/// <summary>A memory made of the given functions.</summary>
+/// <summary>Memory made of functions.</summary>
 public abstract class MemoryEnvelope(
     Func<IRecall> recall,
     Func<IMemorizing> memorizing,
     Func<IScopes, IMemory> scopesAsMemory
 ) : IMemory
 {
-    /// <summary>A memory made of a recall and a memorizing, which limits both when scopes are added.</summary>
+    /// <summary>Memory that limits recall and memorizing itself when scoped.</summary>
     public MemoryEnvelope(Func<IRecall> recall, Func<IMemorizing> memorizing)
         : this(
             recall,
@@ -20,10 +20,10 @@ public abstract class MemoryEnvelope(
     {
     }
 
-    /// <summary>The memory that behaves as the given one.</summary>
+    /// <summary>Memory that behaves as the given one.</summary>
     public MemoryEnvelope(IMemory inner) : this(inner.Recall, inner.Memorizing, inner.Scoped) { }
 
-    /// <summary>A memory that the given function composes on first use.</summary>
+    /// <summary>Memory, composed by the function on first use.</summary>
     public MemoryEnvelope(Func<IMemory> inner)
         : this(
             new Lazy<IMemory>(inner)
@@ -46,7 +46,7 @@ public abstract class MemoryEnvelope(
 
     public IMemory Scoped(IScopes scopes) => scopesAsMemory(scopes);
 
-    /// <summary>A memory made of a recall and a memorizing, both limited by the scopes.</summary>
+    /// <summary>Memory whose recall and memorizing are limited by the scopes.</summary>
     private sealed class UnwarpedScopedMemory(Func<IRecall> recall, Func<IMemorizing> memorizing, IScopes scopes)
         : MemoryEnvelope(
             () => new ScopedRecall(recall(), scopes),

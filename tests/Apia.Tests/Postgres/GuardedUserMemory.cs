@@ -7,7 +7,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Postgres;
 
 /// <summary>
-/// A memory of users with a pool of four connections, whose commits wait for their turn at the given guard.
+/// Memory of users with a pool of four connections, whose commits wait for their turn at the given guard.
 /// </summary>
 public sealed class GuardedUserMemory(string connection, string schema, IGuard commits)
     : MemoryEnvelope(() =>

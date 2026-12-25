@@ -7,7 +7,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
-/// <summary>Posts a place, a link or a text into a timeline of a person.</summary>
+/// <summary>Posts a place, a link or a text into a person's timeline.</summary>
 public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
     : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
@@ -28,20 +28,17 @@ public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
             });
     })
 {
-    /// <summary>A person's wish to keep a place, a link or a text in one of their timelines.</summary>
+    /// <summary>Wish to post a place, a link or a text.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, PostKind Kind, string Text);
 
-    /// <summary>The reason why the text cannot be posted.</summary>
     private static Unacceptable Refusal(Wish wish) =>
         new($"A {wish.Kind} cannot be remembered from \"{wish.Text}\".");
 
-    /// <summary>The post that the wish asks for, without images or videos, posted now.</summary>
+    /// <summary>Post without images or videos.</summary>
     private static Post NewPost(Wish wish, Func<DateTime> now) =>
         new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Text, now());
 
-    /// <summary>
-    /// Whether the text fits its kind: a link needs a web address, and a place or a text must not be empty.
-    /// </summary>
+    /// <summary>Whether the text fits its kind: a web address for a link, not empty for a place or a text.</summary>
     private static bool Acceptable(Wish wish) =>
         wish.Kind == PostKind.Link
             ? Uri.TryCreate(wish.Text, UriKind.Absolute, out var address)

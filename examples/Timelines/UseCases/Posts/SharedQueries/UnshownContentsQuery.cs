@@ -4,13 +4,12 @@ using Apia.Query;
 
 namespace Timelines.UseCases.Posts.SharedQueries;
 
-/// <summary>A query for the images and videos of the given posts that no stored post shows.</summary>
+/// <summary>Images and videos of the given posts that no stored post shows.</summary>
 // Each blob comes once.
 public sealed class UnshownContentsQuery(IReadOnlyCollection<Post> posts) : AggregateQueryEnvelope<PostContent>(
     recall => UnshownContents(recall, posts)
 )
 {
-    /// <summary>The images and videos of these posts that no stored post shows, each blob once.</summary>
     private static async IAsyncEnumerable<PostContent> UnshownContents(IRecall recall, IReadOnlyCollection<Post> posts)
     {
         var contents = posts.SelectMany(post => post.Contents)

@@ -4,7 +4,7 @@ using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The fact that a post is upserted directly, with these Marten options.</summary>
+/// <summary>Whether a post is upserted directly, with these Marten options.</summary>
 public sealed class IsDirectForPost(Action<StoreOptions> configured)
     : FactEnvelope(() =>
         new IsUpsertedDirectly(

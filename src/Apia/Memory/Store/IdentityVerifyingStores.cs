@@ -3,7 +3,7 @@ using Apia.Kinds;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The given stores, which throw InvalidOperationException for an entity without an identity.</summary>
+/// <summary>Stores that throw InvalidOperationException for an entity without an identity.</summary>
 // A read of an id of all zeroes needs no identity.
 public sealed class IdentityVerifyingStores(IIdentities identities, IStores inner) : IStores
 {
@@ -20,7 +20,7 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
                 )
         );
 
-    /// <summary>The given store, which throws InvalidOperationException if its entity has no identity.</summary>
+    /// <summary>Store that throws InvalidOperationException if its entity has no identity.</summary>
     // A read of an id of all zeroes needs no identity.
     private sealed class IdentityVerifyingStore<T>(IIdentity<T> identity, IStore<T> inner)
         : StoreEnvelope<T>(
@@ -42,7 +42,7 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
                     .Write(saved, removed, reads)
         )
     {
-        /// <summary>The given store, refused if its entity has no identity.</summary>
+        /// <summary>Store, refused if its entity has no identity.</summary>
         private static IStore<T> Verified(IIdentity<T> identity, IStore<T> inner)
         {
             identity.Statement();

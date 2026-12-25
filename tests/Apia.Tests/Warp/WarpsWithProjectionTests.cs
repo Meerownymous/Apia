@@ -8,7 +8,6 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Tests that an added projection warp answers its query within the scopes it gets.</summary>
 public sealed class WarpsWithProjectionTests
 {
     [Fact]

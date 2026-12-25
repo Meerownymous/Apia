@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>Tests of which conditions a scoped read passes on to the entities inside.</summary>
 public sealed class ScopedMatchingTests
 {
     [Fact]

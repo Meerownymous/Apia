@@ -7,7 +7,7 @@ using ResourcePlanning.UseCases.Teams;
 
 namespace ResourcePlanning.UseCases.Allocations.Deletion;
 
-/// <summary>Deletes an allocation, if the scopes allow it.</summary>
+/// <summary>Deletes an allocation if the scopes allow it.</summary>
 public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
     : UseCaseEnvelope<AllocationDeletion.Wish, OneOf<Deleted, NoSuchAllocation, NotInTeam, StalePlan>>(async (wish, answer) =>
     {
@@ -36,6 +36,6 @@ public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
             });
     })
 {
-    /// <summary>A manager's wish to delete an allocation of one of their teams.</summary>
+    /// <summary>Manager's wish to delete an allocation.</summary>
     public sealed record Wish(Guid ManagerId, Guid AllocationId);
 }

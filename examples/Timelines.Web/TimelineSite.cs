@@ -9,11 +9,11 @@ using Timelines.Web.Routes;
 
 namespace Timelines.Web;
 
-/// <summary>A website at the given URL that shows the timelines in the memory.</summary>
-// It asks for no password and believes the name that a visitor gives.
+/// <summary>Website that shows the timelines in a memory.</summary>
+// Asks for no password and believes the name a visitor gives.
 public sealed class TimelineSite : SiteEnvelope
 {
-    /// <summary>The website at the given URL, built when it opens.</summary>
+    /// <summary>Website at this URL, built when it opens.</summary>
     public TimelineSite(IMemory memory, Func<DateTime> now, string url)
         : this(
             new Lazy<WebApplication>(() => Application(memory, now, url))

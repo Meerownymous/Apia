@@ -3,6 +3,6 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>A scope of the posts of one author, with one condition for reading, saving and removing.</summary>
+/// <summary>Scope of one author's posts, with one condition for reading, saving and removing.</summary>
 public sealed class StatedAuthorScope(Guid authorId)
     : ScopeEnvelope<Post>(post => post.AuthorId == authorId);

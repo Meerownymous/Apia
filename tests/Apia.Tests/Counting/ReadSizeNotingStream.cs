@@ -1,6 +1,6 @@
 namespace Apia.Tests.Counting;
 
-/// <summary>Raw data as a stream, which notes how many bytes each read asks for.</summary>
+/// <summary>Raw data as a stream that notes how many bytes each read asks for.</summary>
 public sealed class ReadSizeNotingStream(byte[] raw, List<int> asked) : Stream
 {
     private readonly MemoryStream inner = new(raw, writable: false);

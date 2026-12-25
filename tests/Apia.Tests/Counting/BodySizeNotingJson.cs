@@ -2,7 +2,7 @@ using Apia.File;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given entity JSON, which notes how many bytes it parses for each entity.</summary>
+/// <summary>Entity JSON that notes how many bytes it parses for each entity.</summary>
 public sealed class BodySizeNotingJson<T>(IEntityJson<T> inner, List<int> bodySizes)
     : EntityJsonEnvelope<T>(
         body =>

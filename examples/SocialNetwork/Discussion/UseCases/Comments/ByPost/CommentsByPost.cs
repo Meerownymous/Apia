@@ -6,7 +6,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Comments.ByPost;
 
-/// <summary>Lists the comments on a post, oldest first.</summary>
+/// <summary>Comments on a post, oldest first.</summary>
 public sealed class CommentsByPost(IRecall discussion)
     : UseCaseEnvelope<CommentsByPost.Wish, OneOf<IReadOnlyList<Comment>, NoSuchPost>>(async wish =>
     {
@@ -22,6 +22,6 @@ public sealed class CommentsByPost(IRecall discussion)
                 .ToListAsync();
     })
 {
-    /// <summary>A member's wish to read the comments on a post.</summary>
+    /// <summary>Wish to read the comments on a post.</summary>
     public sealed record Wish(Guid MemberId, Guid PostId);
 }

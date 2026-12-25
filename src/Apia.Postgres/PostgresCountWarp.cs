@@ -5,7 +5,7 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>A warp that lets Postgres count the entities for any <see cref="CountQuery{T}"/>.</summary>
+/// <summary>Warp that lets Postgres count the entities for any <see cref="CountQuery{T}"/>.</summary>
 // One warp serves every kind of entity, so its terms include the entity and are not nested in the query.
 #pragma warning disable APIA6002
 public sealed class PostgresCountWarp(

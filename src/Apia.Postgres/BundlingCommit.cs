@@ -21,23 +21,21 @@ using Profiled = (
 
 namespace Apia.Postgres;
 
-/// <summary>The given commit, which writes the staged changes of several waiting callers as one bundle.</summary>
-// Each caller gets the outcome that its changes would have alone.
+/// <summary>Commit that writes the staged changes of several waiting callers as one bundle.</summary>
+// Each caller gets the outcome its changes would have alone.
 public sealed class BundlingCommit : CommitEnvelope
 {
-    /// <summary>The most callers that one bundle takes.</summary>
     private const int MAX_BUNDLE_MEMBERS = 64;
 
-    /// <summary>The most entities that one member of a bundle may save or remove.</summary>
+    /// <summary>Most entities one member may save or remove.</summary>
     private const int MAX_MEMBER_WRITES = 64;
 
-    /// <summary>The most bundles that are written at the same time.</summary>
     private const int MAX_RUNNING_BUNDLES = 3;
 
-    /// <summary>How many members must wait to start a bundle while another one is being written.</summary>
+    /// <summary>Members that must wait to start a bundle while another is being written.</summary>
     private const int MIN_WAITING_MEMBERS = 3;
 
-    /// <summary>The given commit, which bundles all staged changes except those that an added store keeps.</summary>
+    /// <summary>Commit that bundles all staged changes, except those of an added store.</summary>
     public BundlingCommit(
         IDocumentStore store, IChangeStagingStores<IDocumentSession> changeStagingStores, ICommit inner
     )
@@ -50,7 +48,7 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>The given commit, which writes as many bundles at the same time as the semaphore admits.</summary>
+    /// <summary>Commit that writes as many bundles at once as the semaphore admits.</summary>
     public BundlingCommit(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -68,7 +66,7 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>The given commit, which bundles the members in the queue while it leads.</summary>
+    /// <summary>Commit that bundles the queued members while it leads.</summary>
     private BundlingCommit(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -99,9 +97,7 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>
-    /// Writes the members that wait now as one bundle, and then lets those that came later start the next.
-    /// </summary>
+    /// <summary>Writes the waiting members as one bundle, then starts the next for later ones.</summary>
     private static async Task Led(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -131,7 +127,7 @@ public sealed class BundlingCommit : CommitEnvelope
             _ = Task.Run(() => Led(store, changeStagingStores, inner, waiting, lead, running));
     }
 
-    /// <summary>The members that wait now, in the order they arrived, up to the size of one bundle.</summary>
+    /// <summary>Waiting members in order of arrival, up to the size of one bundle.</summary>
     private static IReadOnlyList<Member> Taken(ConcurrentQueue<Member> waiting)
     {
         var taken = new List<Member>();
@@ -140,9 +136,7 @@ public sealed class BundlingCommit : CommitEnvelope
         return taken;
     }
 
-    /// <summary>
-    /// Writes the independent members as one, and answers None to every other one.
-    /// </summary>
+    /// <summary>Writes the independent members as one, and answers None to the others.</summary>
     private static async Task Bundled(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -202,7 +196,7 @@ public sealed class BundlingCommit : CommitEnvelope
         }
     }
 
-    /// <summary>Whether the connection to the database was lost, so nobody knows whether it committed.</summary>
+    /// <summary>Whether the connection was lost, so nobody knows if the commit succeeded.</summary>
     private static bool LosesTheDatabase(Exception exception) =>
         // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
 #pragma warning disable STRICT1022
@@ -210,9 +204,9 @@ public sealed class BundlingCommit : CommitEnvelope
             || (exception.InnerException is { } innerException && LosesTheDatabase(innerException));
 #pragma warning restore STRICT1022
 
-    /// <summary>The members that can be written together, each with its writes, in their order.</summary>
-    // A member is left out if an added store keeps one of its entities, if it writes too many, or if it touches what an
-    // earlier one writes.
+    /// <summary>Members that can be written together, each with its writes, in their order.</summary>
+    // Leaves out a member with an entity of an added store, with too many writes, or that touches what an earlier one
+    // writes.
     private static async Task<IReadOnlyList<Profiled>> Accepted(
         IDocumentStore store, IChangeStagingStores<IDocumentSession> changeStagingStores, IReadOnlyList<Member> members
     )
@@ -245,7 +239,7 @@ public sealed class BundlingCommit : CommitEnvelope
         return accepted;
     }
 
-    /// <summary>Stores that note which entities were read, and which kinds of entity an added store keeps.</summary>
+    /// <summary>Stores that note the entities read, and the kinds of entity in an added store.</summary>
     private sealed class ReadNotingStores(
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IDocumentSession asking,
@@ -262,7 +256,7 @@ public sealed class BundlingCommit : CommitEnvelope
         }
     }
 
-    /// <summary>A store without entities, which notes the ids whose versions it is asked for.</summary>
+    /// <summary>Empty store that notes the ids whose versions it is asked for.</summary>
     private sealed class ReadNotingStore<T>(ICollection<Changed> reads)
         : StoreEnvelope<T>(
             id =>

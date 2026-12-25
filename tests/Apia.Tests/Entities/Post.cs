@@ -1,6 +1,6 @@
 namespace Apia.Tests.Entities;
 
-/// <summary>A post of an author, with the number of its likes.</summary>
+/// <summary>Post of an author, with its number of likes.</summary>
 public sealed record Post(
     Guid PostId,
     Guid AuthorId,

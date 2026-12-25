@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Apia.Modelling;
 
-/// <summary>A rule that warns if the outcome of a commit is not read.</summary>
+/// <summary>Rule that warns if the outcome of a commit is not read.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnreadCommitRule : DiagnosticAnalyzer
 {
@@ -29,7 +29,7 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(AnalyzeCompilation);
     }
 
-    /// <summary>Reports every commit whose outcome is not read.</summary>
+    /// <summary>Reports commits whose outcome is not read.</summary>
     private void AnalyzeCompilation(CompilationStartAnalysisContext context)
     {
         if (context.Compilation.GetTypeByMetadataName("Apia.Memory.Branch.Commit.Stale") is { } stale)
@@ -52,7 +52,7 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
             );
     }
 
-    /// <summary>Whether the operation calls Commit, or passes it on as a method, for example to Then.</summary>
+    /// <summary>Whether the operation calls Commit, or passes it on as a method.</summary>
     private static bool Commits(IOperation operation) =>
         operation is IInvocationOperation { TargetMethod.Name: "Commit" } or IMethodReferenceOperation { Method.Name: "Commit" } ||
         operation is not IAnonymousFunctionOperation && operation.ChildOperations.Any(Commits);

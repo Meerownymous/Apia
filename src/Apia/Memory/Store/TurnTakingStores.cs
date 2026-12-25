@@ -2,7 +2,7 @@ using Apia.Kinds;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The given stores, where every read and write waits for its turn at the guard.</summary>
+/// <summary>Stores whose every read and write waits for its turn at the guard.</summary>
 public sealed class TurnTakingStores(IGuard guard, IStores inner) : IStores
 {
     private readonly KeptKindValues turnTakingStores = new();

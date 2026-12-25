@@ -9,7 +9,7 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases;
 
-/// <summary>A use case that runs in the memory of one person, who does not see what others own.</summary>
+/// <summary>Use case that runs in the memory of one person, who does not see what others own.</summary>
 public sealed class OwnedUseCase<TWish, TOutcome>(
     IMemory memory,
     Func<TWish, Guid> wishAsOwnerId,

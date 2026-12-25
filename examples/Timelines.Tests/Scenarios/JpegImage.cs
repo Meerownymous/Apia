@@ -4,7 +4,7 @@ using Timelines.UseCases.Images;
 
 namespace Timelines.Tests.Scenarios;
 
-/// <summary>A JPEG image with an owner and the given raw data.</summary>
+/// <summary>JPEG image with an owner and raw data.</summary>
 public sealed class JpegImage(Guid imageId, Guid ownerId, params byte[] raw)
     : PlantableEnvelope(() =>
         new Seed<IBlob<Image>>(

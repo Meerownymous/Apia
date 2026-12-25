@@ -2,9 +2,8 @@ using System.Net.Mail;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>A mail address with a label.</summary>
-// It stands for a result that inherits from a class of the SDK. It has a typed Equals of its own, but does not override
-// Equals(object).
+/// <summary>Mail address with a label.</summary>
+// Stands for a result that inherits from an SDK class and has a typed Equals, but does not override Equals(object).
 #pragma warning disable STRICT1003, STRICT1010
 public sealed class LabelledAddress(string address, string label) : MailAddress(address), IEquatable<LabelledAddress>
 {

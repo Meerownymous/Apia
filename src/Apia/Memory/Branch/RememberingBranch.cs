@@ -9,7 +9,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The given branch, which remembers each entity it read by id until it saves or deletes.</summary>
+/// <summary>Branch that remembers each entity read by id until it saves or deletes.</summary>
 public sealed class RememberingBranch(IBranch inner) : IBranch
 {
     private Lazy<IRecall> recall = new(() => new RememberingRecall(inner.Recall()));
@@ -32,7 +32,7 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    /// <summary>The given recall, which remembers each entity it read by id.</summary>
+    /// <summary>Recall that remembers each entity read by id.</summary>
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
         // There is one for each branch, and a branch reads few kinds of entities.
@@ -49,10 +49,9 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
             );
     }
 
-    /// <summary>The given entities, which remember each entity read by id.</summary>
+    /// <summary>Entities that remember each one read by id.</summary>
     private sealed class RememberingEntities<T> : EntitiesEnvelope<T>
     {
-        /// <summary>The given entities, with nothing remembered yet.</summary>
         public RememberingEntities(IEntities<T> inner)
             : this(
                 inner,

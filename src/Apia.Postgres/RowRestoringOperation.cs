@@ -8,7 +8,7 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// An operation that restores the soft deleted documents among these ids, for the tenant of the session.
+/// Operation that restores the soft deleted documents among these ids, for the tenant of the session.
 /// </summary>
 public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
@@ -43,9 +43,7 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
 
     public OperationRole Role() => OperationRole.Other;
 
-    /// <summary>
-    /// The start of the statement that leaves only the saved row under its id, not marked as deleted.
-    /// </summary>
+    /// <summary>Start of the statement that leaves only the saved row under its id, not marked as deleted.</summary>
     private static string Restoration(IDocumentType mapping) =>
         // If deleted rows have a partition of their own, a save adds a second row, so the deleted one is removed.
         IsPartitionedByDeletion(mapping)

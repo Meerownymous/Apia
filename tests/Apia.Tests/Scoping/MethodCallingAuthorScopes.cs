@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>Scopes of the posts of one author, whose condition is outside the condition language.</summary>
+/// <summary>Scopes of one author's posts, with a condition outside the condition language.</summary>
 // It calls a method.
 public sealed class MethodCallingAuthorScopes(Guid authorId) : ScopesEnvelope(
     new EntityScopes<Post>(

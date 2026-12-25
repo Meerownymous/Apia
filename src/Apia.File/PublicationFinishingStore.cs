@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>The given store, which finishes an interrupted publication before it reads or writes.</summary>
+/// <summary>Store that finishes an interrupted publication before it reads or writes.</summary>
 public sealed class PublicationFinishingStore<T>(IFileChangeSet changeSet, IGuard guard, IStore<T> inner)
     : StoreEnvelope<T>(
         async id =>
@@ -29,7 +29,7 @@ public sealed class PublicationFinishingStore<T>(IFileChangeSet changeSet, IGuar
         }
     )
 {
-    /// <summary>The stream, which starts under the guard and goes on after the guard is released.</summary>
+    /// <summary>Stream that starts under the guard and goes on after its release.</summary>
     private static async IAsyncEnumerable<T> Begun(IFileChangeSet changeSet, IGuard guard, IAsyncEnumerable<T> entities)
     {
         await changeSet.Resume();

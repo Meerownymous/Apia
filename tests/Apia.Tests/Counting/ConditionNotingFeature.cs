@@ -8,7 +8,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>A feature whose store notes the conditions of each read with conditions.</summary>
+/// <summary>Feature whose store notes the conditions of each read with conditions.</summary>
 public sealed class ConditionNotingFeature(List<string> askedConditions) : IFeature
 {
     public IIdentities Identities<T>() => new EmptyIdentities();
@@ -18,7 +18,7 @@ public sealed class ConditionNotingFeature(List<string> askedConditions) : IFeat
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         new ConditionNotingStore<T>(store, askedConditions);
 
-    /// <summary>The given store, which notes the conditions of each such read as one text.</summary>
+    /// <summary>Store that notes the conditions of each such read as one text.</summary>
     private sealed class ConditionNotingStore<T>(IStore<T> inner, List<string> askedConditions)
         : StoreEnvelope<T>(
             inner.Entity,
@@ -35,7 +35,6 @@ public sealed class ConditionNotingFeature(List<string> askedConditions) : IFeat
             inner.Write
         )
     {
-        /// <summary>The conditions as one text, with commas between them.</summary>
         private static string Text(IEnumerable<Expression<Func<T, bool>>> conditions) =>
             string.Join(", ", conditions);
     }

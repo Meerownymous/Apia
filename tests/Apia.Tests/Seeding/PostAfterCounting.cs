@@ -4,7 +4,7 @@ using Apia.Tests.Query;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A new post of the author, saved after the branch has counted the posts of that author.</summary>
+/// <summary>New post of an author, saved after the branch has counted the author's posts.</summary>
 public sealed class PostAfterCounting(Guid authorId)
     : PlantableEnvelope(async branch =>
     {

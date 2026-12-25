@@ -5,7 +5,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>The features of all entities of a blueprint as one feature.</summary>
+/// <summary>Features of all entities of a blueprint as one.</summary>
 public sealed class BlueprintFeature(IBlueprint blueprint) : IFeature
 {
     public IIdentities Identities<T>() => blueprint.Identities();

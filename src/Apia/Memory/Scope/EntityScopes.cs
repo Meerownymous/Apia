@@ -9,7 +9,7 @@ namespace Apia.Memory.Scope;
 /// <summary>Scopes that cover one entity and its blobs.</summary>
 public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 {
-    /// <summary>Scopes of one entity that allow reading, saving and removing where the statement holds.</summary>
+    /// <summary>Reading, saving and removing are allowed if the statement holds.</summary>
     public EntityScopes(Expression<Func<TEntity, bool>> statement)
         : this(
             new GivenScope(statement)
@@ -17,7 +17,7 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     {
     }
 
-    /// <summary>Scopes of one entity with one rule for reading, saving and removing.</summary>
+    /// <summary>One rule for reading, saving and removing.</summary>
     public EntityScopes(Func<TEntity, bool> holds, Func<OneOf<Expression<Func<TEntity, bool>>, None>> condition)
         : this(
             new GivenScope(holds, condition)
@@ -25,7 +25,7 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     {
     }
 
-    /// <summary>Scopes of one entity made of the given functions.</summary>
+    /// <summary>Rules made of functions.</summary>
     public EntityScopes(
         Func<TEntity, bool> canRead,
         Func<TEntity, bool> canWrite,
@@ -38,8 +38,8 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     {
     }
 
-    /// <summary>Scopes of one entity made of the given functions, with the condition as an expression.</summary>
-    // A lambda that gives None fits two constructors, and the priority picks this one.
+    /// <summary>Rules made of functions, the condition as an expression.</summary>
+    // A lambda that gives None fits two constructors, the priority picks this one.
     [OverloadResolutionPriority(1)]
     public EntityScopes(
         Func<TEntity, bool> canRead,
@@ -62,20 +62,20 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
             )
             : BlobsScope<T>();
 
-    /// <summary>The scope of the entity, given as the scope that the caller asks for.</summary>
+    /// <summary>Scope of the entity, typed as the caller asks.</summary>
     private IScope<T> OwnScope<T>() =>
         // The method takes any entity and this class handles one, so only the type links the two.
 #pragma warning disable STRICT1021
         (IScope<T>)scope;
 #pragma warning restore STRICT1021
 
-    /// <summary>The scope of the entity's blobs, or None for anything else.</summary>
+    /// <summary>Scope of the entity's blobs, or None for anything else.</summary>
     private OneOf<IScope<T>, None> BlobsScope<T>() =>
         typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
             ? DetailsScope<T>(scope)
             : new None(typeof(T));
 
-    /// <summary>The scope of a blob, which allows what the scope of its details allows.</summary>
+    /// <summary>Scope of a blob that allows what the scope of its details allows.</summary>
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>
         new(
             // The method takes any entity and this class handles one, so only the type links the two.
@@ -86,7 +86,6 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 #pragma warning restore STRICT1022
         );
 
-    /// <summary>A scope made of the given functions.</summary>
     private sealed class GivenScope : ScopeEnvelope<TEntity>
     {
         public GivenScope(Expression<Func<TEntity, bool>> statement) : base(statement)

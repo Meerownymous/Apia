@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A user whose commit is Stale, for another branch saves the same user first.</summary>
+/// <summary>User whose commit is Stale, for another branch saves the same user first.</summary>
 public sealed class OvertakenSeed(IMemory memory, User user)
     : PlantableEnvelope(async branch =>
     {

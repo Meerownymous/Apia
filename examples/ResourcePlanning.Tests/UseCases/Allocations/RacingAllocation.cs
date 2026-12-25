@@ -5,8 +5,8 @@ using ResourcePlanning.UseCases.Allocations.Creation;
 
 namespace ResourcePlanning.Tests.UseCases.Allocations;
 
-/// <summary>A use case that plans several wishes at once and counts how many came true.</summary>
-// Every wish is decided before the first one commits.
+/// <summary>Use case that plans several wishes at once and counts how many came true.</summary>
+// Every wish is decided before the first commit.
 public sealed class RacingAllocation(IMemory memory)
     : UseCaseEnvelope<IReadOnlyCollection<AllocationCreation.Wish>, int>(async wishes =>
     {
@@ -39,7 +39,7 @@ public sealed class RacingAllocation(IMemory memory)
 {
     private const int MAX_WAIT_SECONDS = 30;
 
-    /// <summary>Whether the wish comes true, if this work runs before its commit.</summary>
+    /// <summary>Whether the wish comes true if the work runs before its commit.</summary>
     private static async Task<bool> ComesTrue(IMemory memory, AllocationCreation.Wish wish, Func<Task> workAhead) =>
         (
             await memory.ScopedUseCase(

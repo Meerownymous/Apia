@@ -1,6 +1,6 @@
 namespace Apia.Tests.Entities;
 
-/// <summary>A booking, in which everything but the id may be missing.</summary>
+/// <summary>Booking in which everything but the id may be missing.</summary>
 public sealed record Booking(Guid BookingId)
 {
     public int? Seats { get; init; }

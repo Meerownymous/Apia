@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 
 namespace Apia.Query;
 
-/// <summary>A query for the number of entities that satisfy all given conditions.</summary>
+/// <summary>Number of entities that satisfy all conditions.</summary>
 public sealed class CountQuery<T>(params Expression<Func<T, bool>>[] conditions)
     : ProjectionQueryEnvelope<int>(
         // One warp counts every kind of entity. So the terms know the entity and lie outside the query.

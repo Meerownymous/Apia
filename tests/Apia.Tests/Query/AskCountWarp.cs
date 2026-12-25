@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="PostCountQuery"/> that gives the number of times it was asked.</summary>
+/// <summary>Warp of <see cref="PostCountQuery"/> that gives how often it was asked.</summary>
 public sealed class AskCountWarp(List<int> askings) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
     (_, _, scopes) =>
     {

@@ -12,7 +12,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests that a commit is Stale if and only if the answer to a question of its branch has changed.</summary>
 public sealed class AnswerComparisonTests
 {
     [SkippableTheory]

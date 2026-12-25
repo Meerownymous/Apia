@@ -6,7 +6,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>The change set of the files of one directory.</summary>
+/// <summary>Change set of the files of one directory.</summary>
 // Publishing it empty overwrites and deletes what earlier publications replaced.
 public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 {
@@ -18,7 +18,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     // The mark files of a log's readers start with this name: .apia.<generation>.reading.
     private const string LOG_READERS_PREFIX = ".apia";
 
-    /// <summary>A change set with nothing staged yet.</summary>
+    /// <summary>Empty change set.</summary>
     public DirectoryFileChangeSet(string directory, IGuard visible, ICommitLog log)
         : this(
             directory,
@@ -46,7 +46,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     {
     }
 
-    /// <summary>Stages these steps and keeps the changed entities apart from the others.</summary>
+    /// <summary>Stages entity changes apart from the other steps.</summary>
     private static void Stage(StagedSteps staged, IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps)
     {
         // One delegate for each kind of step is enough, however many steps there are.
@@ -93,7 +93,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             : Task.CompletedTask;
 
     /// <summary>Appends the change set to the log.</summary>
-    // What it replaces stays on the disk.
+    // What it replaces stays on disk.
     private static async Task Append(string directory, ICommitLog log, StagedSteps staged, LogState state)
     {
         // After the commit, the flush reads this list. So a damaged list throws here, before the commit is stored.
@@ -109,7 +109,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         Clear(staged);
     }
 
-    /// <summary>Merges the log and the change set into the indexes of their entities.</summary>
+    /// <summary>Merges log and change set into the indexes of their entities.</summary>
     private static async Task Merge(string directory, IGuard visible, ICommitLog log, StagedSteps staged, LogState state)
     {
         var sequence = state.Sequence + 1;
@@ -157,8 +157,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         await Settle(directory, visible, log, staged, await log.State());
     }
 
-    /// <summary>The entities in the log or the change set, each with its changes.</summary>
-    // If both change an entity, the change set wins.
+    /// <summary>Entities in log or change set, each with its changes.</summary>
+    // The change set wins over the log.
     private static IReadOnlyList<(EntityLog Log, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)> Merged(StagedSteps staged, LogState state)
     {
         var mergedLogs = Logged(state);
@@ -176,7 +176,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             .ToList();
     }
 
-    /// <summary>The changes under this name in this directory, which is an empty list if the log has none.</summary>
+    /// <summary>Changes under this name, as a new empty list if the log has none.</summary>
     private static List<OneOf<EntitySave, EntityRemoval>> Into(
         Dictionary<string, (EntityLog Log, List<OneOf<EntitySave, EntityRemoval>> Changes)> mergedLogs,
         string folder,
@@ -204,7 +204,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         return state.EntityLogs.ToDictionary(entity => entity.Key, entity => (entity.Value, Logged(log, entity.Value)));
     }
 
-    /// <summary>The changes of one kind of entity, read from the open log.</summary>
+    /// <summary>Changes of one kind of entity, read from the open log.</summary>
     private static List<OneOf<EntitySave, EntityRemoval>> Logged(SafeFileHandle log, EntityLog entity) =>
         entity.Entries
             .Select(entry =>
@@ -221,7 +221,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 )
             ).ToList();
 
-    /// <summary>The bytes at a place of the log.</summary>
+    /// <summary>Bytes at a place of the log.</summary>
     private static byte[] Body(SafeFileHandle log, StoredPlace place)
     {
         var body = new byte[place.Length];
@@ -238,7 +238,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         return body;
     }
 
-    /// <summary>Writes these steps into the record and then moves the files under the guard.</summary>
+    /// <summary>Records the steps, then moves the files under the guard.</summary>
     private static async Task Move(string directory, IGuard visible, StagedSteps staged, IEnumerable<string> lines)
     {
         await Write(
@@ -255,7 +255,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         await visible.Run(() => Finish(directory, line => line.StartsWith('M')));
     }
 
-    /// <summary>The moves that the record names, once they are carried out.</summary>
+    /// <summary>Moves of the record, once carried out.</summary>
     // An incomplete record is discarded with its files.
     private static async Task<IReadOnlyCollection<PendingMove>> Finish(string directory, Func<string, bool> isRead) =>
         System.IO.File.Exists(
@@ -270,7 +270,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             )
             : [];
 
-    /// <summary>The moves of this record, once they are carried out, or none if the record is incomplete.</summary>
+    /// <summary>Moves of the record, once carried out, or none if it is incomplete.</summary>
     private static IReadOnlyCollection<PendingMove> Finished(string directory, IReadOnlyCollection<string> recordedLines, Func<string, bool> isRead) =>
         recordedLines.LastOrDefault() == COMPLETE_MARK
             ? Moved(
@@ -297,7 +297,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         return [];
     }
 
-    /// <summary>The moves in these lines, once they are carried out.</summary>
+    /// <summary>Moves in these lines, once carried out.</summary>
     // A line that names no step throws before the first move.
     private static IReadOnlyCollection<PendingMove> Moved(string directory, IEnumerable<string> recordedLines)
     {
@@ -320,16 +320,14 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         return moves;
     }
 
-    /// <summary>
-    /// Carries out the steps that wait in the log and in the directory's list, if their readers have finished.
-    /// </summary>
+    /// <summary>Carries out the waiting steps of log and directory whose readers have finished.</summary>
     private static async Task Settle(string directory, IGuard visible, ICommitLog log, StagedSteps staged, LogState state)
     {
         await SettleLogged(visible, log, staged, state);
         await SettleDeferred(directory);
     }
 
-    /// <summary>Overwrites and deletes what the log has marked as replaced, if its readers have finished.</summary>
+    /// <summary>Overwrites and deletes what the log marks as replaced, if its readers have finished.</summary>
     private static async Task SettleLogged(IGuard visible, ICommitLog log, StagedSteps staged, LogState state)
     {
         var waitingSteps = Unsettled(staged, state);
@@ -360,7 +358,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         );
     }
 
-    /// <summary>The steps in this log that are still to be carried out, each once.</summary>
+    /// <summary>Steps of the log not yet carried out, each once.</summary>
     private static IReadOnlyCollection<string> Unsettled(StagedSteps staged, LogState state)
     {
         var settled = Settled(staged);
@@ -375,14 +373,14 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             .ToList();
     }
 
-    /// <summary>The steps of the log that are noted as carried out.</summary>
+    /// <summary>Steps of the log noted as carried out.</summary>
     private static SettledSteps Settled(StagedSteps staged) =>
         // StrongBox declares its value as maybe missing, and this one always has one.
 #pragma warning disable STRICT1024
         staged.SettledSteps.Value!;
 #pragma warning restore STRICT1024
 
-    /// <summary>Notes these steps of the log as carried out.</summary>
+    /// <summary>Notes steps of the log as carried out.</summary>
     private static void Note(StagedSteps staged, LogState state, IEnumerable<string> lines)
     {
         var settled = Settled(staged);
@@ -401,10 +399,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         );
     }
 
-    /// <summary>
-    /// Overwrites and deletes what waits in the directory's list, if its readers have finished, and keeps the rest of
-    /// the list.
-    /// </summary>
+    /// <summary>Carries out the directory's waiting steps whose readers have finished, and keeps the others.</summary>
     private static async Task SettleDeferred(string directory)
     {
         var waitingSteps = await WaitingSteps(directory);
@@ -424,7 +419,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         );
     }
 
-    /// <summary>The waiting steps in the directory's list, each once.</summary>
+    /// <summary>Waiting steps in the directory's list, each once.</summary>
     private static async Task<IReadOnlyCollection<OneOf<Erasure, Leftover>>> WaitingSteps(string directory) =>
         Later(
             Steps(
@@ -436,7 +431,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         ).Distinct()
             .ToList();
 
-    /// <summary>The steps whose readers have all finished.</summary>
+    /// <summary>Steps whose readers have all finished.</summary>
     private static IReadOnlyList<OneOf<Erasure, Leftover>> Due(IReadOnlyCollection<OneOf<Erasure, Leftover>> waitingSteps)
     {
         var held = waitingSteps
@@ -456,7 +451,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             .ToList();
     }
 
-    /// <summary>Overwrites the bytes and deletes the files that these steps name.</summary>
+    /// <summary>Overwrites the bytes and deletes the files that the steps name.</summary>
     private static void Carry(IReadOnlyCollection<OneOf<Erasure, Leftover>> due, bool flushed)
     {
         foreach (var erased in
@@ -476,7 +471,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         );
     }
 
-    /// <summary>Deletes these logs, oldest first, and stops at the first one that the system does not delete.</summary>
+    /// <summary>Deletes logs, oldest first, until the system refuses one.</summary>
     private static void Retire(IEnumerable<Leftover> logs)
     {
         foreach (var log in logs.OrderBy(log => log.Waiting.Generation))
@@ -487,7 +482,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         }
     }
 
-    /// <summary>The generations up to this one that a reader still uses, as its open mark file shows.</summary>
+    /// <summary>Generations with an open mark file, up to the given one.</summary>
     private static IReadOnlyList<long> Held(string folder, string name, long last) =>
         Directory.Exists(folder)
             ? Directory.EnumerateFiles(folder, $"{name}.*.reading")
@@ -497,7 +492,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 ).ToList()
             : Array.Empty<long>();
 
-    /// <summary>The generation in the name of a mark file, or nothing if there is none.</summary>
+    /// <summary>Generation in the name of a mark file, or nothing.</summary>
     private static IEnumerable<long> Generations(string mark, string name) =>
         long.TryParse(
             Path.GetFileName(mark)[(name.Length + 1)..^".reading".Length],
@@ -506,7 +501,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             ? new[] { generation }
             : Array.Empty<long>();
 
-    /// <summary>Whether no reader has this mark file open.</summary>
+    /// <summary>Whether no reader has the mark file open.</summary>
     private static bool Unheld(string mark)
     {
         bool unheld;
@@ -530,13 +525,13 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         return unheld;
     }
 
-    /// <summary>The lines of a file, or none if the file does not exist.</summary>
+    /// <summary>Lines of a file, or none if it does not exist.</summary>
     private static async Task<IReadOnlyList<string>> Lines(string path) =>
         System.IO.File.Exists(path)
             ? await System.IO.File.ReadAllLinesAsync(path)
             : Array.Empty<string>();
 
-    /// <summary>Writes these steps into the directory's list, or deletes the list if there are none.</summary>
+    /// <summary>Saves the directory's list of waiting steps, or deletes it if there are none.</summary>
     private static async Task Keep(string directory, IReadOnlyCollection<OneOf<Erasure, Leftover>> waitingSteps)
     {
         if (waitingSteps.Count > 0)
@@ -552,7 +547,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             );
     }
 
-    /// <summary>Writes these lines to a file, which keeps its old content if the writing is interrupted.</summary>
+    /// <summary>Writes a file, which keeps its old content if the writing is interrupted.</summary>
     private static async Task Write(string directory, string path, string draftPath, IEnumerable<string> lines)
     {
         Directory.CreateDirectory(directory);
@@ -575,28 +570,25 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         }
     }
 
-    /// <summary>Empties the change set.</summary>
     private static void Clear(StagedSteps staged)
     {
         staged.Changes.Clear();
         staged.KeptSteps.Clear();
     }
 
-    /// <summary>The approximate number of bytes that the changes take in the log.</summary>
+    /// <summary>Approximate number of bytes the changes take in the log.</summary>
     private static long Size(IEnumerable<OneOf<EntitySave, EntityRemoval>> changes) =>
         changes.Sum(change => change.Match(saved => saved.Body.Length + 128L, _ => 128L));
 
-    /// <summary>These waiting steps, each as a line.</summary>
     private static IEnumerable<string> StepLines(IEnumerable<OneOf<Erasure, Leftover>> steps) =>
         StepLines(
             steps.Select(step => step.Match<OneOf<PendingMove, Erasure, Leftover>>(erasure => erasure, leftover => leftover))
         );
 
-    /// <summary>These steps, each as a line.</summary>
     private static IEnumerable<string> StepLines(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
         steps.Select(new StepLineFormat().Line);
 
-    /// <summary>Steps named by the lines of this file.</summary>
+    /// <summary>Steps that the lines name.</summary>
     // Throws for a line without a step.
     private static IEnumerable<OneOf<PendingMove, Erasure, Leftover>> Steps(IEnumerable<string> lines, string file)
     {
@@ -620,7 +612,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static IEnumerable<PendingMove> Moves(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
         steps.SelectMany(step => step.Match(move => new[] { move }, _ => Array.Empty<PendingMove>(), _ => Array.Empty<PendingMove>()));
 
-    /// <summary>The steps that wait for readers, in their order.</summary>
+    /// <summary>Steps that wait for readers, in their order.</summary>
     private static IEnumerable<OneOf<Erasure, Leftover>> Later(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
         steps.SelectMany(step => step.Match(
             _ => Array.Empty<OneOf<Erasure, Leftover>>(),
@@ -637,7 +629,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static Readers Waiting(OneOf<Erasure, Leftover> step) =>
         step.Match(erasure => erasure.Waiting, leftover => leftover.Waiting);
 
-    /// <summary>Overwrites these bytes of a file with spaces and, if asked, flushes them to the disk.</summary>
+    /// <summary>Overwrites bytes of a file with spaces.</summary>
     private static void Erase(string file, IReadOnlyCollection<Erasure> erasures, bool flushed)
     {
         var spaces = new byte[erasures.Max(erasure => erasure.Length)];
@@ -666,29 +658,25 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         }
     }
 
-    /// <summary>The path of the record, which lists the steps of one publication.</summary>
+    /// <summary>Path of the record, which lists the steps of one publication.</summary>
     private static string RecordPath(string directory) => Path.Combine(directory, ".apia.publication");
 
-    /// <summary>The path of a record that is still being written.</summary>
+    /// <summary>Path of a record still being written.</summary>
     private static string RecordingPath(string directory) => Path.Combine(directory, ".apia.publication.written");
 
-    /// <summary>The path of the list of steps that wait for readers.</summary>
+    /// <summary>Path of the list of steps that wait for readers.</summary>
     private static string DeferredPath(string directory) => Path.Combine(directory, ".apia.deferred");
 
-    /// <summary>The path of a list of waiting steps that is still being written.</summary>
+    /// <summary>Path of a list of waiting steps still being written.</summary>
     private static string DeferringPath(string directory) => Path.Combine(directory, ".apia.deferred.written");
 
-    /// <summary>
-    /// The staged changes of entities, the other staged steps, and the steps of the log that are carried out.
-    /// </summary>
+    /// <summary>Staged changes of entities, other staged steps, and the steps of the log already carried out.</summary>
     private sealed record StagedSteps(
         List<OneOf<EntitySave, EntityRemoval>> Changes,
         List<OneOf<PendingMove, Erasure, Leftover>> KeptSteps,
         StrongBox<SettledSteps> SettledSteps
     );
 
-    /// <summary>
-    /// The steps of one log that are carried out: a count of the first ones, and the lines of later ones.
-    /// </summary>
+    /// <summary>Steps of one log already carried out, the first ones as a count, later ones as lines.</summary>
     private sealed record SettledSteps(long Generation, int FirstCount, ImmutableHashSet<string> Lines);
 }

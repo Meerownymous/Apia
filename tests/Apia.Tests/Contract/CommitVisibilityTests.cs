@@ -5,7 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests that a read during a commit sees all of the commit or nothing of it.</summary>
 public sealed class CommitVisibilityTests
 {
     [SkippableTheory]

@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>A logger of one Marten session that notes every round trip.</summary>
+/// <summary>Logger of one Marten session that notes every round trip.</summary>
 // A command counts as one, and so does a whole batch.
 public sealed class TripNotingSessionLogger(List<string> statements) : IMartenSessionLogger
 {

@@ -4,10 +4,10 @@ using Apia.Query;
 
 namespace Apia.Test.Shared.Theories;
 
-/// <summary>A theory memory in a new directory, whose memories have what an earlier one committed there.</summary>
+/// <summary>Theory memory in a new directory, whose memories have what an earlier one committed there.</summary>
 public sealed class FileTheoryMemory : TheoryMemoryEnvelope
 {
-    /// <summary>A theory memory without warps.</summary>
+    /// <summary>Theory memory without warps.</summary>
     public FileTheoryMemory()
         : this(
             new Lazy<string>(Fresh)
@@ -15,7 +15,6 @@ public sealed class FileTheoryMemory : TheoryMemoryEnvelope
     {
     }
 
-    /// <summary>A theory memory that answers queries through the given warps.</summary>
     public FileTheoryMemory(IWarps warps)
         : this(
             new Lazy<string>(Fresh),
@@ -42,6 +41,6 @@ public sealed class FileTheoryMemory : TheoryMemoryEnvelope
     {
     }
 
-    /// <summary>The path of a new directory for temporary files.</summary>
+    /// <summary>Path of a new directory for temporary files.</summary>
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
 }

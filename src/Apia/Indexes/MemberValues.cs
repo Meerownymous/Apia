@@ -2,5 +2,5 @@ using System.Reflection;
 
 namespace Apia.Indexes;
 
-/// <summary>A member of an entity, and the values of which it has to hold one.</summary>
+/// <summary>Member of an entity, and the values it may have.</summary>
 public sealed record MemberValues(MemberInfo Member, IReadOnlyCollection<object> Values);

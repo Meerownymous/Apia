@@ -2,7 +2,7 @@ using Npgsql;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The number that an SQL statement reads from the database.</summary>
+/// <summary>Number an SQL statement reads from the database.</summary>
 public sealed class StatementCount(NpgsqlDataSource database, string statement) : ICount
 {
     public async Task<long> Number()

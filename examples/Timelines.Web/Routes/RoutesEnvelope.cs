@@ -1,9 +1,8 @@
 namespace Timelines.Web.Routes;
 
-/// <summary>Routes that the given function maps.</summary>
+/// <summary>Routes made of a function.</summary>
 public abstract class RoutesEnvelope(Action<IEndpointRouteBuilder> inner) : IRoutes
 {
-    /// <summary>The routes that behave as the given ones.</summary>
     public RoutesEnvelope(IRoutes inner) : this(inner.Map) { }
 
     public void Map(IEndpointRouteBuilder application) => inner(application);

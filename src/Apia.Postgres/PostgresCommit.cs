@@ -13,10 +13,9 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// A commit in one serializable transaction of Postgres, which throws if Postgres refuses the transaction.
-/// </summary>
-// It reads rows by their key, so commits to other rows do not disturb it.
+/// <summary>Commit in one serializable Postgres transaction.</summary>
+// Stale if Postgres refuses it and the moved reads are known, otherwise it throws.
+// Commits to other rows do not disturb it.
 public sealed class PostgresCommit(
     IDocumentStore store,
     IIdentities identities,
@@ -54,14 +53,12 @@ public sealed class PostgresCommit(
         return published;
     })
 {
-    /// <summary>The commands that reset a session, the same that Npgsql sends before it reuses a connection.</summary>
+    /// <summary>Commands that reset a session, the same that Npgsql sends before it reuses a connection.</summary>
     private const string SESSION_RESET =
         "set session authorization default; reset all; close all; unlisten *; select pg_advisory_unlock_all(); "
         + "discard sequences; discard temp";
 
-    /// <summary>
-    /// The outcome of the staged changes, written in one serializable transaction on this connection.
-    /// </summary>
+    /// <summary>Outcome of the staged changes, written in one serializable transaction.</summary>
     private static async Task<OneOf<Committed, Stale>> Published(
         IDocumentStore store,
         NpgsqlConnection connection,
@@ -95,14 +92,13 @@ public sealed class PostgresCommit(
         );
     }
 
-    /// <summary>Resets the session of the connection.</summary>
     private static async Task Reset(NpgsqlConnection connection)
     {
         await using var reset = new NpgsqlCommand(SESSION_RESET, connection);
         await reset.ExecuteNonQueryAsync();
     }
 
-    /// <summary>Creates the tables of the staged documents and of every document that the Marten store maps.</summary>
+    /// <summary>Creates the tables of the staged documents and of all documents the Marten store maps.</summary>
     private static async Task CreateTables(
         IDocumentStore store,
         IIdentities identities,
@@ -129,9 +125,7 @@ public sealed class PostgresCommit(
             await store.Storage.Database.EnsureStorageExistsAsync(document);
     }
 
-    /// <summary>
-    /// Committed if the transaction succeeds, or Stale with the moved reads that made Postgres refuse it.
-    /// </summary>
+    /// <summary>Committed, or Stale with the moved reads that made Postgres refuse.</summary>
     private static async Task<OneOf<Committed, Stale>> Publish(
         IDocumentSession session, NpgsqlConnection connection, NpgsqlTransaction transaction, Committed committed
     )
@@ -184,11 +178,11 @@ public sealed class PostgresCommit(
             connection.UnprepareAll();
     }
 
-    /// <summary>Whether several users share one physical connection through Npgsql's multiplexing.</summary>
+    /// <summary>Whether several users share one physical connection.</summary>
     private static bool Multiplexes(NpgsqlConnection connection) =>
         new NpgsqlConnectionStringBuilder(connection.ConnectionString).Multiplexing;
 
-    /// <summary>The moved reads that the exception and those inside it name.</summary>
+    /// <summary>Moved reads named by the exception and its inner ones.</summary>
     private static IEnumerable<Changed> MovedReads(Exception exception) =>
         // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
@@ -210,7 +204,7 @@ public sealed class PostgresCommit(
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>The given change staging stores, which note every kind of entity that they have a store for.</summary>
+    /// <summary>Change staging stores that note each kind of entity they have a store for.</summary>
     private sealed class PresenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
         : IChangeStagingStores<IDocumentSession>
     {
@@ -226,7 +220,7 @@ public sealed class PostgresCommit(
                 );
     }
 
-    /// <summary>The given change staging stores, which note every kind of entity that they have no store for.</summary>
+    /// <summary>Change staging stores that note each kind of entity they have no store for.</summary>
     private sealed class AbsenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
         : IChangeStagingStores<IDocumentSession>
     {

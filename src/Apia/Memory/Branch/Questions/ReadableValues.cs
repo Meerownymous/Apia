@@ -13,7 +13,6 @@ using OneOf;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>Values of a result that a caller can read.</summary>
-// It remembers how each class is written and keeps no value.
 public sealed class ReadableValues : IShownValues
 {
     private readonly KnownWritings known = new(

@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Tests;
 
-/// <summary>What one rule and the compiler report about a snippet.</summary>
-// From the compiler, these are only errors.
+/// <summary>What a rule and the compiler report about a snippet.</summary>
+// From the compiler, only errors.
 public sealed class ReportedDiagnostics(DiagnosticAnalyzer rule, ISnippet snippet) : IEnumerable<Diagnostic>
 {
     public IEnumerator<Diagnostic> GetEnumerator() =>
@@ -27,7 +27,7 @@ public sealed class ReportedDiagnostics(DiagnosticAnalyzer rule, ISnippet snippe
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>The assemblies that this process has loaded, which include xunit.</summary>
+    /// <summary>Assemblies this process has loaded, xunit included.</summary>
     private static IEnumerable<MetadataReference> References() =>
         $"{AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")}"
             .Split(Path.PathSeparator)

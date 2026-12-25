@@ -1,6 +1,6 @@
 namespace SocialNetwork.UseCases;
 
-/// <summary>An answer that no requirement has refused yet.</summary>
+/// <summary>Answer no requirement has refused yet.</summary>
 public sealed class UnrefusedAnswer<TOutcome>()
     : AnswerEnvelope<TOutcome>(
         (holds, refusal) =>

@@ -6,7 +6,7 @@ using ResourcePlanning.UseCases.Teams;
 
 namespace ResourcePlanning.Memory;
 
-/// <summary>The blueprint of a department, with its employees, teams, projects and allocations.</summary>
+/// <summary>Blueprint of a department: employees, teams, projects and allocations.</summary>
 public sealed class DepartmentBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<Employee>(employee => employee.EmployeeId),
     new EntityBlueprint<Team>(team => team.TeamId),

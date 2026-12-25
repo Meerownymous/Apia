@@ -4,7 +4,7 @@ using Timelines.Web.Visitors;
 
 namespace Timelines.Tests.Scenarios;
 
-/// <summary>A travel timeline of the given visitor.</summary>
+/// <summary>Travel timeline of a visitor.</summary>
 public sealed class TravelTimeline(Visitor visitor, Guid timelineId, params IBelonging<Timeline>[] belongings)
     : PlantableEnvelope(() =>
         new Seed<Timeline>(

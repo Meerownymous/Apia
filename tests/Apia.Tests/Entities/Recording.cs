@@ -1,4 +1,4 @@
 namespace Apia.Tests.Entities;
 
-/// <summary>A recording of a concert, with its start, its length in seconds and the people who play.</summary>
+/// <summary>Recording of a concert, with start, length in seconds and performers.</summary>
 public sealed record Recording(Guid RecordingId, Guid ConcertId, DateTime RecordedAt, decimal Seconds, string[] Performers);

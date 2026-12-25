@@ -4,9 +4,7 @@ using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>
-/// The fact that only the database can refuse a session that stores one post, with these Marten options.
-/// </summary>
+/// <summary>Whether only the database can refuse a session that stores one post, with these Marten options.</summary>
 public sealed class IsDecidedForPost(Action<StoreOptions> configured)
     : FactEnvelope(() =>
     {

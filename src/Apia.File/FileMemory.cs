@@ -12,9 +12,9 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.File;
 
-/// <summary>A memory in files under one directory.</summary>
+/// <summary>Memory in files under one directory.</summary>
 /// <remarks>A directory that an earlier version wrote throws InvalidOperationException.</remarks>
-// Several memories and processes may use the directory at the same time, for they take turns.
+// Several memories and processes may share the directory, for they take turns.
 public sealed class FileMemory(
     string directory, IWarps warps, IChangeStagingStores<IFileChangeSet> changeStagingStores, params IBlueprint[] blueprints
 )
@@ -40,19 +40,19 @@ public sealed class FileMemory(
     private const string VISIBLE_FILE_NAME = ".apia.visible";
     private const string CONTENTS_DIRECTORY_NAME = "contents";
 
-    /// <summary>A memory in the directory, without warps.</summary>
+    /// <summary>Memory without warps.</summary>
     public FileMemory(string directory, params IBlueprint[] blueprints)
         : this(directory, new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>A memory in the directory that answers queries through the given warps.</summary>
+    /// <summary>Memory that answers queries through warps.</summary>
     public FileMemory(string directory, IWarps warps, params IBlueprint[] blueprints)
         : this(directory, warps, new EmptyChangeStagingStores<IFileChangeSet>(), blueprints)
     {
     }
 
-    /// <summary>The memory made of the stores in the directory.</summary>
+    /// <summary>Memory made of the stores in the directory.</summary>
     private static IMemory StoreMemory(
         string directory,
         IIdentities identities,
@@ -167,7 +167,6 @@ public sealed class FileMemory(
         );
     }
 
-    /// <summary>The store of the commit counts in the directory.</summary>
     private static IStore<CommitCount> CountStore(string directory, IFileChangeSet changeSet, IGuard guard) =>
         new FileStore<CommitCount>(
             new AsIdentity<CommitCount>(count => count.Id),

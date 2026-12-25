@@ -10,7 +10,7 @@ using SocialNetwork.Memory.Postgres;
 namespace SocialNetwork.Tests.Memory;
 
 /// <summary>Empty memories of the social network, one for each backend.</summary>
-// In the Postgres memory, the answer of each warp is verified.
+// Postgres verifies the answer of each warp.
 public sealed class FreshMemoriesBundle()
     : EnumerableEnvelope<object[]>(
         new FreshMemoriesPerBackend(

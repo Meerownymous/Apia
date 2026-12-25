@@ -10,7 +10,7 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Blueprint;
 
 /// <summary>
-/// A blueprint of one entity: <c>new EntityBlueprint&lt;Follow&gt;(follow => follow.FollowId, new
+/// Blueprint of one entity: <c>new EntityBlueprint&lt;Follow&gt;(follow => follow.FollowId, new
 /// EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId)).WithBlobs()</c>.
 /// </summary>
 public sealed class EntityBlueprint<TEntity> : IBlueprint
@@ -20,13 +20,13 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
     private readonly IFeature feature;
     private readonly PresetKindValues<Func<IStore<TEntity>, ICountedReads, ICommitCounts, IStore<TEntity>>> imprints;
 
-    /// <summary>An entity whose id is the given member.</summary>
+    /// <summary>Id is the given member.</summary>
     public EntityBlueprint(Expression<Func<TEntity, Guid>> id, params IFeature[] features)
         : this(id, new EntityIndexes<TEntity>(), features)
     {
     }
 
-    /// <summary>An entity whose id is the given member, with indexes.</summary>
+    /// <summary>Id is the given member, with indexes.</summary>
     public EntityBlueprint(Expression<Func<TEntity, Guid>> id, EntityIndexes<TEntity> indexes, params IFeature[] features)
         : this(
             new EntityIdentities<TEntity>(id),
@@ -36,13 +36,13 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
     {
     }
 
-    /// <summary>An entity whose id the given identity computes.</summary>
+    /// <summary>Id comes from the given identity.</summary>
     public EntityBlueprint(IIdentity<TEntity> identity, params IFeature[] features)
         : this(identity, new EntityIndexes<TEntity>(), features)
     {
     }
 
-    /// <summary>An entity whose id the given identity computes, with indexes.</summary>
+    /// <summary>Id comes from the given identity, with indexes.</summary>
     public EntityBlueprint(IIdentity<TEntity> identity, EntityIndexes<TEntity> indexes, params IFeature[] features)
         : this(
             new EntityIdentities<TEntity>(identity),
@@ -52,7 +52,7 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
     {
     }
 
-    /// <summary>The given blueprint with one more feature.</summary>
+    /// <summary>Blueprint with one more feature.</summary>
     public EntityBlueprint(EntityBlueprint<TEntity> blueprint, IFeature feature)
         : this(
             blueprint.identities,

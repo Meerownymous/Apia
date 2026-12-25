@@ -2,7 +2,7 @@ using Apia.Query;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A query that asks another one like itself, down to a given depth.</summary>
+/// <summary>Query that asks another one like itself, down to a given depth.</summary>
 public sealed class NestedAskingQuery(int depth, List<int> askings) : ProjectionQueryEnvelope<int>(
     recall =>
         depth == 0

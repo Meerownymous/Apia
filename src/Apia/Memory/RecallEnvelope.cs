@@ -3,7 +3,7 @@ using Apia.Query;
 
 namespace Apia.Memory;
 
-/// <summary>A recall that behaves as the given one.</summary>
+/// <summary>Recall that behaves as the given one.</summary>
 public abstract class RecallEnvelope(IRecall inner) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => inner.Aggregate<T>(query);

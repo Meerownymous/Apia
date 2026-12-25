@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given store, which notes the ids of every read, with one entry for each read.</summary>
+/// <summary>Store that notes the ids of every read, one entry for each read.</summary>
 public sealed class IdNotingStore<T>(IStore<T> inner, List<IReadOnlyCollection<Guid>> askedIds)
     : StoreEnvelope<T>(
         id =>

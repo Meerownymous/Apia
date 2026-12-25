@@ -4,7 +4,7 @@ using Apia_App.Posts;
 
 namespace Apia_App;
 
-/// <summary>The entities of this application, each with its id.</summary>
+/// <summary>Entities of this application, each with its id.</summary>
 public sealed class ApplicationBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<Post>(post => post.PostId),
     new EntityBlueprint<Like>(like => like.LikeId)

@@ -6,8 +6,6 @@ using Xunit;
 
 namespace Apia.Tests.Surface;
 
-/// <summary>Tests that the two sides of a memory stay separate.</summary>
-// A recall gives no way to write, and a branch gives only its own recall.
 public sealed class RecallSurfaceTests
 {
     [Theory]

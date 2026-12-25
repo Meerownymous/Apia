@@ -7,7 +7,6 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>Tests that a read of a file memory waits while a commit moves its files.</summary>
 public sealed class FileReadTests
 {
     [Fact]

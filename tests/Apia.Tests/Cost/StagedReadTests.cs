@@ -8,7 +8,6 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>Tests of how often a branch reads an id from an entity when it reads its staged changes.</summary>
 public sealed class StagedReadTests
 {
     [Theory]

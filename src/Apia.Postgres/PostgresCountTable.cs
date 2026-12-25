@@ -4,13 +4,12 @@ using Npgsql;
 
 namespace Apia.Postgres;
 
-/// <summary>The table <c>apia_commit_counts</c> in the schema of a Marten store.</summary>
-// The count of one kind of entity is divided over many rows.
+/// <summary>Table <c>apia_commit_counts</c> in the schema of a Marten store.</summary>
 public sealed class PostgresCountTable : ICountTable
 {
     private const string TABLE_NAME = "apia_commit_counts";
 
-    /// <summary>How many rows the count of one kind of entity is divided over.</summary>
+    /// <summary>Rows that share the count of one kind of entity.</summary>
     // With many rows, two commits seldom change the same one.
     private const int ROWS_PER_ENTITY = 64;
 
@@ -18,7 +17,6 @@ public sealed class PostgresCountTable : ICountTable
     private readonly SemaphoreSlim creation;
     private readonly StrongBox<bool> standing;
 
-    /// <summary>The table in the schema of the given Marten store.</summary>
     public PostgresCountTable(IDocumentStore store)
         : this(
             store,
@@ -87,7 +85,7 @@ public sealed class PostgresCountTable : ICountTable
         }
     }
 
-    /// <summary>Creates the schema and the table, if they do not exist yet.</summary>
+    /// <summary>Creates the schema and the table, if missing.</summary>
     private static async Task TableCreation(IDocumentStore store)
     {
         // If the table were created inside the transaction of a commit, another commit could create it at the same time
@@ -112,7 +110,7 @@ public sealed class PostgresCountTable : ICountTable
         }
     }
 
-    /// <summary>Whether the table exists, as the session sees it.</summary>
+    /// <summary>Whether the session sees the table.</summary>
     private static async Task<bool> TableStands(IDocumentSession session, IDocumentStore store)
     {
         var query = new NpgsqlCommand("select to_regclass(@table) is not null");
@@ -124,7 +122,7 @@ public sealed class PostgresCountTable : ICountTable
         return await rows.ReadAsync() && rows.GetBoolean(0);
     }
 
-    /// <summary>The commit count of the entity, added up over its rows.</summary>
+    /// <summary>Commit count of the entity, added up over its rows.</summary>
     private static async Task<long> StoredCount(IDocumentSession session, IDocumentStore store, Type entity)
     {
         var query = new NpgsqlCommand($"select coalesce(sum(count), 0)::bigint from {QualifiedName(store)} where entity = @entity");
@@ -136,9 +134,8 @@ public sealed class PostgresCountTable : ICountTable
         return await rows.ReadAsync() ? rows.GetInt64(0) : 0;
     }
 
-    /// <summary>The name of the table with its schema.</summary>
     private static string QualifiedName(IDocumentStore store) => $"{store.Options.DatabaseSchemaName}.{TABLE_NAME}";
 
-    /// <summary>The name under which the table counts this kind of entity.</summary>
+    /// <summary>Name under which the table counts this kind of entity.</summary>
     private static string EntityName(Type entity) => $"{entity}";
 }

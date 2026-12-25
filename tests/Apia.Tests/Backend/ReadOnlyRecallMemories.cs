@@ -12,11 +12,10 @@ public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelo
     )
 )
 {
-    /// <summary>The most connections in the pool of the recall.</summary>
     private const int RECALL_POOL_SIZE = 4;
 
     /// <summary>
-    /// A Marten store with the same mapping and schema as the given one, but with connections that can only read.
+    /// Marten store with the mapping and schema of the given one, but connections that can only read.
     /// </summary>
     private static IDocumentStore ReadOnlyDocuments(IServer server, IDocumentStore documents) =>
         DocumentStore.For(options =>

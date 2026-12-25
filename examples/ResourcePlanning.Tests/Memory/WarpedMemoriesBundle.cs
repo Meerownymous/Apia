@@ -7,7 +7,7 @@ using ResourcePlanning.Tests.UseCases.Allocations.SharedQueries;
 namespace ResourcePlanning.Tests.Memory;
 
 /// <summary>
-/// Empty memories of a department, one for each backend, with a warp that gives peak loads of seventy percent.
+/// Empty department memories, one for each backend, with a warp that gives peak loads of seventy percent.
 /// </summary>
 public sealed class WarpedMemoriesBundle()
     : EnumerableEnvelope<object[]>(

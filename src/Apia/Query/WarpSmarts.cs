@@ -1,8 +1,6 @@
 namespace Apia.Query;
 
-/// <summary>
-/// Fluent composition of <see cref="IWarps"/>: <c>new EmptyWarps().With(new PostgresUserFeedWarp(store))</c>.
-/// </summary>
+/// <summary>Fluent composition of warps: <c>new EmptyWarps().With(new PostgresUserFeedWarp(store))</c>.</summary>
 public static class WarpSmarts
 {
     /// <summary>These warps and one more aggregate warp.</summary>

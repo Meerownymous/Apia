@@ -5,7 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests that commits succeed while other tasks read without a pause.</summary>
 public sealed class CommitsBesideReadersTests
 {
     [SkippableTheory]

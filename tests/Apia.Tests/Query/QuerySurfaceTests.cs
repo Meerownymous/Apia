@@ -5,10 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>
-/// Tests that no public member of Apia takes an untyped object, and that queries are used only in few places.
-/// </summary>
-// These are recalls, warps and other queries.
 public sealed class QuerySurfaceTests
 {
     [Theory]

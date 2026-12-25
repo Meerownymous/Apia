@@ -8,8 +8,6 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>Tests of the commit log of a file memory.</summary>
-// Each commit is one frame, and a frame that was cut short does not count.
 public sealed class FileCommitLogTests
 {
     [Fact]

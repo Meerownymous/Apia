@@ -6,8 +6,7 @@ using ResourcePlanning.UseCases.Allocations.SharedQueries;
 namespace ResourcePlanning.Tests.UseCases.Allocations.SharedQueries;
 
 /// <summary>
-/// A warp of <see cref="PeakLoadsQuery"/> that gives a fixed percent for each employee with an allocation in the
-/// period.
+/// Warp of <see cref="PeakLoadsQuery"/> that gives a fixed percent for each employee with an allocation in the period.
 /// </summary>
 // Every other employee gets zero.
 public sealed class GivenPeakLoadsWarp(int peakLoadPercent)
@@ -24,9 +23,6 @@ public sealed class GivenPeakLoadsWarp(int peakLoadPercent)
             )
     )
 {
-    /// <summary>
-    /// The peak load of each employee: the fixed percent, or zero without an allocation in the period.
-    /// </summary>
     private static async IAsyncEnumerable<PeakLoad> PeakLoads(
         PeakLoadsQuery.Terms terms,
         int peakLoadPercent,

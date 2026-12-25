@@ -1,4 +1,4 @@
 namespace Apia_App.Posts;
 
-/// <summary>The refusal of a wish about a post that nobody wrote.</summary>
+/// <summary>Refusal: nobody wrote this post.</summary>
 public sealed record NoSuchPost(Guid PostId);

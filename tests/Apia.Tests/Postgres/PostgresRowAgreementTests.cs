@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Tests that a row which a Postgres store overwrites is the same as one that Marten writes.</summary>
 public sealed class PostgresRowAgreementTests
 {
     [SkippableTheory]

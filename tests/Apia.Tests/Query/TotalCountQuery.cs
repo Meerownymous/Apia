@@ -3,8 +3,8 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A query for the number of posts and measurements together.</summary>
-// It asks <see cref="MeasurementCountQuery"/> for the measurements.
+/// <summary>Number of posts and measurements together.</summary>
+// Asks <see cref="MeasurementCountQuery"/> for the measurements.
 public sealed class TotalCountQuery() : ProjectionQueryEnvelope<int>(
     new TermedProjectionQuery<TotalCountQuery.Terms, int>(
         new Terms(),
@@ -15,6 +15,6 @@ public sealed class TotalCountQuery() : ProjectionQueryEnvelope<int>(
     )
 )
 {
-    /// <summary>No values, for the query always counts every post and measurement.</summary>
+    /// <summary>No values.</summary>
     public sealed record Terms;
 }

@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="PostCountQuery"/> that always gives the same count.</summary>
+/// <summary>Warp of <see cref="PostCountQuery"/> that always gives the same count.</summary>
 public sealed class GivenPostCountWarp(int count) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
     (_, _, scopes) =>
     {

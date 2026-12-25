@@ -5,8 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Tests of the condition that scopes give for an entity.</summary>
-// Without a scope or a condition of its own, every entity satisfies it.
 public sealed class IsInScopeTests
 {
     [Fact]

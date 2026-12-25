@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>The given branch, whose commit also removes the raw data that no blob needs any more.</summary>
+/// <summary>Branch whose commit also removes raw data no blob needs.</summary>
 public sealed class RawDataRemovingBranch<TDetails>(
     IContents contents,
     IReadOnlyCollection<Guid> writtenLocations,
@@ -45,7 +45,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
     }
 
     /// <summary>Outcome of the inner commit.</summary>
-    // If the commit throws, unused raw data is removed.
+    // If it throws, unused raw data is removed.
     private async Task<OneOf<Committed, Stale>> CommitInner()
     {
         try
@@ -60,7 +60,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
     }
 
-    /// <summary>Removes the unused raw data after a commit that threw.</summary>
+    /// <summary>Removes unused raw data after a commit that threw.</summary>
     // If the committed blobs cannot be read, all raw data stays.
     private async Task RemoveAfterThrow()
     {
@@ -73,7 +73,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
     }
 
-    /// <summary>Removes the raw data and ignores a removal that fails.</summary>
+    /// <summary>Removes the raw data, ignores a failure.</summary>
     private async Task Remove(IReadOnlyCollection<Guid> locations)
     {
         try

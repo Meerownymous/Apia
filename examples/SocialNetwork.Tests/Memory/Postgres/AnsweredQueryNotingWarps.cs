@@ -6,7 +6,7 @@ using OneOf;
 
 namespace SocialNetwork.Tests.Memory.Postgres;
 
-/// <summary>The given warps, which note the name of each query that they answer.</summary>
+/// <summary>Warps that note the name of each query they answer.</summary>
 public sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> answeredQueryNames) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>

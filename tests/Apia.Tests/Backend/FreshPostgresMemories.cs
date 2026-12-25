@@ -69,7 +69,7 @@ public sealed class FreshPostgresMemories(
                 .ToArray()
         );
 
-    /// <summary>A memory of the example entities in a new schema, whose posts have these features.</summary>
+    /// <summary>Memory of the example entities in a new schema.</summary>
     private IMemory ExampleMemory(
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -84,7 +84,7 @@ public sealed class FreshPostgresMemories(
             postFeatures
         );
 
-    /// <summary>A memory of the example entities in this Marten store, whose posts have these features.</summary>
+    /// <summary>Memory of the example entities in this Marten store.</summary>
     private IMemory ExampleMemory(
         IDocumentStore documents,
         IWarps warps,

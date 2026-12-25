@@ -6,7 +6,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests that a commit writes to all stores of its memory or to none, on every backend.</summary>
 public sealed class RefusedWriteTests
 {
     [SkippableTheory]

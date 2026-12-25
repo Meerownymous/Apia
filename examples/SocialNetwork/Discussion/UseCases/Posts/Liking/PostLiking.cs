@@ -7,7 +7,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>Adds the like of a member to a post, unless they like it already.</summary>
+/// <summary>Adds a member's like to a post, unless they like it already.</summary>
 public sealed class PostLiking(IMemorizing discussion)
     : UseCaseEnvelope<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>>(async (wish, answer) =>
     {
@@ -34,10 +34,9 @@ public sealed class PostLiking(IMemorizing discussion)
             });
     })
 {
-    /// <summary>A member's wish to like a post.</summary>
+    /// <summary>Wish to like a post.</summary>
     public sealed record Wish(Guid MemberId, Guid PostId);
 
-    /// <summary>The like that the wish asks for.</summary>
     private static Like NewLike(Wish wish) =>
         new(
             new LikePairIdentity()
@@ -46,7 +45,7 @@ public sealed class PostLiking(IMemorizing discussion)
             wish.PostId
         );
 
-    /// <summary>The identity of a like, which is the same for the same member and post.</summary>
+    /// <summary>Same id for the same member and post.</summary>
     private sealed class LikePairIdentity() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new BytesIdentity()

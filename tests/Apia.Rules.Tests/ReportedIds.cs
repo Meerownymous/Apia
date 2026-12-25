@@ -3,8 +3,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Tests;
 
-/// <summary>The ids of what one rule and the compiler report about a snippet.</summary>
-// From the compiler, these are only errors.
+/// <summary>Ids of what a rule and the compiler report about a snippet.</summary>
+// From the compiler, only errors.
 public sealed class ReportedIds(DiagnosticAnalyzer rule, ISnippet snippet) : IEnumerable<string>
 {
     public IEnumerator<string> GetEnumerator() =>

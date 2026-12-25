@@ -12,7 +12,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Tests of commits that wait at the same time and are written as one bundle, in a real database.</summary>
 public sealed class BundlingCommitTests
 {
     [SkippableFact]

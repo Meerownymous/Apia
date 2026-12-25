@@ -12,8 +12,8 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
-/// <summary>Deletes a post of a person, together with its tags.</summary>
-// Its images and videos are deleted too, unless another post shows them.
+/// <summary>Deletes a person's post with its tags.</summary>
+// Its images and videos go too, unless another post shows them.
 public sealed class PostDeletion(IMemorizing memorizing)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async (wish, answer) =>
     {
@@ -34,10 +34,9 @@ public sealed class PostDeletion(IMemorizing memorizing)
         });
     })
 {
-    /// <summary>A person's wish to forget one of their posts.</summary>
+    /// <summary>Wish to delete a post.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId);
 
-    /// <summary>Deletes every tag on the post.</summary>
     private static async Task DeleteTags(IBranch branch, Guid postId)
     {
         await foreach (var tag in

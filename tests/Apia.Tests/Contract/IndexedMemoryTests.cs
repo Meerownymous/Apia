@@ -8,7 +8,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests of memories whose blueprint names indexes, on every backend.</summary>
 public sealed class IndexedMemoryTests
 {
     [SkippableTheory]

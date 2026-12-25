@@ -16,7 +16,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests of blobs in the memories of every backend.</summary>
 public sealed class BlobTests
 {
     [SkippableTheory]

@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Apia.Rules.Queries;
 
-/// <summary>A rule that a query passes on its own nested Terms, and no other terms.</summary>
-// A class that has Terms and passes them to no query breaks the rule too.
+/// <summary>Rule that a query passes on its own nested Terms, and no others.</summary>
+// A class whose Terms go to no query breaks it too.
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TermsRule : DiagnosticAnalyzer
 {
@@ -56,7 +56,7 @@ public sealed class TermsRule : DiagnosticAnalyzer
         );
     }
 
-    /// <summary>Reports terms of another class, and Terms of this class that it passes to no query.</summary>
+    /// <summary>Reports terms of another class, and own Terms passed to no query.</summary>
     private void Analyze(SymbolStartAnalysisContext context, ImmutableHashSet<ISymbol> termedQueries)
     {
         var declared = (INamedTypeSymbol)context.Symbol;
@@ -100,7 +100,7 @@ public sealed class TermsRule : DiagnosticAnalyzer
         );
     }
 
-    /// <summary>The terms of the query that the operation creates, or nothing if it creates something else.</summary>
+    /// <summary>Terms of the created query, or nothing if something else is created.</summary>
     private static IEnumerable<ITypeSymbol> TermsOfMade(
         IOperation operation,
         ImmutableHashSet<ISymbol> termedQueries

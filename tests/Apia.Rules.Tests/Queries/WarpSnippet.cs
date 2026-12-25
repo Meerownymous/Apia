@@ -1,9 +1,9 @@
 namespace Apia.Rules.Tests.Queries;
 
-/// <summary>A snippet with a warp, some queries, and the parts of Apia that they use.</summary>
+/// <summary>Snippet with a warp, some queries, and the parts of Apia they use.</summary>
 public sealed class WarpSnippet(string warp) : ISnippet
 {
-    /// <summary>A snippet with the queries but without a warp.</summary>
+    /// <summary>Snippet with the queries but no warp.</summary>
     public WarpSnippet() : this(string.Empty) { }
 
     public string Code() =>

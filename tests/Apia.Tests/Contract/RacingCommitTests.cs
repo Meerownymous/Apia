@@ -7,8 +7,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests of commits that run at the same moment.</summary>
-// Of those that want the same entity or answer, one commits and the others are Stale and write nothing.
 public sealed class RacingCommitTests
 {
     [SkippableTheory]

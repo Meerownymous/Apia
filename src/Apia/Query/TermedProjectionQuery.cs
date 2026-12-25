@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>A projection query with terms, which answers by itself or through a warp made for the same terms.</summary>
+/// <summary>Projection query with terms, answered by itself or by a warp for the same terms.</summary>
 public sealed class TermedProjectionQuery<TTerms, T>(TTerms terms, Func<TTerms, IRecall, Task<T>> result)
     : IProjectionQuery<T>
 {

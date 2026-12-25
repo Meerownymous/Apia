@@ -9,7 +9,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>A branch that reads from stores and writes through a commit.</summary>
+/// <summary>Branch of stores.</summary>
 // A commit that asks its questions again waits for its turn at the guard.
 public sealed class StoreBranch(
     IStores stores,
@@ -31,7 +31,7 @@ public sealed class StoreBranch(
     // there are revisions.
     private readonly Lazy<Guid> revisionId = new(revisionIds.First);
 
-    /// <summary>A branch whose entities get their ids from the given identities.</summary>
+    /// <summary>Branch that starts empty and renews a random revision.</summary>
     public StoreBranch(IStores stores, IIdentities identities, IGuard guard, ICommit commit)
         : this(
             stores,
@@ -44,7 +44,7 @@ public sealed class StoreBranch(
     {
     }
 
-    /// <summary>A branch that renews the first of the given revision ids.</summary>
+    /// <summary>Branch that starts empty and renews the first of the given revision ids.</summary>
     public StoreBranch(
         IStores stores,
         IIdentities identities,
@@ -66,7 +66,7 @@ public sealed class StoreBranch(
     {
     }
 
-    /// <summary>A branch that uses the given stagings and renews a random revision.</summary>
+    /// <summary>Branch that uses the given stagings and renews a random revision.</summary>
     public StoreBranch(
         IStores stores, IIdentities identities, IStagings staged, IStagings revisions, IGuard guard, ICommit commit
     )
@@ -123,7 +123,7 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>Notes that the commit has to save a new revision for this kind of entity.</summary>
+    /// <summary>Notes that the commit saves a new revision for this kind of entity.</summary>
     private void Renew<T>() =>
         // The revision is staged at the commit. If it was staged earlier, a question would read the staged one, and its
         // stored version would not be noted.
@@ -136,8 +136,8 @@ public sealed class StoreBranch(
                     )
         );
 
-    /// <summary>The outcome of writing what is staged, if the revisions still hold.</summary>
-    // The outcome does not name the revisions.
+    /// <summary>Outcome of writing what is staged, if the revisions still hold.</summary>
+    // It does not name the revisions.
     private async Task<OneOf<Committed, Stale>> Outcome(IStagings revisionReads)
     {
         foreach (var renewal in renewals.Values)
@@ -156,7 +156,7 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>The outcome of a commit that depends on these revisions, checked again if it is Stale.</summary>
+    /// <summary>Outcome of a commit that depends on these revisions, checked again if Stale.</summary>
     private async Task<OneOf<Committed, Stale>> RepeatedOutcome(IStagings revisionReads)
     {
         var outcome = await Outcome(revisionReads);
@@ -166,9 +166,7 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>
-    /// The stale outcome with every changed answer named, or a new try if nothing that was read has changed.
-    /// </summary>
+    /// <summary>Stale outcome with every changed answer, or a new try if nothing read has changed.</summary>
     private async Task<OneOf<Committed, Stale>> ConfirmedOutcome(Stale stale, IStagings revisionReads)
     {
         var movedReads = await revisionReads.Changes(stores)
@@ -182,7 +180,7 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>The stale outcome with these changed answers and every changed read named.</summary>
+    /// <summary>Stale outcome with these changed answers and every changed read.</summary>
     private async Task<OneOf<Committed, Stale>> StaleOutcome(Stale stale, IReadOnlyCollection<ChangedAnswer> changedAnswers) =>
         changedAnswers.Count == 0
             ? stale
@@ -192,7 +190,7 @@ public sealed class StoreBranch(
                 changedAnswers
             );
 
-    /// <summary>The questions whose answers are different now.</summary>
+    /// <summary>Questions whose answers are different now.</summary>
     // Asking them again notes the current revisions in the given stagings.
     private async Task<IReadOnlyCollection<ChangedAnswer>> ChangedAnswers(IStagings revisionReads)
     {
@@ -212,7 +210,6 @@ public sealed class StoreBranch(
         return changedAnswers;
     }
 
-    /// <summary>The changes without those of revisions.</summary>
     private static IReadOnlyCollection<Changed> WithoutRevisions(IReadOnlyCollection<Changed> changes) =>
         changes
             .Where(change =>

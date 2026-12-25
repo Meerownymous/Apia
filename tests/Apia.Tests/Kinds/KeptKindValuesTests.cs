@@ -3,7 +3,6 @@ using Xunit;
 
 namespace Apia.Tests.Kinds;
 
-/// <summary>Tests of values for many kinds, each made on its first use and then kept.</summary>
 public sealed class KeptKindValuesTests
 {
     [Fact]

@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Tests that an added aggregate warp answers its query within the scopes it gets.</summary>
 public sealed class WarpsWithAggregateTests
 {
     [Fact]

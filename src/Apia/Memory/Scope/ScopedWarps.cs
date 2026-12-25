@@ -6,8 +6,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The given warps, whose answers hold only what the scopes include.</summary>
-// If a scope has no condition, the query answers in place of its warp.
+/// <summary>Warps whose answers hold only what the scopes include.</summary>
 public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes precedingScopes)
@@ -52,7 +51,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         );
     }
 
-    /// <summary>The results of the warp, or those of the query if a scope has no condition.</summary>
+    /// <summary>Results of the warp, or of the query if a scope has no condition.</summary>
     private static async IAsyncEnumerable<T> Answered<T>(
         IAsyncEnumerable<T> warpResults,
         IReadOnlyDictionary<Type, bool> unconditionedEntities,
@@ -71,7 +70,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             yield return result;
     }
 
-    /// <summary>The results of the warp, or those of the query if a scope has no condition.</summary>
+    /// <summary>Results of the warp, or of the query if a scope has no condition.</summary>
     private static IAsyncEnumerable<T> Answered<T>(
         IReadOnlyList<T> warpResults,
         IReadOnlyDictionary<Type, bool> unconditionedEntities,
@@ -81,7 +80,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             ? warpResults.ToAsyncEnumerable()
             : queryResults;
 
-    /// <summary>The result of the warp, or that of the query if a scope has no condition.</summary>
+    /// <summary>Result of the warp, or of the query if a scope has no condition.</summary>
     private static async Task<T> Answered<T>(
         Task<T> warpResult,
         IReadOnlyDictionary<Type, bool> unconditionedEntities,
@@ -92,7 +91,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         return unconditionedEntities.Count == 0 ? result : await queryResult();
     }
 
-    /// <summary>The given scopes as one, which include an entity if every scope that covers it does.</summary>
+    /// <summary>Two groups of scopes as one, an entity is included if every scope that covers it includes it.</summary>
     private sealed class IntersectedScopes(IScopes first, IScopes second) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>() =>
@@ -106,16 +105,15 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                     _ => second.Scope<T>()
                 );
 
-        /// <summary>The first scope, joined with the second one if that covers the same entity.</summary>
+        /// <summary>First scope, joined with the second if that covers the entity.</summary>
         private static IScope<T> Joined<T>(IScope<T> firstScope, IScopes second) =>
             second.Scope<T>() is { Value: IScope<T> secondScope }
                 ? new JoinedScope<T>(firstScope, secondScope)
                 : firstScope;
 
-        /// <summary>Two scopes of one entity as one, which allows what both allow and has both conditions.</summary>
+        /// <summary>Two scopes of one entity as one that allows what both allow.</summary>
         private sealed class JoinedScope<T> : ScopeEnvelope<T>
         {
-            /// <summary>The given scopes as one, whose condition is built once.</summary>
             public JoinedScope(IScope<T> first, IScope<T> second)
                 : this(
                     first,
@@ -135,7 +133,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             {
             }
 
-            /// <summary>The condition of both scopes together, or None if one of them has no condition.</summary>
+            /// <summary>Condition of both scopes together, or None if one has none.</summary>
             // A scope that includes no entity decides alone.
             private static OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> JoinedCondition(
                 IScope<T> first,
@@ -152,7 +150,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                                 : OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT3(none)
                     );
 
-            /// <summary>The condition, joined with that of the scope.</summary>
+            /// <summary>Condition, joined with that of the scope.</summary>
             private static OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Narrowed(
                 ICondition<T> condition,
                 IScope<T> scope
@@ -174,7 +172,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                         none => none
                     );
 
-            /// <summary>Both statements as one, which holds for an entity if both hold.</summary>
+            /// <summary>Both statements joined by &amp;&amp;.</summary>
             private static Expression<Func<T, bool>> Conjunction(
                 Expression<Func<T, bool>> firstStatement,
                 Expression<Func<T, bool>> secondStatement
@@ -188,7 +186,6 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                     firstStatement.Parameters
                 );
 
-            /// <summary>A visitor that replaces one parameter with another.</summary>
             private sealed class ParameterReplacingVisitor(
                 ParameterExpression replacedParameter,
                 ParameterExpression parameter
@@ -200,7 +197,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         }
     }
 
-    /// <summary>The given scopes, where a scope without a condition is noted and then includes no entity.</summary>
+    /// <summary>Scopes that note each scope without a condition and then include no entity of it.</summary>
     private sealed class UnconditionedEntityForbiddingScopes(
         IScopes inner,
         ConcurrentDictionary<Type, bool> unconditionedEntities
@@ -220,7 +217,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                     none => none
                 );
 
-        /// <summary>A scope that includes no entity, once its entity is noted.</summary>
+        /// <summary>Scope that includes no entity, once its entity is noted.</summary>
         private static OneOf<IScope<T>, None> Forbidding<T>(ConcurrentDictionary<Type, bool> unconditionedEntities)
         {
             // The warp then reads nothing of this entity, and the answer of the query replaces that of the warp.

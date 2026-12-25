@@ -3,8 +3,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Tests that commits which write the same entities wait for each other and cause no deadlock.</summary>
-// The order in which their branches staged the entities makes no difference.
 public sealed class PostgresWriteOrderTests
 {
     [SkippableFact]

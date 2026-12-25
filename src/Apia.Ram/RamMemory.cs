@@ -13,7 +13,7 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Ram;
 
-/// <summary>A memory in this process, which keeps the saved entity objects themselves and no copies.</summary>
+/// <summary>Memory in this process that keeps the saved objects themselves, not copies.</summary>
 public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(
         new ImprintedMemory(
@@ -30,19 +30,18 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         )
     )
 {
-    /// <summary>A memory of the blueprint, without warps.</summary>
+    /// <summary>Memory without warps.</summary>
     public RamMemory(params IBlueprint[] blueprints)
         : this(new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>A memory of the blueprint that answers queries through the given warps.</summary>
     public RamMemory(IWarps warps, params IBlueprint[] blueprints)
         : this(warps, new EmptyChangeStagingStores<IWritingChangeSet>(), blueprints)
     {
     }
 
-    /// <summary>The memory made of the stores in this process.</summary>
+    /// <summary>Memory made of stores in this process.</summary>
     // A read waits only while a publication runs.
     private static IMemory StoreMemory(
         IIdentities identities,

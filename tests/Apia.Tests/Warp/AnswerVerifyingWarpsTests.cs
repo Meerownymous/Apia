@@ -12,8 +12,6 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Tests that a query throws if its warp gives another answer than the query itself.</summary>
-// It also throws if the warp does not ask for the scope of every entity that the query reads.
 public sealed class AnswerVerifyingWarpsTests
 {
     [SkippableTheory]

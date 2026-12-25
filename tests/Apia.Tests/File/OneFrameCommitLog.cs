@@ -4,10 +4,9 @@ using Apia.File;
 
 namespace Apia.Tests.File;
 
-/// <summary>A commit log with one frame, which has the given line even if the line is wrong.</summary>
+/// <summary>Commit log with one frame that has the given line, even a wrong one.</summary>
 public sealed class OneFrameCommitLog : CommitLogEnvelope
 {
-    /// <summary>The commit log of this directory, with one frame that has this line.</summary>
     public OneFrameCommitLog(string directory, string line)
         : this(
             new Lazy<ICommitLog>(() => Written(directory, line))
@@ -25,7 +24,6 @@ public sealed class OneFrameCommitLog : CommitLogEnvelope
     {
     }
 
-    /// <summary>The commit log of this directory, once its file is written.</summary>
     private static ICommitLog Written(string directory, string line)
     {
         var frame = $"H {1:D19} {Encoding.UTF8.GetByteCount(line) + 1:D19}\n{line}\n";

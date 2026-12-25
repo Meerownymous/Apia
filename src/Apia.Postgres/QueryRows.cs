@@ -7,11 +7,11 @@ using Npgsql;
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>The rows that a Marten query reads, limited by the given function.</summary>
+/// <summary>Rows a Marten query reads, limited by the function.</summary>
 public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, IQueryable<T>> entitiesAsNarrowed)
     : RowsEnvelope(parameters => RowsSource(documents, entitiesAsNarrowed, parameters))
 {
-    /// <summary>The query as SQL that fits after <c>from</c>.</summary>
+    /// <summary>Query as SQL that fits after <c>from</c>.</summary>
     // Its values are added to the parameters.
     private static async Task<string> RowsSource(
         IDocumentStore documents,
@@ -34,7 +34,7 @@ public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, I
         return $"({RowsStatement(command.CommandText, prefix)})";
     }
 
-    /// <summary>The SQL of Marten with all columns, and with this prefix before each parameter name.</summary>
+    /// <summary>Marten's SQL with all columns, and with this prefix before each parameter name.</summary>
     private static string RowsStatement(string statement, string prefix) =>
         // Marten selects only the document, and its class in a hierarchy. But an indexed member is read from its
         // column, so all columns are needed.

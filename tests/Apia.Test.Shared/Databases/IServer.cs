@@ -1,6 +1,6 @@
 namespace Apia.Test.Shared.Databases;
 
-/// <summary>A database server, known by its connection string.</summary>
+/// <summary>Database server, known by its connection string.</summary>
 public interface IServer
 {
     /// <summary>Connection string of the server.</summary>

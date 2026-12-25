@@ -8,8 +8,8 @@ using Apia;
 
 namespace Apia.File;
 
-/// <summary>The commit log of one directory, kept in <c>.apia.&lt;generation&gt;.log</c>.</summary>
-// A log of an earlier version throws InvalidOperationException.
+/// <summary>Commit log of one directory, in <c>.apia.&lt;generation&gt;.log</c>.</summary>
+// Throws InvalidOperationException for a log of an earlier version.
 public sealed class FileCommitLog : CommitLogEnvelope
 {
     // A log starts with a head, which names the sequence that the log starts at. Each commit adds a frame.
@@ -36,7 +36,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     // The tail of a frame: its checksum and a newline.
     private const int FRAME_TAIL_BYTES = CHECKSUM_DIGITS + 1;
 
-    /// <summary>The commit log of the given directory, with nothing read yet.</summary>
+    /// <summary>Commit log with nothing read yet.</summary>
     public FileCommitLog(string directory)
         : this(
             directory,
@@ -149,7 +149,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         }
     }
 
-    /// <summary>Writes this frame after the given state, and first the head if the log is new.</summary>
+    /// <summary>Writes a frame after the given state, with the head first if the log is new.</summary>
     private static void Write(string directory, LogState basis, byte[] frame)
     {
         Directory.CreateDirectory(directory);
@@ -183,7 +183,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
         }
     }
 
-    /// <summary>Remembers this state as the latest one.</summary>
     private static async Task Remember(KnownLog known, LogState state)
     {
         await known.Gate.WaitAsync();
@@ -191,7 +190,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         known.Gate.Release();
     }
 
-    /// <summary>Flushes the log at this path to the disk.</summary>
+    /// <summary>Flushes the log to the disk, or does nothing if the log is gone.</summary>
     private static void Flushed(string path)
     {
         try
@@ -205,10 +204,10 @@ public sealed class FileCommitLog : CommitLogEnvelope
         }
     }
 
-    /// <summary>The path of the log of this generation.</summary>
+    /// <summary>Path of the log of this generation.</summary>
     private static string Log(string directory, long generation) => Path.Combine(directory, $".apia.{generation}.log");
 
-    /// <summary>The newest generation of a log in the directory, or 0 if there is none.</summary>
+    /// <summary>Newest generation of a log in the directory, or 0.</summary>
     private static long Newest(string directory) =>
         Directory.Exists(directory)
             ? Directory.EnumerateFiles(directory, ".apia.*.log")
@@ -218,7 +217,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 .Max()
             : 0;
 
-    /// <summary>The known state if its log is the newest, or else the empty state of the newest log.</summary>
+    /// <summary>Known state if its log is the newest, otherwise the empty state of the newest log.</summary>
     private static LogState Current(string directory, LogState knownState)
     {
         var generation = knownState.Generation;
@@ -236,7 +235,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
         return generation == knownState.Generation ? knownState : Empty(directory, generation);
     }
 
-    /// <summary>The state of an empty log of this generation.</summary>
     private static LogState Empty(string directory, long generation) =>
         new(
             Log(directory, generation),
@@ -248,7 +246,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             ImmutableList<string>.Empty
         );
 
-    /// <summary>The state with all complete frames added that the log has gained since, up to this length.</summary>
+    /// <summary>Known state plus the complete frames that follow it, up to this length.</summary>
     private static async Task<LogState> ReadOn(LogState knownState, long length)
     {
         var bytes = new byte[length - knownState.Length];
@@ -262,7 +260,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             : Framed(knownState, bytes, knownState.Length);
     }
 
-    /// <summary>The state of a log read from its start: its head, if complete, and its frames.</summary>
+    /// <summary>State of a log read from its start, or the known state without a complete head.</summary>
     private static LogState Headed(LogState knownState, byte[] bytes) =>
         bytes.Length >= HEAD_BYTES
             ? Number(
@@ -279,9 +277,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             )
             : knownState;
 
-    /// <summary>
-    /// The state with the frames in these bytes added, up to the first one that a crash has cut short.
-    /// </summary>
+    /// <summary>Known state plus the frames in these bytes, up to the first damaged one.</summary>
     private static LogState Framed(LogState knownState, byte[] bytes, long offset)
     {
         // Several frames can wait for a flush at once, so a crash can damage any of them. The first damaged one ends
@@ -297,7 +293,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         ).Aggregate(knownState, Added);
     }
 
-    /// <summary>These bytes of the log, refused if they start with a frame of an earlier version.</summary>
+    /// <summary>Bytes of the log, refused if they start with a frame of an earlier version.</summary>
     private static byte[] FormatVerified(string log, byte[] bytes) =>
         bytes is [var letter, (byte)' ', ..] && EARLIER_FRAME_LETTERS.Contains((char)letter)
             ? throw new InvalidOperationException(
@@ -307,8 +303,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
             )
             : bytes;
 
-    /// <summary>The frames before the first damaged one.</summary>
-    // A frame is damaged if the bytes of an entity differ from what was written and no later frame replaces them.
+    /// <summary>Frames before the first damaged one.</summary>
+    // A frame is damaged if the bytes of an entity have changed and no later frame replaces them.
     private static IEnumerable<ReadFrame> Uncut(IReadOnlyList<ReadFrame> frames, byte[] bytes, long offset)
     {
         var replacedIds = new HashSet<(string, string, Guid)>();
@@ -330,7 +326,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         return frames.Take(end);
     }
 
-    /// <summary>Whether the bytes of this change are undamaged.</summary>
+    /// <summary>Whether the bytes of the change are undamaged.</summary>
     // True for a removal, which has no bytes.
     private static bool Stands(LoggedChange change, byte[] bytes, long offset) =>
         change.Entry.Match(
@@ -341,7 +337,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             _ => true
         );
 
-    /// <summary>All complete frames in these bytes, from first to last.</summary>
+    /// <summary>Complete frames in these bytes, from first to last.</summary>
     private static IReadOnlyList<FrameSpan> Frames(byte[] bytes)
     {
         var frames = new List<FrameSpan>();
@@ -361,9 +357,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         return frames;
     }
 
-    /// <summary>
-    /// The frame that starts at this offset, or <see cref="None"/> if the bytes do not have all of it.
-    /// </summary>
+    /// <summary>Frame that starts at this offset, or None if its bytes are incomplete.</summary>
     private static OneOf<FrameSpan, None> Whole(byte[] bytes, long at) =>
         bytes.Length - at >= FRAME_HEAD_BYTES
             ? Opened(
@@ -377,7 +371,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             )
             : new None(typeof(FrameSpan));
 
-    /// <summary>The frame whose head is at this offset, or <see cref="None"/> if there is no valid head.</summary>
+    /// <summary>Frame whose head is at this offset, or None if the head is invalid.</summary>
     private static OneOf<FrameSpan, None> Opened(ReadOnlySpan<byte> head, long at) =>
         head[0] == FRAME_LETTER && head[1] == (byte)' ' && head[FRAME_LENGTH_START - 1] == (byte)' ' && head[^1] == (byte)'\n'
             ? Spelled(
@@ -392,8 +386,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             : new None(typeof(FrameSpan));
 
     /// <summary>
-    /// The frame with this sequence and length, or <see cref="None"/> if one of them is no number or the length is too
-    /// large.
+    /// Frame with this sequence and length, or None if either is no number or the length is too large.
     /// </summary>
     private static OneOf<FrameSpan, None> Spelled(OneOf<long, None> sequence, OneOf<long, None> length, long at) =>
         sequence.Match(
@@ -410,7 +403,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
             none => none
         );
 
-    /// <summary>Whether the checksum at the end of this frame is correct.</summary>
     private static bool ChecksumHolds(byte[] bytes, FrameSpan frame) =>
         Encoding.ASCII.GetBytes(
             Checksum(
@@ -423,14 +415,14 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 bytes.AsSpan((int)frame.Start + FRAME_HEAD_BYTES + frame.BodyLength, CHECKSUM_DIGITS)
             );
 
-    /// <summary>The first half of the SHA-256 of these bytes, in upper-case hexadecimal.</summary>
+    /// <summary>First half of the SHA-256, in upper-case hexadecimal.</summary>
     private static string Checksum(ReadOnlySpan<byte> bytes) =>
         Convert.ToHexString(
             SHA256.HashData(bytes)
                 .AsSpan(0, CHECKSUM_BYTES)
         );
 
-    /// <summary>The bytes of a frame without its checksum, with the bytes of its entities replaced by blanks.</summary>
+    /// <summary>Frame without its checksum, the bytes of its entities replaced by blanks.</summary>
     private static byte[] Blank(ReadOnlySpan<byte> frameBytes)
     {
         var blankBytes = frameBytes.ToArray();
@@ -456,9 +448,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
         return blankBytes;
     }
 
-    /// <summary>How many bytes of an entity follow this line, or zero if it is not the line of a save.</summary>
-    // The line is split without resolving escapes, for the length has only digits. So an unknown escape in another
-    // field does not hide the length.
+    /// <summary>Number of entity bytes that follow this line, or 0 if it is not the line of a save.</summary>
+    // Escapes stay unresolved, so an unknown one in another field does not hide the length.
     private static int BodyLength(ReadOnlySpan<byte> line) =>
         line.StartsWith("S\t"u8)
             ? BodyLength(
@@ -467,13 +458,13 @@ public sealed class FileCommitLog : CommitLogEnvelope
             )
             : 0;
 
-    /// <summary>The length that the fields of a save name, or zero if they name none.</summary>
+    /// <summary>Length that the fields of a save name, or 0.</summary>
     private static int BodyLength(string[] fields) =>
         fields is [_, _, _, _, _, var length, ..] && int.TryParse(length, out var bodyLength)
             ? Math.Max(bodyLength, 0)
             : 0;
 
-    /// <summary>The changes and the waiting steps of this frame.</summary>
+    /// <summary>Changes and waiting steps of a frame.</summary>
     // The offset says where the bytes start in the log.
     private static ReadFrame Read(byte[] bytes, FrameSpan frame, string log, long offset)
     {
@@ -539,7 +530,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         return new ReadFrame(frame.Sequence, offset + end + FRAME_TAIL_BYTES, changes, waitingSteps);
     }
 
-    /// <summary>The state with the changes and waiting steps of one frame added.</summary>
+    /// <summary>State plus the changes and waiting steps of a frame.</summary>
     private static LogState Added(LogState state, ReadFrame frame)
     {
         var logs = state.EntityLogs.ToBuilder();
@@ -562,7 +553,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         };
     }
 
-    /// <summary>What the log has about one kind of entity, after this change of one id.</summary>
+    /// <summary>Log of one kind of entity, after the change of one id.</summary>
     private static EntityLog Changed(
         IDictionary<string, EntityLog> logs,
         string folder,
@@ -583,7 +574,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty.Add(id, entry)
             );
 
-    /// <summary>The bytes of one frame: its head, its changes and waiting steps, and its checksum.</summary>
+    /// <summary>Bytes of a frame: head, changes, waiting steps and checksum.</summary>
     private static byte[] Frame(
         long sequence,
         IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
@@ -646,28 +637,25 @@ public sealed class FileCommitLog : CommitLogEnvelope
         return frame.ToArray();
     }
 
-    /// <summary>The bytes of a line and its line break.</summary>
     private static byte[] WithLineBreak(string line) => Encoding.UTF8.GetBytes($"{line}\n");
 
-    /// <summary>The number that these decimal digits stand for, or <see cref="None"/> if they are no number.</summary>
+    /// <summary>Number written as decimal digits, or None.</summary>
     private static OneOf<long, None> Number(ReadOnlySpan<byte> digits) =>
         Utf8Parser.TryParse(digits, out long number, out var digitCount) && digitCount == digits.Length
             ? number
             : new None(typeof(long));
 
-    /// <summary>
-    /// What is known of a log: its latest state, the gate that protects it, and the part that is on the disk.
-    /// </summary>
+    /// <summary>Latest state of a log, the gate that protects it, and the part already on the disk.</summary>
     private sealed record KnownLog(
         SemaphoreSlim Gate,
         StrongBox<OneOf<LogState, None>> Latest,
         StrongBox<(string Log, long Length)> FlushedPart
     );
 
-    /// <summary>The position of a frame in the bytes that were read from the log.</summary>
+    /// <summary>Position of a frame in the bytes read from the log.</summary>
     private sealed record FrameSpan(long Start, long Sequence, int BodyLength);
 
-    /// <summary>The content of one frame: its changes, its waiting steps, and where it ends in the log.</summary>
+    /// <summary>Changes and waiting steps of a frame, and where it ends in the log.</summary>
     private sealed record ReadFrame(
         long Sequence,
         long End,
@@ -675,7 +663,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         IReadOnlyList<string> WaitingSteps
     );
 
-    /// <summary>A saved or removed entity, and the checksum of its bytes if it was saved.</summary>
+    /// <summary>Saved or removed entity, with the checksum of its bytes if saved.</summary>
     private sealed record LoggedChange(
         string Folder,
         string Name,

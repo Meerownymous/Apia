@@ -3,9 +3,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>
-/// The given change staging stores, which finish an interrupted publication before they read or write.
-/// </summary>
+/// <summary>Change staging stores that finish an interrupted publication before they read or write.</summary>
 public sealed class PublicationFinishingStagingStores(IChangeStagingStores<IFileChangeSet> inner, IGuard guard) : IChangeStagingStores<IFileChangeSet>
 {
     public OneOf<IStore<T>, None> Store<T>(IFileChangeSet changeSet) =>

@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given memory, whose commits write everything and then throw an IOException.</summary>
+/// <summary>Memory whose commits write everything and then throw an IOException.</summary>
 public sealed class AnswerLosingMemory(IMemory inner) : MemoryEnvelope(
     inner.Recall,
     () =>

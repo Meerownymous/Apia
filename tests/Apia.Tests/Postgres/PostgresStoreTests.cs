@@ -17,7 +17,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Tests of how a Postgres store writes many entities and streams them, with a real database.</summary>
 public sealed class PostgresStoreTests
 {
     [SkippableFact]

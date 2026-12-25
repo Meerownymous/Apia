@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Apia.Rules.Queries;
 
-/// <summary>The fact that something is a record named Terms inside another declaration.</summary>
+/// <summary>Whether a class is a record named Terms, nested in another class.</summary>
 public sealed class IsNestedTerms(ITypeSymbol symbol) : IFact
 {
     public bool Holds() =>

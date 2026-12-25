@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>Tests of how many entities File parses to read one by its id.</summary>
 public sealed class PointReadTests
 {
     [Fact]

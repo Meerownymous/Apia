@@ -1,6 +1,6 @@
 namespace Apia.Indexes;
 
-/// <summary>The given indexes as one.</summary>
+/// <summary>Several indexes as one.</summary>
 public sealed class JoinedIndexes(params IIndexes[] given) : IIndexes
 {
     public IReadOnlyList<EntityIndex<T>> Of<T>() =>

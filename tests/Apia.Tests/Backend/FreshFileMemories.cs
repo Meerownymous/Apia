@@ -11,7 +11,6 @@ namespace Apia.Tests.Backend;
 /// <summary>Memories in files, each in a new directory, whose posts have the given features.</summary>
 public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMemories
 {
-    /// <summary>Memories in files, each in a new directory.</summary>
     public FreshFileMemories() : this([])
     {
     }
@@ -44,7 +43,7 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
                 .ToArray()
         );
 
-    /// <summary>A memory of the example entities in this directory, whose posts have these features.</summary>
+    /// <summary>Memory of the example entities in this directory.</summary>
     private static IMemory ExampleMemory(
         IWarps warps,
         IFeature blobs,

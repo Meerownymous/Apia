@@ -8,7 +8,7 @@ using ResourcePlanning.UseCases.Employees;
 
 namespace ResourcePlanning.UseCases;
 
-/// <summary>A use case that runs with the scopes of the employee who wishes it.</summary>
+/// <summary>Use case that runs with the scopes of the employee who wishes it.</summary>
 /// <remarks>If the teams of the employee change in the meantime, its commit is Stale.</remarks>
 public sealed class ScopedUseCase<TWish, TOutcome>(
     IMemory memory,
@@ -33,7 +33,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         ).Run(wish);
     })
 {
-    /// <summary>The scopes of the employee, which are those of a manager if they have a team.</summary>
+    /// <summary>Scopes of a manager if the employee has a team, otherwise those of an employee.</summary>
     private static async Task<IScopes> EmployeeScopes(IBranch branch, Guid employeeId)
     {
         // The same branch reads the teams and commits the use case, so a change of the teams makes the commit Stale.

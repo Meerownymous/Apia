@@ -7,11 +7,10 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>The given identities, compared with the id members of the document store.</summary>
-// If an identity names another member than the store uses, it throws InvalidOperationException.
+/// <summary>Identities, compared with the id members of the document store.</summary>
+// Throws InvalidOperationException if the store uses another member than the identity names.
 public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentities inner) : IIdentities
 {
-    /// <summary>The text for an entity that has no id member in the document store.</summary>
     private const string NO_MEMBER = "no member";
 
     public OneOf<EntityId<T>, None> Identity<T>() =>
@@ -31,7 +30,7 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
                 none => none
             );
 
-    /// <summary>The name of the id member that the document store uses for the entity, or "no member".</summary>
+    /// <summary>Name of the entity's id member in the document store, or "no member".</summary>
     private string StoredIdMember<T>()
     {
         string name;

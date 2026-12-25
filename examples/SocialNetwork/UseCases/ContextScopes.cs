@@ -4,7 +4,7 @@ using OneOf;
 
 namespace SocialNetwork.UseCases;
 
-/// <summary>The scopes of a bounded context, which may change only the given kinds of entity.</summary>
+/// <summary>Scopes of a bounded context, which may change only the given kinds of entity.</summary>
 // Every other entity can only be read.
 public sealed class ContextScopes(params Type[] own) : IScopes
 {

@@ -4,7 +4,7 @@ using Apia.Memory.Branch;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>The memorizing of the given memory, whose branches save and delete blobs too.</summary>
+/// <summary>Memorizing whose branches save and delete blobs too.</summary>
 public sealed class BlobMemorizing<TDetails>(
     Func<IRecall, IRecall> recallAsBlobRecall,
     IContents contents,
@@ -13,7 +13,7 @@ public sealed class BlobMemorizing<TDetails>(
 )
     : MemorizingEnvelope(() => Tidied(recallAsBlobRecall, contents, identity, inner, [], []))
 {
-    /// <summary>A new branch of the memory, which removes the raw data that no blob needs any more.</summary>
+    /// <summary>New branch that removes raw data no blob needs.</summary>
     private static IBranch Tidied(
         Func<IRecall, IRecall> recallAsBlobRecall,
         IContents contents,

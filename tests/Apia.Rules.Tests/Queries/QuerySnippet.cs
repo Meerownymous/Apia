@@ -1,6 +1,6 @@
 namespace Apia.Rules.Tests.Queries;
 
-/// <summary>A snippet with a query, and the parts of Apia that it uses.</summary>
+/// <summary>Snippet with a query and the parts of Apia it uses.</summary>
 public sealed class QuerySnippet(string query) : ISnippet
 {
     public string Code() =>

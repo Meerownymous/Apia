@@ -6,7 +6,7 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>The given change staging stores, which note the indexed members of each kind of entity asked for.</summary>
+/// <summary>Change staging stores that note the indexed members of each kind of entity asked for.</summary>
 public sealed class IndexNotingStagingStores(
     IIndexes indexes,
     IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> members,

@@ -5,7 +5,7 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The feature that refuses conditions outside Apia's condition language.</summary>
+/// <summary>Feature that refuses conditions outside Apia's condition language.</summary>
 public sealed class ConditionVerifyingFeature : IFeature
 {
     public IIdentities Identities<T>() => new EmptyIdentities();

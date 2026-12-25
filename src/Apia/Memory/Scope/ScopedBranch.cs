@@ -6,8 +6,7 @@ using OneOf;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// The given branch, which reads only what the scopes include and throws UnauthorizedAccessException for a change they
-/// forbid.
+/// Branch that reads only what the scopes include and throws UnauthorizedAccessException for a forbidden change.
 /// </summary>
 /// <remarks>Every change to an entity that no scope covers throws UnauthorizedAccessException too.</remarks>
 public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
@@ -51,7 +50,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
             );
     }
 
-    /// <summary>Whether the scope forbids replacing the stored entity.</summary>
+    /// <summary>Whether the scope forbids replacing the stored entity, if there is one.</summary>
     private Task<bool> ForbidsReplacing<T>(IScope<T> scope, T entity) =>
         inner.Entities<T>()
             .Entity(
@@ -71,7 +70,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
             );
     }
 
-    /// <summary>The exception for a change to an entity that no scope covers.</summary>
+    /// <summary>Exception for a change to an entity no scope covers.</summary>
     private static UnauthorizedAccessException Uncovered<T>(string change) =>
         new($"Cannot {change} {typeof(T).Name}: no scope covers it, and a scoped branch changes only what a scope permits.");
 }

@@ -9,8 +9,8 @@ using Xunit;
 
 namespace Apia.Test.Shared.Backends;
 
-/// <summary>Empty memories for a theory, one for each backend.</summary>
-// Postgres takes part only if APIA_POSTGRES_CONNECTION names a database.
+/// <summary>Empty memories, one for each backend.</summary>
+// Postgres only if APIA_POSTGRES_CONNECTION names a database.
 public sealed class FreshMemoriesPerBackend(
     Func<IMemory> ramMemory,
     Func<string, IMemory> directoryAsMemory,
@@ -23,10 +23,9 @@ public sealed class FreshMemoriesPerBackend(
     )
 )
 {
-    /// <summary>The memories of the given blueprints, without warps.</summary>
+    /// <summary>Memories of the given blueprints, without warps.</summary>
     public FreshMemoriesPerBackend(params IBlueprint[] blueprints) : this(new EmptyWarps(), blueprints) { }
 
-    /// <summary>The memories of the blueprints that answer queries through the given warps.</summary>
     public FreshMemoriesPerBackend(IWarps warps, params IBlueprint[] blueprints) : this(
         () => new RamMemory(warps, blueprints),
         directory => new FileMemory(directory, warps, blueprints),

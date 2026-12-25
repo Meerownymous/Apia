@@ -8,8 +8,8 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>Counts of entities that Postgres makes in SQL.</summary>
-// If SQL cannot answer, for an added store or a condition outside the condition language, the inner counts do.
+/// <summary>Counts of entities, made by Postgres in SQL.</summary>
+// For an added store or a condition outside the condition language, the inner counts answer.
 public sealed class PostgresEntityCounts(
     IDocumentStore recallDocuments,
     IDocumentStore memorizingDocuments,
@@ -24,7 +24,7 @@ public sealed class PostgresEntityCounts(
             ? RowCount(recallDocuments, memorizingDocuments, conditions, scopes)
             : inner.Count(conditions);
 
-    /// <summary>Whether Marten has a table for the entity: it has an id, and no added store keeps it.</summary>
+    /// <summary>Whether the entity has an id and no added store keeps it.</summary>
     private static bool HasTable<T>(
         IDocumentStore recallDocuments,
         IIdentities identities,
@@ -51,7 +51,7 @@ public sealed class PostgresEntityCounts(
                 ).Holds()
             );
 
-    /// <summary>The number of rows in the scopes that satisfy the conditions.</summary>
+    /// <summary>Number of rows in the scopes that satisfy the conditions.</summary>
     private static async Task<int> RowCount<T>(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,

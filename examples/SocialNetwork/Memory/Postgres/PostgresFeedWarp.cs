@@ -8,7 +8,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.Memory.Postgres;
 
-/// <summary>A warp of <see cref="FeedQuery"/> that reads the feed in one SQL statement.</summary>
+/// <summary>Warp of <see cref="FeedQuery"/> that reads the feed in one SQL statement.</summary>
 public sealed class PostgresFeedWarp(IDocumentStore documents)
     : AggregateWarpEnvelope<FeedQuery.Terms, Post>(
         (terms, _, scopes) =>

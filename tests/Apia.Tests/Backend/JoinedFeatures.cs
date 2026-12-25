@@ -3,7 +3,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>The given features, and before them each common feature whose kind is missing among them.</summary>
+/// <summary>Given features, preceded by each common feature whose kind they lack.</summary>
 public sealed class JoinedFeatures(IReadOnlyCollection<IFeature> commonFeatures, IReadOnlyCollection<IFeature> given)
     : ReadOnlyCollectionEnvelope<IFeature>(() =>
         // If a kind of feature came twice, it would imprint the store of posts twice and raise its count twice.

@@ -3,7 +3,7 @@ using Apia.Memory;
 
 namespace ResourcePlanning.UseCases.Allocations.ByEmployee;
 
-/// <summary>Lists the allocations of an employee, the earliest first.</summary>
+/// <summary>Allocations of an employee, earliest first.</summary>
 public sealed class AllocationsByEmployee(IRecall recall) : UseCaseEnvelope<AllocationsByEmployee.Wish, IReadOnlyList<Allocation>>(
     async wish =>
         await recall.Entities<Allocation>()
@@ -13,6 +13,6 @@ public sealed class AllocationsByEmployee(IRecall recall) : UseCaseEnvelope<Allo
             .ToListAsync()
 )
 {
-    /// <summary>A viewer's wish to see the allocations of an employee.</summary>
+    /// <summary>Wish to see an employee's allocations.</summary>
     public sealed record Wish(Guid ViewerId, Guid EmployeeId);
 }

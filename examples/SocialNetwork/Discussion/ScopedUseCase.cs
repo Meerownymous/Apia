@@ -6,7 +6,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion;
 
-/// <summary>A use case that runs with the scopes of the member who wishes it.</summary>
+/// <summary>Use case that runs with the scopes of the member who wishes it.</summary>
 public sealed class ScopedUseCase<TWish, TOutcome>(
     IMemory memory,
     Func<TWish, Guid> wishAsMemberId,
@@ -25,7 +25,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         ).Run(wish);
     })
 {
-    /// <summary>The scopes of the member, made from their follows.</summary>
+    /// <summary>Scopes of the member, made from their follows.</summary>
     private static async Task<IScopes> MemberScopes(IRecall recall, Guid memberId) =>
         new DiscussionScopes(
             memberId,

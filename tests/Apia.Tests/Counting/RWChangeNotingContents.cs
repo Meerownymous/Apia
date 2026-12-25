@@ -2,7 +2,7 @@ using Apia.Memory.Blobs;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given contents, which note each location that is written or removed.</summary>
+/// <summary>Contents that note each location written or removed.</summary>
 public sealed class RWChangeNotingContents(IContents inner, ICollection<Guid> written, ICollection<Guid> removed)
     : ContentsEnvelope(
         (location, raw) =>

@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="PostCountQuery"/> that counts the author's posts with an SQL statement.</summary>
+/// <summary>Warp of <see cref="PostCountQuery"/> that counts with an SQL statement.</summary>
 public sealed class StatementPostCountWarp(IDocumentStore documents) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
     async (terms, _, scopes) =>
     {

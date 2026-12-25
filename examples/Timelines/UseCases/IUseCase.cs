@@ -1,8 +1,8 @@
 namespace Timelines.UseCases;
 
-/// <summary>A piece of work that gives one outcome for a request.</summary>
+/// <summary>Work that gives one outcome for a request.</summary>
 public interface IUseCase<in TRequest, TOutcome>
 {
-    /// <summary>Does the work and gives its outcome.</summary>
+    /// <summary>Outcome of the request.</summary>
     Task<TOutcome> Run(TRequest request);
 }

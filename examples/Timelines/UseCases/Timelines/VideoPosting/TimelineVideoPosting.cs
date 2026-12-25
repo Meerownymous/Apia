@@ -9,7 +9,7 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Timelines.VideoPosting;
 
-/// <summary>Posts the given video with a caption into a timeline of a person.</summary>
+/// <summary>Posts a video with a caption into a person's timeline.</summary>
 public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> now, IContent footage)
     : UseCaseEnvelope<TimelineVideoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
@@ -32,14 +32,12 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
             });
     })
 {
-    /// <summary>A person's wish to keep a video with its caption in one of their timelines.</summary>
+    /// <summary>Wish to post a video with a caption.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, string Caption, string MediaType);
 
-    /// <summary>The reason why the video cannot be posted.</summary>
     private static Unacceptable Refusal(Wish wish) =>
         new($"A video cannot be remembered from raw data in {wish.MediaType}.");
 
-    /// <summary>The post that the wish asks for, with the video, posted now.</summary>
     private static Post NewPost(Wish wish, Guid videoId, Func<DateTime> now) =>
         new(
             Guid.NewGuid(),
@@ -51,14 +49,13 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
             new PostContent(ContentKind.Video, videoId)
         );
 
-    /// <summary>The video that the wish asks for, with the footage as its raw data.</summary>
     private static IBlob<Video> NewVideo(Wish wish, IContent footage) =>
         new AsBlob<Video>(
             new Video(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
             footage
         );
 
-    /// <summary>Whether the media type is a video that a browser plays without running any code.</summary>
+    /// <summary>Whether the media type is a video a browser plays without running code.</summary>
     private static bool Acceptable(Wish wish) =>
         wish.MediaType is "video/mp4" or "video/webm" or "video/ogg" or "video/quicktime";
 }

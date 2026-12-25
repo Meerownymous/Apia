@@ -1,8 +1,8 @@
 namespace Apia.Tests.Postgres;
 
-/// <summary>Damage to data that a database has stored.</summary>
+/// <summary>Damage to data stored in a database.</summary>
 public interface IDamage
 {
-    /// <summary>Damages everything that is stored now.</summary>
+    /// <summary>Damages everything stored now.</summary>
     Task Happen();
 }

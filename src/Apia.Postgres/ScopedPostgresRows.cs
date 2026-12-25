@@ -4,8 +4,8 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>The rows in the given scopes that satisfy every condition.</summary>
-// An entity without a scope, or with a scope that has no condition, is not limited.
+/// <summary>Rows in the scopes that satisfy every condition.</summary>
+// An entity without a scope, or whose scope has no condition, is not limited.
 public sealed class ScopedPostgresRows<T>(IDocumentStore documents, IScopes scopes, params ICondition<T>[] conditions)
     : RowsEnvelope(parameters =>
         new ScopeNarrowing<T>(scopes)

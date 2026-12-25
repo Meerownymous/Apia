@@ -8,14 +8,14 @@ using NpgsqlTypes;
 
 namespace Apia.Postgres;
 
-/// <summary>Contents that keep raw data in a table of Postgres, divided into parts of limited size.</summary>
+/// <summary>Contents in a Postgres table.</summary>
 // An open stream uses one connection until it is closed.
 public sealed class PostgresContents : ContentsEnvelope
 {
     private const int PART_BYTES = 64 * 1024;
     private const int DEFAULT_POOL_SIZE = 20;
 
-    /// <summary>The contents in a schema, with a function that gives the connections.</summary>
+    /// <summary>Contents in a schema, on connections made by the function.</summary>
     public PostgresContents(Func<NpgsqlConnection> connection, Func<string> schema)
         : this(
             new ContentsTable(
@@ -28,7 +28,6 @@ public sealed class PostgresContents : ContentsEnvelope
     {
     }
 
-    /// <summary>The contents in the schema of the given Marten store.</summary>
     public PostgresContents(IDocumentStore store)
         : this(
             new Lazy<IDocumentStore>(() => store)
@@ -36,7 +35,7 @@ public sealed class PostgresContents : ContentsEnvelope
     {
     }
 
-    /// <summary>The contents in the schema of a Marten store that is made on first use.</summary>
+    /// <summary>Contents in the schema of a Marten store made on first use.</summary>
     public PostgresContents(Lazy<IDocumentStore> store)
         : this(
             () => store.Value.Storage.Database.CreateConnection(),
@@ -45,7 +44,7 @@ public sealed class PostgresContents : ContentsEnvelope
     {
     }
 
-    /// <summary>The contents in a schema of the database, with their own connection pool.</summary>
+    /// <summary>Contents in a schema of the database, with their own connection pool.</summary>
     // The pool size counts only if the connection string names none.
     public PostgresContents(string connection, string schema, int poolSize = DEFAULT_POOL_SIZE)
         : this(
@@ -76,7 +75,7 @@ public sealed class PostgresContents : ContentsEnvelope
     {
     }
 
-    /// <summary>The connection string with this pool size, unless it already names one.</summary>
+    /// <summary>Connection string with this pool size, unless it names one.</summary>
     private static string Pooled(string connection, int poolSize)
     {
         var settings = new NpgsqlConnectionStringBuilder(connection);
@@ -85,7 +84,7 @@ public sealed class PostgresContents : ContentsEnvelope
         return settings.ConnectionString;
     }
 
-    /// <summary>Writes the raw data under this location, part by part.</summary>
+    /// <summary>Writes the raw data part by part.</summary>
     private static async Task Write(ContentsTable table, Guid location, Stream raw)
     {
         var buffer = new byte[PART_BYTES];
@@ -105,7 +104,7 @@ public sealed class PostgresContents : ContentsEnvelope
             await Copy(table, connection, location, raw, buffer);
     }
 
-    /// <summary>The raw data at this location, as a stream that can seek.</summary>
+    /// <summary>Raw data at this location, as a stream that can seek.</summary>
     private static async Task<Stream> SeekableStream(ContentsTable table, Guid location)
     {
         // The first part comes together with the length, so opening raw data takes one round trip.
@@ -117,7 +116,7 @@ public sealed class PostgresContents : ContentsEnvelope
         );
     }
 
-    /// <summary>Removes the raw data under these locations, and ignores a failure of the database.</summary>
+    /// <summary>Removes the raw data, and ignores a failure of the database.</summary>
     private static async Task Remove(ContentsTable table, IReadOnlyCollection<Guid> locations)
     {
         try
@@ -133,9 +132,7 @@ public sealed class PostgresContents : ContentsEnvelope
         }
     }
 
-    /// <summary>
-    /// The raw data at this location from one part on, as a stream that closes its connection at the end.
-    /// </summary>
+    /// <summary>Raw data from one part on, as a stream that closes its connection at the end.</summary>
     private static async Task<RawDataPart> Streamed(ContentsTable table, Guid location, int part)
     {
         var connection = await Opened(table);
@@ -150,7 +147,7 @@ public sealed class PostgresContents : ContentsEnvelope
         }
     }
 
-    /// <summary>The raw data from one part on, passed through a pipe while its rows are read.</summary>
+    /// <summary>Raw data from one part on, passed through a pipe while its rows are read.</summary>
     private static async Task<RawDataPart> Pumped(ContentsTable table, NpgsqlConnection connection, Guid location, int part)
     {
         var query = new NpgsqlCommand(
@@ -178,17 +175,16 @@ public sealed class PostgresContents : ContentsEnvelope
         );
     }
 
-    /// <summary>The exception for raw data that is no longer there.</summary>
     private static InvalidOperationException MissingRawData(Guid location) =>
         new(
             $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
             + "since that blob was read. Read the blob again."
         );
 
-    /// <summary>The name of the table with the raw data, in its schema.</summary>
+    /// <summary>Name of the table, with its schema.</summary>
     private static string Table(ContentsTable table) => $"{table.Schema()}.apia_contents";
 
-    /// <summary>An open connection to a database that has the table.</summary>
+    /// <summary>Open connection to a database that has the table.</summary>
     private static async Task<NpgsqlConnection> Opened(ContentsTable table)
     {
         var opened = table.Connection();
@@ -219,9 +215,7 @@ public sealed class PostgresContents : ContentsEnvelope
         }
     }
 
-    /// <summary>
-    /// Creates the schema and the table, and ignores that another process created them at the same time.
-    /// </summary>
+    /// <summary>Creates the schema and the table, even if another process does so at the same time.</summary>
     private static async Task Create(ContentsTable table, NpgsqlConnection connection)
     {
         try
@@ -252,8 +246,8 @@ public sealed class PostgresContents : ContentsEnvelope
         await insertion.ExecuteNonQueryAsync();
     }
 
-    /// <summary>Copies the raw data into the table, part by part, with one statement and no transaction.</summary>
-    // The buffer already has the first part, which is full.
+    /// <summary>Copies the raw data into the table part by part, in one statement without a transaction.</summary>
+    // The buffer already has the full first part.
     private static async Task Copy(ContentsTable table, NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
     {
         await using var import = await connection.BeginBinaryImportAsync(
@@ -275,7 +269,7 @@ public sealed class PostgresContents : ContentsEnvelope
         await import.CompleteAsync();
     }
 
-    /// <summary>How many bytes of raw data were read into the buffer, fewer than its size only at the end.</summary>
+    /// <summary>Bytes read into the buffer, fewer than its size only at the end.</summary>
     private static async Task<int> Filled(Stream raw, byte[] buffer)
     {
         var filledBytes = 0;
@@ -290,7 +284,7 @@ public sealed class PostgresContents : ContentsEnvelope
         return filledBytes;
     }
 
-    /// <summary>Passes the parts from the rows to the pipe, until its reader stops reading.</summary>
+    /// <summary>Passes the parts from the rows to the pipe, until its reader stops.</summary>
     private static async Task Pump(NpgsqlConnection connection, NpgsqlDataReader rows, PipeWriter pipe)
     {
         try
@@ -314,7 +308,7 @@ public sealed class PostgresContents : ContentsEnvelope
         }
     }
 
-    /// <summary>The table of the contents: its connections, its schema, and whether it is created already.</summary>
+    /// <summary>Table with its connections, its schema, and whether it is created already.</summary>
     private sealed record ContentsTable(
         Func<NpgsqlConnection> Connection,
         Func<string> Schema,
@@ -322,11 +316,11 @@ public sealed class PostgresContents : ContentsEnvelope
         StrongBox<bool> Created
     );
 
-    /// <summary>The length of the raw data, and its bytes from one part on.</summary>
+    /// <summary>Length of the raw data, and its bytes from one part on.</summary>
     private sealed record RawDataPart(long Length, Stream Data);
 
     /// <summary>Raw data as a stream that can seek.</summary>
-    // After a seek it opens the part at that place and skips the bytes before it.
+    // A seek opens the part at that place and skips the bytes before it.
     private sealed class SeekableRawDataStream(long length, Stream first, Func<int, Task<Stream>> partAsStream) : Stream
     {
         private long position;
@@ -393,7 +387,7 @@ public sealed class PostgresContents : ContentsEnvelope
             base.Dispose(disposing);
         }
 
-        /// <summary>Moves the reader to the position, if it is somewhere else.</summary>
+        /// <summary>Moves the reader to the position, if it is elsewhere.</summary>
         private async Task Aligned(CancellationToken cancellation)
         {
             if (readerPosition != position)

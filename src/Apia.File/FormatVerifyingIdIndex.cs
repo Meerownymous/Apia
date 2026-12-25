@@ -1,11 +1,11 @@
 namespace Apia.File;
 
 /// <summary>
-/// An index of ids that throws InvalidOperationException if an earlier version left files of its entity.
+/// Index of ids that throws InvalidOperationException if an earlier version left files of its entity.
 /// </summary>
 public sealed class FormatVerifyingIdIndex : IdIndexEnvelope
 {
-    /// <summary>The given index, refused if a file exists under the name that an earlier version used.</summary>
+    /// <summary>Index, refused on first use if a file has the name that an earlier version used.</summary>
     public FormatVerifyingIdIndex(string directory, string earlierFileName, IIdIndex inner)
         : this(
             // Once the directory is found clean, it is not checked again. A refused directory is.
@@ -26,7 +26,7 @@ public sealed class FormatVerifyingIdIndex : IdIndexEnvelope
     {
     }
 
-    /// <summary>The index, refused if a file of an earlier version exists.</summary>
+    /// <summary>Index, refused if a file of an earlier version exists.</summary>
     private static IIdIndex Verified(string directory, string earlierFileName, IIdIndex inner)
     {
         // The oldest version kept one JSON file, the next one a file with index and entities, and the last one an index

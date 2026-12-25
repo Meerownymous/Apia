@@ -11,6 +11,6 @@ public sealed class FollowerCountByMember(IRecall socialGraph) : UseCaseEnvelope
     )
 )
 {
-    /// <summary>A wish to know how many members follow a member.</summary>
+    /// <summary>Wish to know the number of followers.</summary>
     public sealed record Wish(Guid MemberId);
 }

@@ -2,7 +2,7 @@ using Apia.Memory.Blobs;
 
 namespace Apia.File;
 
-/// <summary>Contents that keep the raw data of each location in one file under the given directory.</summary>
+/// <summary>Contents that keep the raw data of each location in a file of its own.</summary>
 public sealed class FileContents(string directory)
     : ContentsEnvelope(
         (location, raw) => Write(directory, location, raw),
@@ -65,7 +65,7 @@ public sealed class FileContents(string directory)
         }
     }
 
-    /// <summary>The exception for raw data that is no longer there.</summary>
+    /// <summary>Exception for raw data that no longer exists.</summary>
     private static InvalidOperationException Refusal(Guid location, Exception exception) =>
         new(
             $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
@@ -98,7 +98,7 @@ public sealed class FileContents(string directory)
         }
     }
 
-    /// <summary>How many bytes of raw data were read into the chunk, fewer than a full chunk only at the end.</summary>
+    /// <summary>Number of bytes read into the chunk, less than a full chunk only at the end.</summary>
     private static ValueTask<int> Filled(Stream raw, byte[] chunk) =>
         raw.ReadAtLeastAsync(chunk, CHUNK_BYTES, throwOnEndOfStream: false);
 }

@@ -12,7 +12,7 @@ using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>A store of entities in this process, which stages its writes in the given change set.</summary>
+/// <summary>Store in this process that stages its writes in a change set.</summary>
 public sealed class RamStore<T> : StoreEnvelope<T>
 {
     // A log may have this many changed entities in any store, even in a small one.
@@ -20,13 +20,12 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     // Of this many streams over one state, one makes the list and the others walk the tree.
     private const int WALKS_PER_LIST = 16;
 
-    /// <summary>A store of entities in this process, without indexes.</summary>
+    /// <summary>Store without indexes.</summary>
     public RamStore(IIdentity<T> identity, IWritingChangeSet changeSet)
         : this(identity, [], changeSet)
     {
     }
 
-    /// <summary>A store of entities in this process, with the given indexes.</summary>
     public RamStore(IIdentity<T> identity, IReadOnlyList<EntityIndex<T>> indexes, IWritingChangeSet changeSet)
         : this(
             identity,
@@ -75,7 +74,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 : new NotFound(id)
         );
 
-    /// <summary>The entities of this state, in ascending order of the ids.</summary>
+    /// <summary>Entities of the state, ascending by id.</summary>
     private static IEnumerable<T> Entities(StoredState stored)
     {
         var listed = Published(stored.Listed);
@@ -89,8 +88,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 : stored.Entities.Values.Select(entity => entity.Entity);
     }
 
-    /// <summary>The entities of this state, in ascending order of the ids.</summary>
-    // Once they are read to the end, their list is kept.
+    /// <summary>Entities of the state, ascending by id.</summary>
+    // Once read to the end, their list is kept.
     private static IEnumerable<T> ListedEntities(StoredState stored)
     {
         var listed = new List<T>(stored.Entities.Count);
@@ -152,7 +151,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 removed.ToArray()
             );
 
-    /// <summary>The sorted state of what is stored now.</summary>
+    /// <summary>Sorted state of what is stored now.</summary>
     private static StoredState State(KeptEntities kept)
     {
         // A read by id uses the latest entities. A stream needs all entities of one moment, so it sorts in what the log
@@ -162,7 +161,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         return found.Sequence >= sequence ? found : SharedState(kept, sequence);
     }
 
-    /// <summary>The state after this commit or a later one, sorted once for all streams that wait for it.</summary>
+    /// <summary>State after this commit or a later one, sorted once for all waiting streams.</summary>
     private static StoredState SharedState(KeptEntities kept, long sequence)
     {
         // If each stream sorted its own tree, the garbage collector would have to clean them up, and its pauses slow
@@ -183,10 +182,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         }
     }
 
-    /// <summary>
-    /// The state at the end of this log, made from the earlier state if the log reaches back that far.
-    /// </summary>
-    // If it does not, all entities are sorted again.
+    /// <summary>State at the end of the log, made from the earlier state if the log reaches back that far.</summary>
+    // Otherwise all entities are sorted again.
     private static StoredState SortedState(KeptEntities kept, StoredState found, ChangeLog reached) =>
         found.Sequence >= reached.Start
             ? Changed(
@@ -199,7 +196,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             )
             : SortedAnew(kept, reached.Sequence);
 
-    /// <summary>The latest entities, sorted again, after this commit or a later one.</summary>
+    /// <summary>Latest entities, sorted again, after this commit or a later one.</summary>
     private static StoredState SortedAnew(KeptEntities kept, long sequence)
     {
         var entities = new Dictionary<Guid, Versioned<T>>(kept.Latest);
@@ -233,7 +230,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             : State(kept);
     }
 
-    /// <summary>The ids of these entities, by the value that the function reads from each entity.</summary>
+    /// <summary>Ids of the entities, by the value the function reads.</summary>
     private static ImmutableDictionary<object, ImmutableSortedSet<Guid>> IdsByValue(
         IReadOnlyDictionary<Guid, Versioned<T>> entities,
         Func<T, object?> entityAsValue
@@ -249,7 +246,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 ids => ids.ToImmutableSortedSet()
             );
 
-    /// <summary>The value of the box, as the latest write left it.</summary>
+    /// <summary>Value of the box, as the latest write left it.</summary>
     private static TValue Published<TValue>(StrongBox<TValue> box)
         where TValue : class =>
         // The read is volatile, for a write may run at the same time. StrongBox declares its value as maybe missing,
@@ -258,7 +255,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         Volatile.Read(ref box.Value!);
 #pragma warning restore STRICT1024
 
-    /// <summary>The value of the box, by a plain read.</summary>
+    /// <summary>Value of the box, by a plain read.</summary>
     private static TValue Written<TValue>(StrongBox<TValue> box) =>
         // A plain read is enough here, for only this write replaces the value. StrongBox declares its value as maybe
         // missing, and every box here always has one.
@@ -298,7 +295,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             )
         ).ToList();
 
-    /// <summary>The entities that satisfy every condition.</summary>
+    /// <summary>Entities that satisfy every condition.</summary>
     private static IEnumerable<T> Narrowed(
         IEnumerable<T> entities,
         IEnumerable<Expression<Func<T, bool>>> conditions,
@@ -312,7 +309,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 )
         );
 
-    /// <summary>The entities whose member has one of the given values, in ascending order of the ids.</summary>
+    /// <summary>Entities whose member has one of the values, ascending by id.</summary>
     private static IEnumerable<T> IndexedEntities(StoredState stored, MemberValues asked) =>
         stored.Ids.TryGetValue(asked.Member, out var memberIds)
             ? asked.Values
@@ -322,7 +319,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 .Select(id => stored.Entities[id].Entity)
             : [];
 
-    /// <summary>The first member of each index, with a function that reads it from an entity.</summary>
+    /// <summary>First member of each index, with a function that reads it.</summary>
     private static IReadOnlyDictionary<MemberInfo, Func<T, object?>> IndexedMembers(IReadOnlyList<EntityIndex<T>> indexes)
     {
         var entity = Expression.Parameter(typeof(T), "entity");
@@ -339,7 +336,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             );
     }
 
-    /// <summary>The state of a store without entities.</summary>
     private static StoredState NothingStored() =>
         new(
             0,
@@ -349,8 +345,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             new StrongBox<IReadOnlyCollection<T>>([])
         );
 
-    /// <summary>The last change of each id: its saved entity, or that it was removed.</summary>
-    // The changes come with the latest first.
+    /// <summary>Last change of each id: its saved entity, or NotFound if removed.</summary>
+    // The changes come latest first.
     private static IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> LastChanges(IEnumerable<LoggedChange> changes)
     {
         var lastChanges = new Dictionary<Guid, OneOf<Versioned<T>, NotFound>>();
@@ -367,7 +363,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         return lastChanges;
     }
 
-    /// <summary>The state after these changes.</summary>
+    /// <summary>State after the changes.</summary>
     private static StoredState Changed(
         StoredState state,
         long sequence,
@@ -398,7 +394,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             new StrongBox<IReadOnlyCollection<T>>([])
         );
 
-    /// <summary>The entities after these changes.</summary>
     private static ImmutableSortedDictionary<Guid, Versioned<T>> ChangedEntities(
         ImmutableSortedDictionary<Guid, Versioned<T>> entities,
         IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> changes
@@ -413,7 +408,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         return changed.ToImmutable();
     }
 
-    /// <summary>The ids by the value of their member, after these changes.</summary>
+    /// <summary>Ids by the value of their member, after the changes.</summary>
     private static ImmutableDictionary<object, ImmutableSortedSet<Guid>> ChangedIds(
         ImmutableDictionary<object, ImmutableSortedSet<Guid>> ids,
         ImmutableSortedDictionary<Guid, Versioned<T>> entities,
@@ -451,7 +446,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             );
     }
 
-    /// <summary>The ids under this value, ready to be changed.</summary>
+    /// <summary>Ids under the value, ready to be changed.</summary>
     // Each value is prepared only once.
     private static ImmutableSortedSet<Guid>.Builder OpenedIds(
         Dictionary<object, ImmutableSortedSet<Guid>.Builder> openedIds,
@@ -468,10 +463,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         return opened;
     }
 
-    /// <summary>
-    /// What a store keeps: the latest entities, the log of their changes, the last sorted state and the indexed
-    /// members.
-    /// </summary>
+    /// <summary>Latest entities of a store, with their change log, last sorted state and indexed members.</summary>
     private sealed record KeptEntities(
         ConcurrentDictionary<Guid, Versioned<T>> Latest,
         StrongBox<ChangeLog> Log,
@@ -479,8 +471,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object?>>> IndexedMembers
     );
 
-    /// <summary>The sorted entities after one commit, with their ids by indexed member.</summary>
-    // Walks counts the streams that read this state, and Listed keeps its list once one is made.
+    /// <summary>Sorted entities after one commit, with their ids by indexed member.</summary>
+    // Walks counts the streams that read this state. Listed is its list, once made.
     private sealed record StoredState(
         long Sequence,
         ImmutableSortedDictionary<Guid, Versioned<T>> Entities,
@@ -489,10 +481,10 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         StrongBox<IReadOnlyCollection<T>> Listed
     );
 
-    /// <summary>The ids of the entities by the value of one member.</summary>
+    /// <summary>Ids of entities, by the value of one member.</summary>
     private sealed record MemberIds(ImmutableDictionary<object, ImmutableSortedSet<Guid>> Ids);
 
-    /// <summary>The changes of every commit after the start, with the latest first.</summary>
+    /// <summary>Changes of every commit after the start, latest first.</summary>
     // Beyond a limit of changed entities, the log starts again.
     private sealed record ChangeLog(
         long Start,
@@ -502,14 +494,14 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         int Limit
     );
 
-    /// <summary>The entities that one commit saved and the ids that it removed.</summary>
+    /// <summary>Entities one commit saved, and ids it removed.</summary>
     private sealed record LoggedChange(
         long Sequence,
         KeyValuePair<Guid, Versioned<T>>[] Saved,
         IReadOnlyCollection<Guid> Removed
     );
 
-    /// <summary>A writing that stores the saved entities with new versions and removes the other ids.</summary>
+    /// <summary>Writing that saves entities with new versions and removes others.</summary>
     // A stream sees all of it or nothing.
     private sealed class LoggedWriting(
         ConcurrentDictionary<Guid, Versioned<T>> latest,
@@ -563,7 +555,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         // Sorting a quarter of the stored entities into a state takes about as long as sorting all of them again.
         private const int STORED_PER_LOGGED = 4;
 
-        /// <summary>The entities, each with a new version.</summary>
+        /// <summary>Entities, each with a new version.</summary>
         private static KeyValuePair<Guid, Versioned<T>>[] Versioned(IReadOnlyCollection<KeyValuePair<Guid, T>> saved) =>
             saved
                 .Select(entity =>

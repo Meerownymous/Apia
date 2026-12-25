@@ -9,8 +9,6 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Tests that a read with conditions gives only entities in the scope.</summary>
-// A scope may state its rule as a condition or as a function.
 public sealed class ScopedReadTests
 {
     [Theory]

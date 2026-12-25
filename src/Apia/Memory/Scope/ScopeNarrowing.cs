@@ -3,8 +3,8 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The limit that the scopes put on one entity.</summary>
-// If no scope covers the entity, there is no limit.
+/// <summary>Limit the scopes put on one entity.</summary>
+// No limit if no scope covers the entity.
 public sealed class ScopeNarrowing<T>(IScopes scopes) : INarrowing<T>
 {
     public OneOf<ICondition<T>, AllIncluded> Condition() =>

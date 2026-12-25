@@ -8,7 +8,6 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>Tests that empty warps answer no query.</summary>
 public sealed class EmptyWarpsTests
 {
     [Fact]

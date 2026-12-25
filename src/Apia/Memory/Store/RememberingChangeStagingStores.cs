@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The given change staging stores, which remember their first answer for each entity.</summary>
+/// <summary>Change staging stores that remember their first answer for each entity.</summary>
 public sealed class RememberingChangeStagingStores<TChangeSet>(IChangeStagingStores<TChangeSet> inner) : IChangeStagingStores<TChangeSet>
 {
     private readonly KeptKindValues answers = new();

@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>Two posts of one author, which are new ones each time they are staged.</summary>
+/// <summary>Two posts of one author, new ones each time they are staged.</summary>
 public sealed class PostPair(Guid authorId)
     : PlantableEnvelope(() =>
         new Seeds<Post>(

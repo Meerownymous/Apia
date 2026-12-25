@@ -3,10 +3,10 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.File;
 
-/// <summary>A change set with a staged step that erases the second word in the file named kept.</summary>
+/// <summary>Change set with a staged step that erases the second word in the file named kept.</summary>
 public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
 {
-    /// <summary>The change set of this directory, with a guard of its own.</summary>
+    /// <summary>Change set with a guard of its own.</summary>
     public StagedErasureChangeSet(string directory)
         : this(
             directory,
@@ -17,7 +17,7 @@ public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
     {
     }
 
-    /// <summary>The change set of this directory, which publishes in a turn of the given guard.</summary>
+    /// <summary>Change set that publishes in a turn of the given guard.</summary>
     public StagedErasureChangeSet(string directory, IGuard visibilityGuard)
         : this(
             new Lazy<IFileChangeSet>(() => Staged(directory, visibilityGuard))

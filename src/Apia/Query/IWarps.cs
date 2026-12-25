@@ -7,9 +7,9 @@ namespace Apia.Query;
 /// <summary>Warps, each made for one query.</summary>
 public interface IWarps
 {
-    /// <summary>The results of the given query's warp, or <see cref="None"/> if it has none.</summary>
+    /// <summary>Results of the query's warp, or <see cref="None"/> if it has none.</summary>
     OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes);
 
-    /// <summary>The result of the given query's warp, or <see cref="None"/> if it has none.</summary>
+    /// <summary>Result of the query's warp, or <see cref="None"/> if it has none.</summary>
     OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes);
 }

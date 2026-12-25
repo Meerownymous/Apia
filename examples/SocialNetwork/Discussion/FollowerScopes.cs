@@ -4,10 +4,9 @@ using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Discussion;
 
-/// <summary>The scopes of a member who sees public posts, their own, and those of authors they follow.</summary>
+/// <summary>Scopes of a member who sees public posts, their own, and those of authors they follow.</summary>
 public sealed class FollowerScopes : ScopesEnvelope
 {
-    /// <summary>The scopes of a member who follows these authors.</summary>
     public FollowerScopes(Guid memberId, IReadOnlyCollection<Guid> followedIds)
         : this(
             memberId,
@@ -38,7 +37,7 @@ public sealed class FollowerScopes : ScopesEnvelope
     {
     }
 
-    /// <summary>The condition for the posts that a member sees who follows these authors.</summary>
+    /// <summary>Condition for the posts a member sees who follows these authors.</summary>
     private static Expression<Func<Post, bool>> SeenByMemberStatement(Guid memberId, IReadOnlyCollection<Guid> followedIds) =>
         post => post.Audience == Audience.Everyone || post.AuthorId == memberId || followedIds.Contains(post.AuthorId);
 }

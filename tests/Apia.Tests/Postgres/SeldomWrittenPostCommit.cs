@@ -7,16 +7,16 @@ using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The commit of a Postgres memory whose posts are seldom written.</summary>
+/// <summary>Commit of a Postgres memory whose posts are seldom written.</summary>
 public sealed class SeldomWrittenPostCommit : CommitEnvelope
 {
-    /// <summary>The commit into this Marten store, without added stores.</summary>
+    /// <summary>Commit without added stores.</summary>
     public SeldomWrittenPostCommit(IDocumentStore documents)
         : this(documents, new EmptyChangeStagingStores<IDocumentSession>())
     {
     }
 
-    /// <summary>The commit into this Marten store, with the added stores for their entities.</summary>
+    /// <summary>Commit with added stores.</summary>
     public SeldomWrittenPostCommit(IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores)
         : this(
             documents,

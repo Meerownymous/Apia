@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>The given warps with one more aggregate warp, which is asked first.</summary>
+/// <summary>Warps with one more aggregate warp, asked first.</summary>
 public sealed class WarpsWithAggregate<TTerms, TResult>(
     IWarps inner,
     IAggregateWarp<TTerms, TResult> warp

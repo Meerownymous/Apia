@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>Tests that a query answers from a recall, with a result that the compiler checks.</summary>
 public sealed class QueryInterfaceTests
 {
     [Fact]

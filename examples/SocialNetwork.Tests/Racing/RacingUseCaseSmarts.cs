@@ -3,11 +3,11 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Tests.Racing;
 
-/// <summary>A method that races a use case, so that its wish and outcome need not be written.</summary>
+/// <summary>Method that races a use case.</summary>
 // Example: <c>memorizing.RacingUseCase(memorizing => new PostLiking(memorizing))</c>.
 public static class RacingUseCaseSmarts
 {
-    /// <summary>The use case that the function makes, run in a race on this memorizing.</summary>
+    /// <summary>Use case made by the function, run in a race on this memorizing.</summary>
     public static IUseCase<
         Func<int, IReadOnlyCollection<TWish>>,
         IReadOnlyCollection<IReadOnlyCollection<TOutcome>>

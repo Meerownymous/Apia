@@ -6,9 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace Apia.Memory;
 
-/// <summary>
-/// The given memory, which throws InvalidOperationException for an entity with a text that not every backend can store.
-/// </summary>
+/// <summary>Memory that throws InvalidOperationException for a saved text that not every backend can store.</summary>
 public sealed class TextVerifyingMemory(IMemory inner)
     : MemoryEnvelope(() =>
         new AsMemory(
@@ -17,10 +15,9 @@ public sealed class TextVerifyingMemory(IMemory inner)
         )
     )
 {
-    /// <summary>The given memorizing, whose branches check every text before they save.</summary>
+    /// <summary>Memorizing whose branches check every text before they save.</summary>
     private sealed class TextVerifyingMemorizing : MemorizingEnvelope
     {
-        /// <summary>The given memorizing, whose branches check every text.</summary>
         public TextVerifyingMemorizing(IMemorizing inner)
             : this(
                 inner,
@@ -44,7 +41,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
         }
     }
 
-    /// <summary>The given branch, which checks every text of an entity before it saves.</summary>
+    /// <summary>Branch that checks every text of an entity before it saves.</summary>
     private sealed class TextVerifyingBranch(IBranch inner, JsonSerializerOptions options) : IBranch
     {
         public IRecall Recall() => inner.Recall();
@@ -80,7 +77,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
         }
     }
 
-    /// <summary>A converter that writes values and throws for a text that cannot be stored.</summary>
+    /// <summary>JSON converter that throws for a text that cannot be stored.</summary>
     private sealed class TextVerifyingConverter<T>(Func<T, string> valueAsText) : JsonConverter<T>
     {
         public override T Read(ref Utf8JsonReader reader, Type converted, JsonSerializerOptions options) =>
@@ -96,7 +93,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
                 StorableText(value)
             );
 
-        /// <summary>The text of the value, refused if it cannot be stored.</summary>
+        /// <summary>Text of the value, refused if it cannot be stored.</summary>
         private string StorableText(T value)
         {
             var text = valueAsText(value);

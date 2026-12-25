@@ -5,7 +5,7 @@ using Apia.Query;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>The given recall, which reads blobs too.</summary>
+/// <summary>Recall that reads blobs too.</summary>
 public sealed class BlobRecall<TDetails>(PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities, IRecall inner) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>

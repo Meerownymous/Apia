@@ -7,7 +7,7 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>A feature that changes nothing and notes the counted reads that its stores get.</summary>
+/// <summary>Feature that changes nothing and notes the counted reads its stores get.</summary>
 public sealed class CountedReadsNotingFeature(List<ICountedReads> notedReads) : IFeature
 {
     public IIdentities Identities<T>() => new EmptyIdentities();

@@ -21,7 +21,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Tests of what only a Postgres memory does, with a real database.</summary>
 public sealed class PostgresMemoryTests
 {
     [SkippableFact]

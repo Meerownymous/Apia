@@ -14,7 +14,7 @@ public sealed class WriteForbiddingPostgresStores(
 {
     public IStore<T> Store<T>() => new WriteForbiddingPostgresStore<T>(session, identities, changeStagingStores);
 
-    /// <summary>A store that reads Marten's table and throws InvalidOperationException at every write.</summary>
+    /// <summary>Store that reads Marten's table and throws InvalidOperationException at every write.</summary>
     private sealed class WriteForbiddingPostgresStore<T>(
         IDocumentSession session,
         IIdentities identities,
@@ -58,7 +58,7 @@ public sealed class WriteForbiddingPostgresStores(
                 )
         )
     {
-        /// <summary>What the store of these entities answers.</summary>
+        /// <summary>Answer of the store of these entities.</summary>
         private static Task<TAnswer> Answer<TAnswer>(
             IDocumentSession session,
             IIdentities identities,
@@ -80,7 +80,7 @@ public sealed class WriteForbiddingPostgresStores(
                         )
                 );
 
-        /// <summary>What the store of these entities answers, in a session that is closed afterwards.</summary>
+        /// <summary>Answer of the store of these entities, in a session closed afterwards.</summary>
         private static async Task<TAnswer> OwnSessionAnswer<TAnswer>(
             IDocumentStore documents,
             IIdentities identities,
@@ -94,7 +94,7 @@ public sealed class WriteForbiddingPostgresStores(
             );
         }
 
-        /// <summary>The entities, streamed in a session that is closed at the end.</summary>
+        /// <summary>Entities, streamed in a session closed at the end.</summary>
         private static async IAsyncEnumerable<T> OwnSessionEntities(
             IDocumentStore documents, Func<IDocumentSession, IAsyncEnumerable<T>> sessionAsEntities
         )
@@ -104,7 +104,6 @@ public sealed class WriteForbiddingPostgresStores(
                 yield return entity;
         }
 
-        /// <summary>The store of these entities in this session.</summary>
         private static IStore<T> SessionStore(
             IDocumentSession session, IIdentities identities, IChangeStagingStores<IDocumentSession> changeStagingStores
         ) =>

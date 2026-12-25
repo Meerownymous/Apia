@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>The given ids, sorted by their 32 hexadecimal digits.</summary>
+/// <summary>Ids, sorted by their 32 hexadecimal digits.</summary>
 public sealed class AscendingIds(IEnumerable<Guid> ids)
     : ReadOnlyCollectionEnvelope<Guid>(() =>
         ids.OrderBy(id => id.ToString("N"), StringComparer.Ordinal)

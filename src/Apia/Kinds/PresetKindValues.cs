@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.Kinds;
 
-/// <summary>One value for each kind, the first of them given from the start.</summary>
+/// <summary>One value for each kind, the first given from the start.</summary>
 public sealed class PresetKindValues<TPreset>(TPreset preset) : IKindValues
     where TPreset : notnull
 {

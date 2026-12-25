@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The published assemblies of Apia: the core and the three backends.</summary>
+/// <summary>Published assemblies of Apia: the core and the three backends.</summary>
 public sealed class ApiaAssemblies : TheoryData<Assembly>
 {
     public ApiaAssemblies()

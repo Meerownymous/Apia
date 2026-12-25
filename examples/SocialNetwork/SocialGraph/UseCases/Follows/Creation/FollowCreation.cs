@@ -8,7 +8,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>Lets a member follow another one, unless they do so already.</summary>
+/// <summary>Lets a member follow another one, unless they do already.</summary>
 public sealed class FollowCreation(IMemorizing socialGraph)
     : UseCaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(async (wish, answer) =>
     {
@@ -36,10 +36,9 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             });
     })
 {
-    /// <summary>A member's wish to follow another one.</summary>
+    /// <summary>Wish to follow another member.</summary>
     public sealed record Wish(Guid FollowerId, Guid FollowedId);
 
-    /// <summary>The follow that the wish asks for.</summary>
     private static Follow NewFollow(Wish wish) =>
         new(
             new FollowPairIdentity()
@@ -48,7 +47,7 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             wish.FollowedId
         );
 
-    /// <summary>The identity of a follow, which is the same for the same follower and followed member.</summary>
+    /// <summary>Same id for the same follower and followed member.</summary>
     private sealed class FollowPairIdentity() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new BytesIdentity()

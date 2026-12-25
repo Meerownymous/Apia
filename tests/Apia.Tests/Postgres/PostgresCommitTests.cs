@@ -15,7 +15,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Tests of what a commit locks in Postgres and leaves on its connection, with a real database.</summary>
 public sealed class PostgresCommitTests
 {
     [SkippableFact]

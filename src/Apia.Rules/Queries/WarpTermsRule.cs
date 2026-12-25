@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Queries;
 
-/// <summary>A rule that a warp is made for the Terms of a query with the same kind and result.</summary>
+/// <summary>Rule that a warp is made for the Terms of a query with the same kind and result.</summary>
 /// <remarks>A warp that leaves its terms open breaks the rule too, unless it is abstract.</remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WarpTermsRule : DiagnosticAnalyzer
@@ -84,7 +84,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                 );
     }
 
-    /// <summary>What is wrong with these terms for a warp of this result, or an empty text if they fit.</summary>
+    /// <summary>What is wrong with the terms for a warp of this result, or an empty text.</summary>
     private static string Flaw(
         ITypeSymbol terms,
         ITypeSymbol result,
@@ -97,7 +97,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                     ? ResultFlaw(terms.ContainingType, result, queryInterfaces)
                     : "which is no record named Terms nested in a query";
 
-    /// <summary>What is wrong with the result of the query, or an empty text if it is that of the warp.</summary>
+    /// <summary>What is wrong with the query's result, or an empty text if it is the warp's.</summary>
     private static string ResultFlaw(
         ITypeSymbol query,
         ITypeSymbol result,
@@ -109,7 +109,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                 : $"whose query answers '{answered.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"
             : "whose type is no query of this kind";
 
-    /// <summary>The result of the query, or nothing if the query does not have one of these interfaces.</summary>
+    /// <summary>Result of the query, or nothing if it has none of these interfaces.</summary>
     private static ITypeSymbol? AnsweredResult(
         ITypeSymbol query,
         ImmutableHashSet<INamedTypeSymbol> queryInterfaces

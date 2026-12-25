@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A query for the number of posts of an author.</summary>
+/// <summary>Number of posts of an author.</summary>
 public sealed class PostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>(
     new TermedProjectionQuery<PostCountQuery.Terms, int>(
         new Terms(authorId),
@@ -15,6 +15,6 @@ public sealed class PostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>
     )
 )
 {
-    /// <summary>The author of the posts.</summary>
+    /// <summary>Author of the posts.</summary>
     public sealed record Terms(Guid AuthorId);
 }

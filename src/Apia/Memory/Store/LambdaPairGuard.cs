@@ -1,6 +1,6 @@
 namespace Apia.Memory.Store;
 
-/// <summary>A guard with one function that takes a turn and another that gives it back.</summary>
+/// <summary>Guard made of one function that takes a turn and one that gives it back.</summary>
 public sealed class LambdaPairGuard(Func<Task> turn, Action giveBack) : IGuard
 {
     // The work runs unwrapped, so a turn allocates nothing: every read of a memory in the process takes one.

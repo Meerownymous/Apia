@@ -6,7 +6,7 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>Blobs that take their details from the given entities and their raw data from the contents.</summary>
+/// <summary>Blobs with details from the given entities and raw data from the contents.</summary>
 /// <remarks>A read by condition throws InvalidOperationException.</remarks>
 public sealed class BlobEntities<TDetails>(
     IIdentity<TDetails> identity,
@@ -42,7 +42,7 @@ public sealed class BlobEntities<TDetails>(
         _ => throw Refusal()
     )
 {
-    /// <summary>The blob of the given details, whose raw data lies at the location that the function reads.</summary>
+    /// <summary>Blob with raw data at the location the function reads.</summary>
     private static IBlob<TDetails> Blob(
         Guid id,
         TDetails found,
@@ -55,7 +55,7 @@ public sealed class BlobEntities<TDetails>(
             new LocatedContent<TDetails>(id, found, location, locations, contents)
         );
 
-    /// <summary>The exception for a read by condition.</summary>
+    /// <summary>Exception for a read by condition.</summary>
     private static InvalidOperationException Refusal() =>
         new(
             $"IBlob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: read "

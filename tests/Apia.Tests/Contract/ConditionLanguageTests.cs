@@ -10,8 +10,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests that a condition in the condition language gives the same entities on every backend.</summary>
-// A condition outside it throws the same message everywhere, or filters in the process if the blueprint allows that.
 public sealed class ConditionLanguageTests
 {
     [SkippableTheory]

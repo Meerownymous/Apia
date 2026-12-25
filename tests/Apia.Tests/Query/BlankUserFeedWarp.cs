@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="UserFeedQuery"/> that gives empty posts of the user, as many as the limit.</summary>
+/// <summary>Warp of <see cref="UserFeedQuery"/> that gives empty posts of the user, as many as the limit.</summary>
 public sealed class BlankUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
     (terms, _, scopes) =>
     {
@@ -19,7 +19,6 @@ public sealed class BlankUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Te
     }
 )
 {
-    /// <summary>Empty summaries with the name of the user, as many as the limit.</summary>
     private static IAsyncEnumerable<UserPostSummary> BlankSummaries(UserFeedQuery.Terms terms) =>
         Enumerable
             .Range(0, terms.Limit)

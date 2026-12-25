@@ -19,7 +19,7 @@ using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
 
-/// <summary>The web addresses for the posts of a visitor in all their timelines.</summary>
+/// <summary>Web addresses for the posts of a visitor in all their timelines.</summary>
 public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     : RoutesEnvelope(application =>
         Mapped(
@@ -29,7 +29,6 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
         )
     )
 {
-    /// <summary>Adds each address of the group with its handler.</summary>
     private static void Mapped(RouteGroupBuilder posts, IMemory memory, Func<DateTime> now)
     {
         posts.MapGet("", (string person, string label) => Tagged(memory, person, label));
@@ -68,7 +67,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    /// <summary>The picture in the post, streamed from the memory.</summary>
+    /// <summary>Picture in the post, streamed from the memory.</summary>
     private static Task<IResult> ImageShown(IMemory memory, string person, Guid postId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
@@ -83,7 +82,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
             _ => Task.FromResult<IResult>(Results.NotFound())
         ).Unwrap();
 
-    /// <summary>The footage in the post, streamed from the memory.</summary>
+    /// <summary>Footage in the post, streamed from the memory.</summary>
     private static Task<IResult> VideoShown(IMemory memory, string person, Guid postId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
@@ -98,7 +97,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
             _ => Task.FromResult<IResult>(Results.NotFound())
         ).Unwrap();
 
-    /// <summary>A new post in another timeline, with the same images and videos as this one.</summary>
+    /// <summary>New post in another timeline, with the same images and videos.</summary>
     private static Task<IResult> Reposted(IMemory memory, Func<DateTime> now, string person, Guid postId, NewRepost repost) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
@@ -139,9 +138,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 new Visitor(person)
             );
 
-    /// <summary>
-    /// The raw data of the blob as a response, which may be only the range that the request asks for.
-    /// </summary>
+    /// <summary>Raw data of the blob as a response, or only the range the request asks for.</summary>
     private static async Task<IResult> Streamed<TDetails>(IBlob<TDetails> blob, string mediaType) =>
         Results.Stream(
             await blob.Stream(),
@@ -149,9 +146,8 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
             enableRangeProcessing: true
         );
 
-    /// <summary>The label for a post.</summary>
     private sealed record NewTag(string Label);
 
-    /// <summary>The timeline for the new post, and its caption there.</summary>
+    /// <summary>Timeline of the new post, and its caption there.</summary>
     private sealed record NewRepost(Guid TimelineId, string Caption);
 }

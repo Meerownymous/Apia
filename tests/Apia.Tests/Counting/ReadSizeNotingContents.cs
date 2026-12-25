@@ -2,7 +2,7 @@ using Apia.Memory.Blobs;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given contents, which note how many bytes each read of raw data asks for.</summary>
+/// <summary>Contents that note how many bytes each read of raw data asks for.</summary>
 public sealed class ReadSizeNotingContents(IContents inner, List<int> asked)
     : ContentsEnvelope(
         inner.Write,

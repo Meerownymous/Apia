@@ -8,7 +8,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>A store of entities in files, which stages its writes in the given change set.</summary>
+/// <summary>Store of entities in files, which stages its writes in a change set.</summary>
 // All streams the entities of one state, even if commits follow meanwhile.
 public sealed class FileStore<T>(
     IIdentity<T> identity,
@@ -40,13 +40,13 @@ public sealed class FileStore<T>(
         (saved, removed, reads) => Write(identity, changeSet, guard, files, saved, removed, reads)
     )
 {
-    /// <summary>A store of entities in files, without indexes.</summary>
+    /// <summary>Store without indexes.</summary>
     public FileStore(IIdentity<T> identity, IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
         : this(identity, [], changeSet, guard, files)
     {
     }
 
-    /// <summary>A store of entities in files, with the given indexes.</summary>
+    /// <summary>Store with indexes.</summary>
     public FileStore(
         IIdentity<T> identity,
         IReadOnlyList<EntityIndex<T>> indexes,
@@ -58,7 +58,7 @@ public sealed class FileStore<T>(
     {
     }
 
-    /// <summary>All entities of one state, as a stream.</summary>
+    /// <summary>All entities of one state.</summary>
     private static async IAsyncEnumerable<T> All(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
     {
         await changeSet.Resume();
@@ -68,7 +68,7 @@ public sealed class FileStore<T>(
     }
 
     /// <summary>
-    /// The entities that satisfy every condition, read through the first index that fits, or else from all entities.
+    /// Entities that satisfy every condition, read through the first index that fits, or from all entities.
     /// </summary>
     private static IAsyncEnumerable<T> Indexed(
         IReadOnlyList<EntityIndex<T>> indexes,
@@ -98,7 +98,7 @@ public sealed class FileStore<T>(
                 )
             ).First()();
 
-    /// <summary>Stages the write, if the stored versions are still the ones that were read.</summary>
+    /// <summary>Stages the write, or throws if a version that was read has changed.</summary>
     private static async Task Write(IIdentity<T> identity, IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
     {
         await changeSet.Resume();
@@ -124,7 +124,7 @@ public sealed class FileStore<T>(
         );
     }
 
-    /// <summary>The entities whose member has one of the given values, all from one state.</summary>
+    /// <summary>Entities of one state whose member has one of the values.</summary>
     private static async IAsyncEnumerable<T> Holding(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, MemberValues asked)
     {
         await changeSet.Resume();
@@ -133,7 +133,7 @@ public sealed class FileStore<T>(
             yield return stored.Entity;
     }
 
-    /// <summary>The entities that satisfy every condition.</summary>
+    /// <summary>Entities that satisfy every condition.</summary>
     private static IAsyncEnumerable<T> Narrowed(
         IAsyncEnumerable<T> entities,
         IEnumerable<Expression<Func<T, bool>>> conditions,
@@ -147,7 +147,7 @@ public sealed class FileStore<T>(
                 )
         );
 
-    /// <summary>Throws if the stored versions differ from what was read.</summary>
+    /// <summary>Throws if a stored version differs from what was read.</summary>
     private static void Refuse(Reads reads, IReadOnlyDictionary<Guid, Guid> stored)
     {
         if (new StaleIds(reads, stored)
@@ -156,8 +156,8 @@ public sealed class FileStore<T>(
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
     }
 
-    /// <summary>The saved entities by id, each with a new version.</summary>
-    // If two have the same id, the later one wins.
+    /// <summary>Saved entities by id, each with a new version.</summary>
+    // Of two with the same id, the later one wins.
     private static Dictionary<Guid, Versioned<T>> Stamped(IIdentity<T> identity, IEnumerable<T> saved)
     {
         var versionedEntities = new Dictionary<Guid, Versioned<T>>();

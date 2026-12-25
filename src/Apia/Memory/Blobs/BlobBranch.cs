@@ -6,9 +6,9 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>The given branch, which saves and deletes blobs too.</summary>
+/// <summary>Branch that saves and deletes blobs too.</summary>
 /// <remarks>Saving details whose blob was never saved throws InvalidOperationException.</remarks>
-// Details that are saved alone keep the raw data of their blob.
+// Details saved alone keep the raw data of their blob.
 public sealed class BlobBranch<TDetails>(
     Func<IRecall, IRecall> recallAsBlobRecall,
     IContents contents,
@@ -72,7 +72,7 @@ public sealed class BlobBranch<TDetails>(
                     )
             );
 
-    /// <summary>Saves a blob, and removes its raw data again if the save fails.</summary>
+    /// <summary>Saves a blob, or removes its raw data again if that fails.</summary>
     private async Task Keep(IBlob<TDetails> blob, BlobLocation<TDetails> location)
     {
         try
@@ -98,7 +98,6 @@ public sealed class BlobBranch<TDetails>(
         }
     }
 
-    /// <summary>Deletes the blob with this id.</summary>
     private async Task Drop(Guid id)
     {
         var earlierLocation = await Located(id);
@@ -107,14 +106,13 @@ public sealed class BlobBranch<TDetails>(
         await contents.Remove(earlierLocation);
     }
 
-    /// <summary>Writes the raw data of the blob to its location.</summary>
     private async Task Write(IBlob<TDetails> blob, Guid location)
     {
         await using var raw = await blob.Stream();
         await contents.Write(location, raw);
     }
 
-    /// <summary>Saves new details of a blob and keeps its raw data.</summary>
+    /// <summary>Saves new details, keeps the raw data.</summary>
     private async Task Restamped(TDetails details)
     {
         var restamped = await inner.Entities<BlobLocation<TDetails>>()
@@ -132,26 +130,26 @@ public sealed class BlobBranch<TDetails>(
         await inner.Save(details);
     }
 
-    /// <summary>The location of the blob's raw data, or nothing if there is no such blob.</summary>
+    /// <summary>Location of the blob's raw data, or empty without such a blob.</summary>
     private async Task<IReadOnlyCollection<Guid>> Located(Guid id) => await
         inner.Entities<BlobLocation<TDetails>>()
             .Entity(id)
             .Match(stored => new[] { stored.Location }, _ => Array.Empty<Guid>());
 
-    /// <summary>The exception for details whose blob was never saved.</summary>
+    /// <summary>Exception for details whose blob was never saved.</summary>
     private static InvalidOperationException Unblobbed(TDetails details) =>
         new(
             $"{typeof(TDetails).Name} {details} was saved without raw data. Save it with its raw data as "
             + $"IBlob<{typeof(TDetails).Name}> first."
         );
 
-    /// <summary>These changes, with the details and the location of a blob named as one change of the blob.</summary>
+    /// <summary>Changes, with details and location of a blob named as one change.</summary>
     private static IReadOnlyCollection<Changed> NamedAsBlobs(IReadOnlyCollection<Changed> changes) =>
         changes.Select(NamedAsBlob)
             .Distinct()
             .ToList();
 
-    /// <summary>This change, named as a change of its blob if it belongs to one.</summary>
+    /// <summary>Change, named as one of its blob if it belongs to a blob.</summary>
     private static Changed NamedAsBlob(Changed change) =>
         change.Entity == typeof(BlobLocation<TDetails>) || change.Entity == typeof(TDetails)
             ? new Changed(typeof(IBlob<TDetails>), change.Id)

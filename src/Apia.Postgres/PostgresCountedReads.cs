@@ -7,7 +7,7 @@ using Marten.Services;
 namespace Apia.Postgres;
 
 /// <summary>Counted reads of a Marten store, each in a transaction of its own.</summary>
-// So the entities and their commit count come from the same state.
+// Entities and their commit count come from the same state.
 public sealed class PostgresCountedReads(
     IDocumentStore documents, Func<IDocumentSession, IStores> sessionAsStores, ICountTable table
 )
@@ -16,7 +16,7 @@ public sealed class PostgresCountedReads(
     public IAsyncEnumerable<T> Entities<T>(Func<long, IStore<T>, IAsyncEnumerable<T>> entities) =>
         EntitiesInTransaction(documents, sessionAsStores, table, entities);
 
-    /// <summary>The entities, read in one transaction with their commit count.</summary>
+    /// <summary>Entities, read in one transaction with their commit count.</summary>
     private static async IAsyncEnumerable<T> EntitiesInTransaction<T>(
         IDocumentStore documents,
         Func<IDocumentSession, IStores> sessionAsStores,

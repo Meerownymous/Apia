@@ -5,9 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>
-/// Tests that the change set of a directory completes what it recorded, even after it was interrupted.
-/// </summary>
 public sealed class DirectoryFileChangeSetTests
 {
     [Fact]

@@ -2,9 +2,7 @@ using Marten.Schema;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The fact that a <see cref="DirectUpsertOperation"/> writes the same row for a document as Marten does.
-/// </summary>
+/// <summary>Whether a <see cref="DirectUpsertOperation"/> writes the same row for a document as Marten.</summary>
 public sealed class IsUpsertedDirectly(IDocumentType mapping)
     : FactEnvelope(() =>
         // Only the class of Marten's mapping tells whether there are partitions and revisions.
@@ -21,7 +19,7 @@ public sealed class IsUpsertedDirectly(IDocumentType mapping)
             )
     )
 {
-    /// <summary>Whether a deleted row may be in another partition than the one that a save writes to.</summary>
+    /// <summary>Whether a deleted row may be in another partition than a saved one.</summary>
     private static bool SplitsDeletedRows(DocumentMapping mapping) =>
         // Marten gives null for the partitions of a table that has none.
 #pragma warning disable STRICT1016
@@ -31,9 +29,9 @@ public sealed class IsUpsertedDirectly(IDocumentType mapping)
                 .Holds();
 
     /// <summary>
-    /// Whether the table has exactly the metadata columns that the statement fills, and no document member reads them.
+    /// Whether the table has exactly the metadata columns an upsert fills, and no document member reads them.
     /// </summary>
-    // Marten gives null for a member that the document does not have.
+    // Marten gives null for a member the document does not have.
 #pragma warning disable STRICT1016
     private static bool FillsMetadata(DocumentMetadataCollection metadata) =>
         metadata is

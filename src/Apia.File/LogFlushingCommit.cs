@@ -2,7 +2,7 @@ using Apia.Memory.Branch.Commit;
 
 namespace Apia.File;
 
-/// <summary>The given commit, which gives its outcome once the log is flushed to the disk.</summary>
+/// <summary>Commit that flushes the log to the disk before it reports Committed.</summary>
 public sealed class LogFlushingCommit(ICommitLog log, ICommit inner)
     : CommitEnvelope(async staged =>
     {

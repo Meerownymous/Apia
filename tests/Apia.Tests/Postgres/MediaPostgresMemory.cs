@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>A memory on the server with media, photos and clips in one table.</summary>
+/// <summary>Memory on the server with media, photos and clips in one table.</summary>
 // Marten calls this a document hierarchy.
 public sealed class MediaPostgresMemory(IServer server)
     : MemoryEnvelope(

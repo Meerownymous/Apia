@@ -7,7 +7,7 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>The given change staging stores, which note the id member of each kind of entity asked for.</summary>
+/// <summary>Change staging stores that note the id member of each kind of entity asked for.</summary>
 public sealed class MemberNotingStagingStores(
     IIdentities identities, IDictionary<Type, MemberInfo> members, IChangeStagingStores<IDocumentSession> inner
 )
@@ -20,7 +20,7 @@ public sealed class MemberNotingStagingStores(
         return inner.Store<T>(session);
     }
 
-    /// <summary>Notes the member that the identity names, if it names one.</summary>
+    /// <summary>Notes the member the identity names, if any.</summary>
     private void Note<T>(EntityId<T> id)
     {
         // Reading first avoids the lock that each write takes. Writing twice does no harm, for the member is the same.

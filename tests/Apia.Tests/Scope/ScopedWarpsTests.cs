@@ -11,8 +11,6 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>Tests that scoped warps answer only from inside the scope.</summary>
-// If a scope has no condition, the query itself answers.
 public sealed class ScopedWarpsTests
 {
     [Fact]

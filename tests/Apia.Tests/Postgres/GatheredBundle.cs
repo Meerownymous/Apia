@@ -20,10 +20,10 @@ public sealed class GatheredBundle(
 )
     : IBundle
 {
-    /// <summary>How many bundles a bundling commit writes at the same time.</summary>
+    /// <summary>Number of bundles written at the same time.</summary>
     private const int RUNNING_BUNDLES = 3;
 
-    /// <summary>The members in front of a commit whose posts are seldom written.</summary>
+    /// <summary>Members in front of a commit whose posts are seldom written.</summary>
     public GatheredBundle(IDocumentStore documents, params IPlantable[] members)
         : this(
             documents,
@@ -33,7 +33,7 @@ public sealed class GatheredBundle(
     {
     }
 
-    /// <summary>The members in front of the given commit, without added stores.</summary>
+    /// <summary>Members in front of the given commit, without added stores.</summary>
     public GatheredBundle(IDocumentStore documents, ICommit bundledCommit, params IPlantable[] members)
         : this(documents, bundledCommit, new EmptyChangeStagingStores<IDocumentSession>(), members)
     {
@@ -81,7 +81,7 @@ public sealed class GatheredBundle(
         );
     }
 
-    /// <summary>A memorizing that tries a refused commit again after it has checked its reads.</summary>
+    /// <summary>Memorizing that checks the reads of a refused commit and tries it again.</summary>
     private IMemorizing Memorizing(List<int> writes, SemaphoreSlim runningBundles, CountdownEvent entryCountdown)
     {
         var stores = new PostgresStores(documents.LightweightSession(), new ExampleIdentities(), changeStagingStores);
@@ -106,7 +106,7 @@ public sealed class GatheredBundle(
         );
     }
 
-    /// <summary>The outcome of the commit as a text: committed, stale or failed.</summary>
+    /// <summary>Outcome as a text: committed, stale or failed.</summary>
     private static async Task<string> Outcome(Task<OneOf<Committed, Stale>> commit)
     {
         string outcome;
@@ -121,7 +121,7 @@ public sealed class GatheredBundle(
         return outcome;
     }
 
-    /// <summary>The given commit, which signals when it gets staged changes.</summary>
+    /// <summary>Commit that signals when it gets staged changes.</summary>
     private sealed class EntryNotingCommit(ICommit inner, CountdownEvent entryCountdown)
         : CommitEnvelope(staged =>
         {

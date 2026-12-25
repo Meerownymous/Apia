@@ -13,8 +13,8 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
-/// <summary>Deletes a timeline of a person, together with its posts and their tags.</summary>
-// Images and videos are deleted too, unless a post in another timeline shows them.
+/// <summary>Deletes a person's timeline with its posts and their tags.</summary>
+// Images and videos go too, unless a post in another timeline shows them.
 public sealed class TimelineDeletion(IMemorizing memorizing)
     : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async (wish, answer) =>
     {
@@ -32,11 +32,11 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             });
     })
 {
-    /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>
+    /// <summary>Wish to delete a timeline.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId);
 
-    /// <summary>Deletes every post of the timeline and their tags.</summary>
-    // Images and videos are deleted too, unless another post shows them.
+    /// <summary>Deletes every post of the timeline with its tags.</summary>
+    // Images and videos go too, unless another post shows them.
     private static async Task DeletePostsAndBelongings(IBranch branch, Guid timelineId)
     {
         var posts = await Posts(branch.Recall(), timelineId);
@@ -46,13 +46,11 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
         await DeleteUnshownBlobs(branch, posts);
     }
 
-    /// <summary>Every post in the timeline.</summary>
     private static async Task<IReadOnlyCollection<Post>> Posts(IRecall recall, Guid timelineId) => await
         recall.Aggregate(
             new PostsByTimelineQuery(timelineId)
         ).ToListAsync();
 
-    /// <summary>Deletes every tag on these posts.</summary>
     private static async Task DeleteTags(IBranch branch, IReadOnlyCollection<Post> posts)
     {
         await foreach (var tag in

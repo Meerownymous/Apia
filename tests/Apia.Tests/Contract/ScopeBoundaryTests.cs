@@ -9,8 +9,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests that a scoped memory never shows anything outside its scopes, on every backend.</summary>
-// A query gives the same answer with and without a warp.
 public sealed class ScopeBoundaryTests
 {
     [SkippableTheory]

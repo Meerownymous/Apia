@@ -4,7 +4,7 @@ using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Tests.Scenarios;
 
-/// <summary>Several likes of the post that they belong to, each by a different member.</summary>
+/// <summary>Likes of the post they belong to, each by a different member.</summary>
 public sealed class BelongingLikes(int count)
     : BelongingEnvelope<Post>(post =>
         new Scenario(

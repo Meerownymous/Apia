@@ -6,7 +6,7 @@ using Npgsql;
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>The results that an SQL statement selects from the given rows, read again each time.</summary>
+/// <summary>Results an SQL statement selects from rows, read again each time.</summary>
 public sealed class PostgresResults<T>(
     IDocumentStore documents,
     IReadOnlyList<IRows> rows,
@@ -15,7 +15,7 @@ public sealed class PostgresResults<T>(
     IReadOnlyList<NpgsqlParameter> parameters
 ) : IAsyncEnumerable<T>
 {
-    /// <summary>The entities that an SQL statement selects from the rows of two kinds of entity.</summary>
+    /// <summary>Entities an SQL statement selects from the rows of two kinds of entity.</summary>
     public PostgresResults(
         IDocumentStore documents,
         IRows firstRows,

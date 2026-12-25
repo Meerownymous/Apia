@@ -2,7 +2,7 @@ using System.Collections;
 
 namespace Apia.Test.Shared;
 
-/// <summary>An enumerable that behaves as the given one.</summary>
+/// <summary>Enumerable that behaves as the given one.</summary>
 public abstract class EnumerableEnvelope<T>(IEnumerable<T> inner) : IEnumerable<T>
 {
     public IEnumerator<T> GetEnumerator() => inner.GetEnumerator();

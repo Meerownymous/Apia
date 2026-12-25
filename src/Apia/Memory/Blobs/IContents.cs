@@ -1,16 +1,14 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>The place where raw data is kept, each piece at a location of its own.</summary>
+/// <summary>Place for raw data, each piece at its own location.</summary>
 public interface IContents
 {
-    /// <summary>Writes the raw data to the given location, chunk by chunk, so it is never in RAM as a whole.</summary>
+    /// <summary>Writes the raw data chunk by chunk.</summary>
     Task Write(Guid location, Stream raw);
 
-    /// <summary>
-    /// The raw data at the given location, as a seekable stream of known length that the caller disposes.
-    /// </summary>
+    /// <summary>Raw data at this location, as a seekable stream of known length that the caller disposes.</summary>
     Task<Stream> Stream(Guid location);
 
-    /// <summary>Removes the raw data at the given locations and skips those that hold nothing.</summary>
+    /// <summary>Removes the raw data at these locations, skips empty ones.</summary>
     Task Remove(IReadOnlyCollection<Guid> locations);
 }

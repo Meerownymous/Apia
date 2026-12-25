@@ -4,14 +4,14 @@ using OneOf;
 namespace Apia.Memory.Branch;
 
 /// <summary>
-/// A unit of work: it collects saves and deletes, shows them in its reads and writes them in one commit.
+/// Unit of work that collects saves and deletes, shows them in its reads and writes them in one commit.
 /// </summary>
 public interface IBranch
 {
-    /// <summary>The stored entities, with the staged changes applied.</summary>
+    /// <summary>Stored entities, with the staged changes applied.</summary>
     IRecall Recall();
 
-    /// <summary>Stages the given entity to be saved, in place of any entity with the same id.</summary>
+    /// <summary>Stages the entity to be saved, in place of any with the same id.</summary>
     /// <remarks>
     /// An id of all zeroes, an entity without an identity, and a text with a NUL or half a surrogate pair throw
     /// InvalidOperationException.
@@ -22,13 +22,12 @@ public interface IBranch
     // Throws InvalidOperationException for an entity without an identity.
     Task Delete<T>(Guid id);
 
-    /// <summary>The id that the given entity is saved under.</summary>
+    /// <summary>Id the entity is saved under.</summary>
     /// <remarks>An id of all zeroes and an entity without an identity throw InvalidOperationException.</remarks>
     Guid Id<T>(T entity);
 
     /// <summary>
-    /// Writes all staged changes together, or writes nothing and gives <see cref="Stale"/> if something read has
-    /// changed since.
+    /// Writes all staged changes, or nothing and gives <see cref="Stale"/> if something read has changed since.
     /// </summary>
     Task<OneOf<Committed, Stale>> Commit();
 }

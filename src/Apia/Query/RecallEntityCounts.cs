@@ -4,7 +4,7 @@ using Apia.Memory.Entities;
 
 namespace Apia.Query;
 
-/// <summary>Counts that read each entity from a recall to count it.</summary>
+/// <summary>Counts of the entities in a recall.</summary>
 public sealed class RecallEntityCounts(IRecall recall) : IEntityCounts
 {
     public async Task<int> Count<T>(IReadOnlyList<Expression<Func<T, bool>>> conditions) => await
@@ -13,7 +13,6 @@ public sealed class RecallEntityCounts(IRecall recall) : IEntityCounts
             conditions
         ).CountAsync();
 
-    /// <summary>The entities that satisfy every condition.</summary>
     private static IAsyncEnumerable<T> MatchingEntities<T>(
         IEntities<T> entities,
         IReadOnlyList<Expression<Func<T, bool>>> conditions

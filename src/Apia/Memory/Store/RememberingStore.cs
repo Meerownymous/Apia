@@ -4,14 +4,12 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>A store that remembers all its entities until a commit changes one of them.</summary>
-// The commit count tells whether one has changed, and each write raises it.
+/// <summary>Store that remembers all its entities until a commit changes one.</summary>
 public sealed class RememberingStore<T> : StoreEnvelope<T>
 {
-    /// <summary>A count below every real commit count.</summary>
+    /// <summary>Below every real commit count.</summary>
     private const long NO_COUNT = -1;
 
-    /// <summary>The given store, with nothing remembered yet.</summary>
     public RememberingStore(IStore<T> inner, ICountedReads reads, ICommitCounts counts)
         : this(
             inner,
@@ -51,7 +49,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     {
     }
 
-    /// <summary>All entities, from what is remembered or else from the store.</summary>
+    /// <summary>All entities, remembered or else from the store.</summary>
     private static IAsyncEnumerable<T> All(
         RememberedEntities remembered, IStore<T> store, StrongBox<RememberedEntities> rememberedEntities
     ) =>
@@ -60,7 +58,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             _ => Remembered(store.All(), rememberedEntities, remembered)
         );
 
-    /// <summary>The entities, which are remembered once they have been read to the end.</summary>
+    /// <summary>Entities, remembered once read to the end.</summary>
     private static async IAsyncEnumerable<T> Remembered(
         IAsyncEnumerable<T> entities, StrongBox<RememberedEntities> rememberedEntities, RememberedEntities remembered
     )
@@ -79,8 +77,8 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         }
     }
 
-    /// <summary>What is remembered for this count, which is nothing if the count has moved.</summary>
-    // A lower count comes from an older state of the data and leaves what is remembered in place.
+    /// <summary>What is remembered for this count, nothing if the count has moved.</summary>
+    // A lower count comes from older data and leaves what is remembered in place.
     private static RememberedEntities Renewed(StrongBox<RememberedEntities> rememberedEntities, long count)
     {
         RememberedEntities remembered;
@@ -96,9 +94,8 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         return remembered;
     }
 
-    /// <summary>The entities for this count, with nothing read yet.</summary>
     private static RememberedEntities UnreadEntities(long count) => new(count, new None());
 
-    /// <summary>All entities of the store at one commit count, if they have been read.</summary>
+    /// <summary>All entities at one commit count, if they have been read.</summary>
     private sealed record RememberedEntities(long Count, OneOf<IReadOnlyCollection<T>, None> All);
 }

@@ -44,7 +44,6 @@ public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
                 )
     )
 {
-    /// <summary>The entities that the scope includes.</summary>
     private static IAsyncEnumerable<T> IncludedEntities(IScope<T> scope, IAsyncEnumerable<T> entities) =>
         entities.Where(entity => scope.CanRead(entity));
 }

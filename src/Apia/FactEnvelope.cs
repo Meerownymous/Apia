@@ -1,9 +1,9 @@
 namespace Apia;
 
-/// <summary>A fact that holds if the given function says so.</summary>
+/// <summary>Fact made of a function.</summary>
 public abstract class FactEnvelope(Func<bool> holds) : IFact
 {
-    /// <summary>The fact that holds if the given one does.</summary>
+    /// <summary>Fact that behaves as the given one.</summary>
     public FactEnvelope(IFact inner) : this(inner.Holds) { }
 
     public bool Holds() => holds();

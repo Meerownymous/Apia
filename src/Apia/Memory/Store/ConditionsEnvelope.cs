@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 
 namespace Apia.Memory.Store;
 
-/// <summary>Conditions that the given function compiles.</summary>
+/// <summary>Conditions made of a function.</summary>
 public abstract class ConditionsEnvelope<T>(Func<Expression<Func<T, bool>>, Func<T, bool>> conditionAsDelegate)
     : IConditions<T>
 {

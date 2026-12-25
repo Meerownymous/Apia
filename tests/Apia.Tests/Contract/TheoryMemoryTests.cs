@@ -7,7 +7,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Tests of the theory memory of every backend.</summary>
 public sealed class TheoryMemoryTests
 {
     [SkippableTheory]

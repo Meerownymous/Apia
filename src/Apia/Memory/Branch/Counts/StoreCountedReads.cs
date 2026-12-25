@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Counts;
 
-/// <summary>Counted reads of the given stores, which read the commit count first.</summary>
+/// <summary>Counted reads from stores.</summary>
 public sealed class StoreCountedReads(IStores stores, ICommitCounts counts) : ICountedReads
 {
     public async IAsyncEnumerable<T> Entities<T>(Func<long, IStore<T>, IAsyncEnumerable<T>> entities)

@@ -10,8 +10,8 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>An operation that commits the transaction of its batch, unless a read has moved.</summary>
-// Marten asks the operations of a failed batch to translate the failure, so this one class has both interfaces.
+/// <summary>Operation that commits its batch's transaction, unless a read has moved.</summary>
+// Marten asks operations to translate a failure, so one class has both interfaces.
 #pragma warning disable STRICT1002
 public sealed class BatchCommittingTransformOperation : IStorageOperation, IExceptionTransform
 #pragma warning restore STRICT1002
@@ -66,9 +66,7 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
 #pragma warning restore STRICT1022
     }
 
-    /// <summary>
-    /// Whether another commit caused the failure, through a moved read, a serialization failure or a deadlock.
-    /// </summary>
+    /// <summary>Whether a moved read, serialization failure or deadlock caused the failure.</summary>
     private bool Refuses(Exception failure) =>
         // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
 #pragma warning disable STRICT1022

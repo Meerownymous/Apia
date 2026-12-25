@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>Tests that a count query prints what it counts and its conditions.</summary>
 public sealed class CountQueryTests
 {
     [Fact]

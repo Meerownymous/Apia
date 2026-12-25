@@ -1,4 +1,4 @@
 namespace Apia.Tests.Identity;
 
-/// <summary>A title with a number, which inherits from a title with an Equals of its own.</summary>
+/// <summary>Title with a number, which inherits from a title with its own Equals.</summary>
 public sealed record NumberedTitle(string Title, int Number) : CaselessTitle(Title);

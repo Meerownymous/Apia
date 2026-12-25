@@ -6,8 +6,8 @@ using Marten;
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>The rows of the entities that satisfy every condition.</summary>
-// A condition outside the condition language is refused.
+/// <summary>Rows of the entities that satisfy every condition.</summary>
+// Throws InvalidOperationException for a condition outside the condition language.
 public sealed class PostgresRows<T>(IDocumentStore documents, params ICondition<T>[] conditions)
     : RowsEnvelope(
         new QueryRows<T>(

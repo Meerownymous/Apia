@@ -5,11 +5,11 @@ using Xunit.Sdk;
 
 namespace Apia.Test.Shared.Databases;
 
-/// <summary>A test framework that creates a database before its tests and deletes it after them.</summary>
+/// <summary>Test framework that creates a database before its tests and deletes it after them.</summary>
 public sealed class OwnDatabaseTestFramework(ITestFramework tests, ITemporaryDatabase database)
     : LongLivedMarshalByRefObject, ITestFramework
 {
-    /// <summary>The test framework of xUnit, with a new database if APIA_POSTGRES_CONNECTION names a server.</summary>
+    /// <summary>Test framework of xUnit, with a new database if APIA_POSTGRES_CONNECTION names a server.</summary>
     public OwnDatabaseTestFramework(IMessageSink messages)
         : this(
             new XunitTestFramework(messages),

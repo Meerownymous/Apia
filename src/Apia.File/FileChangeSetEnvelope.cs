@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>A file change set made of the given functions.</summary>
+/// <summary>File change set made of functions.</summary>
 public abstract class FileChangeSetEnvelope(
     Action<IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>> stage,
     Func<Task> publish,
@@ -12,7 +12,7 @@ public abstract class FileChangeSetEnvelope(
 )
     : IFileChangeSet
 {
-    /// <summary>The file change set that behaves as the given one.</summary>
+    /// <summary>File change set that behaves as the given one.</summary>
     public FileChangeSetEnvelope(IFileChangeSet inner)
         : this(inner.Stage, inner.Publish, inner.Discard, inner.Resume, inner.LogState)
     {

@@ -1,7 +1,7 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>The given contents, which only note a removal and leave the raw data in place.</summary>
-// They note each written location too.
+/// <summary>Contents that only note a removal and leave the raw data in place.</summary>
+// Each written location is noted too.
 public sealed class LocationNotingContents(IContents inner, ICollection<Guid> writtenLocations, ICollection<Guid> removedLocations)
     : ContentsEnvelope(
         (location, raw) =>

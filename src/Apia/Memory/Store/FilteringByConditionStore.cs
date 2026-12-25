@@ -3,8 +3,7 @@ using Apia.Memory.Entities;
 
 namespace Apia.Memory.Store;
 
-/// <summary>The given store, which also takes conditions outside Apia's condition language.</summary>
-// The backend narrows the read by the parts in the language, and the app tests the other parts.
+/// <summary>Store that also takes conditions outside Apia's condition language.</summary>
 public sealed class FilteringByConditionStore<T>(IStore<T> inner)
     : StoreEnvelope<T>(
         inner.Entity,
@@ -23,8 +22,8 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
         inner.Write
     )
 {
-    /// <summary>The entities that satisfy every condition.</summary>
-    // The parts in the language narrow the read, and the app tests the other parts.
+    /// <summary>Entities that satisfy every condition.</summary>
+    // The parts in the language narrow the read, the app tests the others.
     private static IAsyncEnumerable<T> Filtered(
         IStore<T> inner,
         Expression<Func<T, bool>>[] conditions,
@@ -39,7 +38,7 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
             )
             : inner.Matching(conditions);
 
-    /// <summary>The entities that satisfy all conditions, each tested in the app.</summary>
+    /// <summary>Entities that satisfy all conditions, each tested in the app.</summary>
     private static IAsyncEnumerable<T> Tested(
         IAsyncEnumerable<T> entities, IEnumerable<Expression<Func<T, bool>>> conditions
     )
@@ -49,7 +48,7 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
         return entities.Where(entity => tests.All(test => test(entity)));
     }
 
-    /// <summary>The conditions, split at each outer &amp;&amp; into conditions of their own.</summary>
+    /// <summary>Conditions, split at each outer &amp;&amp;.</summary>
     private static IEnumerable<Expression<Func<T, bool>>> Parts(
         Expression<Func<T, bool>>[] conditions
     ) =>
@@ -62,7 +61,7 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
                 )
         );
 
-    /// <summary>The parts of a body that an outer &amp;&amp; joins, or the body itself if there is none.</summary>
+    /// <summary>Parts joined by an outer &amp;&amp;, or the body itself.</summary>
     private static IEnumerable<Expression> PartBodies(Expression body) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022

@@ -1,15 +1,14 @@
 namespace Apia.Ram;
 
-/// <summary>Writings that are staged first and then written together.</summary>
+/// <summary>Writings staged first, then written together.</summary>
 public interface IWritingChangeSet
 {
-    /// <summary>Stages the given writing.</summary>
+    /// <summary>Stages a writing.</summary>
     void Stage(IWriting writing);
 
-    /// <summary>Writes every staged writing in the order it was staged.</summary>
-    // Afterwards none is staged.
+    /// <summary>Writes all staged writings, in the order staged.</summary>
     Task Publish();
 
-    /// <summary>Discards every staged writing.</summary>
+    /// <summary>Discards all staged writings.</summary>
     Task Discard();
 }

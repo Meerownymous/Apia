@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>Tests of an added store in File that is read while the memory publishes a commit.</summary>
 public sealed class PublicationFinishingStoreTests
 {
     [Fact]
