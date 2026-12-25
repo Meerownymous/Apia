@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>What the branches of a memorizing share, so that no branch looks at a class anew.</summary>
 public sealed class StoreMemorizingTests
 {
     [Fact]

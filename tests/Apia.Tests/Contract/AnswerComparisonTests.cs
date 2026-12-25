@@ -12,7 +12,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>A commit goes stale exactly when a question its branch asked would now be answered differently, on every backend.</summary>
 public sealed class AnswerComparisonTests
 {
     [SkippableTheory]
@@ -628,7 +627,7 @@ public sealed class AnswerComparisonTests
                     var count = await recall.Entities<Post>()
                         .Matching(post => post.AuthorId == author)
                         .CountAsync();
-                    // Another task's save, which lands before the query has answered.
+                    // Another task saves this before the query has answered.
                     await askingBranch.Save(saved);
                     return count;
                 })
@@ -681,7 +680,7 @@ public sealed class AnswerComparisonTests
         var memory = new FreshRamMemories()
             .Memory(new EmptyWarps());
         var outcomes = new List<object>();
-        // Of 64 revisions each branch renews one at random, and in one round of 64 both renew the same.
+        // Each branch renews one of 64 revisions at random, so in about one round of 64 both renew the same one.
         foreach (var round in Enumerable.Range(0, 640))
         {
             var author = Guid.NewGuid();
@@ -713,7 +712,7 @@ public sealed class AnswerComparisonTests
         var memory = new FreshRamMemories()
             .Memory(new EmptyWarps());
         var outcomes = new List<object>();
-        // Of 64 revisions each branch renews one at random, and in one round of 64 both renew the same.
+        // Each branch renews one of 64 revisions at random, so in about one round of 64 both renew the same one.
         foreach (var round in Enumerable.Range(0, 640))
         {
             var author = Guid.NewGuid();
@@ -726,7 +725,7 @@ public sealed class AnswerComparisonTests
                         var postCount = await new PostCountQuery(author)
                             .Result(recall);
                         var overtakingBranch = memory.NewBranch();
-                        // Another branch's post, which is stored once the query has been asked again.
+                        // The post of another branch, which is stored after the query was asked a second time.
                         if (++answerCount == 2)
                             await overtakingBranch.Save(
                                 new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow)

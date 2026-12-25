@@ -9,7 +9,9 @@ using OneOf;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Members that all wait at a bundling commit over the given one, the last of them leading all others.</summary>
+/// <summary>
+/// Several members that wait at a bundling commit at the same time, until the last one leads them all.
+/// </summary>
 public sealed class GatheredBundle(
     IDocumentStore documents,
     ICommit bundledCommit,
@@ -18,10 +20,10 @@ public sealed class GatheredBundle(
 )
     : IBundle
 {
-    /// <summary>The bundles a bundling commit runs at once.</summary>
+    /// <summary>Number of bundles written at the same time.</summary>
     private const int RUNNING_BUNDLES = 3;
 
-    /// <summary>The members over a commit of seldom written posts.</summary>
+    /// <summary>Members in front of a commit whose posts are seldom written.</summary>
     public GatheredBundle(IDocumentStore documents, params IPlantable[] members)
         : this(
             documents,
@@ -31,7 +33,7 @@ public sealed class GatheredBundle(
     {
     }
 
-    /// <summary>The members over the given commit, with no store added to those of Postgres.</summary>
+    /// <summary>Members in front of the given commit, without added stores.</summary>
     public GatheredBundle(IDocumentStore documents, ICommit bundledCommit, params IPlantable[] members)
         : this(documents, bundledCommit, new EmptyChangeStagingStores<IDocumentSession>(), members)
     {
@@ -55,8 +57,8 @@ public sealed class GatheredBundle(
         var waiting = branches.SkipLast(1)
             .Select(branch => Outcome(branch.Commit()))
             .ToList();
-        // Every member but the last waits, for each place of a running bundle is held; the last one finds them free and
-        // leads all.
+        // The test takes all places for running bundles, so every member but the last waits. Then the places become
+        // free, and the last member leads them all.
         await Task.Run(() =>
             entryCountdown.Wait(
                 TimeSpan.FromSeconds(30)
@@ -79,7 +81,7 @@ public sealed class GatheredBundle(
         );
     }
 
-    /// <summary>A memorizing whose refused commit asks its reads again and tries anew.</summary>
+    /// <summary>Memorizing that checks the reads of a refused commit and tries it again.</summary>
     private IMemorizing Memorizing(List<int> writes, SemaphoreSlim runningBundles, CountdownEvent entryCountdown)
     {
         var stores = new PostgresStores(documents.LightweightSession(), new ExampleIdentities(), changeStagingStores);
@@ -104,7 +106,7 @@ public sealed class GatheredBundle(
         );
     }
 
-    /// <summary>What came of the commit: committed, stale or failed.</summary>
+    /// <summary>Outcome as a text: committed, stale or failed.</summary>
     private static async Task<string> Outcome(Task<OneOf<Committed, Stale>> commit)
     {
         string outcome;
@@ -119,7 +121,7 @@ public sealed class GatheredBundle(
         return outcome;
     }
 
-    /// <summary>The given commit, which notes once it is handed the staged changes.</summary>
+    /// <summary>Commit that signals when it gets staged changes.</summary>
     private sealed class EntryNotingCommit(ICommit inner, CountdownEvent entryCountdown)
         : CommitEnvelope(staged =>
         {

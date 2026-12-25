@@ -1,4 +1,4 @@
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>A revision of an entity: <c>Revision&lt;Post&gt;</c> of all posts.</summary>
+/// <summary>Mark for all entities of one kind, renewed by each commit that changes one.</summary>
 public sealed record Revision<T>(Guid Id);

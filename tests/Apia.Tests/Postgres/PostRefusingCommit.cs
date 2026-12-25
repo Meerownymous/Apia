@@ -4,7 +4,7 @@ using Apia.Tests.Storing;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The given commit, which refuses every write that saves the post.</summary>
+/// <summary>Commit that throws at every write that saves one certain post.</summary>
 public sealed class PostRefusingCommit(ICommit inner, Guid postId)
     : CommitEnvelope(staged =>
         staged.Changes(new ReadOnlyStores())

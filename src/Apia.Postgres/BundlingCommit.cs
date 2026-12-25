@@ -21,27 +21,21 @@ using Profiled = (
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The given commit, which writes staged changes that wait for it at the same time as one; each answers as it would
-/// alone.
-/// </summary>
+/// <summary>Commit that writes the staged changes of several waiting callers as one bundle.</summary>
+// Each caller gets the outcome its changes would have alone.
 public sealed class BundlingCommit : CommitEnvelope
 {
-    /// <summary>The staged changes that one bundle takes at most.</summary>
     private const int MAX_BUNDLE_MEMBERS = 64;
 
-    /// <summary>The entities that one member of a bundle saves or removes at most.</summary>
+    /// <summary>Most entities one member may save or remove.</summary>
     private const int MAX_MEMBER_WRITES = 64;
 
-    /// <summary>The bundles under way at once at most.</summary>
     private const int MAX_RUNNING_BUNDLES = 3;
 
-    /// <summary>The waiting members that start a bundle beside one under way.</summary>
+    /// <summary>Members that must wait to start a bundle while another is being written.</summary>
     private const int MIN_WAITING_MEMBERS = 3;
 
-    /// <summary>
-    /// The given commit, bundling the staged changes that no added store of the change staging stores keeps.
-    /// </summary>
+    /// <summary>Commit that bundles all staged changes, except those of an added store.</summary>
     public BundlingCommit(
         IDocumentStore store, IChangeStagingStores<IDocumentSession> changeStagingStores, ICommit inner
     )
@@ -54,7 +48,7 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>The given commit, with as many bundles under way at once as the leads hold free.</summary>
+    /// <summary>Commit that writes as many bundles at once as the semaphore admits.</summary>
     public BundlingCommit(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -72,7 +66,7 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>The given commit, bundling the waiting members while it holds a lead.</summary>
+    /// <summary>Commit that bundles the queued members while it leads.</summary>
     private BundlingCommit(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -88,9 +82,10 @@ public sealed class BundlingCommit : CommitEnvelope
                 Answer: new TaskCompletionSource<OneOf<Committed, None>>(TaskCreationOptions.RunContinuationsAsynchronously)
             );
             waiting.Enqueue(member);
-            // A commit that finds no bundle under way leads one itself, so a lone writer waits for nobody. A bundle beside
-            // one under way waits until it has members enough.
-            // Interlocked, so the member stands in the queue before the bundles are counted, and none is left waiting.
+            // If no bundle is being written, a commit leads one itself, so a single writer waits for nobody. Otherwise
+            // a bundle starts only once enough members wait.
+            // Interlocked makes sure that the member is in the queue before the bundles are counted, so none is left
+            // waiting.
             if ((Interlocked.CompareExchange(ref running.Value, 0, 0) == 0 || waiting.Count >= MIN_WAITING_MEMBERS) && lead.Wait(0))
                 await Led(store, changeStagingStores, inner, waiting, lead, running);
             return await member.Answer.Task
@@ -102,7 +97,7 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>Writes the members waiting now as one bundle, and hands the lead on to those that wait after them.</summary>
+    /// <summary>Writes the waiting members as one bundle, then starts the next for later ones.</summary>
     private static async Task Led(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -127,12 +122,12 @@ public sealed class BundlingCommit : CommitEnvelope
             Interlocked.Decrement(ref running.Value);
             lead.Release();
         }
-        // A member that arrived while the bundle was written found the lead taken, so a bundle of its own takes it.
+        // A member that arrived while the bundle was written could not lead, so a new bundle starts for it.
         if (!waiting.IsEmpty && lead.Wait(0))
             _ = Task.Run(() => Led(store, changeStagingStores, inner, waiting, lead, running));
     }
 
-    /// <summary>The members waiting now, in the order they arrived, as many as one bundle takes.</summary>
+    /// <summary>Waiting members in order of arrival, up to the size of one bundle.</summary>
     private static IReadOnlyList<Member> Taken(ConcurrentQueue<Member> waiting)
     {
         var taken = new List<Member>();
@@ -141,9 +136,7 @@ public sealed class BundlingCommit : CommitEnvelope
         return taken;
     }
 
-    /// <summary>
-    /// Writes the members that rest on no write of another as one, and answers every other one that it commits alone.
-    /// </summary>
+    /// <summary>Writes the independent members as one, and answers None to the others.</summary>
     private static async Task Bundled(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -161,18 +154,19 @@ public sealed class BundlingCommit : CommitEnvelope
         }
         catch (Exception)
         {
-            // A bundle that is refused says nothing about any one member, so each commits alone and meets the failure itself.
+            // If a bundle is refused, nobody knows which member caused it. So each commits alone and gets its own
+            // failure.
         }
         finally
         {
+            // A member without an answer gets None here and then commits alone.
             foreach (var member in members)
                 member.Answer.TrySetResult(new None());
         }
     }
 
-    /// <summary>
-    /// Writes the members as one and answers each, with the failure where it leaves open whether they are stored.
-    /// </summary>
+    /// <summary>Writes the members as one and answers each.</summary>
+    // If the database is lost during the commit, each gets that failure.
     private static async Task Write(ICommit inner, IReadOnlyList<Profiled> accepted)
     {
         try
@@ -195,13 +189,14 @@ public sealed class BundlingCommit : CommitEnvelope
         }
         catch (Exception exception) when (LosesTheDatabase(exception))
         {
-            // The members may be stored already. One that committed again would take its own change for another's.
+            // The members may be stored already. If one committed again, it would take its own change for that of
+            // another.
             foreach (var each in accepted)
                 each.Member.Answer.TrySetException(exception);
         }
     }
 
-    /// <summary>Whether the database fell silent, as the exception or one it wraps reports, where it may have committed.</summary>
+    /// <summary>Whether the connection was lost, so nobody knows if the commit succeeded.</summary>
     private static bool LosesTheDatabase(Exception exception) =>
         // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
 #pragma warning disable STRICT1022
@@ -209,15 +204,14 @@ public sealed class BundlingCommit : CommitEnvelope
             || (exception.InnerException is { } innerException && LosesTheDatabase(innerException));
 #pragma warning restore STRICT1022
 
-    /// <summary>
-    /// The members, in order, that keep nothing in an added store and touch nothing an earlier one writes, each with its
-    /// writes.
-    /// </summary>
+    /// <summary>Members that can be written together, each with its writes, in their order.</summary>
+    // Leaves out a member with an entity of an added store, with too many writes, or that touches what an earlier one
+    // writes.
     private static async Task<IReadOnlyList<Profiled>> Accepted(
         IDocumentStore store, IChangeStagingStores<IDocumentSession> changeStagingStores, IReadOnlyList<Member> members
     )
     {
-        // The session is asked for the added stores alone, and holds no connection.
+        // The session is only used to ask for the added stores, so it opens no connection.
         await using var asking = store.LightweightSession();
         var accepted = new List<Profiled>();
         var written = new HashSet<Changed>();
@@ -230,7 +224,8 @@ public sealed class BundlingCommit : CommitEnvelope
             );
             var writes = changes.Writes();
             await changes.StaleReads();
-            // Within one transaction a member would read what an earlier one wrote, where alone it read what was stored.
+            // In one transaction, a member would read what an earlier one wrote. Alone, it would read what was stored
+            // before.
             if (added.Count == 0
                 && writes.Count <= MAX_MEMBER_WRITES
                 && !reads.Concat(writes)
@@ -244,7 +239,7 @@ public sealed class BundlingCommit : CommitEnvelope
         return accepted;
     }
 
-    /// <summary>Stores that note every entity a read was made of, and every entity an added store keeps.</summary>
+    /// <summary>Stores that note the entities read, and the kinds of entity in an added store.</summary>
     private sealed class ReadNotingStores(
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IDocumentSession asking,
@@ -261,7 +256,7 @@ public sealed class BundlingCommit : CommitEnvelope
         }
     }
 
-    /// <summary>A store that holds nothing and notes the entities whose versions it is asked for.</summary>
+    /// <summary>Empty store that notes the ids whose versions it is asked for.</summary>
     private sealed class ReadNotingStore<T>(ICollection<Changed> reads)
         : StoreEnvelope<T>(
             id =>

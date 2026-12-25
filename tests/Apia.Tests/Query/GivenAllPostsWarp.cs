@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="AllPostsQuery"/> answering the given posts that their scope includes.</summary>
+/// <summary>Warp of <see cref="AllPostsQuery"/> that gives fixed posts, but only those in the scope.</summary>
 public sealed class GivenAllPostsWarp(params Post[] posts) : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
     (_, _, scopes) =>
         posts.Where(

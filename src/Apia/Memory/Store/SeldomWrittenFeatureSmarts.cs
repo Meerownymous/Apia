@@ -2,12 +2,10 @@ using Apia.Memory.Blueprint;
 
 namespace Apia.Memory.Store;
 
-/// <summary>Extensions that give the blueprint of an entity the seldom written feature.</summary>
+/// <summary>Extensions that mark an entity as seldom written.</summary>
 public static class SeldomWrittenFeatureSmarts
 {
-    /// <summary>
-    /// The given blueprint of an entity, with the feature of a seldom written entity as well.
-    /// </summary>
+    /// <summary>Blueprint whose store remembers all its entities until one changes.</summary>
     public static EntityBlueprint<T> SeldomWritten<T>(this EntityBlueprint<T> blueprint) =>
         new(blueprint, new SeldomWrittenFeature());
 }

@@ -14,7 +14,7 @@ public sealed class WriteForbiddingPostgresStores(
 {
     public IStore<T> Store<T>() => new WriteForbiddingPostgresStore<T>(session, identities, changeStagingStores);
 
-    /// <summary>The store of Marten's table of these entities, which throws InvalidOperationException at every write.</summary>
+    /// <summary>Store that reads Marten's table and throws InvalidOperationException at every write.</summary>
     private sealed class WriteForbiddingPostgresStore<T>(
         IDocumentSession session,
         IIdentities identities,
@@ -35,8 +35,8 @@ public sealed class WriteForbiddingPostgresStores(
                     changeStagingStores,
                     store => store.Versions(ids)
                 ),
-            // Marten adds a table of versions to a session at the first stream of an entity, unguarded against a stream
-            // beside it.
+            // When an entity is first streamed, Marten adds a table of versions to the session. This is not safe while
+            // another stream does the same, so each stream gets a session of its own.
             () =>
                 OwnSessionEntities(
                     session.DocumentStore,
@@ -58,7 +58,7 @@ public sealed class WriteForbiddingPostgresStores(
                 )
         )
     {
-        /// <summary>The answer of the store of these entities.</summary>
+        /// <summary>Answer of the store of these entities.</summary>
         private static Task<TAnswer> Answer<TAnswer>(
             IDocumentSession session,
             IIdentities identities,
@@ -67,10 +67,10 @@ public sealed class WriteForbiddingPostgresStores(
         ) =>
             changeStagingStores.Store<T>(session)
                 .Match(
-                    // A change staging store may keep state of its own in the session it is made for.
+                    // A change staging store may keep something in its session, so it gets a session of its own.
                     _ => OwnSessionAnswer(session.DocumentStore, identities, changeStagingStores, storeAsAnswer),
-                    // Marten runs each command of a session on a pooled connection of its own, so one session serves
-                    // every read by id of its tables.
+                    // Marten runs each command of a session on its own connection from the pool. So one session is
+                    // enough for every read by id.
                     _ =>
                         storeAsAnswer(
                             new PostgresStore<T>(
@@ -80,7 +80,7 @@ public sealed class WriteForbiddingPostgresStores(
                         )
                 );
 
-        /// <summary>The answer of the store of these entities, in a session of its own that closes behind it.</summary>
+        /// <summary>Answer of the store of these entities, in a session closed afterwards.</summary>
         private static async Task<TAnswer> OwnSessionAnswer<TAnswer>(
             IDocumentStore documents,
             IIdentities identities,
@@ -94,7 +94,7 @@ public sealed class WriteForbiddingPostgresStores(
             );
         }
 
-        /// <summary>The entities, streamed in a session of their own that closes behind the last one.</summary>
+        /// <summary>Entities, streamed in a session closed at the end.</summary>
         private static async IAsyncEnumerable<T> OwnSessionEntities(
             IDocumentStore documents, Func<IDocumentSession, IAsyncEnumerable<T>> sessionAsEntities
         )
@@ -104,7 +104,6 @@ public sealed class WriteForbiddingPostgresStores(
                 yield return entity;
         }
 
-        /// <summary>The store of these entities in the session.</summary>
         private static IStore<T> SessionStore(
             IDocumentSession session, IIdentities identities, IChangeStagingStores<IDocumentSession> changeStagingStores
         ) =>

@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>A memory scoped by itself keeps to the scopes, and so do its warps.</summary>
 public sealed class MemoryScopedTests
 {
     [Fact]

@@ -11,9 +11,6 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>
-/// How much of a scoped read reaches the entities beneath the scope, counted in conditions passed down.
-/// </summary>
 public sealed class ScopedMatchingTests
 {
     [Fact]

@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>Warps that answer as the ones given.</summary>
+/// <summary>Warps that behave as the given ones.</summary>
 public abstract class WarpsEnvelope(IWarps inner) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>

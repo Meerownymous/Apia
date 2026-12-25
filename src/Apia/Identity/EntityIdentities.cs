@@ -4,14 +4,12 @@ using OneOf;
 
 namespace Apia.Identity;
 
-/// <summary>
-/// Identities of one entity: <c>new EntityIdentities&lt;Post&gt;(post => post.PostId)</c>.
-/// </summary>
+/// <summary>Identities of one entity: <c>new EntityIdentities&lt;Post&gt;(post => post.PostId)</c>.</summary>
 public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIdentities
 {
     private readonly PresetKindValues<Lazy<EntityId<TEntity>>> ids = new(new Lazy<EntityId<TEntity>>(id));
 
-    /// <summary>Identities of one entity, whose id the member holds.</summary>
+    /// <summary>Identities of one entity, its id read from a member.</summary>
     public EntityIdentities(Expression<Func<TEntity, Guid>> member)
         : this(() =>
             CompiledId(
@@ -21,7 +19,7 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
     {
     }
 
-    /// <summary>Identities of one entity, whose id the given identity derives.</summary>
+    /// <summary>Identities of one entity, its id given by an identity.</summary>
     public EntityIdentities(IIdentity<TEntity> identity)
         : this(() => new EntityId<TEntity>(identity.Statement(), identity.Of))
     {
@@ -31,10 +29,9 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
         ids.KeptValue<Lazy<EntityId<T>>>()
             .Match<OneOf<EntityId<T>, None>>(id => id.Value, _ => new None(typeof(T)));
 
-    /// <summary>The id that the member holds.</summary>
     private static EntityId<TEntity> CompiledId(Expression<Func<TEntity, Guid>> member) => new(member, member.Compile());
 
-    /// <summary>The expression, where it reads a member of the entity itself.</summary>
+    /// <summary>Expression, refused if it reads no member of the entity itself.</summary>
     private static Expression<Func<TEntity, Guid>> OwnMember(Expression<Func<TEntity, Guid>> member) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022

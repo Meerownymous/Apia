@@ -9,10 +9,11 @@ using Timelines.Web.Routes;
 
 namespace Timelines.Web;
 
-/// <summary>The timelines of the memory as a website at the given URL, which takes every visitor's name on trust.</summary>
+/// <summary>Website that shows the timelines in a memory.</summary>
+// Asks for no password and believes the name a visitor gives.
 public sealed class TimelineSite : SiteEnvelope
 {
-    /// <summary>The timelines at the given URL, built when the site opens.</summary>
+    /// <summary>Website at this URL, built when it opens.</summary>
     public TimelineSite(IMemory memory, Func<DateTime> now, string url)
         : this(
             new Lazy<WebApplication>(() => Application(memory, now, url))
@@ -87,7 +88,7 @@ public sealed class TimelineSite : SiteEnvelope
         return application;
     }
 
-    /// <summary>Makes a request fail that lacks a value or names an unknown kind.</summary>
+    /// <summary>Makes a request fail if a value is missing or its kind is unknown.</summary>
     private static void Tighten(JsonSerializerOptions options)
     {
         options.RespectNullableAnnotations = true;

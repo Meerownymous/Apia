@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>The entities in the given store.</summary>
+/// <summary>Entities in a store.</summary>
 public sealed class StoredEntities<T>(IStore<T> store)
     : EntitiesEnvelope<T>(
         async id =>

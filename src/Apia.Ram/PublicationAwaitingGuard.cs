@@ -3,7 +3,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Ram;
 
-/// <summary>Turns that any number of callers hold at once, each begun when the noted publication has ended.</summary>
+/// <summary>Turn for many callers at once, after the running publication ends.</summary>
 public sealed class PublicationAwaitingGuard(StrongBox<Task> publication)
     : GuardEnvelope(
         new LambdaPairGuard(

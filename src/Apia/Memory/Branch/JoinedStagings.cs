@@ -3,7 +3,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>The given stagings as one, entities staged among the first of them.</summary>
+/// <summary>Two stagings as one, new changes go into the first.</summary>
 public sealed class JoinedStagings(IStagings first, IStagings second)
     : StagingsEnvelope(
         first,

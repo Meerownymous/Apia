@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Apia.Tests.Storing;
 
-/// <summary>The given change staging stores with the store of one more entity.</summary>
 public sealed class ChangeStagingStoresWithTests
 {
     [Fact]

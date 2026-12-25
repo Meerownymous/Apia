@@ -5,7 +5,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>The given features as one, each imprinted over those ahead of it.</summary>
+/// <summary>Several features as one, added one after the other.</summary>
 public sealed class JoinedFeature(params IFeature[] given) : IFeature
 {
     public IIdentities Identities<T>() =>
@@ -28,7 +28,7 @@ public sealed class JoinedFeature(params IFeature[] given) : IFeature
                 counts
             );
 
-    /// <summary>The store imprinted with the features ahead and then the last, which reads through those ahead too.</summary>
+    /// <summary>Store with the features ahead added first, the last one over them.</summary>
     private static IStore<T> Imprinted<T>(
         IFeature lastFeature, IFeature featuresAhead, IStore<T> store, ICountedReads reads, ICommitCounts counts
     ) =>

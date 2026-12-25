@@ -14,8 +14,8 @@ On Postgres the `COMMIT` is the last command of the batch that has the writes. A
 
 - The database compares the versions of the reads. A moved read sets `apia.moved_read` for the transaction.
 - `BatchCommittingTransformOperation` asks that setting ahead of the `COMMIT` and fails the batch where a read moved.
-- A session that Marten has a say in after the batch commits in a round trip of its own
-  (`IsDecidedByTheDatabase`). Optimistic concurrency, revisions, foreign keys and listeners are such cases.
+- A session that Marten has a say in after the batch commits in a round trip of its own.
+  `IsDecidedByDatabase` finds such cases: optimistic concurrency, revisions, foreign keys and listeners.
 
 This amends [ADR-0020](0020-a-postgres-commit-owns-its-transaction.md) and
 [ADR-0022](0022-a-commit-writes-on-the-reads-it-stands-on.md).

@@ -24,11 +24,11 @@ logic before thinking about persistence. Then, when our app grows and moves towa
 ![Storage technology settles in a storage-specific use case; with Apia, data alone passes the memory](docs/images/comparison.svg)
 
 In common storage design patterns, details of one storage pollute our use case. 
-Take this example: an author should only pins three posts at most, also when several people click at once.
+Take this example: an author should pin three posts at most, also when several people click at once.
 
 ![One rule, written for EF Core and again for files; with Apia, one use case serves both](docs/images/code.svg)
 
-We do not want to write a use case again if we change the storage. With Apia, we write it once, and run it in ram, on files and
+We do not want to write a use case again if we change the storage. With Apia, we write it once, and run it in RAM, on files and
 on Postgres.
 
 ## A memory
@@ -43,6 +43,9 @@ public interface IMemory
 
     // For changing, and for reading on the way.
     IMemorizing Memorizing();
+
+    // The same memory, for what the scopes let through.
+    IMemory Scoped(IScopes scopes);
 }
 ```
 

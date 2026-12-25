@@ -5,7 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>Identities extended by a hand-written one.</summary>
 public sealed class IdentitiesWithTests
 {
     [Fact]

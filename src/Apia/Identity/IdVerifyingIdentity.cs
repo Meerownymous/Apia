@@ -1,9 +1,6 @@
 namespace Apia.Identity;
 
-/// <summary>
-/// The identity of an entity among the given identities, which throws InvalidOperationException where none is known
-/// or an id is all zeroes.
-/// </summary>
+/// <summary>Identity that throws InvalidOperationException if it is unknown or gives an id of all zeroes.</summary>
 public sealed class IdVerifyingIdentity<T>(IIdentities identities)
     : IdentityEnvelope<T>(() =>
         VerifyingIdentity(
@@ -11,7 +8,7 @@ public sealed class IdVerifyingIdentity<T>(IIdentities identities)
         )
     )
 {
-    /// <summary>The identity that gives the id, checking it for each entity.</summary>
+    /// <summary>Identity that checks each id it gives.</summary>
     private static IIdentity<T> VerifyingIdentity(IIdentity<T> identity) =>
         new AsIdentity<T>(entity =>
             Identified(
@@ -19,7 +16,7 @@ public sealed class IdVerifyingIdentity<T>(IIdentities identities)
             )
         );
 
-    /// <summary>The id, where it identifies the entity it came from.</summary>
+    /// <summary>Id, refused if all zeroes.</summary>
     private static Guid Identified(Guid id) =>
         id == Guid.Empty
             ? throw new InvalidOperationException(

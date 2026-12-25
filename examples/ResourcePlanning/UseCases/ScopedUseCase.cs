@@ -8,8 +8,8 @@ using ResourcePlanning.UseCases.Employees;
 
 namespace ResourcePlanning.UseCases;
 
-/// <summary>A use case that runs in the memory of the employee who wishes it, scoped to what they may see and change.</summary>
-/// <remarks>Its commit is Stale where the teams of the employee change meanwhile.</remarks>
+/// <summary>Use case that runs with the scopes of the employee who wishes it.</summary>
+/// <remarks>If the teams of the employee change in the meantime, its commit is Stale.</remarks>
 public sealed class ScopedUseCase<TWish, TOutcome>(
     IMemory memory,
     Func<TWish, Guid> wishAsEmployeeId,
@@ -33,10 +33,10 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         ).Run(wish);
     })
 {
-    /// <summary>The scopes of the employee, which are a manager's where a team is theirs.</summary>
+    /// <summary>Scopes of a manager if the employee has a team, otherwise those of an employee.</summary>
     private static async Task<IScopes> EmployeeScopes(IBranch branch, Guid employeeId)
     {
-        // Asked of the branch the use case commits, which protects the answer.
+        // The same branch reads the teams and commits the use case, so a change of the teams makes the commit Stale.
         var teams = await branch.Aggregate(
             new TeamsByManagerQuery(employeeId)
         ).ToListAsync();
@@ -45,7 +45,9 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             : OwnAllocationScopes(employeeId);
     }
 
-    /// <summary>Scopes that show the employee, their allocations and every team and project, and forbid every change.</summary>
+    /// <summary>
+    /// Scopes that show an employee their own allocations and every team and project, and allow no change.
+    /// </summary>
     private static IScopes OwnAllocationScopes(Guid employeeId) =>
         new JoinedScopes(
             new ChangeForbiddingScopes(

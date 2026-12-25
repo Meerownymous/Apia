@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A user that another branch of the memory saves while this one stages them, so that planting answers Stale.</summary>
+/// <summary>User whose commit is Stale, for another branch saves the same user first.</summary>
 public sealed class OvertakenSeed(IMemory memory, User user)
     : PlantableEnvelope(async branch =>
     {

@@ -3,15 +3,16 @@ using Apia.Query;
 
 namespace Apia.Memory;
 
-/// <summary>What is kept, read through queries or entity by entity.</summary>
+/// <summary>Side of a memory that reads, through queries or entity by entity.</summary>
 public interface IRecall
 {
-    /// <summary>The results of the given aggregate query.</summary>
+    /// <summary>Results of the query.</summary>
     IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query);
 
-    /// <summary>The result of the given projection query.</summary>
+    /// <summary>Result of the query.</summary>
     Task<T> Projection<T>(IProjectionQuery<T> query);
 
-    /// <summary>The entities; those without an identity throw InvalidOperationException.</summary>
+    /// <summary>Entities of one kind.</summary>
+    // Throws InvalidOperationException for a kind without an identity.
     IEntities<T> Entities<T>();
 }

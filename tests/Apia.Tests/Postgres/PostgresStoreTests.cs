@@ -17,7 +17,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>How a Postgres store writes many entities and streams what it reads, on a real database.</summary>
 public sealed class PostgresStoreTests
 {
     [SkippableFact]
@@ -237,7 +236,7 @@ public sealed class PostgresStoreTests
         await using var session = documents.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        // Ten saves are enough for the connection to keep the plan of a statement.
+        // After ten saves, the connection keeps the plan of the statement.
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
                 Enumerable.Range(0, 10)

@@ -12,19 +12,19 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// Entities of one table, upserted in one statement that also restores the soft deleted ones among them.
-/// </summary>
-// Marten's own upsert function restores none, and reads each row back, for which Postgres refuses commits beside it.
+/// <summary>Operation that inserts or updates many entities of one table in one statement.</summary>
+// Soft deleted entities among them become visible again.
 public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entities, Guid[] ids) : IStorageOperation
 {
-    // Marten's interface asks for the property; it names the entities whose table is written.
+    // Marten's interface asks for the document type whose table is written.
     public Type DocumentType => mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
         var columns = Columns(mapping);
         var keys = Keys(mapping);
+        // Marten's own upsert function does not restore soft deleted documents. It also reads each row back, for which
+        // Postgres refuses commits that run at the same time.
         builder.Append(
             $"insert into {mapping.TableName.QualifiedName} "
             + $"({string.Join(", ", columns.Select(column => column.Name))}{TenantColumn(mapping)}) "
@@ -43,23 +43,23 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
                 columns.Where(column => !keys.Contains(column.Name))
                     .Select(column => $"{column.Name} = excluded.{column.Name}")
             )
-            // Marten steps past one answer for each of its operations, so the statement gives one.
+            // Marten expects one result from each of its operations, so the statement gives one.
             + " returning 1"
         );
     }
 
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
     {
-        // The statement answers with a row for each entity, which Marten steps past by itself.
+        // The statement gives a row for each entity, and Marten skips them by itself.
     }
 
     public Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token) =>
         Task.CompletedTask;
 
-    // Marten sorts a batch over tables that refer to each other by the tables its upserts write.
+    // If tables refer to each other, Marten sorts a batch by the tables that its upserts write.
     public OperationRole Role() => OperationRole.Upsert;
 
-    /// <summary>Appends the entities as the rows <c>d</c>, one array for each of their columns.</summary>
+    /// <summary>Appends the entities as rows named <c>d</c>, one array per column.</summary>
     private void AppendEntities(ICommandBuilder builder, IMartenSession session)
     {
         builder.Append(" from unnest(");
@@ -102,12 +102,12 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
         );
     }
 
-    /// <summary>The name Marten records for the class of the entity, empty where .NET gives it none.</summary>
-    // Marten records the class of each document.
+    /// <summary>Class name Marten stores for the entity, or empty if .NET gives it none.</summary>
+    // Marten stores the class of each document.
 #pragma warning disable STRICT1022
     private static string ClassName(object entity) => $"{entity.GetType().FullName}";
 
-    /// <summary>The name of the entity's class in its hierarchy, empty where the table holds one class.</summary>
+    /// <summary>Name of the entity's class in its hierarchy, or empty if the table has only one class.</summary>
     private string Alias(object entity) =>
         mapping.IsHierarchy()
             ? mapping.AliasFor(
@@ -116,10 +116,10 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
             : string.Empty;
 #pragma warning restore STRICT1022
 
-    /// <summary>What each entity has in the member of a column, whatever its document says of it.</summary>
+    /// <summary>Column value of each entity, read from the entity itself.</summary>
     private static Array Values(DuplicatedField field, object[] entities)
     {
-        // Marten names the member without its question mark, and one of these entities may lack it.
+        // Marten gives the type of the member without its question mark, but one of these entities may have no value.
         var values = Array.CreateInstance(
             field.MemberType.IsValueType ? typeof(Nullable<>).MakeGenericType(field.MemberType) : field.MemberType,
             entities.Length
@@ -134,8 +134,8 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
         return values;
     }
 
-    /// <summary>What the holder has in the member, nothing where it is of a class without it.</summary>
-    // .NET reads a member known at run time through reflection alone, and tells a property from a field by its class.
+    /// <summary>Value of the member, or null if the object's class does not have it.</summary>
+    // Only reflection reads a member known at run time, and its class tells a property from a field.
 #pragma warning disable STRICT1016, STRICT1018, STRICT1021, STRICT1022
     private static object? Read(object? holder, MemberInfo member) =>
         member switch
@@ -145,25 +145,25 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
             _ => ((FieldInfo)member).GetValue(holder)
         };
 
-    /// <summary>What Marten fills where an entity lacks the member.</summary>
+    /// <summary>Value Marten writes for an entity without the member.</summary>
     private static object? Missing(DuplicatedField field) =>
         field.Members.Length == 1 && field.Members[0].GetRawMemberType() is { IsValueType: true } kind && !kind.IsNullable()
             ? RuntimeHelpers.GetUninitializedObject(kind)
             : null;
 #pragma warning restore STRICT1016, STRICT1018, STRICT1021, STRICT1022
 
-    /// <summary>The column of the tenant behind the others, empty for documents held once.</summary>
+    /// <summary>Tenant column, or empty if the documents belong to no tenant.</summary>
     private static string TenantColumn(IDocumentType mapping) =>
         mapping.TenancyStyle == TenancyStyle.Conjoined
             ? $", \"{mapping.Metadata.TenantId.Name}\""
             : string.Empty;
 
-    /// <summary>The columns that tell one row from another, those that part the table among them.</summary>
+    /// <summary>Columns of the primary key, including those that partition the table.</summary>
     private static HashSet<string> Keys(IDocumentType mapping) =>
         [
             "\"id\"",
             .. mapping.TenancyStyle == TenancyStyle.Conjoined ? [$"\"{mapping.Metadata.TenantId.Name}\""] : Array.Empty<string>(),
-            // Marten states its partitions on the class of its mapping alone.
+            // Only the class of Marten's mapping tells whether there are partitions.
 #pragma warning disable STRICT1022
             .. mapping is DocumentMapping { Partitioning: { } partitioning }
 #pragma warning restore STRICT1022
@@ -171,7 +171,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
                 : []
         ];
 
-    /// <summary>Each column and what it takes from a row <c>d</c>.</summary>
+    /// <summary>Each column with the value it takes from a row <c>d</c>.</summary>
     private static (string Name, string Value)[] Columns(IDocumentType mapping) =>
         [
             .. MartenColumns(mapping)
@@ -180,7 +180,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
                 ).Select(column => ($"\"{column.Item1}\"", column.Item2))
         ];
 
-    /// <summary>Each column that Marten keeps beside the members.</summary>
+    /// <summary>Columns Marten keeps besides the members of the entity.</summary>
     private static IEnumerable<(string, string)> MartenColumns(IDocumentType mapping) =>
         [
             ("id", "d.id"),

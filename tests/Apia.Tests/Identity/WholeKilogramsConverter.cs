@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>A converter that writes a weight in whole kilograms.</summary>
+/// <summary>Converter that writes a weight in whole kilograms.</summary>
 public sealed class WholeKilogramsConverter : JsonConverter<Weight>
 {
     private const int GRAMS_PER_KILOGRAM = 1000;

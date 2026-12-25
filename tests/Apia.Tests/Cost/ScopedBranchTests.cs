@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>What a save and a removal behind a scope cost the store, counted in reads by id.</summary>
 public sealed class ScopedBranchTests
 {
     [Fact]

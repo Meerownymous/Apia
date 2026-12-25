@@ -7,13 +7,10 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The given identities; an entity the document store keeps under another member than its identity names throws
-/// InvalidOperationException.
-/// </summary>
+/// <summary>Identities, compared with the id members of the document store.</summary>
+// Throws InvalidOperationException if the store uses another member than the identity names.
 public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentities inner) : IIdentities
 {
-    /// <summary>The name that stands for the member of an entity the document store keeps under none.</summary>
     private const string NO_MEMBER = "no member";
 
     public OneOf<EntityId<T>, None> Identity<T>() =>
@@ -33,13 +30,13 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
                 none => none
             );
 
-    /// <summary>The name of the member the document store keeps the entity under, or "no member".</summary>
+    /// <summary>Name of the entity's id member in the document store, or "no member".</summary>
     private string StoredIdMember<T>()
     {
         string name;
         try
         {
-            // Marten's document mapping answers its id member as null where it names none.
+            // Marten gives null if its mapping names no id member.
 #pragma warning disable STRICT1016
             name = store.Options.FindOrResolveDocumentType(typeof(T)).IdMember switch
             {
@@ -50,7 +47,7 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
         }
         catch (InvalidDocumentException)
         {
-            // Marten refuses to map an entity whose id member it finds by no convention.
+            // Marten throws if it finds no id member by its conventions.
             name = NO_MEMBER;
         }
         return name;

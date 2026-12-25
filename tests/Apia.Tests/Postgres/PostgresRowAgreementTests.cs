@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>How a row that a Postgres store overwrites agrees with the one that Marten writes.</summary>
 public sealed class PostgresRowAgreementTests
 {
     [SkippableTheory]
@@ -183,7 +182,7 @@ public sealed class PostgresRowAgreementTests
             {
                 options.Schema.For<Post>()
                     .Duplicate(post => post.AuthorId);
-                // Marten looks for the member under the name it has in .NET.
+                // Marten looks for the member under its .NET name.
                 options.UseSystemTextJsonForSerialization(configure: json => json.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
             }
         );

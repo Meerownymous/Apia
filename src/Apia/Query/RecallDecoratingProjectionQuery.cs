@@ -2,7 +2,7 @@ using Apia.Memory;
 
 namespace Apia.Query;
 
-/// <summary>The given query, asked of a decorated recall, and printing as the query does.</summary>
+/// <summary>Query asked of a decorated recall.</summary>
 public sealed class RecallDecoratingProjectionQuery<T>(Func<IRecall, IRecall> recallAsDecoratedRecall, IProjectionQuery<T> inner)
     : ProjectionQueryEnvelope<T>(recall =>
         inner.Result(

@@ -1,6 +1,7 @@
 namespace Apia.Test.Shared.Seeding;
 
-/// <summary>One entity together with what belongs to it, replacing whatever is stored under their ids.</summary>
+/// <summary>One entity to plant, with its belongings.</summary>
+// Replaces a stored entity with the same id.
 public sealed class Seed<T>(T entity, params IBelonging<T>[] belongings)
     : PlantableEnvelope(async branch =>
     {

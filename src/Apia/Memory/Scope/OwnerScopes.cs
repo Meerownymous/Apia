@@ -2,14 +2,13 @@ using System.Linq.Expressions;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>Scopes of one entity whose owner is the one given, who alone sees, changes and removes them.</summary>
+/// <summary>Scopes in which only its owner sees, changes and removes an entity.</summary>
 public sealed class OwnerScopes<T> : ScopesEnvelope
 {
-    /// <summary>The entities of the given owner, whose id the member holds.</summary>
     public OwnerScopes(Expression<Func<T, Guid>> entityAsOwnerId, Guid ownerId)
         : this(
             entityAsOwnerId,
-            // Interpreted: compiling costs more than testing the few entities a scope lives for.
+            // Interpreted, for compiling costs more than testing the few entities that a scope meets.
             new Lazy<Func<T, Guid>>(() => entityAsOwnerId.Compile(preferInterpretation: true)),
             ownerId
         )

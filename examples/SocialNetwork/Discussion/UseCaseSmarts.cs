@@ -4,11 +4,11 @@ using SocialNetwork.UseCases;
 namespace SocialNetwork.Discussion;
 
 /// <summary>
-/// Fluent composition of <see cref="ScopedUseCase{TWish, TOutcome}"/>: <c>memory.ScopedUseCase(…)</c>.
+/// Method that wraps a use case: <c>memory.ScopedUseCase(…)</c>.
 /// </summary>
 public static class UseCaseSmarts
 {
-    /// <summary>The use case, run as the member who wishes it sees this memory.</summary>
+    /// <summary>Use case, run in this memory with the scopes of the member who wishes it.</summary>
     public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
         this IMemory memory,
         Func<TWish, Guid> wishAsMemberId,

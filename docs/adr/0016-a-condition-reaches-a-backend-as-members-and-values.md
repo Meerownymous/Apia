@@ -38,7 +38,7 @@ only as an evaluated array. Ram and File answered both.
 - Npgsql refuses an array of an enum. A Postgres store asks an enum member for each value of a collection.
 - Values are evaluated once per read.
 - A value with a lambda inside, like `ids.First(id => id != Guid.Empty)`, is refused.
-- A scope whose rule is outside the language answers `None` to `IScope.Condition`. `Includes` applies the rule.
+- A scope whose rule is outside the language answers `None` to `IScope.Condition`. `CanRead` applies the rule.
 
 ## Rejected
 

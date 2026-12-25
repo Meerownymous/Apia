@@ -8,10 +8,8 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>
-/// The given warps, throwing where a warp's answer differs from its query's or the query reads an entity the warp
-/// neither read nor scoped.
-/// </summary>
+/// <summary>Warps that throw if a warp and its query answer differently.</summary>
+// They also throw if the query reads an entity the warp neither read nor asked a scope for.
 public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes)
@@ -46,7 +44,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         );
     }
 
-    /// <summary>The warp's results, where the query itself answers the same.</summary>
+    /// <summary>Results of the warp, once the query gave the same.</summary>
     private static async IAsyncEnumerable<T> Verified<T>(
         IAggregateQuery<T> query,
         IAsyncEnumerable<T> warpResults,
@@ -57,7 +55,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         var answer = await warpResults.ToListAsync();
         var openedEntities = new ConcurrentDictionary<Type, bool>();
         await Verify(
-            // A query has no name but that of its class.
+            // Only its class gives a query a name.
 #pragma warning disable STRICT1022
             query.GetType(),
 #pragma warning restore STRICT1022
@@ -73,7 +71,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             yield return result;
     }
 
-    /// <summary>The warp's result, where the query itself answers the same.</summary>
+    /// <summary>Result of the warp, once the query gave the same.</summary>
     private static async Task<T> Verified<T>(
         IProjectionQuery<T> query,
         Task<T> warpResult,
@@ -84,7 +82,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         var answer = await warpResult;
         var openedEntities = new ConcurrentDictionary<Type, bool>();
         await Verify(
-            // A query has no name but that of its class.
+            // Only its class gives a query a name.
 #pragma warning disable STRICT1022
             query.GetType(),
 #pragma warning restore STRICT1022
@@ -101,7 +99,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         return answer;
     }
 
-    /// <summary>Throws where the two answers differ or where entities the warp never reached are given.</summary>
+    /// <summary>Throws if the answers differ, or if the warp missed an entity the query reads.</summary>
     private static async Task Verify<T>(
         Type query,
         IReadOnlyList<T> warpAnswer,
@@ -111,9 +109,9 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         IEnumerable<Type> unreachedEntities
     )
     {
-        // Answers that may hide a value are held to what JSON shows of them.
+        // Some answers cannot be compared in full. For those, the JSON of both answers has to be equal.
         if (
-            !await new EqualAnswersQuery<T>(
+            !await new AreAnswersEqualQuery<T>(
                 warpAnswer,
                 queryAnswer,
                 () => answerAsJson(warpAnswer) == answerAsJson(queryAnswer)
@@ -136,26 +134,25 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             );
     }
 
-    /// <summary>The message of a query whose warp answers otherwise.</summary>
     private static string DifferingAnswersMessage(Type query, string warpAnswer, string queryAnswer) =>
         $"The warp of {query.Name} answers {warpAnswer} where {query.Name} itself answers {queryAnswer}."
             + (warpAnswer == queryAnswer ? " They differ in what JSON leaves out." : "");
 
-    /// <summary>The entities the query opened beyond those the warp reached.</summary>
+    /// <summary>Entities the query read and the warp did not reach.</summary>
     private static IEnumerable<Type> UnreachedEntities(
         IReadOnlyDictionary<Type, bool> openedEntities,
         IReadOnlyDictionary<Type, bool> reachedEntities
     ) =>
         openedEntities.Keys.Where(entity => !reachedEntities.ContainsKey(entity));
 
-    /// <summary>The one result of the answer as JSON.</summary>
+    /// <summary>Only result of the answer, as JSON.</summary>
     private static string AsJson<T>(IReadOnlyList<T> answer) => JsonSerializer.Serialize(answer[0]);
 
-    /// <summary>The given results as a JSON array, ordered by each result's JSON.</summary>
+    /// <summary>Results as a JSON array, sorted by their text.</summary>
     private static string AsSortedJson<T>(IReadOnlyList<T> results) =>
         $"[{string.Join(",", results.Select(result => JsonSerializer.Serialize(result)).Order(StringComparer.Ordinal))}]";
 
-    /// <summary>The given recall, noting every entity opened; every query answers by itself.</summary>
+    /// <summary>Recall that notes every entity read and uses no warp.</summary>
     private sealed class EntityNotingRecall(IRecall inner, ConcurrentDictionary<Type, bool> openedEntities) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);
@@ -169,7 +166,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         }
     }
 
-    /// <summary>The given scopes, noting every entity asked for.</summary>
+    /// <summary>Scopes that note every entity they are asked for.</summary>
     private sealed class EntityNotingScopes(IScopes inner, ConcurrentDictionary<Type, bool> askedEntities) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>()

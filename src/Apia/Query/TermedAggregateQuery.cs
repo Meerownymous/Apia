@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>An aggregate query with terms, which answers by itself or through a warp made for the same terms.</summary>
+/// <summary>Aggregate query with terms, answered by itself or by a warp for the same terms.</summary>
 public sealed class TermedAggregateQuery<TTerms, T>(
     TTerms terms,
     Func<TTerms, IRecall, IAsyncEnumerable<T>> results
@@ -17,7 +17,7 @@ public sealed class TermedAggregateQuery<TTerms, T>(
         IRecall recall,
         IScopes scopes
     ) =>
-        // A query meets every warp, and their terms and results alone tell which fits.
+        // A query is offered every warp, and only the types of the terms and results tell which one fits.
 #pragma warning disable STRICT1022
         terms is TWarpTerms fittingTerms
             ? OneOf<IAsyncEnumerable<T>, None>.FromT0(

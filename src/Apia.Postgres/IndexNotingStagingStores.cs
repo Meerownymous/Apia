@@ -6,7 +6,7 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>The given change staging stores, noting the members of each index of each entity.</summary>
+/// <summary>Change staging stores that note the indexed members of each kind of entity asked for.</summary>
 public sealed class IndexNotingStagingStores(
     IIndexes indexes,
     IDictionary<Type, IReadOnlyCollection<IReadOnlyList<MemberInfo>>> members,
@@ -16,7 +16,8 @@ public sealed class IndexNotingStagingStores(
 {
     public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
     {
-        // Looking first spares every later read the lock a write takes; writing twice writes the same members.
+        // Reading first avoids the lock that each write takes. Writing twice does no harm, for the members are the
+        // same.
         if (!members.ContainsKey(typeof(T)))
             members[typeof(T)] = indexes.Of<T>()
                 .Select(index => index.Members)

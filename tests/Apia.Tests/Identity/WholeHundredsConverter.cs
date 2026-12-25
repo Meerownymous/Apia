@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>A converter that writes a number in whole hundreds.</summary>
+/// <summary>Converter that writes a number in whole hundreds.</summary>
 public sealed class WholeHundredsConverter : JsonConverter<int>
 {
     private const int HUNDRED = 100;

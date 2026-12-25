@@ -7,7 +7,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Reposting;
 
-/// <summary>Posts the images and videos of one of the person's posts into a timeline of the person, under a caption of its own.</summary>
+/// <summary>Posts the images and videos of a post again, in a timeline of the same person with a new caption.</summary>
 public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now)
     : UseCaseEnvelope<TimelineReposting.Wish, OneOf<Post, NoSuchTimeline, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
@@ -30,17 +30,16 @@ public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now
                 () => new Unacceptable("Only a post that shows an image or a video can be posted again.")
             ).Then(async () =>
             {
-                // The commit stands on the read of the source post: deleting it, which takes its blobs along when no
-                // other post shows them, makes this commit stale.
+                // The commit depends on the read of the source post. If that post is deleted in the meantime, its
+                // images and videos may be deleted with it, so this commit is Stale.
                 await branch.Save(post);
                 return await branch.Commit() is { Value: Stale stale } ? stale : post;
             });
     })
 {
-    /// <summary>A person's wish to show what one of their posts shows in another of their timelines.</summary>
+    /// <summary>Wish to post the images and videos of a post again.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, Guid PostId, string Caption);
 
-    /// <summary>The post the wish asks for, showing the contents and posted at this moment.</summary>
     private static Post NewPost(Wish wish, PostContent[] contents, Func<DateTime> now) =>
         new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, PostKind.Text, wish.Caption, now(), contents);
 }

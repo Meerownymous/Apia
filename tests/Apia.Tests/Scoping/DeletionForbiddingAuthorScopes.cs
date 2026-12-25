@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>Scopes of the posts of one author, who alone sees and changes them; nobody removes them.</summary>
+/// <summary>Scopes in which an author sees and changes only their own posts, and removes none.</summary>
 public sealed class DeletionForbiddingAuthorScopes(Guid authorId) : ScopesEnvelope(
     new EntityScopes<Post>(
         post => post.AuthorId == authorId,

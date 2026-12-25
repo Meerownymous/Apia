@@ -2,7 +2,7 @@ using Apia.Memory.Blobs;
 
 namespace Apia.File;
 
-/// <summary>Contents in one file per location under the given directory.</summary>
+/// <summary>Contents that keep the raw data of each location in a file of its own.</summary>
 public sealed class FileContents(string directory)
     : ContentsEnvelope(
         (location, raw) => Write(directory, location, raw),
@@ -17,8 +17,9 @@ public sealed class FileContents(string directory)
         Directory.CreateDirectory(directory);
         var chunk = new byte[CHUNK_BYTES];
         var filledBytes = await Filled(raw, chunk);
-        // Raw data of one chunk is written through to the drive, whose cache the next flush of any file empties.
-        // Longer raw data is flushed once, behind its last chunk.
+        // Raw data that fits in one chunk is written straight to the drive, and the next flush of any file also empties
+        // the drive's cache.
+        // Longer raw data is flushed once, after its last chunk.
         var through = filledBytes is > 0 and < CHUNK_BYTES;
         await using var file = new FileStream(
             Placed(directory, location),
@@ -64,7 +65,7 @@ public sealed class FileContents(string directory)
         }
     }
 
-    /// <summary>The refusal to read raw data that lies there no more.</summary>
+    /// <summary>Exception for raw data that no longer exists.</summary>
     private static InvalidOperationException Refusal(Guid location, Exception exception) =>
         new(
             $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
@@ -97,7 +98,7 @@ public sealed class FileContents(string directory)
         }
     }
 
-    /// <summary>How many bytes of the raw data fill the chunk, fewer only where the raw data ends.</summary>
+    /// <summary>Number of bytes read into the chunk, less than a full chunk only at the end.</summary>
     private static ValueTask<int> Filled(Stream raw, byte[] chunk) =>
         raw.ReadAtLeastAsync(chunk, CHUNK_BYTES, throwOnEndOfStream: false);
 }

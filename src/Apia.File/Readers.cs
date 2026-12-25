@@ -1,6 +1,4 @@
 namespace Apia.File;
 
-/// <summary>
-/// The readers of the states under one name up to a generation, each known by a mark file it holds open.
-/// </summary>
+/// <summary>Readers of a generation and all earlier ones, each with an open mark file.</summary>
 public sealed record Readers(string Directory, string Name, long Generation);

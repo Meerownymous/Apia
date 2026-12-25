@@ -4,10 +4,8 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The given identities, as far as they name a member; one that computes its id throws InvalidOperationException
-/// naming the entity.
-/// </summary>
+/// <summary>Identities that must each name a member of their entity.</summary>
+// Throws InvalidOperationException for an identity that computes its id.
 public sealed class MemberVerifyingIdentities(IIdentities inner) : IIdentities
 {
     public OneOf<EntityId<T>, None> Identity<T>() =>

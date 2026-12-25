@@ -4,7 +4,7 @@ using ResourcePlanning.UseCases.Teams;
 
 namespace ResourcePlanning.UseCases;
 
-/// <summary>Every team of the manager.</summary>
+/// <summary>Every team of a manager.</summary>
 public sealed class TeamsByManagerQuery(Guid managerId) : AggregateQueryEnvelope<Team>(recall =>
     recall.Entities<Team>()
         .Matching(team => team.ManagerId == managerId)

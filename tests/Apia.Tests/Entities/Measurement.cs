@@ -1,4 +1,4 @@
 namespace Apia.Tests.Entities;
 
-/// <summary>A measured value.</summary>
+/// <summary>Measured value.</summary>
 public sealed record Measurement(Guid MeasurementId, double Value);

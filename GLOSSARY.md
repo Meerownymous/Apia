@@ -110,7 +110,7 @@ _Avoid_: Branches, entry, writing
 **Turn**:
 The use of a memory's stores for one piece of work, shared by as many pieces as the medium carries, among every memory
 on one process, directory or database (`IGuard`; `ProcessGuard`, `DirectoryGuard`, `SharedDirectoryGuard`,
-`DatabaseGuard`, `SharedProcessGuard`, `JoinedGuard`, `LambdaGuard`, `LambdaPairGuard`). Every read sees a commit whole
+`DatabaseGuard`, `SharedProcessGuard`, `PublicationAwaitingGuard`, `JoinedGuard`, `LambdaGuard`, `LambdaPairGuard`). Every read sees a commit whole
 ([ADR-0012](docs/adr/0012-a-read-waits-for-a-publication.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)).
 
@@ -170,21 +170,22 @@ An **Entity** many writers decide on at once, so all but one are **Stale**. A vo
 **Entity** of its own, and its count is a **Projection**, `CountQuery`, answered through a **Warp**.
 
 **Warp**:
-A backend-specific implementation of a **Query**, chosen at composition, reaching the same answer by a
-shorter way. Is handed the **Scopes** it answers within and narrows every entity it reads by them. A **Query** it
-answers in a **Branch** is a **Question**.
+A backend-specific implementation of a **Query**, chosen at composition, which reaches the same answer by a shorter way
+and narrows every entity it reads by the **Scopes** it is handed. A **Query** it answers in a **Branch** is a
+**Question**.
 _Avoid_: Override, Boost, Speedup
 
 **Terms**:
 The values a **Query** asks with, as a record nested in it, handed to the **Warp** made for them; empty where the
-**Query** asks with no values. Those of `CountQuery` stand outside it, for one **Warp** counts every **Entity**
-([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md)). A **Query** that no **Warp** answers has none ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)).
+**Query** asks with no values. A **Query** that no **Warp** answers has none
+([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)), and those of `CountQuery` stand outside it, for
+one **Warp** counts every **Entity** ([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md)).
 _Avoid_: Parameters, Arguments, Wish (the request of a use case)
 
 **Scope**:
-The rule deciding which entities are visible, writable and deletable, such as those of the signed-in user. An entity
-no **Scope** covers is visible, and a scoped **Branch** refuses every change to it. A **Memory** scopes itself,
-`memory.Scoped(scopes)`, and its **Warps** answer within the scopes too.
+The rule deciding which entities of a **Memory** and its **Warps** are visible, writable and deletable, such as those of
+the signed-in user (`memory.Scoped(scopes)`). An entity no **Scope** covers is visible, and a scoped **Branch** refuses
+every change to it.
 
 **Narrowing**:
 How far a **Scope** narrows the reads of a **Warp**: by a **Condition**, or not at all (`ScopeNarrowing<T>`,

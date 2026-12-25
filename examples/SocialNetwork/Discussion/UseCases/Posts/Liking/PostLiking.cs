@@ -7,7 +7,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
-/// <summary>Lets a member like a post, once at most.</summary>
+/// <summary>Adds a member's like to a post, unless they like it already.</summary>
 public sealed class PostLiking(IMemorizing discussion)
     : UseCaseEnvelope<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>>(async (wish, answer) =>
     {
@@ -26,7 +26,7 @@ public sealed class PostLiking(IMemorizing discussion)
             .Then(async () =>
             {
                 await branch.Save(like);
-                // A post stays as it was posted, so a stale commit met the same like from elsewhere.
+                // A post never changes, so a stale commit means that someone else has saved the same like.
                 return await branch.Commit()
                     .Match(_ => false, stale => true)
                         ? new AlreadyLiked(wish.PostId)
@@ -34,10 +34,9 @@ public sealed class PostLiking(IMemorizing discussion)
             });
     })
 {
-    /// <summary>A member's wish to like a post.</summary>
+    /// <summary>Wish to like a post.</summary>
     public sealed record Wish(Guid MemberId, Guid PostId);
 
-    /// <summary>The like the wish asks for.</summary>
     private static Like NewLike(Wish wish) =>
         new(
             new LikePairIdentity()
@@ -46,7 +45,7 @@ public sealed class PostLiking(IMemorizing discussion)
             wish.PostId
         );
 
-    /// <summary>The identity of a like, one for each member and post.</summary>
+    /// <summary>Same id for the same member and post.</summary>
     private sealed class LikePairIdentity() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new BytesIdentity()

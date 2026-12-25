@@ -6,6 +6,8 @@ status: accepted
 
 Amended by [ADR-0056](0056-a-ram-read-goes-on-in-the-state-it-began-with.md): a Ram read takes no turn.
 
+Amended by [ADR-0012](0012-a-read-waits-for-a-publication.md): a File read waits for a publication alone.
+
 ## Decision
 
 A commit compares and writes in one step. The backend makes that step indivisible.

@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Apia.Tests;
 
-/// <summary>A determinism verifying memory asks every query twice and throws where the two answers differ.</summary>
 public sealed class DeterminismVerifyingMemoryTests
 {
     [Fact]

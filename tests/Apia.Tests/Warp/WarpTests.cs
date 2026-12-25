@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-/// <summary>A warp given to a memory answers its query, which stays as it is.</summary>
 public sealed class WarpTests
 {
     [Fact]

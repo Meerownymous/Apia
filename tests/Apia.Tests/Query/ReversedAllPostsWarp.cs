@@ -3,7 +3,9 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="AllPostsQuery"/> answering every post in reverse order, through its recall.</summary>
+/// <summary>
+/// Warp of <see cref="AllPostsQuery"/> that reads every post through its recall and reverses the order.
+/// </summary>
 public sealed class ReversedAllPostsWarp() : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
     (_, recall, _) =>
         recall.Entities<Post>()

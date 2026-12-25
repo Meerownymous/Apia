@@ -10,28 +10,27 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// An operation that commits the transaction of its batch, unless a read the batch verifies has moved.
-/// </summary>
-// Marten asks the operations of a failed batch to translate the failure, so the one class carries both interfaces.
+/// <summary>Operation that commits its batch's transaction, unless a read has moved.</summary>
+// Marten asks operations to translate a failure, so one class has both interfaces.
 #pragma warning disable STRICT1002
 public sealed class BatchCommittingTransformOperation : IStorageOperation, IExceptionTransform
 #pragma warning restore STRICT1002
 {
-    // ReadVerifyingOperation gives the setting its yes where a read has moved.
+    // ReadVerifyingOperation sets this to yes if a read has moved.
     private const string MOVED_READ_SETTING = "apia.moved_read";
 
     private IList<Exception> refusals = [];
 
-    // Marten's interface asks for the property; StorageFeatures stands there for an operation that is about no entity.
+    // Marten's interface asks for a document type. StorageFeatures stands for an operation that has none.
     public Type DocumentType => typeof(StorageFeatures);
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
-        // Marten hands the refusals of the batch over with this row, ahead of the failure that comes of them.
+        // With this row, Marten passes on the refusals of the batch, before the failure that they cause.
         builder.Append("select 1");
         builder.StartNewCommand();
-        // A division by zero is a refusal that SQL states in an expression, and Postgres skips the commit behind it.
+        // SQL can refuse inside an expression only by an error such as a division by zero. Postgres then skips the
+        // commit after it.
         builder.Append(
             $"select 1 / case current_setting('{MOVED_READ_SETTING}', true) when 'yes' then 0 else 1 end"
         );
@@ -51,8 +50,8 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
 
     public bool TryTransform(Exception original, out Exception transformed)
     {
-        // Marten sends a batch again whose failure is Npgsql's or its own wrapping of it. This one would then run outside
-        // a transaction.
+        // Marten sends a batch again if its failure comes from Npgsql or from Marten's own wrapper. The second try
+        // would then run outside a transaction, so the failure is translated.
         transformed = Refuses(original)
             ? new DBConcurrencyException(
                 "Postgres refused this commit.",
@@ -61,13 +60,13 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
                 )
             )
             : new InvalidOperationException($"Postgres failed this commit: {original.Message}", original);
-        // .NET tells failures apart by their class alone, and Marten hands this one over.
+        // .NET tells failures apart by their class alone, and Marten passes this one on.
 #pragma warning disable STRICT1022
         return original is NpgsqlException or MartenCommandException;
 #pragma warning restore STRICT1022
     }
 
-    /// <summary>Whether the failure comes of other commits: a moved read, a serialization failure or a deadlock.</summary>
+    /// <summary>Whether a moved read, serialization failure or deadlock caused the failure.</summary>
     private bool Refuses(Exception failure) =>
         // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
 #pragma warning disable STRICT1022

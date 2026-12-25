@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Apia.Tests.Indexes;
 
-/// <summary>The values conditions ask the first member of an index for.</summary>
 public sealed class IndexedValuesTests
 {
     [Fact]

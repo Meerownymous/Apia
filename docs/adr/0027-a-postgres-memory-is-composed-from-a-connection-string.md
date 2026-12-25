@@ -7,15 +7,17 @@ status: accepted
 Amended by [ADR-0031](0031-an-identity-reaches-a-backend-as-an-expression.md): Postgres reads the id member from an
 expression.
 
-Amended by [ADR-0033](0033-a-memory-is-composed-of-blueprints.md): a memory takes blueprints where it took identities.
+Amended by [ADR-0033](0033-a-memory-is-composed-of-blueprints.md): a memory takes blueprints.
 
-Amended by [ADR-0043](0043-an-index-stands-in-the-blueprint-beside-the-id.md): indexes stand in the blueprint, and an
-identity class names its member.
+Amended by [ADR-0043](0043-an-index-stands-in-the-blueprint-beside-the-id.md): indexes stand in the
+blueprint.
 
 Amended by [ADR-0044](0044-warps-and-added-stores-come-with-a-connection-string.md): warps and added stores come with
 the connection string.
 
 Amended by [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md): tables carry a digest.
+
+Amended by [ADR-0067](0067-a-postgres-connection-goes-back-unreset.md): warps read through a pool of their own.
 
 ## Decision
 

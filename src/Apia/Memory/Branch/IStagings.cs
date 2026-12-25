@@ -3,19 +3,16 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>Stagings, one for each entity.</summary>
+/// <summary>Stagings of a branch, one for each kind of entity.</summary>
 public interface IStagings
 {
-    /// <summary>The staging of one entity.</summary>
+    /// <summary>Staging for one kind of entity.</summary>
     IStaging<T> Staging<T>();
 
-    /// <summary>
-    /// What every staging holds, as one write into the given stores, in an order that stays the same.
-    /// </summary>
+    /// <summary>All staged changes as one write into the stores.</summary>
+    // The order of the writes is always the same.
     IStagedChanges Changes(IStores stores);
 
-    /// <summary>
-    /// The saves and removals of every staging as they stand now, in stagings of their own that rest on no read.
-    /// </summary>
+    /// <summary>Copy of all staged saves and removals, without the reads.</summary>
     IStagings Snapshot();
 }

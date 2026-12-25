@@ -36,7 +36,7 @@ likes marked `[JsonIgnore]`. Another branch added a liked post, and the commit p
 - A branch keeps the values that define `Equals` until its commit, so an app leaves them as they are.
 - An answer whose ignored members lead back to it compares as changed.
 - A `DeterminismVerifyingMemory` lets a query pass whose answer compares as changed.
-- Branches of a memory share how classes are written.
+- A memory learns once which values a class shows.
 - `AnswerVerifyingWarps` compares the answers of a warp and its query in the same way. Where one always compares as
   changed, their JSON decides.
 

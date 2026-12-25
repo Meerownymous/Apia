@@ -6,13 +6,12 @@ using Npgsql;
 
 namespace Apia.Tests.Query;
 
-/// <summary>
-/// A warp of <see cref="PostCountQuery"/> counting the author's posts by a statement on their table in a Marten store.
-/// </summary>
+/// <summary>Warp of <see cref="PostCountQuery"/> that counts with an SQL statement.</summary>
 public sealed class StatementPostCountWarp(IDocumentStore documents) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
     async (terms, _, scopes) =>
     {
-        // Its statement reads posts, so it asks their scope, and answers within no scope that covers them.
+        // The statement reads posts, so the warp asks for their scope. It ignores the condition, so it answers
+        // correctly only without one.
         new IsInScope<Post>(scopes)
             .Statement();
         await using var connection = documents.Storage.Database.CreateConnection();

@@ -3,9 +3,8 @@ using Npgsql;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>
-/// The rows of the entity's table as text in the order of their ids, without their versions and times of writing.
-/// </summary>
+/// <summary>Rows of an entity's table as text, ordered by id.</summary>
+// Without versions and times of writing, for they always differ.
 public sealed class StoredRows<T>(IDocumentSession session) : IAsyncEnumerable<string>
 {
     public async IAsyncEnumerator<string> GetAsyncEnumerator(CancellationToken cancellationToken = default)

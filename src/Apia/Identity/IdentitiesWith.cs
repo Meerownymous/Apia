@@ -1,6 +1,6 @@
 namespace Apia.Identity;
 
-/// <summary>The given identities with the identity of one more entity.</summary>
+/// <summary>Identities with one more.</summary>
 public sealed class IdentitiesWith<TEntity>(IIdentities inner, IIdentity<TEntity> identity)
     : IdentitiesEnvelope(
         new JoinedIdentities(

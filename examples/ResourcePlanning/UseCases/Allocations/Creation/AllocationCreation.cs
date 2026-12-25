@@ -9,7 +9,8 @@ using ResourcePlanning.UseCases.Teams;
 
 namespace ResourcePlanning.UseCases.Allocations.Creation;
 
-/// <summary>Plans an employee the scopes let be planned onto a project, on every day within their capacity.</summary>
+/// <summary>Plans an employee onto a project, unless a day would exceed their capacity.</summary>
+// The scopes decide who may be planned.
 public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
     : UseCaseEnvelope<AllocationCreation.Wish, OneOf<Allocation, NoSuchProject, NotInTeam, Unacceptable, Overbooked, StalePlan>>(async (wish, answer) =>
     {
@@ -40,7 +41,7 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
 {
     private const int FULL_CAPACITY_PERCENT = 100;
 
-    /// <summary>A manager's wish to plan an employee onto a project from the first day through the last.</summary>
+    /// <summary>Manager's wish to plan an employee onto a project.</summary>
     public sealed record Wish(
         Guid ManagerId,
         Guid EmployeeId,
@@ -50,11 +51,11 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
         int CapacityPercent
     );
 
-    /// <summary>Whether the wish is for a day at least and for a share of the capacity.</summary>
+    /// <summary>Whether the period has at least one day and the share of capacity is valid.</summary>
     private static bool Acceptable(Wish wish) =>
         wish.FirstDay <= wish.LastDay && wish.CapacityPercent is > 0 and <= FULL_CAPACITY_PERCENT;
 
-    /// <summary>What is planned on the employee's fullest day of the period, the wish added, in percent of their capacity.</summary>
+    /// <summary>Percent of capacity the employee needs on their fullest day, this wish included.</summary>
     private static async Task<int> PeakPercent(IBranch branch, Wish wish) =>
         (
             await branch
@@ -63,7 +64,6 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
                 ).SingleAsync()
         ).CapacityPercent + wish.CapacityPercent;
 
-    /// <summary>The allocation the wish asks for.</summary>
     private static Allocation NewAllocation(Wish wish) =>
         new(Guid.NewGuid(), wish.EmployeeId, wish.ProjectId, wish.FirstDay, wish.LastDay, wish.CapacityPercent);
 }

@@ -6,7 +6,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a memory of every backend promises of two entities that share a name in different namespaces.</summary>
 public sealed class SharedNameTests
 {
     [SkippableTheory]

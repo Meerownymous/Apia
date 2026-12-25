@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>How many measurements there are.</summary>
+/// <summary>Number of measurements.</summary>
 public sealed class MeasurementCountQuery() : ProjectionQueryEnvelope<int>(
     new TermedProjectionQuery<MeasurementCountQuery.Terms, int>(
         new Terms(),
@@ -14,6 +14,6 @@ public sealed class MeasurementCountQuery() : ProjectionQueryEnvelope<int>(
     )
 )
 {
-    /// <summary>No value: the query counts every measurement.</summary>
+    /// <summary>No values.</summary>
     public sealed record Terms;
 }

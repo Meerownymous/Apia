@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Counts;
 
-/// <summary>Counts of the commits that have written each entity, kept as a <see cref="CommitCount"/> for each in the given store.</summary>
+/// <summary>Commit counts in a store, one <see cref="CommitCount"/> for each kind of entity.</summary>
 public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
 {
     public Task<long> Count<T>() =>
@@ -17,7 +17,7 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
     {
         var id = CountId(typeof(T));
         var found = await store.Entity(id);
-        // The write rests on the count it raised, so a count that moves meanwhile refuses it.
+        // The write depends on the count just read, so it is refused if another commit raises that count meanwhile.
         await store.Write(
             [
                 Raised(id, found)
@@ -27,7 +27,7 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
         );
     }
 
-    /// <summary>The id of the count of the entity, the same in every process.</summary>
+    /// <summary>Id of the count for a kind of entity, the same in every process.</summary>
     private static Guid CountId(Type entity) =>
         new(
             MD5.HashData(
@@ -35,14 +35,14 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
             )
         );
 
-    /// <summary>The count found under the id, raised by one, or a first count where none was stored.</summary>
+    /// <summary>Found count raised by one, or one if there was none.</summary>
     private static CommitCount Raised(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
         found.Match(
             stored => stored.Entity with { Count = stored.Entity.Count + 1 },
             _ => new CommitCount(id, 1)
         );
 
-    /// <summary>The read of the count under the id: its version where it was stored, its absence otherwise.</summary>
+    /// <summary>Version of the count read, or its absence.</summary>
     private static Reads FoundReads(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
         found.Match(
             stored => new Reads(new Dictionary<Guid, Guid> { [id] = stored.Version }, []),

@@ -10,10 +10,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// Apia's condition language narrows a read alike on every backend; a construct outside it stops with one message, or is
-/// filtered where the blueprint allows.
-/// </summary>
 public sealed class ConditionLanguageTests
 {
     [SkippableTheory]

@@ -8,10 +8,9 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Memories in the process, their posts with the given features.</summary>
+/// <summary>Memories in this process, whose posts have the given features.</summary>
 public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemories
 {
-    /// <summary>Memories in the process.</summary>
     public FreshRamMemories() : this([])
     {
     }
@@ -44,7 +43,7 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
                 .ToArray()
         );
 
-    /// <summary>A memory of the example entities in the process, its posts with the features.</summary>
+    /// <summary>Memory of the example entities in this process.</summary>
     private static IMemory ExampleMemory(
         IWarps warps,
         IFeature blobs,

@@ -1,4 +1,4 @@
 namespace Apia.File;
 
-/// <summary>The deletion of a file, due after its waiting readers.</summary>
+/// <summary>File to delete once the waiting readers have finished.</summary>
 public sealed record Leftover(string File, Readers Waiting);

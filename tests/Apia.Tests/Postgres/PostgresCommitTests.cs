@@ -15,7 +15,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>What a commit leaves Postgres to compare with other commits, on a real database.</summary>
 public sealed class PostgresCommitTests
 {
     [SkippableFact]
@@ -83,7 +82,7 @@ public sealed class PostgresCommitTests
             .ConnectionString();
         const int TURNS = 4;
         var timeouts = new List<string>();
-        // Two connections carry every commit, and the first one creates a table on a connection of its own.
+        // All commits share two connections, and the first commit creates a table on a connection of its own.
         var memory = new PostgresMemory(
             $"{connection};Maximum Pool Size=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
@@ -116,7 +115,7 @@ public sealed class PostgresCommitTests
     {
         var connection = new PostgresServer()
             .ConnectionString();
-        // The reads take turns at the connections of a pool of two.
+        // The reads share a pool of two connections.
         const int TURNS = 4;
         var timeouts = new List<string>();
         var memory = new PostgresMemory(
@@ -171,7 +170,7 @@ public sealed class PostgresCommitTests
         }
         catch (InvalidOperationException)
         {
-            // The refusal of the store is the failure the test asks for.
+            // The test expects this failure, for the store refuses the write.
         }
         await using var database = NpgsqlDataSource.Create(connection);
 

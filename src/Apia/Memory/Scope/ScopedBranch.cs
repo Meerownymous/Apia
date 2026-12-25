@@ -6,10 +6,9 @@ using OneOf;
 namespace Apia.Memory.Scope;
 
 /// <summary>
-/// The given branch within the scopes: its recall gives back what they include, and a change they forbid throws
-/// UnauthorizedAccessException.
+/// Branch that reads only what the scopes include and throws UnauthorizedAccessException for a forbidden change.
 /// </summary>
-/// <remarks>Every save and removal of an entity no scope covers throws UnauthorizedAccessException as well.</remarks>
+/// <remarks>Every change to an entity that no scope covers throws UnauthorizedAccessException too.</remarks>
 public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 {
     public IRecall Recall() =>
@@ -42,7 +41,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    /// <summary>Throws where the scope forbids writing the entity, or the one it replaces.</summary>
+    /// <summary>Throws if the scope forbids saving the entity or replacing the stored one.</summary>
     private async Task VerifySave<T>(IScope<T> scope, T entity)
     {
         if (!scope.CanWrite(entity) || await ForbidsReplacing(scope, entity))
@@ -51,14 +50,14 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
             );
     }
 
-    /// <summary>Whether the scope forbids writing the entity that this one replaces.</summary>
+    /// <summary>Whether the scope forbids replacing the stored entity, if there is one.</summary>
     private Task<bool> ForbidsReplacing<T>(IScope<T> scope, T entity) =>
         inner.Entities<T>()
             .Entity(
                 inner.Id(entity)
             ).Match(replaced => !scope.CanWrite(replaced), _ => false);
 
-    /// <summary>Throws where the scope forbids removing the entity with this id.</summary>
+    /// <summary>Throws if the scope forbids removing the entity with this id.</summary>
     private async Task VerifyRemoval<T>(IScope<T> scope, Guid id)
     {
         if (
@@ -71,7 +70,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
             );
     }
 
-    /// <summary>The refusal of a change to an entity that no scope covers.</summary>
+    /// <summary>Exception for a change to an entity no scope covers.</summary>
     private static UnauthorizedAccessException Uncovered<T>(string change) =>
         new($"Cannot {change} {typeof(T).Name}: no scope covers it, and a scoped branch changes only what a scope permits.");
 }

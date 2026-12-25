@@ -3,7 +3,6 @@ using Xunit;
 
 namespace Apia.Tests.Kinds;
 
-/// <summary>Values of many kinds, each made on first ask and kept under its own kind.</summary>
 public sealed class KeptKindValuesTests
 {
     [Fact]
@@ -88,7 +87,7 @@ public sealed class KeptKindValuesTests
     public void Value_KeepsAFirstKind_InFewerBytesThanAConcurrentDictionaryTakes()
     {
         var uri = new Uri("https://apia.example/");
-        // One lambda for both, for the first ask of a lambda makes its delegate.
+        // One lambda serves both, for .NET makes its delegate on the first use, which would count.
         Func<Uri, Uri> kept = static uri => uri;
         new KeptKindValues()
             .Value(uri, kept);
@@ -108,7 +107,7 @@ public sealed class KeptKindValuesTests
             var asks = new KindAsks<Uri>(new KeptKindValues(), 32)
                 .ToArray();
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Each racer has a thread of its own and waits there, so that all of them start as the gate opens.
+            // Each caller waits in a thread of its own, so all of them start when the gate opens.
             var racers = Enumerable.Range(0, 8)
                 .Select(_ =>
                     Task.Factory.StartNew(
@@ -123,7 +122,7 @@ public sealed class KeptKindValuesTests
                 ).ToArray();
             gate.SetResult();
             var answers = await Task.WhenAll(racers);
-            // Asked once more behind the race, so that a value lost in it shows as one more.
+            // The values are read once more after the race, so a value that was lost in it shows up.
             keptCounts.AddRange(
                 asks.Select((ask, kind) =>
                     answers.Select(answer => answer[kind])

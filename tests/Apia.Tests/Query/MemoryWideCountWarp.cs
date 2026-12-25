@@ -5,7 +5,9 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="PostCountQuery"/> counting the author's posts in the whole memory, narrowed by the scope of posts.</summary>
+/// <summary>
+/// Warp of <see cref="PostCountQuery"/> that reads the whole memory and applies the scope of posts itself.
+/// </summary>
 public sealed class MemoryWideCountWarp(IMemory memory) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
     async (terms, _, scopes) =>
         await memory.Entities<Post>()

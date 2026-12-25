@@ -6,10 +6,10 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>A memorizing in the process, on stores that note every id they are asked for.</summary>
+/// <summary>Memorizing in this process, whose stores note the ids of every read.</summary>
 public sealed class IdNotingStoreMemorizing : MemorizingEnvelope
 {
-    /// <summary>A memorizing of the example entities, noting the asked ids one entry per read.</summary>
+    /// <summary>Memorizing of the example entities, which adds one entry to the list for each read.</summary>
     public IdNotingStoreMemorizing(List<IReadOnlyCollection<Guid>> askedIds)
         : this(
             new Lazy<IMemorizing>(() => Memorizing(askedIds))

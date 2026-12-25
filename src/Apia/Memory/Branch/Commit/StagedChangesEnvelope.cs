@@ -1,6 +1,6 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>Staged changes that answer as the given functions do.</summary>
+/// <summary>Staged changes made of functions.</summary>
 public abstract class StagedChangesEnvelope(
     Func<Task<IReadOnlyCollection<Changed>>> staleReads,
     Func<IReadOnlyCollection<Changed>> writes,
@@ -8,7 +8,7 @@ public abstract class StagedChangesEnvelope(
 )
     : IStagedChanges
 {
-    /// <summary>The staged changes that answer as the ones given.</summary>
+    /// <summary>Staged changes that behave as the given ones.</summary>
     public StagedChangesEnvelope(IStagedChanges inner) : this(inner.StaleReads, inner.Writes, inner.Apply) { }
 
     public Task<IReadOnlyCollection<Changed>> StaleReads() => staleReads();

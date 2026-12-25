@@ -5,22 +5,22 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>Stagings by the given identities, each kept from the first time it is asked for.</summary>
+/// <summary>One staging for each kind of entity.</summary>
 public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
     private readonly KeptKindValues stagings = new();
-    // The changes and the copy of each kept staging, for both walk every staging in the order of its entity.
+    // How to get the changes and the copy of each staging, for these two are asked of all stagings together.
     private readonly Dictionary<Type, (StagingChanges Changes, StagingCopy Copy)> changesAndCopies = new();
 
-    /// <summary>The changes of one kept staging against the stores.</summary>
+    /// <summary>Gives the changes of one staging.</summary>
     private delegate IStagedChanges StagingChanges(IStores stores);
 
-    /// <summary>One kept staging, copied into the given stagings.</summary>
+    /// <summary>Copies one staging into other stagings.</summary>
     private delegate void StagingCopy(KeyedStagings copy);
 
     public IStaging<T> Staging<T>()
     {
-        // Every ask of the stagings holds this lock, so one factory runs at a time and notes the staging it keeps.
+        // Every call holds this lock, so each staging is made once and noted once.
         lock (changesAndCopies)
             return stagings.Value(
                 (identities, changesAndCopies),
@@ -50,7 +50,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         return copy;
     }
 
-    /// <summary>The given staging, kept.</summary>
+    /// <summary>Staging, now kept here.</summary>
     private IStaging<T> Kept<T>(IStaging<T> staging)
     {
         lock (changesAndCopies)
@@ -60,7 +60,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
             );
     }
 
-    /// <summary>The given staging, its changes and its copy noted among the others.</summary>
+    /// <summary>Staging, once its changes and copy are noted.</summary>
     private static IStaging<T> Noted<T>(
         Dictionary<Type, (StagingChanges Changes, StagingCopy Copy)> noted,
         IStaging<T> staging

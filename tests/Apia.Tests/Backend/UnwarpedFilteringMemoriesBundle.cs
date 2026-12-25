@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Fresh memories over every backend whose posts allow unwarped filtering.</summary>
+/// <summary>Fresh memories of every backend whose posts allow unwarped filtering.</summary>
 public sealed class UnwarpedFilteringMemoriesBundle : TheoryData<IFreshMemories>
 {
     public UnwarpedFilteringMemoriesBundle()

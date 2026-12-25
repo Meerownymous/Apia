@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>A Postgres memory counts in its database, though nobody hands it a warp.</summary>
 public sealed class PostgresCountWarpTests
 {
     [SkippableFact]
@@ -26,7 +25,7 @@ public sealed class PostgresCountWarpTests
         await memory.Recall()
             .Projection(new CountQuery<Post>());
 
-        // The count runs on a connection of its own, past the sessions that note the commands reading entities.
+        // The count uses a connection of its own, so the sessions that note the commands do not see it.
         Assert.Empty(commands);
     }
 
@@ -121,7 +120,7 @@ public sealed class PostgresCountWarpTests
                 .ConnectionString(),
             $"apia_{Guid.NewGuid():N}",
             new EntityBlueprint<Post>(
-                // It notes each id, so it names no member.
+                // This identity notes each id, so it computes the id and names no member.
                 new IdNotingIdentity<Post>(new PostIdentity(), [])
             )
         );

@@ -4,7 +4,8 @@ using Apia.Query;
 
 namespace ResourcePlanning.UseCases.Allocations.SharedQueries;
 
-/// <summary>The peak load of each of the employees from the first day through the last, both included.</summary>
+/// <summary>Peak load of each given employee in a period.</summary>
+// First and last day belong to the period.
 public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOnly firstDay, DateOnly lastDay)
     : AggregateQueryEnvelope<PeakLoad>(
         new TermedAggregateQuery<PeakLoadsQuery.Terms, PeakLoad>(
@@ -14,7 +15,7 @@ public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOn
         )
     )
 {
-    /// <summary>The employees whose peak loads the query answers, and the first and last day of the period.</summary>
+    /// <summary>Employees and period.</summary>
     public sealed record Terms(IReadOnlyCollection<Guid> EmployeeIds, DateOnly FirstDay, DateOnly LastDay);
 
     private static async IAsyncEnumerable<PeakLoad> PeakLoads(
@@ -35,15 +36,14 @@ public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOn
             );
     }
 
-    /// <summary>What the allocations take on their fullest day.</summary>
+    /// <summary>Percent needed on the fullest day.</summary>
     private static int PeakPercent(IReadOnlyCollection<Allocation> allocations) =>
         allocations
-            // The load rises on the days an allocation begins, so one of them is the fullest.
+            // The load rises only on a day when an allocation begins, so one of these days is the fullest.
             .Select(allocation => PercentOn(allocation.FirstDay, allocations))
             .DefaultIfEmpty(0)
             .Max();
 
-    /// <summary>What the allocations take on the day.</summary>
     private static int PercentOn(DateOnly day, IReadOnlyCollection<Allocation> allocations) =>
         allocations.Where(allocation => allocation.FirstDay <= day && allocation.LastDay >= day)
             .Sum(allocation => allocation.CapacityPercent);

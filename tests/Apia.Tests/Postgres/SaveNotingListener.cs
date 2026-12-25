@@ -3,7 +3,7 @@ using Marten.Services;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>A listener that notes every document that a session has saved.</summary>
+/// <summary>Listener that notes every document a session saved.</summary>
 public sealed class SaveNotingListener(ICollection<object> saved) : DocumentSessionListenerBase
 {
     public override Task AfterCommitAsync(IDocumentSession session, IChangeSet commit, CancellationToken token)

@@ -1,8 +1,8 @@
 namespace Apia.Tests.Postgres;
 
-/// <summary>Work that a database does by itself at each write to a table.</summary>
+/// <summary>Trigger, which a database runs at each write to a table.</summary>
 public interface ITrigger
 {
-    /// <summary>Creates the trigger, which holds for every write from then on.</summary>
+    /// <summary>Creates the trigger, which runs at every later write.</summary>
     Task Create();
 }

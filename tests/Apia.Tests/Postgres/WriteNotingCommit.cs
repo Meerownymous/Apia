@@ -3,7 +3,7 @@ using Apia.Tests.Storing;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The given commit, noting how many entities each write saves or removes.</summary>
+/// <summary>Commit that notes how many entities each write saves or removes.</summary>
 public sealed class WriteNotingCommit(ICommit inner, List<int> writes)
     : CommitEnvelope(staged =>
     {

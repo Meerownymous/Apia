@@ -2,9 +2,7 @@ using Apia.Memory.Entities;
 
 namespace Apia.Memory.Store;
 
-/// <summary>
-/// The given store, read only by conditions in Apia's condition language; any other throws, naming the construct.
-/// </summary>
+/// <summary>Store that refuses a condition outside Apia's condition language and names the part at fault.</summary>
 public sealed class ConditionVerifyingStore<T>(IStore<T> inner)
     : StoreEnvelope<T>(
         inner.Entity,

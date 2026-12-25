@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The user's feed: their posts, most recent first, with comment counts.</summary>
+/// <summary>Posts of a user with their comment counts, newest first.</summary>
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
     new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
         new Terms(userId, limit),
@@ -12,7 +12,7 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     )
 )
 {
-    /// <summary>The user whose posts the feed holds, and how many it holds at most.</summary>
+    /// <summary>User of the feed, and the most posts it has.</summary>
     public sealed record Terms(Guid UserId, int Limit);
 
     private static async IAsyncEnumerable<UserPostSummary> Feed(Terms terms, IRecall recall)

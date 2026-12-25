@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.Identity;
 
-/// <summary>The given identities, answering for each entity again what they answered first.</summary>
+/// <summary>Identities that remember their first answer for each entity.</summary>
 public sealed class RememberingIdentities(IIdentities inner) : IIdentities
 {
     private readonly KeptKindValues answers = new();

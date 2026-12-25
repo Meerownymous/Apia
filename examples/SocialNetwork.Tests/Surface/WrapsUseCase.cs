@@ -3,7 +3,7 @@ using Apia.Memory;
 
 namespace SocialNetwork.Tests.Surface;
 
-/// <summary>Whether the use case wraps another, which it makes of a memory.</summary>
+/// <summary>Whether a use case wraps another one, made by a function from a memory.</summary>
 public sealed class WrapsUseCase(Type useCase)
     : FactEnvelope(() =>
         useCase.GetConstructors()

@@ -4,13 +4,14 @@ status: accepted
 
 # A Postgres memory is composed as Ram and File are
 
+Amended by [ADR-0060](0060-a-point-read-on-postgres-sends-one-command.md): the stores read by id through one session.
+Amended by [ADR-0061](0061-a-postgres-memory-reads-on-a-replica.md): the recall may read a store of its own.
+
 ## Decision
 
-`PostgresMemory` is an `AsMemory` over `AllStoredEntities` and `StoreBranches`, as `RamMemory` and `FileMemory` are.
-Its stores are `SessionOpeningStores`: each read runs in a Marten session of its own. A commit writes through
-`PostgresStores` in the one transaction `PostgresCommit` opens. Amended by
-[ADR-0060](0060-a-point-read-on-postgres-sends-one-command.md): the stores read by id through one session. Amended by
-[ADR-0061](0061-a-postgres-memory-reads-on-a-replica.md): the recall may read a store of its own.
+`PostgresMemory` is an `AsMemory` over `AllStoredEntities` and `StoreMemorizing`, as `RamMemory` and `FileMemory` are.
+Its stores are `WriteForbiddingPostgresStores`: each read runs in a Marten session of its own. A commit writes through
+`PostgresStores` in the one transaction `PostgresCommit` opens.
 
 ## Why
 
@@ -25,7 +26,7 @@ A shared session spares nothing: Marten takes a pooled connection for each comma
 - `RetryingCommit` takes the stores it asks the reads of again.
 - An added store is made for each read in that read's session, inside a branch as outside one.
 - The stores a branch reads refuse `Write`, for a write belongs into the transaction of its commit.
-  `SessionOpeningStoresTests` holds that.
+  `WriteForbiddingPostgresStoresTests` holds that.
 
 ## Rejected
 

@@ -6,7 +6,8 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The recall of the given entities, which notes every query and every stream of entities it answers as a question.</summary>
+/// <summary>Recall that notes each query as a question.</summary>
+// A stream of entities counts as a query too.
 public sealed class QuestionNotingRecall(
     IAllEntities all,
     IStores stores,
@@ -62,10 +63,10 @@ public sealed class QuestionNotingRecall(
             )
         );
 
-    /// <summary>Notes the question whether the query answers as the answered one does.</summary>
+    /// <summary>Notes a query with its answer.</summary>
     private async Task Note(IProjectionQuery<UInt128> query, IProjectionQuery<UInt128> answeredQuery, IStagings snapshot) =>
         note(
-            new SameAnswerQuery<UInt128>(
+            new IsAnswerSameQuery<UInt128>(
                 query,
                 await answeredQuery.Result(
                     Recall(snapshot)
@@ -74,13 +75,13 @@ public sealed class QuestionNotingRecall(
             snapshot
         );
 
-    /// <summary>The stores with these stagings over them.</summary>
+    /// <summary>Recall of the stores with staged changes applied.</summary>
     private IRecall Recall(IStagings snapshot) =>
         new AsRecall(
             new AllStoredStagedEntities(stores, snapshot)
         );
 
-    /// <summary>The given entities, streamed as queries of the recall.</summary>
+    /// <summary>Entities whose streams count as queries.</summary>
     private sealed class QuestionAskingEntities<T>(IRecall recall, IEntities<T> inner)
         : EntitiesEnvelope<T>(
             inner.Entity,

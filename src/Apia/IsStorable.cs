@@ -1,15 +1,15 @@
 namespace Apia;
 
-/// <summary>The fact that every backend gives the text back as it is: it has no NUL and no half of a surrogate pair.</summary>
+/// <summary>Whether every backend can store the text.</summary>
+// A NUL or half a surrogate pair cannot be stored everywhere.
 public sealed class IsStorable(string text) : FactEnvelope(() => !text.Contains(NUL) && PairsEverySurrogate(text))
 {
     private const char NUL = '\0';
     private const char FIRST_SURROGATE = '\ud800';
     private const char LAST_SURROGATE = '\udfff';
 
-    /// <summary>Whether every surrogate of the text stands in a pair.</summary>
     private static bool PairsEverySurrogate(string text) =>
-        // Most texts hold no surrogate, which this search tells many characters at a time.
+        // Most texts have no surrogate. This search finds that out quickly, for it checks many characters at a time.
         text.AsSpan()
             .IndexOfAnyInRange(FIRST_SURROGATE, LAST_SURROGATE) < 0
         || Enumerable.Range(0, text.Length)

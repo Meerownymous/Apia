@@ -31,14 +31,14 @@ author.
 - `AsRecall` and `QuestionNotingRecall` evaluate values and check nothing.
 - A memory, a branch and a commit asking again meet the same store.
 - The refusal names `.AllowingUnwarpedFiltering()` beside a warp.
-- A scope whose condition is `None` still filters by `Includes` on every memory.
+- A scope whose condition is `None` still filters by `CanRead` on every memory.
 - What a feature stores, such as the location of a blob, is read unchecked.
 
 ## Rejected
 
-- A function on the constructor of each backend: three memories gain a parameter, and all entities one stance.
+- A function on the constructor of each backend: three memories gain a parameter, and all entities share one rule.
 - An object over the conditions of one read: a new interface, which needs the store decorator anyway.
-- A decorator around all entities of a memory: every entity takes the same stance.
+- A decorator around all entities of a memory: every entity follows the same rule.
 - The word sifting: readers of English as a second language rarely know it.
 - `.AllowingSlowFiltering()`: on File a read by author costs a read of all.
 - Interpreting the tested part: it tests 50 000 posts in 4.5 ms, against 0.06 ms compiled.

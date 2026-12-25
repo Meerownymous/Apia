@@ -8,7 +8,7 @@ status: accepted
 
 A `DeterminismVerifyingMemory` stands around a memory and asks each query twice. It compares the answers as a commit
 does ([ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md)). Where they differ, it throws an
-`InvalidOperationException` naming the query. The tests put it around every memory they build.
+`InvalidOperationException` naming the query. The fixtures of the tests put it around the memories of every backend.
 
 ```csharp
 new DeterminismVerifyingMemory(

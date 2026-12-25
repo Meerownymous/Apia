@@ -5,7 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>Where the process as a backend differs from a durable one.</summary>
 public sealed class RamTheoryMemoryTests
 {
     [Fact]

@@ -4,7 +4,9 @@ using Npgsql;
 
 namespace Comparison;
 
-/// <summary>The posts through EF Core: pooled contexts, no tracking on a read, a row version against lost changes.</summary>
+/// <summary>
+/// Posts through EF Core: pooled contexts, reads without tracking, a row version against lost changes.
+/// </summary>
 public sealed class EfPosts(NpgsqlDataSource database) : IPosts
 {
     private readonly PooledDbContextFactory<PostContext> contexts =

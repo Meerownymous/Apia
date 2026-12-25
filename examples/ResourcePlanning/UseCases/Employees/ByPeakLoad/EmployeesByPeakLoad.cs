@@ -4,7 +4,7 @@ using ResourcePlanning.UseCases.Allocations.SharedQueries;
 
 namespace ResourcePlanning.UseCases.Employees.ByPeakLoad;
 
-/// <summary>Lists every employee with their peak load in a period, the highest load first.</summary>
+/// <summary>Every employee with their peak load in a period, highest first.</summary>
 public sealed class EmployeesByPeakLoad(IRecall recall)
     : UseCaseEnvelope<EmployeesByPeakLoad.Wish, IReadOnlyList<EmployeeAndPeakLoad>>(async wish =>
     {
@@ -19,6 +19,6 @@ public sealed class EmployeesByPeakLoad(IRecall recall)
             .ToListAsync();
     })
 {
-    /// <summary>A viewer's wish to see how loaded the department is from the first day through the last.</summary>
+    /// <summary>Wish to see the peak loads in a period.</summary>
     public sealed record Wish(Guid ViewerId, DateOnly FirstDay, DateOnly LastDay);
 }

@@ -6,7 +6,7 @@ using OneOf;
 
 namespace SocialNetwork.Tests.Memory.Postgres;
 
-/// <summary>The given warps, noting the name of each query they answer.</summary>
+/// <summary>Warps that note the name of each query they answer.</summary>
 public sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> answeredQueryNames) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
@@ -14,7 +14,7 @@ public sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> a
             .Match(
                 results =>
                 {
-                    // A query has no name but that of its class.
+                    // Only its class gives a query a name.
 #pragma warning disable STRICT1022
                     answeredQueryNames.Add(query.GetType().Name);
 #pragma warning restore STRICT1022
@@ -28,7 +28,7 @@ public sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> a
             .Match(
                 result =>
                 {
-                    // A query has no name but that of its class.
+                    // Only its class gives a query a name.
 #pragma warning disable STRICT1022
                     answeredQueryNames.Add(query.GetType().Name);
 #pragma warning restore STRICT1022

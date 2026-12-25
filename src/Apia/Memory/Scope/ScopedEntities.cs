@@ -4,9 +4,8 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>
-/// The given entities as far as the scope includes them; an id outside it reads as <see cref="NotFound"/>.
-/// </summary>
+/// <summary>Entities inside the scope.</summary>
+// Any other id reads as NotFound.
 public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
     : EntitiesEnvelope<T>(
         async id => await
@@ -45,7 +44,6 @@ public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
                 )
     )
 {
-    /// <summary>The entities that the scope includes.</summary>
     private static IAsyncEnumerable<T> IncludedEntities(IScope<T> scope, IAsyncEnumerable<T> entities) =>
         entities.Where(entity => scope.CanRead(entity));
 }

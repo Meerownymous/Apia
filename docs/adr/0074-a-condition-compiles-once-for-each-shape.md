@@ -21,13 +21,13 @@ A search of n ids through m entities took n × m steps.
 
 - A read compiles nothing for a shape it has met; a store keeps at most 1 024 shapes.
 - A search through ids grows with the entities alone.
-- The first read of a new shape takes longer than one compiling at once, once for each shape and store (Measured).
-- A condition the key cannot tell apart compiles at each read, as before.
+- The first read of a new shape takes longer than one compiling at once, once for each shape and store.
+- A condition whose shape cannot be told from another compiles at each read.
 - A new shape starts one task on the thread pool.
 
 ## Rejected
 
-- Compiling the shape at the first read: it outlasts the read it serves (Measured).
+- Compiling the shape at the first read: it takes longer than the read itself (Measured).
 - Interpreting each condition: it tests each entity 10 to 140 times slower (Measured).
 - Waiting for the compiling after 512 tests: a first read took longer (Measured).
 

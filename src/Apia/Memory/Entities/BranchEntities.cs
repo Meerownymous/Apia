@@ -2,7 +2,7 @@ using Apia.Memory.Branch;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>The entities that the given branch reads.</summary>
+/// <summary>Entities a branch reads.</summary>
 public sealed class BranchEntities<T>(IBranch branch)
     : EntitiesEnvelope<T>(
         id =>

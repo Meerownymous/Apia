@@ -1,6 +1,7 @@
 namespace Timelines.UseCases;
 
-/// <summary>A refused answer: it is the refusal.</summary>
+/// <summary>Answer already refused.</summary>
+// Further requirements and actions change nothing.
 public sealed class RefusedAnswer<TOutcome>(TOutcome refusal)
     : AnswerEnvelope<TOutcome>(
         (_, _) => new RefusedAnswer<TOutcome>(refusal),

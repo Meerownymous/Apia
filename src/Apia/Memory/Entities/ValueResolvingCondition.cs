@@ -4,8 +4,7 @@ using OneOf;
 namespace Apia.Memory.Entities;
 
 /// <summary>
-/// A condition whose every piece free of the entity is the value it evaluates to;
-/// <c>post.CreatedAt &gt; DateTime.UtcNow</c> names one instant per read.
+/// Condition that keeps one <c>DateTime.UtcNow</c> for the whole read.
 /// </summary>
 public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
     () =>
@@ -15,16 +14,14 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         )
 )
 {
-    /// <summary>The condition carrying that body, or the original condition where the body is unchanged.</summary>
+    /// <summary>Condition with this body, or the original if the body is unchanged.</summary>
     private static Expression<Func<T, bool>> Stated(Expression<Func<T, bool>> condition, Expression body) =>
         body == condition.Body
             ? condition
             : Expression.Lambda<Func<T, bool>>(body, condition.Parameters);
 
-    /// <summary>
-    /// The piece of a condition this node now is; a node of any other shape stays as it is and counts as naming the
-    /// entity.
-    /// </summary>
+    /// <summary>Node as a piece, replaced by its value if it does not use the entity.</summary>
+    // A node of unknown shape stays and counts as one that uses the entity.
     private static Piece Restated(Expression node) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -67,7 +64,8 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>The piece, evaluated where it is free of parameters; one naming a parameter, or a span, stays.</summary>
+    /// <summary>Piece, replaced by its value if it does not use the entity.</summary>
+    // A span stays, for a constant cannot hold one.
     private static Piece Valued(Piece piece) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -76,7 +74,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             : Value(piece);
 #pragma warning restore STRICT1022
 
-    /// <summary>Whether this call is the span search C# 14 writes for the Contains of an array.</summary>
+    /// <summary>Whether this is the span search that C# 14 writes for the Contains of an array.</summary>
     private static bool SearchesASpan(MethodCallExpression call) =>
         call.Method.DeclaringType == typeof(MemoryExtensions)
             && call.Method.Name == "Contains"
@@ -84,14 +82,14 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             && SpannedArray(call.Arguments[0])
                 .Match(_ => true, _ => false);
 
-    /// <summary>The containment test over the array a span search reads, as C# 13 wrote it.</summary>
+    /// <summary>Same search in the array itself, as C# 13 wrote it.</summary>
     private static Expression Enumerated(MethodCallExpression call) =>
         SpannedArray(call.Arguments[0])
             .Match<Expression>(
                 array => Expression.Call(
                     typeof(Enumerable),
                     nameof(Enumerable.Contains),
-                    // .NET answers null for what is no array, and SpannedArray hands over arrays alone.
+                    // .NET gives null for a type that is no array, and SpannedArray gives only arrays.
 #pragma warning disable STRICT1024
                     [array.Type.GetElementType()!],
 #pragma warning restore STRICT1024
@@ -101,7 +99,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
                 _ => call
             );
 
-    /// <summary>The array this piece takes as a span, or <see cref="None"/> where it is no such conversion.</summary>
+    /// <summary>Array converted to a span here, or <see cref="None"/>.</summary>
     private static OneOf<Expression, None> SpannedArray(Expression piece) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -113,8 +111,8 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>That piece as the value it evaluates to, typed as the piece it replaces.</summary>
-    // Interpreting takes 1,4 µs, where compiling takes 28 µs.
+    /// <summary>Piece, computed to a constant.</summary>
+    // Interpreting takes 1.4 µs, compiling 28 µs.
     private static Piece Value(Piece piece) =>
         new(
             Expression.Constant(
@@ -129,7 +127,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             false
         );
 
-    /// <summary>That value, the time zone dropped from every DateTime it is or holds.</summary>
+    /// <summary>Value, with every DateTime in it freed of its time zone.</summary>
     private static object? Clocked(object? evaluated) =>
         // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
@@ -145,7 +143,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>The clock time of the instant, without a zone.</summary>
     private static DateTime Unzoned(DateTime instant) => DateTime.SpecifyKind(instant, DateTimeKind.Unspecified);
 
     private static Piece Rebuilt(UnaryExpression unary)
@@ -161,7 +158,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
     {
         var left = Restated(binary.Left);
         var right = Restated(binary.Right);
-        // The node's conversion goes back as it came, the BCL's null included.
+        // The conversion goes back unchanged. It is null if the node has none.
         return new Piece(
             binary.Update(left.Expression, binary.Conversion, right.Expression),
             left.NamesEntity || right.NamesEntity
@@ -170,7 +167,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(MemberExpression member)
     {
-        // The BCL marks a static member with a null holder.
+        // .NET marks a static member with a null holder.
         return member.Expression is { } holder
             ? Rebuilt(
                 member,
@@ -189,7 +186,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
     {
         var arguments = call.Arguments.Select(Restated)
             .ToList();
-        // The BCL marks a static call with a null instance.
+        // .NET marks a static call with a null instance.
         return call.Object is { } instance
             ? Rebuilt(
                 call,
@@ -272,9 +269,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         );
     }
 
-    /// <summary>
-    /// A lambda inside the condition with its body restated; its own parameters count as naming the entity.
-    /// </summary>
+    /// <summary>Lambda inside the condition, its own parameters count as the entity.</summary>
     private static Piece Rebuilt(LambdaExpression lambda)
     {
         var body = Restated(lambda.Body);
@@ -288,6 +283,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         pieces.Select(piece => piece.Expression)
             .ToList();
 
-    /// <summary>A piece of a condition as it now stands, and whether it names a parameter.</summary>
+    /// <summary>Piece of a condition, and whether it uses the entity.</summary>
     private readonly record struct Piece(Expression Expression, bool NamesEntity);
 }

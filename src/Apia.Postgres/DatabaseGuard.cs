@@ -6,7 +6,8 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>A turn on a database, shared by every guard of its name, and given back when a holder's connection ends.</summary>
+/// <summary>Turn on a database for a limited number of callers, across all processes.</summary>
+// Guards with the same name share it. If a process loses its connection, its turns are free again.
 public sealed class DatabaseGuard : GuardEnvelope
 {
     private const int LONGEST_WAIT_SECONDS = 30;
@@ -15,7 +16,7 @@ public sealed class DatabaseGuard : GuardEnvelope
     private const int LONGEST_HOLD_MILLISECONDS = 1000;
     private const int YIELD_MILLISECONDS = 10;
 
-    /// <summary>A turn that admits as many callers of this process at once as it is wide.</summary>
+    /// <summary>Turn that this many callers have at the same time.</summary>
     public DatabaseGuard(NpgsqlDataSource database, string name, int width)
         : this(
             database,
@@ -26,7 +27,7 @@ public sealed class DatabaseGuard : GuardEnvelope
     {
     }
 
-    /// <summary>A turn whose callers of this process pass the gate first.</summary>
+    /// <summary>Turn whose callers in this process first pass the semaphore.</summary>
     public DatabaseGuard(NpgsqlDataSource database, string name, int width, SemaphoreSlim gate)
         : this(
             new ProcessGuard(gate),
@@ -46,7 +47,7 @@ public sealed class DatabaseGuard : GuardEnvelope
     {
     }
 
-    /// <summary>A turn whose callers pass the gate, then hold a slot of the database while their work runs.</summary>
+    /// <summary>Turn whose callers pass the gate, then have a database slot while their work runs.</summary>
     private DatabaseGuard(IGuard gate, DatabaseSlots slots, HeldSlots held, IdleSlots idle)
         : base(
             new LambdaGuard(work =>
@@ -69,7 +70,7 @@ public sealed class DatabaseGuard : GuardEnvelope
     {
     }
 
-    /// <summary>Takes a slot for one caller, kept idle or newly locked, and waits while none is free.</summary>
+    /// <summary>Takes an idle or newly locked slot, and waits while none is free.</summary>
     private static async Task<Lease> Take(DatabaseSlots slots, HeldSlots held, IdleSlots idle)
     {
         var waited = Stopwatch.StartNew();
@@ -79,7 +80,7 @@ public sealed class DatabaseGuard : GuardEnvelope
             taken = idle.Permits.Wait(0)
                 ? TakeIdle(held, idle)
                 : await Lock(slots, held);
-            // A slot that a caller of this process gives back meanwhile goes to this caller at once.
+            // If a caller of this process gives a slot back meanwhile, this caller gets it at once.
             if (!taken.Match(lease => true, _ => false) && await idle.Permits.WaitAsync(PAUSE_BETWEEN_TRIES_MILLISECONDS))
                 taken = TakeIdle(held, idle);
         }
@@ -92,28 +93,30 @@ public sealed class DatabaseGuard : GuardEnvelope
         );
     }
 
-    /// <summary>Takes the slot kept idle longest, with the permit the caller holds, where this process still holds it.</summary>
+    /// <summary>Takes the slot idle longest, if this process still has it.</summary>
     private static OneOf<Lease, None> TakeIdle(HeldSlots held, IdleSlots idle) =>
+        // The caller already has the permit for this slot.
         idle.Queue.TryDequeue(out var kept) && Holds(held, kept.Lease)
             ? kept.Lease
             : new None(typeof(Lease));
 
-    /// <summary>Locks a free slot, where no other caller of this process uses the connection.</summary>
+    /// <summary>Locks a free slot, unless another caller is using the connection.</summary>
     private static async Task<OneOf<Lease, None>> Lock(DatabaseSlots slots, HeldSlots held) =>
-        // One caller asks the database at a time, so giving a slot back never queues behind the waiting callers.
+        // Only one caller asks the database at a time, so giving a slot back never waits behind many callers.
         held.ConnectionTurn.Wait(0)
             ? await LockFirstFree(slots, held)
             : new None(typeof(Lease));
 
-    /// <summary>Locks the first slot that no session holds, and gives back the turn on the connection.</summary>
+    /// <summary>Locks the first free slot, then lets others use the connection.</summary>
     private static async Task<OneOf<Lease, None>> LockFirstFree(DatabaseSlots slots, HeldSlots held)
     {
         try
         {
             var now = Stopwatch.GetTimestamp();
             await using var command = new NpgsqlCommand(
-                // A session takes a lock it holds once more, so a slot it holds is never tried.
-                // The filter runs row by row under the limit; a lock that Postgres takes past it goes with the last slot.
+                // Postgres lets a session lock again what it has locked already, so its own slots are left out.
+                // Postgres checks row by row until the limit is reached. If it locks one slot too many, that lock ends
+                // together with the last slot.
                 "select slot from generate_series(0, $2 - 1) as slot where case when slot = any($3) "
                 + "then false else pg_try_advisory_lock(hashtext($1), slot) end limit 1",
                 await Connection(slots, held)
@@ -150,7 +153,7 @@ public sealed class DatabaseGuard : GuardEnvelope
         }
     }
 
-    /// <summary>The connection of this process for the turn, opened on first use.</summary>
+    /// <summary>Connection of this process for its slots, opened on first use.</summary>
     private static Task<NpgsqlConnection> Connection(DatabaseSlots slots, HeldSlots held) =>
         held.Connection.GetOrAdd(
             slots.Name,
@@ -160,7 +163,7 @@ public sealed class DatabaseGuard : GuardEnvelope
             )
         ).Value;
 
-    /// <summary>The slots this process holds, and those it yielded too recently to take again.</summary>
+    /// <summary>Slots this process has, and those it gave back a short time ago.</summary>
     private static int[] ExcludedSlots(HeldSlots held) =>
         held.Leases.Keys
             .Concat(
@@ -169,17 +172,17 @@ public sealed class DatabaseGuard : GuardEnvelope
                 ).Select(yielded => yielded.Key)
             ).ToArray();
 
-    /// <summary>Whether this process still holds the slot under the lease.</summary>
+    /// <summary>Whether this process still has the slot.</summary>
     private static bool Holds(HeldSlots held, Lease lease) =>
         held.Leases.TryGetValue(lease.Slot, out var taken) && taken == lease.Taken;
 
-    /// <summary>Keeps the slot idle in this process, or yields it to the database once it was held long.</summary>
+    /// <summary>Keeps the slot idle, or gives it back to the database if it was kept long.</summary>
     private static void Release(DatabaseSlots slots, HeldSlots held, IdleSlots idle, Lease lease)
     {
-        // A slot this process no longer holds went back to the database with the connection.
+        // If this process no longer has the slot, it went back to the database when the connection closed.
         if (Holds(held, lease))
         {
-            // A process that keeps its slots busy yields each in turn, so the callers of another process get one.
+            // A busy process gives back each slot after some time, so the callers of other processes get one too.
             if (Stopwatch.GetElapsedTime(lease.Taken).TotalMilliseconds >= LONGEST_HOLD_MILLISECONDS)
                 Yield(slots, held, lease);
             else
@@ -187,30 +190,31 @@ public sealed class DatabaseGuard : GuardEnvelope
         }
     }
 
-    /// <summary>Unlocks the slot, and leaves it untried by this process for a while.</summary>
+    /// <summary>Unlocks the slot, and leaves it to other processes for a short time.</summary>
     private static void Yield(DatabaseSlots slots, HeldSlots held, Lease lease)
     {
         held.Yielded[lease.Slot] = Stopwatch.GetTimestamp();
         _ = Unlock(slots, held, lease);
     }
 
-    /// <summary>Keeps the slot idle, and unlocks it where it stays idle too long.</summary>
+    /// <summary>Keeps the slot idle, and unlocks it if it stays idle too long.</summary>
     private static void Keep(DatabaseSlots slots, HeldSlots held, IdleSlots idle, (Lease Lease, long IdleSince) kept)
     {
         Offer(idle, kept);
-        // One sweep at a time unlocks the slots kept idle too long, so a busy process starts no timer per turn.
+        // Only one sweep at a time unlocks the slots that stayed idle too long, so a busy process needs no timer for
+        // each turn.
         if (idle.SweepTurn.Wait(0))
             _ = Sweep(slots, held, idle);
     }
 
-    /// <summary>Lays the slot among the idle ones, with a permit to take it.</summary>
+    /// <summary>Adds the slot to the idle ones, with a permit to take it.</summary>
     private static void Offer(IdleSlots idle, (Lease Lease, long IdleSince) kept)
     {
         idle.Queue.Enqueue(kept);
         idle.Permits.Release();
     }
 
-    /// <summary>Unlocks each slot kept idle too long, until none is kept idle.</summary>
+    /// <summary>Unlocks slots that stay idle too long, until none is idle.</summary>
     private static async Task Sweep(DatabaseSlots slots, HeldSlots held, IdleSlots idle)
     {
         var sweeping = true;
@@ -220,12 +224,12 @@ public sealed class DatabaseGuard : GuardEnvelope
             foreach (var lease in TakeOverdue(idle))
                 await Unlock(slots, held, lease);
             idle.SweepTurn.Release();
-            // A slot kept while this sweep ended asks for another one.
+            // If a slot became idle while this sweep ended, another sweep is needed.
             sweeping = !idle.Queue.IsEmpty && idle.SweepTurn.Wait(0);
         }
     }
 
-    /// <summary>Takes the idle slots kept too long, the longest kept first.</summary>
+    /// <summary>Takes the slots idle too long, oldest first.</summary>
     private static List<Lease> TakeOverdue(IdleSlots idle)
     {
         var overdue = new List<Lease>();
@@ -241,7 +245,7 @@ public sealed class DatabaseGuard : GuardEnvelope
         return overdue;
     }
 
-    /// <summary>Unlocks the slot, and closes the connection where this process holds no slot.</summary>
+    /// <summary>Unlocks the slot, and closes the connection after the last one.</summary>
     private static async Task Unlock(DatabaseSlots slots, HeldSlots held, Lease lease)
     {
         await held.ConnectionTurn.WaitAsync();
@@ -252,11 +256,12 @@ public sealed class DatabaseGuard : GuardEnvelope
                 held.Leases.TryRemove(lease.Slot, out _);
                 var connection = await Connection(slots, held);
                 await using var command = held.Leases.IsEmpty
-                    // The last slot unlocks every lock of the connection, so a lock that slipped past the limit goes too.
+                    // With the last slot, every lock of the connection is released, also one that was locked by
+                    // accident.
                     ? new NpgsqlCommand("select pg_advisory_unlock_all()", connection)
                     : UnlockCommand(slots, lease, connection);
                 await command.ExecuteNonQueryAsync();
-                // A process that holds no slot keeps no connection open for the turn.
+                // A process without slots needs no open connection.
                 if (held.Leases.IsEmpty && held.Connection.TryRemove(slots.Name, out _))
                     await connection.DisposeAsync();
             }
@@ -271,7 +276,6 @@ public sealed class DatabaseGuard : GuardEnvelope
         }
     }
 
-    /// <summary>The command that unlocks the slot of the lease on the connection.</summary>
     private static NpgsqlCommand UnlockCommand(DatabaseSlots slots, Lease lease, NpgsqlConnection connection) =>
         new(
             "select pg_advisory_unlock(hashtext($1), $2)",
@@ -285,10 +289,11 @@ public sealed class DatabaseGuard : GuardEnvelope
             }
         };
 
-    /// <summary>Drops the connection of this process and every slot it held, and opens a new one on first use.</summary>
+    /// <summary>Gives up the connection of this process and all its slots.</summary>
+    // The next use opens a new one.
     private static void Forget(DatabaseSlots slots, HeldSlots held)
     {
-        // A slot still kept idle is no longer held, so the next caller that takes it passes it by.
+        // A slot in the idle queue no longer counts then, so the next caller that finds it leaves it out.
         held.Leases.Clear();
         if (held.Connection.TryRemove(slots.Name, out var lost))
             _ = Discard(lost);
@@ -302,24 +307,25 @@ public sealed class DatabaseGuard : GuardEnvelope
             var connection = await lost.Value;
             await using (connection)
             {
-                // A connection that goes back to the pool would keep its slots; one that broke leaves the pool.
+                // A connection that goes back to the pool would keep its locks. A broken one leaves the pool.
                 await using var command = new NpgsqlCommand("select pg_advisory_unlock_all()", connection);
                 await command.ExecuteNonQueryAsync();
             }
         }
         catch (Exception)
         {
-            // A connection that failed to open or broke holds no slot any more.
+            // A connection that did not open, or that broke, has no slot any more.
         }
     }
 
-    /// <summary>A slot of the turn, held since the given timestamp.</summary>
+    /// <summary>Slot of this process, with the time it was taken.</summary>
     private sealed record Lease(int Slot, long Taken);
 
-    /// <summary>The slots of a turn on a database, locked under its name, as many as it is wide.</summary>
+    /// <summary>Slots of a turn: their database, name and number.</summary>
+    // A slot is an advisory lock.
     private sealed record DatabaseSlots(NpgsqlDataSource Database, string Name, int Width);
 
-    /// <summary>The slots this process holds through its one connection, the turn on that connection, and the slots it yielded lately.</summary>
+    /// <summary>Connection of this process, the turn to use it, its slots, and those given back lately.</summary>
     private sealed record HeldSlots(
         SemaphoreSlim ConnectionTurn,
         ConcurrentDictionary<string, Lazy<Task<NpgsqlConnection>>> Connection,
@@ -327,7 +333,7 @@ public sealed class DatabaseGuard : GuardEnvelope
         ConcurrentDictionary<int, long> Yielded
     );
 
-    /// <summary>The slots this process keeps idle, a permit for each, and the turn to sweep them.</summary>
+    /// <summary>Idle slots of this process, a permit for each, and the turn to sweep them.</summary>
     private sealed record IdleSlots(
         ConcurrentQueue<(Lease Lease, long IdleSince)> Queue,
         SemaphoreSlim Permits,

@@ -1,4 +1,4 @@
 namespace Apia.Tests.Identity;
 
-/// <summary>A picture that somebody drew.</summary>
+/// <summary>Drawn picture.</summary>
 public sealed record DrawnPicture(int Number) : Picture(Number);

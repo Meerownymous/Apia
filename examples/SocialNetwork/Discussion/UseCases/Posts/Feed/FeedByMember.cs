@@ -4,7 +4,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Feed;
 
-/// <summary>Lists the posts of everyone a member follows, newest first.</summary>
+/// <summary>Posts of all authors a member follows, newest first.</summary>
 public sealed class FeedByMember(IRecall discussion)
     : UseCaseEnvelope<FeedByMember.Wish, IReadOnlyList<Post>>(async wish =>
         await discussion.Aggregate(
@@ -12,6 +12,6 @@ public sealed class FeedByMember(IRecall discussion)
         ).ToListAsync()
     )
 {
-    /// <summary>A member's wish to read what the members they follow have posted.</summary>
+    /// <summary>Wish to read a member's feed.</summary>
     public sealed record Wish(Guid MemberId);
 }

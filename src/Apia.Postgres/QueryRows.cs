@@ -2,15 +2,17 @@ using System.Text.RegularExpressions;
 using Marten;
 using Npgsql;
 
-// Marten demands notnull types; the warning stops at this border so the library above stays free of the constraint.
+// Marten accepts only notnull types. The warning is turned off here, so the library above does not need this
+// constraint.
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>The rows that a query of Marten reads, narrowed by the given function.</summary>
+/// <summary>Rows a Marten query reads, limited by the function.</summary>
 public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, IQueryable<T>> entitiesAsNarrowed)
     : RowsEnvelope(parameters => RowsSource(documents, entitiesAsNarrowed, parameters))
 {
-    /// <summary>The rows of the narrowed query as a source, whose values join the parameters.</summary>
+    /// <summary>Query as SQL that fits after <c>from</c>.</summary>
+    // Its values are added to the parameters.
     private static async Task<string> RowsSource(
         IDocumentStore documents,
         Func<IQueryable<T>, IQueryable<T>> entitiesAsNarrowed,
@@ -21,7 +23,7 @@ public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, I
         await session.Database.EnsureStorageExistsAsync(typeof(T));
         await using var command = entitiesAsNarrowed(session.Query<T>())
             .ToCommand();
-        // A statement may read several rows of this kind, so each takes names of its own.
+        // One statement may read several rows like these, so each gets parameter names of its own.
         var prefix = $"rows{parameters.Count}_";
         foreach (NpgsqlParameter parameter in command.Parameters)
         {
@@ -32,10 +34,11 @@ public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, I
         return $"({RowsStatement(command.CommandText, prefix)})";
     }
 
-    /// <summary>The statement of Marten with all columns, the prefix ahead of the name of each parameter.</summary>
+    /// <summary>Marten's SQL with all columns, and with this prefix before each parameter name.</summary>
     private static string RowsStatement(string statement, string prefix) =>
-        // Marten selects the document, and its kind in a hierarchy, but an indexed member is read by its column. A
-        // condition over a member array has Marten put a WITH ahead, so the select may stand further in.
+        // Marten selects only the document, and its class in a hierarchy. But an indexed member is read from its
+        // column, so all columns are needed.
+        // For a condition on an array, Marten starts with a WITH, so the select is not always at the start.
         Regex.Replace(
             Regex.Replace(statement, @":(p\d+)", $":{prefix}$1"),
             @"select d\.data(, d\.\w+)* from",

@@ -1,8 +1,8 @@
 namespace Apia.Memory.Entities;
 
-/// <summary>All entities.</summary>
+/// <summary>Entities of all kinds.</summary>
 public interface IAllEntities
 {
-    /// <summary>The ones among them that are a T.</summary>
+    /// <summary>Entities of one kind.</summary>
     IEntities<T> Entities<T>();
 }

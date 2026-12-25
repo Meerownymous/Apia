@@ -13,7 +13,8 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
-/// <summary>Deletes a timeline of the person together with its posts, their tags, and the images and videos that no other post shows.</summary>
+/// <summary>Deletes a person's timeline with its posts and their tags.</summary>
+// Images and videos go too, unless a post in another timeline shows them.
 public sealed class TimelineDeletion(IMemorizing memorizing)
     : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async (wish, answer) =>
     {
@@ -31,10 +32,11 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             });
     })
 {
-    /// <summary>A person's wish to forget one of their timelines with everything in it.</summary>
+    /// <summary>Wish to delete a timeline.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId);
 
-    /// <summary>Deletes every post of the timeline, every tag on them, and the images and videos that no other post shows.</summary>
+    /// <summary>Deletes every post of the timeline with its tags.</summary>
+    // Images and videos go too, unless another post shows them.
     private static async Task DeletePostsAndBelongings(IBranch branch, Guid timelineId)
     {
         var posts = await Posts(branch.Recall(), timelineId);
@@ -44,13 +46,11 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
         await DeleteUnshownBlobs(branch, posts);
     }
 
-    /// <summary>Every post in the timeline.</summary>
     private static async Task<IReadOnlyCollection<Post>> Posts(IRecall recall, Guid timelineId) => await
         recall.Aggregate(
             new PostsByTimelineQuery(timelineId)
         ).ToListAsync();
 
-    /// <summary>Deletes every tag on any of the posts.</summary>
     private static async Task DeleteTags(IBranch branch, IReadOnlyCollection<Post> posts)
     {
         await foreach (var tag in
@@ -64,10 +64,10 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             await branch.Delete<Tag>(tag.TagId);
     }
 
-    /// <summary>Deletes the images and videos of the given posts that no post of the branch shows.</summary>
+    /// <summary>Deletes the images and videos of these posts that no other post shows.</summary>
     private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> posts)
     {
-        // The posts are deleted already, so the query finds the posts that stay.
+        // The posts are already deleted in the branch, so the query sees only the remaining ones.
         await foreach (var content in
             branch.Aggregate(
                 new UnshownContentsQuery(posts)

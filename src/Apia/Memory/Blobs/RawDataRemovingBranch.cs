@@ -5,10 +5,7 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>
-/// The given branch, whose commit removes the raw data it leaves without a blob; where the committed blobs cannot be
-/// read, all raw data stays.
-/// </summary>
+/// <summary>Branch whose commit also removes raw data no blob needs.</summary>
 public sealed class RawDataRemovingBranch<TDetails>(
     IContents contents,
     IReadOnlyCollection<Guid> writtenLocations,
@@ -25,7 +22,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public async Task Save<T>(T entity)
     {
         await inner.Save(entity);
-        // The interface is open to any entity and this class is made for one, so the type alone links the two.
+        // The method takes any entity and this class handles one, so only the type tells whether it fits.
 #pragma warning disable STRICT1022
         if (entity is BlobLocation<TDetails> location)
             lock (saved)
@@ -40,14 +37,15 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public async Task<OneOf<Committed, Stale>> Commit()
     {
         var outcome = await CommitInner();
-        // Removed once the outcome is known, so a failing removal leaves the commit as it went.
+        // Removed after the outcome is known, so a removal that fails cannot change the outcome.
         await Remove(
             outcome.Match(_ => unnamedLocations, _ => writtenLocations)
         );
         return outcome;
     }
 
-    /// <summary>The inner commit, and where it throws the removal of the raw data it left.</summary>
+    /// <summary>Outcome of the inner commit.</summary>
+    // If it throws, unused raw data is removed.
     private async Task<OneOf<Committed, Stale>> CommitInner()
     {
         try
@@ -56,15 +54,14 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
         catch
         {
-            // A commit that throws may have gone through all the same, which the committed blobs tell.
+            // A commit that throws may still have been written. The committed blobs show whether it was.
             await RemoveAfterThrow();
             throw;
         }
     }
 
-    /// <summary>
-    /// Removes the raw data left without a blob; where the committed blobs cannot be read, all raw data stays.
-    /// </summary>
+    /// <summary>Removes unused raw data after a commit that threw.</summary>
+    // If the committed blobs cannot be read, all raw data stays.
     private async Task RemoveAfterThrow()
     {
         try
@@ -76,7 +73,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
     }
 
-    /// <summary>Removes the given raw data, as far as the contents let go of it.</summary>
+    /// <summary>Removes the raw data, ignores a failure.</summary>
     private async Task Remove(IReadOnlyCollection<Guid> locations)
     {
         try
@@ -89,7 +86,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
     }
 
-    /// <summary>Whether a blob saved here stands committed.</summary>
+    /// <summary>Whether a blob saved here is committed.</summary>
     private async Task<bool> Stands()
     {
         var stands = false;

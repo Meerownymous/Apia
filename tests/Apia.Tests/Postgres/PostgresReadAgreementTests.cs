@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>How every read and every commit of a Postgres memory agree on soft deletes and hierarchies.</summary>
+/// <summary>All reads and commits treat soft deletes and hierarchies alike.</summary>
 public sealed class PostgresReadAgreementTests
 {
     [SkippableFact]
@@ -546,7 +546,7 @@ public sealed class PostgresReadAgreementTests
                     .SoftDeleted()
                     .Duplicate(post => post.CreatedAt)
         );
-        // Within a microsecond, Postgres rounds a text to the next one and Npgsql cuts.
+        // Postgres rounds a time with more digits to the next microsecond, while Npgsql cuts it off.
         var createdAt = new DateTime(2026, 1, 1)
             .AddTicks(7);
         var changed = Enumerable.Range(0, savedCount)

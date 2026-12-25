@@ -9,7 +9,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.ImagePosting;
 
-/// <summary>Posts the given picture into a timeline of the person, as the image that a post with the caption shows.</summary>
+/// <summary>Posts a picture with a caption into a person's timeline.</summary>
 public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> now, IContent picture)
     : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
@@ -32,14 +32,12 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
             });
     })
 {
-    /// <summary>A person's wish to remember a picture with its caption in one of their timelines.</summary>
+    /// <summary>Wish to post a picture with a caption.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, string Caption, string MediaType);
 
-    /// <summary>Why the picture of the wish cannot be remembered.</summary>
     private static Unacceptable Refusal(Wish wish) =>
         new($"An image cannot be remembered from raw data in {wish.MediaType}.");
 
-    /// <summary>The post the wish asks for, showing the image and posted at this moment.</summary>
     private static Post NewPost(Wish wish, Guid imageId, Func<DateTime> now) =>
         new(
             Guid.NewGuid(),
@@ -51,14 +49,13 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
             new PostContent(ContentKind.Image, imageId)
         );
 
-    /// <summary>The image of the wish, its picture the given one.</summary>
     private static IBlob<Image> NewImage(Wish wish, IContent picture) =>
         new AsBlob<Image>(
             new Image(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
             picture
         );
 
-    /// <summary>Whether the raw data is in a media type of a picture that a browser shows without running anything.</summary>
+    /// <summary>Whether the media type is a picture a browser shows without running code.</summary>
     private static bool Acceptable(Wish wish) =>
         wish.MediaType is "image/jpeg" or "image/png" or "image/gif" or "image/webp" or "image/avif";
 }

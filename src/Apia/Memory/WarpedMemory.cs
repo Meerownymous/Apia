@@ -8,8 +8,9 @@ using OneOf;
 
 namespace Apia.Memory;
 
-/// <summary>The given memory, where a query answers through its warp among the warps, or by itself.</summary>
-/// <remarks>Scoped, its warps answer within the scopes; built over a scoped memory, they read past its scopes.</remarks>
+/// <summary>Memory that answers a query by its warp, if there is one.</summary>
+/// <remarks>Scopes added to this memory hold for its warps.</remarks>
+// Scopes the given memory has already do not.
 public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory inner)
     : MemoryEnvelope(
         () =>
@@ -27,10 +28,10 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
             )
     )
 {
-    /// <summary>The given memory, whose recall and branches answer through the same warps.</summary>
+    /// <summary>Memory whose recall and branches use the same warps.</summary>
     public WarpedMemory(IWarps warps, IMemory inner) : this(warps, warps, inner) { }
 
-    /// <summary>The given recall, where a query answers through its warp within the scopes made for it.</summary>
+    /// <summary>Recall that answers a query by its warp, if there is one.</summary>
     private sealed class WarpedRecall(
         IWarps warps,
         IRecall inner,
@@ -50,7 +51,7 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
         public IEntities<T> Entities<T>() => inner.Entities<T>();
     }
 
-    /// <summary>The given query, which answers through its warp or by itself, and prints as the query does.</summary>
+    /// <summary>Aggregate query, answered by its warp if there is one.</summary>
     private sealed class WarpedAggregateQuery<T>(
         IWarps warps,
         IAggregateQuery<T> query,
@@ -70,7 +71,7 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
             IRecall recall,
             IScopes precedingScopes
         ) =>
-            // A warp of a memory beneath answers the query within the scopes it is asked within.
+            // If a memory beneath this one has a warp for the query, that warp answers within the scopes given here.
             query.Results(
                 warp,
                 new WarpedRecall(warps, recall, scopes),
@@ -98,14 +99,14 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
             }
             finally
             {
-                // The results are entities read as well, whether or not the warp asks its scopes for them.
+                // The results are entities that were read too, even if the warp never asks for their scope.
                 _ = readNotingScopes.Scope<T>();
                 await Sequenced(reads.Values);
             }
         }
     }
 
-    /// <summary>The given query, which answers through its warp or by itself, and prints as the query does.</summary>
+    /// <summary>Projection query, answered by its warp if there is one.</summary>
     private sealed class WarpedProjectionQuery<T>(
         IWarps warps,
         IProjectionQuery<T> query,
@@ -125,7 +126,7 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
             IRecall recall,
             IScopes precedingScopes
         ) =>
-            // A warp of a memory beneath answers the query within the scopes it is asked within.
+            // If a memory beneath this one has a warp for the query, that warp answers within the scopes given here.
             query.Result(
                 warp,
                 new WarpedRecall(warps, recall, scopes),
@@ -152,12 +153,12 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
         }
     }
 
-    /// <summary>Scopes that cover no entity and note one read for each entity asked for.</summary>
+    /// <summary>Scopes that cover no entity and note a read of each entity asked for.</summary>
     private sealed class ReadNotingEmptyScopes(IRecall recall, ConcurrentDictionary<Type, Func<Task>> reads) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>()
         {
-            // An id of all zeroes identifies nothing, so this reads the entities and fetches none.
+            // No entity has an id of all zeroes, so this counts as a read of the entities and fetches none.
             reads.TryAdd(typeof(T), () =>
                 recall.Entities<T>()
                     .Entity(Guid.Empty)
@@ -166,7 +167,7 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
         }
     }
 
-    /// <summary>The given memorizing, whose branches answer a query through its warp.</summary>
+    /// <summary>Memorizing whose branches answer a query by its warp, if there is one.</summary>
     private sealed class WarpedMemorizing(IWarps warps, IMemorizing inner)
         : MemorizingEnvelope(() =>
             new WarpedBranch(
@@ -175,7 +176,7 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
             )
         );
 
-    /// <summary>The given branch, whose recall answers a query through its warp.</summary>
+    /// <summary>Branch that answers a query by its warp, if there is one.</summary>
     private sealed class WarpedBranch(IWarps warps, IBranch inner)
         : BranchEnvelope(
             inner,
@@ -188,7 +189,7 @@ public sealed class WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory
             inner.Commit
         );
 
-    /// <summary>The given reads, run one after another.</summary>
+    /// <summary>Runs the reads one after another.</summary>
     private static async Task Sequenced(IEnumerable<Func<Task>> reads)
     {
         foreach (var read in reads)

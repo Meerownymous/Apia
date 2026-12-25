@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>A commit goes stale when a warp would now answer its branch differently, on every backend.</summary>
 public sealed class WarpedAnswerComparisonTests
 {
     [SkippableTheory]

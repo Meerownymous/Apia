@@ -2,7 +2,8 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Fields of any text as one line, a tab between them and an escape for each tab or line break within one.</summary>
+/// <summary>Several texts as one line, separated by tabs.</summary>
+// Tabs and line breaks inside a text are escaped.
 public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string>>(
     fields =>
         string.Join(
@@ -17,26 +18,27 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
             : line.Split('\t')
 )
 {
-    // A control character, which no usual path holds. So a line that an earlier version wrote reads as it did there.
+    // This is a control character that no usual path has, so lines of earlier versions read the same as before.
     private const char ESCAPE_CHARACTER = '\u001b';
     // The letters behind an escape character: e for itself, t for a tab, n for a newline, r for a carriage return.
     private const string ESCAPE_LETTERS = "etnr";
 
-    /// <summary>The field with a letter behind an escape character for each character that would end it.</summary>
+    /// <summary>Field with escapes for each character that would end it.</summary>
     private static string Escaped(string field) =>
-        // The escape character itself goes first, so the ones added here stay as they are.
+        // The escape character is replaced first, so the ones that are added here stay as they are.
         field.Replace("\u001b", "\u001be")
             .Replace("\t", "\u001bt")
             .Replace("\n", "\u001bn")
             .Replace("\r", "\u001br");
 
-    /// <summary>Whether the field holds an escape character, a tab or a line break.</summary>
-    // One look at a field in place of four, for a merge can write a line for each of many thousand entities.
+    /// <summary>Whether the field has an escape character, a tab or a line break.</summary>
     private static bool NeedsEscaping(string field) =>
+        // One search checks for all four characters at once, for a merge can write a line for each of many thousand
+        // entities.
         field.AsSpan()
             .IndexOfAny("\u001b\t\n\r") >= 0;
 
-    /// <summary>The fields these escaped ones spell, or <see cref="None"/> where an escape has no known letter.</summary>
+    /// <summary>Original fields, or None if an escape has an unknown letter.</summary>
     private static OneOf<IReadOnlyList<string>, None> Unescaped(IReadOnlyList<string> escapedFields) =>
         escapedFields.All(field =>
             field.Split(ESCAPE_CHARACTER)
@@ -47,9 +49,9 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
                 .ToArray()
             : new None(typeof(IReadOnlyList<string>));
 
-    /// <summary>The field with the character each escape stands for.</summary>
+    /// <summary>Original field, each escape replaced by its character.</summary>
     private static string Unescaped(string escapedField) =>
-        // The escape character itself goes last, so none that it leaves is taken for an escape.
+        // The escape character is replaced last, so none that it leaves is taken for an escape.
         escapedField.Replace("\u001br", "\r")
             .Replace("\u001bn", "\n")
             .Replace("\u001bt", "\t")

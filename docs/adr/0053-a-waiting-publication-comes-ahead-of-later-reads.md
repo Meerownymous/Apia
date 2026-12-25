@@ -7,10 +7,11 @@ status: accepted
 ## Decision
 
 On the file backend a publication that waits for the readers' turn comes ahead of every read that arrives after it.
-The memory orders its own reads and publications in the process, ahead of the lock file `.apia.visible`.
+The memory orders its own reads and publications by two locks in the process, ahead of the lock file `.apia.visible`.
 
-- A **read** passes the arrivals and shares the room (`SharedProcessGuard`).
-- A **publication** keeps the arrivals, takes the room alone and then the lock file (`JoinedGuard`).
+- A **read** takes the first lock for a moment, then shares the second with the other reads (`SharedProcessGuard`).
+- A **publication** keeps the first lock, so later reads wait. It takes the second alone, then the lock file
+  (`JoinedGuard`).
 
 This amends [ADR-0012](0012-a-read-waits-for-a-publication.md), where a publication found the turn free by chance.
 

@@ -19,46 +19,45 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>A memory in Postgres, kept through a Marten store.</summary>
+/// <summary>Memory in Postgres, which stores its entities with Marten.</summary>
 /// <remarks>
-/// A document store that keeps an entity under another member than its identity names throws InvalidOperationException.
+/// Throws InvalidOperationException if the document store uses another id member for an entity than its identity names.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
 {
-    /// <summary>The connections of the pool at most, where the connection string names no number.</summary>
+    /// <summary>Most connections of the pool, if the connection string names no number.</summary>
     private const int DEFAULT_POOL_SIZE = 20;
 
-    /// <summary>The statements a connection keeps prepared, where the connection string names no number.</summary>
+    /// <summary>Statements a connection keeps prepared, if the connection string names no number.</summary>
     private const int DEFAULT_PREPARED_STATEMENTS = 32;
 
-    // The most that Marten puts around the alias of an entity: pkey_mt_doc_<alias>_id.
+    // The most letters that Marten adds to the alias of an entity: pkey_mt_doc_<alias>_id.
     private const int MARTEN_AFFIX_LETTERS = 15;
     private const int DIGEST_DIGITS = 8;
-    // What an alias keeps ahead of its digest, so that Postgres cuts neither the table nor its key.
+    // This much of an alias stays before its digest, so Postgres shortens neither the name of the table nor that of its
+    // key.
     private const int KEPT_ALIAS_LETTERS =
         PostgresqlIdentifier.DefaultMaxLength - MARTEN_AFFIX_LETTERS - DIGEST_DIGITS - 1;
 
-    /// <summary>
-    /// A memory in the database at the connection string, in the public schema, which it creates and updates.
-    /// </summary>
+    /// <summary>Memory in the public schema, which creates and updates its tables there.</summary>
     public PostgresMemory(string connection, params IBlueprint[] blueprints)
         : this(connection, "public", blueprints)
     {
     }
 
-    /// <summary>A memory in the given schema of the database at the connection string.</summary>
+    /// <summary>Memory in a schema of the database.</summary>
     public PostgresMemory(string connection, string schema, params IBlueprint[] blueprints)
         : this(connection, schema, new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>A memory in the given schema that answers queries through the warps.</summary>
+    /// <summary>Memory in a schema of the database, with warps.</summary>
     public PostgresMemory(string connection, string schema, IWarps warps, params IBlueprint[] blueprints)
         : this(connection, schema, _ => warps, blueprints)
     {
     }
 
-    /// <summary>A memory in the given schema that answers queries through warps made of its Marten store.</summary>
+    /// <summary>Memory in a schema of the database, with warps made from its Marten store.</summary>
     public PostgresMemory(
         string connection, string schema, Func<IDocumentStore, IWarps> documentsAsWarps, params IBlueprint[] blueprints
     )
@@ -66,9 +65,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// A memory in the given schema, with change staging stores that keep their entities through a Marten session.
-    /// </summary>
+    /// <summary>Memory in a schema of the database, with added stores in a Marten session.</summary>
     public PostgresMemory(
         string connection,
         string schema,
@@ -88,13 +85,13 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>A memory over the Marten store, each entity in a document table of its own.</summary>
+    /// <summary>Memory in a Marten store, with one table for each kind of entity.</summary>
     public PostgresMemory(IDocumentStore store, IWarps warps, IGuard commits, params IBlueprint[] blueprints)
         : this(store, store, warps, commits, blueprints)
     {
     }
 
-    /// <summary>A memory whose recall reads one Marten store, and whose branches read and commit through another.</summary>
+    /// <summary>Memory that recalls from one Marten store, while its branches read and commit in another.</summary>
     public PostgresMemory(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
@@ -113,9 +110,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// A memory over the Marten store, with change staging stores that keep their entities through a Marten session.
-    /// </summary>
+    /// <summary>Memory in a Marten store, with added stores in a Marten session.</summary>
     public PostgresMemory(
         IDocumentStore store,
         IWarps warps,
@@ -127,10 +122,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// A memory whose recall reads one Marten store, whose branches read and commit through another, and whose change
-    /// staging stores keep entities in a session.
-    /// </summary>
+    /// <summary>Memory with one Marten store for the recall, one for its branches, and added stores.</summary>
     public PostgresMemory(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
@@ -141,7 +133,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
         : base(
             new ImprintedMemory(
-                // A statement sees no change that a branch has staged, so a branch counts what it reads.
+                // A statement does not see what a branch has staged, so a branch counts what it reads.
                 warps.With(
                     new PostgresCountWarp(
                         recallDocuments,
@@ -158,7 +150,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                     )
                 ),
                 warps,
-                // A branch writes raw data, so it lies on the primary, as every change does.
+                // A branch writes raw data, so it goes to the primary like every other change.
                 new PostgresContents(memorizingDocuments),
                 (identities, _) =>
                     StoreMemory(
@@ -180,9 +172,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// The memory of the settings in the given schema, whose Marten store keeps documents under the noted id members.
-    /// </summary>
+    /// <summary>Memory of these settings, whose Marten store uses the noted id members.</summary>
     private PostgresMemory(
         Lazy<NpgsqlConnectionStringBuilder> settings,
         string schema,
@@ -202,7 +192,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                     indexMembers
                 )
             ),
-            // A warp runs statements of its own, so its connections are reset as the connection string says.
+            // A warp runs its own statements, so its connections are reset as the connection string says.
             new Lazy<IWarps>(() =>
                 documentsAsWarps(
                     Documents(settings.Value.ConnectionString, schema, idMembers, indexMembers)
@@ -216,9 +206,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>
-    /// The memory in the given Marten store, its commits as wide as the pool of the settings.
-    /// </summary>
+    /// <summary>Memory in a Marten store that runs as many commits at once as its pool has connections.</summary>
     private PostgresMemory(
         Lazy<NpgsqlConnectionStringBuilder> settings,
         Lazy<IDocumentStore> documents,
@@ -230,7 +218,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
         : base(
             new ImprintedMemory(
-                // A statement sees no change that a branch has staged, so a branch counts what it reads.
+                // A statement does not see what a branch has staged, so a branch counts what it reads.
                 new MemberNotingWarps(
                     blueprint,
                     idMembers,
@@ -267,17 +255,17 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>The connection string with connections reused unreset, wherever it names no reset.</summary>
+    /// <summary>Connection string that reuses connections without a reset, unless it says otherwise.</summary>
     private static string Unreset(NpgsqlConnectionStringBuilder settings)
     {
         var unreset = new NpgsqlConnectionStringBuilder(settings.ConnectionString);
-        // Apia leaves nothing behind on a connection, and a commit resets one that an added store took part in.
+        // Apia changes no settings of a connection, and a commit resets one that an added store has used.
         if (!unreset.ShouldSerialize("No Reset On Close"))
             unreset.NoResetOnClose = true;
         return unreset.ConnectionString;
     }
 
-    /// <summary>The connection string with a bounded pool and prepared statements, wherever it names neither.</summary>
+    /// <summary>Connection string with a default pool size and prepared statements, unless it names its own.</summary>
     private static NpgsqlConnectionStringBuilder Settings(string connection)
     {
         var settings = new NpgsqlConnectionStringBuilder(connection);
@@ -288,10 +276,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         return settings;
     }
 
-    /// <summary>
-    /// A Marten store over the schema, which keeps documents under the noted id members and indexes the noted index
-    /// members.
-    /// </summary>
+    /// <summary>Marten store in this schema, with the noted id members and indexes.</summary>
     private static IDocumentStore Documents(
         string connection,
         string schema,
@@ -304,20 +289,20 @@ public sealed class PostgresMemory : MemoryEnvelope
             options.DatabaseSchemaName = schema;
             options.Policies.ForAllDocuments(mapping =>
             {
-                // The indexes take their names from the table, so the table is named ahead of them.
+                // Marten makes the names of the indexes from that of the table, so the table gets its name first.
                 mapping.Alias = DigestSuffixed(mapping.Alias, $"{mapping.DocumentType}");
                 if (members.TryGetValue(mapping.DocumentType, out var member))
                     mapping.IdMember = member;
                 if (indexMembers.TryGetValue(mapping.DocumentType, out var indexes))
                 {
-                    // Columns first, for an index names the column of each member that has one.
+                    // The columns come first, for an index names the column of each member that has one.
                     AddColumns(mapping, indexes);
                     AddIndexes(mapping, indexes);
                 }
             });
         });
 
-    /// <summary>The alias, cut where it is long, with a digest of the full name behind it.</summary>
+    /// <summary>Alias, shortened if long, with a digest of the full name at its end.</summary>
     private static string DigestSuffixed(string alias, string fullName) =>
         string.Concat(
             alias.AsSpan(
@@ -332,7 +317,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             ).AsSpan(0, DIGEST_DIGITS)
         );
 
-    /// <summary>Gives each indexed member a column of its own, wherever one holds it.</summary>
+    /// <summary>Gives each indexed member its own column, if a column can keep its exact value.</summary>
     private static void AddColumns(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
     {
         foreach (var member in
@@ -346,12 +331,11 @@ public sealed class PostgresMemory : MemoryEnvelope
         )
         {
             var column = mapping.DuplicateField([member]);
-            // A member may bear a word that Postgres reserves, or the name of a column that Marten keeps.
+            // The name of a member may be a reserved word of Postgres, or a column that Marten already has.
             column.ColumnName = $"member_{column.ColumnName}";
         }
     }
 
-    /// <summary>Adds each index to the table of the mapping.</summary>
     private static void AddIndexes(DocumentMapping mapping, IReadOnlyCollection<IReadOnlyList<MemberInfo>> indexes)
     {
         foreach (var index in indexes)
@@ -361,15 +345,14 @@ public sealed class PostgresMemory : MemoryEnvelope
                 index.Select(each => new[] { each })
                     .ToArray()
             );
-            // Marten throws at a name that Postgres would cut.
+            // Marten throws if a name is too long for Postgres.
             computedIndex.Name = PostgresqlIdentifier.Shorten(computedIndex.Name);
             mapping.Indexes.Add(computedIndex);
         }
     }
 
-    /// <summary>
-    /// The memory of the stores in the Marten store, its commits as wide as the pool of the settings.
-    /// </summary>
+    /// <summary>Memory made of the stores in a Marten store.</summary>
+    // It runs as many commits at once as its pool has connections.
     private static IMemory StoreMemory(
         IDocumentStore documents,
         NpgsqlConnectionStringBuilder settings,
@@ -399,10 +382,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             blueprint
         );
 
-    /// <summary>
-    /// The memory whose recall reads one Marten store, and whose branches read and commit through another as the guard
-    /// admits.
-    /// </summary>
+    /// <summary>Memory that recalls from one Marten store, while its branches read and commit in another.</summary>
     private static IMemory StoreMemory(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
@@ -412,19 +392,18 @@ public sealed class PostgresMemory : MemoryEnvelope
         IBlueprint blueprint
     )
     {
-        // A decision rests on what the branch reads, so the branch reads where it commits, and a stale commit asks its
-        // reads again there.
+        // The decisions of a branch depend on what it reads, so it reads in the same store that it commits to. A stale
+        // commit checks its reads there again.
         var stores = ReadOnlyStores(memorizingDocuments, memorizingDocuments, identities, changeStagingStores);
         var countTable = new PostgresCountTable(memorizingDocuments);
         var recallCountTable = new PostgresCountTable(recallDocuments);
-        // A read writes nothing, so the counts its stores get are never raised.
+        // A read writes nothing, so its counts are never raised.
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(
                     new ImprintedStores(
                         blueprint,
-                        // A replica takes no table, so the primary creates each missing one, and replication carries it
-                        // over.
+                        // A replica cannot create a table, so the primary creates it, and replication copies it over.
                         ReadOnlyStores(recallDocuments, memorizingDocuments, identities, changeStagingStores),
                         new PostgresCountedReads(
                             recallDocuments,
@@ -477,10 +456,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         );
     }
 
-    /// <summary>
-    /// The stores that read one Marten store and throw at every write, each missing table created through the store of
-    /// the branches.
-    /// </summary>
+    /// <summary>Stores that read one Marten store and throw at every write.</summary>
     private static IStores ReadOnlyStores(
         IDocumentStore documents,
         IDocumentStore memorizingDocuments,
@@ -490,6 +466,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         new IdentityVerifyingStores(
             identities,
             new TableCreatingStores(
+                // Missing tables are created through the store of the branches.
                 memorizingDocuments,
                 new WriteForbiddingPostgresStores(
                     documents.LightweightSession(),
@@ -499,7 +476,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>The stores that read Marten's tables through the session, each missing table created ahead.</summary>
+    /// <summary>Stores that read through this session, once their missing tables are created.</summary>
     private static IStores SessionStores(
         IDocumentSession session,
         IDocumentStore memorizingDocuments,
@@ -514,7 +491,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>The given stores, which create each missing table the Marten store maps ahead of every read.</summary>
+    /// <summary>Stores that create missing tables before every read.</summary>
     private sealed class TableCreatingStores(IDocumentStore documents, IStores inner) : IStores
     {
         public IStore<T> Store<T>() =>
@@ -523,7 +500,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                 inner.Store<T>()
             );
 
-        /// <summary>The given store, which creates each missing table the Marten store maps ahead of every read.</summary>
+        /// <summary>Store that creates missing tables before every read.</summary>
         private sealed class TableCreatingStore<T>(IDocumentStore documents, IStore<T> inner)
             : StoreEnvelope<T>(
                 id =>
@@ -539,17 +516,17 @@ public sealed class PostgresMemory : MemoryEnvelope
                 inner.Write
             )
         {
-            /// <summary>The given store, once each missing table the Marten store maps stands.</summary>
+            /// <summary>Store, once the missing tables are created.</summary>
             private static async Task<IStore<T>> TablesCreated(IDocumentStore documents, IStore<T> inner)
             {
-                // Every mapped table stands after the first read, so the first read of another entity creates none. An
-                // entity the store maps on first use takes its id member there, so its own read creates its table.
+                // The first read creates the tables of all mapped entities. An entity that is mapped only on its first
+                // use gets its id member then, so its own read creates its table.
                 foreach (var mapped in documents.Options.AllKnownDocumentTypes())
                     await documents.Storage.Database.EnsureStorageExistsAsync(mapped.DocumentType);
                 return inner;
             }
 
-            /// <summary>The entities the given read yields, once each missing table the Marten store maps stands.</summary>
+            /// <summary>Entities of this read, once the missing tables are created.</summary>
             private static async IAsyncEnumerable<T> AfterTablesCreated(
                 IDocumentStore documents,
                 IStore<T> inner,
