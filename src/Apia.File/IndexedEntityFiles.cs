@@ -474,7 +474,8 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         return body;
     }
 
-    /// <summary>How many bytes one read brought; throws if the file ends too early.</summary>
+    /// <summary>Number of bytes one read brought.</summary>
+    // Throws if the file ends too early.
     private static int Brought(SafeFileHandle file, Span<byte> into, long offset)
     {
         var readBytes = RandomAccess.Read(file, into, offset);

@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The fact that a class comes from neither the .NET SDK, the compiler nor OneOf.</summary>
+/// <summary>Whether a class comes from neither the .NET SDK, the compiler nor OneOf.</summary>
 public sealed class IsWrittenByHand(Type given)
     : FactEnvelope(() =>
         !given.IsDefined(typeof(CompilerGeneratedAttribute), false)

@@ -9,7 +9,7 @@ public interface IPosts
     /// <summary>Saves a new post, and answers whether it is stored.</summary>
     Task<bool> Save(Post post);
 
-    /// <summary>Reads a post and stores it with one more like; false where another change came first.</summary>
+    /// <summary>Stores the post with one more like, or gives false if another change came first.</summary>
     Task<bool> Like(Guid postId);
 
     /// <summary>How many posts there are.</summary>

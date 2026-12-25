@@ -596,7 +596,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static IEnumerable<string> StepLines(IEnumerable<OneOf<PendingMove, Erasure, Leftover>> steps) =>
         steps.Select(new StepLineFormat().Line);
 
-    /// <summary>The steps that the lines of this file name; a line that names no step throws.</summary>
+    /// <summary>Steps named by the lines of this file.</summary>
+    // Throws for a line without a step.
     private static IEnumerable<OneOf<PendingMove, Erasure, Leftover>> Steps(IEnumerable<string> lines, string file)
     {
         var format = new StepLineFormat();

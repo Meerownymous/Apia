@@ -11,9 +11,7 @@ public interface IStagedChanges
     // An entity without a usable id throws.
     IReadOnlyCollection<Changed> Writes();
 
-    /// <summary>
-    /// Writes the saves and removals; throws <see cref="System.Data.DBConcurrencyException"/> if something read has
-    /// changed since.
-    /// </summary>
+    /// <summary>Writes the saves and removals.</summary>
+    // Throws if something read has changed since.
     Task Apply();
 }

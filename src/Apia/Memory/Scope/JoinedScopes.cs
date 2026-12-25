@@ -3,7 +3,8 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The given scopes as one; the first one that covers an entity decides.</summary>
+/// <summary>Several scopes as one.</summary>
+// The first one that covers an entity decides.
 public sealed class JoinedScopes(params IScopes[] given) : IScopes
 {
     public OneOf<IScope<T>, None> Scope<T>()

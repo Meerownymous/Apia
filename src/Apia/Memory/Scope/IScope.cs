@@ -6,7 +6,8 @@ namespace Apia.Memory.Scope;
 /// <summary>The rule that decides which entities can be read, saved and removed.</summary>
 public interface IScope<T>
 {
-    /// <summary>Whether the given entity may be read; if not, it reads as not found.</summary>
+    /// <summary>Whether the entity may be read.</summary>
+    // If not, it reads as not found.
     bool CanRead(T entity);
 
     /// <summary>Whether the given entity may be saved.</summary>

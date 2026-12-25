@@ -3,7 +3,7 @@ using Apia.Query;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>A query for whether two answers hold the same results, in any order.</summary>
+/// <summary>Whether two answers have the same results, in any order.</summary>
 // Where an answer may hide a value, the function decides.
 public sealed class AreAnswersEqualQuery<T>(
     IReadOnlyList<T> first, IReadOnlyList<T> second, Func<bool> undecidedAnswersEqual
@@ -13,14 +13,14 @@ public sealed class AreAnswersEqualQuery<T>(
             || await FingerprintsAgree(first, second, undecidedAnswersEqual, recall)
     )
 {
-    /// <summary>Whether both answers hold the same objects, in the same order.</summary>
+    /// <summary>Whether both have the same objects, in the same order.</summary>
     private static bool AreSameInstances(IReadOnlyList<T> first, IReadOnlyList<T> second) =>
         first.Count == second.Count
             && first
                 .Zip(second)
                 .All(pair => ReferenceEquals(pair.First, pair.Second));
 
-    /// <summary>Whether the fingerprints of both answers are equal.</summary>
+    /// <summary>Whether the fingerprints are equal.</summary>
     // Where an answer may hide a value, they always differ, and the function decides.
     private static async Task<bool> FingerprintsAgree(
         IReadOnlyList<T> first, IReadOnlyList<T> second, Func<bool> undecidedAnswersEqual, IRecall recall
@@ -36,7 +36,7 @@ public sealed class AreAnswersEqualQuery<T>(
         return agree || oneMayHide && undecidedAnswersEqual();
     }
 
-    /// <summary>One number that stands for all results, in any order.</summary>
+    /// <summary>One number for all results, in any order.</summary>
     private static Task<UInt128> Fingerprint(IIdentity<T> identity, IReadOnlyList<T> results, IRecall recall) =>
         new AggregateFingerprintQuery<T>(
             new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable()),

@@ -330,7 +330,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
         return frames.Take(end);
     }
 
-    /// <summary>Whether the bytes of this change are as they were written; a removal has none and passes.</summary>
+    /// <summary>Whether the bytes of this change are undamaged.</summary>
+    // True for a removal, which has no bytes.
     private static bool Stands(LoggedChange change, byte[] bytes, long offset) =>
         change.Entry.Match(
             place =>

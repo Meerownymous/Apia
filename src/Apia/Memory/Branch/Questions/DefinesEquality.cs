@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The fact that a class has an Equals of its own.</summary>
+/// <summary>Whether a class has its own Equals.</summary>
 // An inherited Equals does not count, for it knows nothing of what the class adds.
 public sealed class DefinesEquality(Type holder)
     : FactEnvelope(() =>
@@ -15,14 +15,14 @@ public sealed class DefinesEquality(Type holder)
                 .Any(IsWrittenOut)
     )
 {
-    /// <summary>The methods by which the class compares one of its objects to another.</summary>
+    /// <summary>Equals methods the class declares.</summary>
     private static IEnumerable<MethodInfo> Equalities(Type holder) =>
         holder
             .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
             .Where(method => method.Name == nameof(Equals))
             .Where(method => ComparesTo(typeof(object), method) || ComparesTo(holder, method));
 
-    /// <summary>Whether the method compares to one object of the given class.</summary>
+    /// <summary>Whether the method compares to an object of this class only.</summary>
     private static bool ComparesTo(Type other, MethodInfo method) =>
         method.GetParameters() is [var parameter] && parameter.ParameterType == other;
 

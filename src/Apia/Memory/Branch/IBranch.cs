@@ -18,10 +18,8 @@ public interface IBranch
     /// </remarks>
     Task Save<T>(T entity);
 
-    /// <summary>
-    /// Stages the removal of the entity with the given id; an entity without an identity throws
-    /// InvalidOperationException.
-    /// </summary>
+    /// <summary>Stages the removal of the entity with this id.</summary>
+    // Throws InvalidOperationException for an entity without an identity.
     Task Delete<T>(Guid id);
 
     /// <summary>The id that the given entity is saved under.</summary>

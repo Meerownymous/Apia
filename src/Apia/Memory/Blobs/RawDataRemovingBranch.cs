@@ -44,7 +44,8 @@ public sealed class RawDataRemovingBranch<TDetails>(
         return outcome;
     }
 
-    /// <summary>The outcome of the inner commit; if that throws, the raw data it leaves unused is removed.</summary>
+    /// <summary>Outcome of the inner commit.</summary>
+    // If the commit throws, unused raw data is removed.
     private async Task<OneOf<Committed, Stale>> CommitInner()
     {
         try

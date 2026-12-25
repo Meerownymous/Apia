@@ -13,7 +13,7 @@ public static class EntitySmarts
     /// <summary>The entities that this memory reads.</summary>
     public static IEntities<T> Entities<T>(this IMemory memory) => new MemoryEntities<T>(memory);
 
-    /// <summary>The entity with the given id; throws <see cref="KeyNotFoundException"/> if there is none.</summary>
+    /// <summary>Entity with this id, or an exception if there is none.</summary>
     public static Task<T> EntityOrThrow<T>(this IEntities<T> entities, Guid id) =>
         entities.Entity(id)
             .Match(

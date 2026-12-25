@@ -373,13 +373,15 @@ public sealed class SortedIdIndex(string directory, string entity)
             line.Slice(LENGTH_START, INT_DIGITS)
         );
 
-    /// <summary>The id that these 32 hexadecimal digits stand for; throws if they are no id.</summary>
+    /// <summary>Id written as these 32 hexadecimal digits.</summary>
+    // Throws if they are no id.
     private static Guid Id(string entity, ReadOnlySpan<byte> digits) =>
         Utf8Parser.TryParse(digits, out Guid id, out var digitCount, 'N') && digitCount == digits.Length
             ? id
             : throw new InvalidOperationException($"The index of {entity} holds a line whose id is no id.");
 
-    /// <summary>The number that these decimal digits stand for; throws if they are no number.</summary>
+    /// <summary>Number written as these decimal digits.</summary>
+    // Throws if they are no number.
     private static long Number(string entity, ReadOnlySpan<byte> digits) =>
         Utf8Parser.TryParse(digits, out long number, out var digitCount) && digitCount == digits.Length
             ? number
@@ -397,7 +399,8 @@ public sealed class SortedIdIndex(string directory, string entity)
     private static Memory<byte> Room(byte[] room, int length) =>
         length <= room.Length ? room.AsMemory(0, length) : new byte[length];
 
-    /// <summary>How many bytes one read brought; throws if the file ends too early.</summary>
+    /// <summary>Number of bytes one read brought.</summary>
+    // Throws if the file ends too early.
     private static async Task<int> Brought(string entity, SafeFileHandle file, Memory<byte> into, long offset)
     {
         var readBytes = await RandomAccess.ReadAsync(file, into, offset);

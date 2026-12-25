@@ -12,6 +12,7 @@ public interface IRecall
     /// <summary>The result of the given projection query.</summary>
     Task<T> Projection<T>(IProjectionQuery<T> query);
 
-    /// <summary>The entities of one kind; a kind without an identity throws InvalidOperationException.</summary>
+    /// <summary>Entities of one kind.</summary>
+    // Throws InvalidOperationException for a kind without an identity.
     IEntities<T> Entities<T>();
 }

@@ -117,7 +117,8 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
         HashSet<Guid> AbsentIds
     );
 
-    /// <summary>The entities of the store with the staged changes applied; a read by id is noted.</summary>
+    /// <summary>Stored entities with the staged changes applied.</summary>
+    // Reads by id are noted.
     private sealed class StoredAndStagedEntities(
         IIdentity<T> identity,
         StagedState staged,

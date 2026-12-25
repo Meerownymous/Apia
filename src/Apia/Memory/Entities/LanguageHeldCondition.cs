@@ -38,7 +38,8 @@ public sealed class LanguageHeldCondition<T>(
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>Whether every text in the value can be stored; a value without texts passes.</summary>
+    /// <summary>Whether every text in the value can be stored.</summary>
+    // True for a value without texts.
     private static bool HoldsStorableTexts(object? value) =>
         // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022

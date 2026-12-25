@@ -37,7 +37,8 @@ public sealed class SharedProcessGuard : GuardEnvelope
     {
     }
 
-    /// <summary>Lets one more caller in; the first one takes the room.</summary>
+    /// <summary>Lets one more caller in.</summary>
+    // The first one takes the room.
     private static async Task Entered(
         SemaphoreSlim arrivals, SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers
     )
@@ -58,7 +59,8 @@ public sealed class SharedProcessGuard : GuardEnvelope
         }
     }
 
-    /// <summary>Lets one caller out; the last one gives the room back.</summary>
+    /// <summary>Lets one caller out.</summary>
+    // The last one gives the room back.
     private static async Task Left(SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)
     {
         await counting.WaitAsync();

@@ -92,7 +92,8 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
                     && Interlocked.Read(ref startedWrites.Value) == startedBefore;
         }
 
-        /// <summary>The first of two answers; throws if they differ although nothing was written in between.</summary>
+        /// <summary>First of two answers.</summary>
+        // Throws if they differ although nothing was written in between.
         private static async Task<List<T>> VerifiedAnswer<T>(Func<bool> quiet, Func<Task<List<T>>> ask, IRecall recall, object query)
         {
             var (first, second) = await TwoAnswers(quiet, ask, query);
@@ -103,9 +104,8 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             return first;
         }
 
-        /// <summary>
-        /// The answers of two asks; if the second throws beside a write, the first answer stands for both.
-        /// </summary>
+        /// <summary>Answers of asking twice.</summary>
+        // If the second throws beside a write, the first answer counts for both.
         private static async Task<(List<T> First, List<T> Second)> TwoAnswers<T>(Func<bool> quiet, Func<Task<List<T>>> ask, object query)
         {
             var first = await ask();
