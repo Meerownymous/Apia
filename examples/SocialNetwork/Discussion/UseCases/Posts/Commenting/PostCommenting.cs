@@ -7,7 +7,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
-/// <summary>Comments on a post in the name of a member.</summary>
+/// <summary>Adds the comment of a member to a post.</summary>
 public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
     : UseCaseEnvelope<PostCommenting.Wish, OneOf<Comment, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
@@ -31,7 +31,7 @@ public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
     /// <summary>A member's wish to comment on a post.</summary>
     public sealed record Wish(Guid AuthorId, Guid PostId, string Text);
 
-    /// <summary>The comment the wish asks for, written at this moment.</summary>
+    /// <summary>The comment that the wish asks for, written now.</summary>
     private static Comment NewComment(Wish wish, Func<DateTime> now) =>
         new(Guid.NewGuid(), wish.PostId, wish.AuthorId, wish.Text, now());
 }

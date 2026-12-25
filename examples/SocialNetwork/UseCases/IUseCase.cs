@@ -1,8 +1,8 @@
 namespace SocialNetwork.UseCases;
 
-/// <summary>A piece of work that answers a request with one outcome.</summary>
+/// <summary>A piece of work that gives one outcome for a request.</summary>
 public interface IUseCase<in TRequest, TOutcome>
 {
-    /// <summary>The outcome of the work the request asks for.</summary>
+    /// <summary>Does the work and gives its outcome.</summary>
     Task<TOutcome> Run(TRequest request);
 }

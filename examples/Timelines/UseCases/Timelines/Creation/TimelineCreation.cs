@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Timelines.UseCases.Timelines.Creation;
 
-/// <summary>Gives a person one more timeline.</summary>
+/// <summary>Creates a timeline for a person.</summary>
 public sealed class TimelineCreation(IMemorizing memorizing)
     : UseCaseEnvelope<TimelineCreation.Wish, OneOf<Timeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
@@ -20,6 +20,6 @@ public sealed class TimelineCreation(IMemorizing memorizing)
         });
     })
 {
-    /// <summary>A person's wish for a new timeline of the given title.</summary>
+    /// <summary>A person's wish for a new timeline with this title.</summary>
     public sealed record Wish(Guid OwnerId, string Title);
 }

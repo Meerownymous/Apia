@@ -4,7 +4,7 @@ using ResourcePlanning.UseCases.Employees;
 
 namespace ResourcePlanning.Tests.Scenarios;
 
-/// <summary>An allocation of the employee it belongs to, for the given days and percent of capacity.</summary>
+/// <summary>An allocation of the employee that it belongs to.</summary>
 public sealed class BelongingAllocation(Guid allocationId, DateOnly firstDay, DateOnly lastDay, int capacityPercent)
     : BelongingEnvelope<Employee>(employee =>
         new Seed<Allocation>(
@@ -12,7 +12,7 @@ public sealed class BelongingAllocation(Guid allocationId, DateOnly firstDay, Da
         )
     )
 {
-    /// <summary>An allocation under an id of its own.</summary>
+    /// <summary>An allocation with a new id.</summary>
     public BelongingAllocation(DateOnly firstDay, DateOnly lastDay, int capacityPercent)
         : this(Guid.NewGuid(), firstDay, lastDay, capacityPercent) { }
 }

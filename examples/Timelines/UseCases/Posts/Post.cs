@@ -1,6 +1,6 @@
 namespace Timelines.UseCases.Posts;
 
-/// <summary>One remembered thing in a timeline: its words, and the images and videos it shows.</summary>
+/// <summary>One entry in a timeline: a text, and the images and videos that it shows.</summary>
 public sealed record Post(
     Guid PostId,
     Guid TimelineId,

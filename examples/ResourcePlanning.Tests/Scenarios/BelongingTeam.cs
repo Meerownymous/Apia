@@ -4,7 +4,7 @@ using ResourcePlanning.UseCases.Teams;
 
 namespace ResourcePlanning.Tests.Scenarios;
 
-/// <summary>A team of the given manager, whose one member is the employee it belongs to.</summary>
+/// <summary>A team of the given manager, with the employee it belongs to as its only member.</summary>
 public sealed class BelongingTeam(Guid teamId, Guid managerId)
     : BelongingEnvelope<Employee>(employee =>
         new Seed<Team>(
@@ -12,6 +12,6 @@ public sealed class BelongingTeam(Guid teamId, Guid managerId)
         )
     )
 {
-    /// <summary>A team of the given manager under an id of its own.</summary>
+    /// <summary>A team of the given manager with a new id.</summary>
     public BelongingTeam(Guid managerId) : this(Guid.NewGuid(), managerId) { }
 }

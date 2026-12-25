@@ -5,7 +5,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 
-/// <summary>Posts a text of a member for an audience.</summary>
+/// <summary>Posts the text of a member for an audience.</summary>
 public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
     : UseCaseEnvelope<PostCreation.Wish, OneOf<Post, Unacceptable, Stale>>(async (wish, answer) =>
     {
@@ -24,7 +24,7 @@ public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
     /// <summary>A member's wish to post a text for an audience.</summary>
     public sealed record Wish(Guid AuthorId, string Text, Audience Audience);
 
-    /// <summary>The post the wish asks for, posted at this moment.</summary>
+    /// <summary>The post that the wish asks for, posted now.</summary>
     private static Post NewPost(Wish wish, Func<DateTime> now) =>
         new(Guid.NewGuid(), wish.AuthorId, wish.Text, now(), wish.Audience);
 }

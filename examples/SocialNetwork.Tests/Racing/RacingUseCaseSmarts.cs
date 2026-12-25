@@ -3,13 +3,11 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Tests.Racing;
 
-/// <summary>
-/// Fluent composition of <see cref="RacingUseCase{TWish, TOutcome}"/>, wish and outcome taken from the use case:
-/// <c>memorizing.RacingUseCase(memorizing => new PostLiking(memorizing))</c>.
-/// </summary>
+/// <summary>A method that races a use case, so that its wish and outcome need not be written.</summary>
+// Example: <c>memorizing.RacingUseCase(memorizing => new PostLiking(memorizing))</c>.
 public static class RacingUseCaseSmarts
 {
-    /// <summary>The use case that the function makes of this memorizing, raced.</summary>
+    /// <summary>The use case that the function makes, run in a race on this memorizing.</summary>
     public static IUseCase<
         Func<int, IReadOnlyCollection<TWish>>,
         IReadOnlyCollection<IReadOnlyCollection<TOutcome>>

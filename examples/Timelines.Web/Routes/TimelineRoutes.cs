@@ -20,7 +20,7 @@ using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
 
-/// <summary>A visitor's timelines: see them, start one, read one, post into it, post an image or a video into it and forget it.</summary>
+/// <summary>The web addresses for the timelines of a visitor and what is posted into them.</summary>
 public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     : RoutesEnvelope(application =>
         Mapped(
@@ -33,7 +33,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     private const long GIBIBYTE_BYTES = 1024L * 1024 * 1024;
     private const long MAX_UPLOAD_BYTES = 4 * GIBIBYTE_BYTES;
 
-    /// <summary>Maps each route of the group onto its handler.</summary>
+    /// <summary>Adds each address of the group with its handler.</summary>
     private static void Mapped(RouteGroupBuilder timelines, IMemory memory, Func<DateTime> now)
     {
         timelines.MapGet("", (string person) => Owned(memory, person));
@@ -102,7 +102,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    /// <summary>The image whose picture is the request's body, streamed into the memory as it arrives.</summary>
+    /// <summary>A new image from the body of the request, streamed into the memory while it arrives.</summary>
     private static Task<IResult> ImagePosted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
@@ -126,7 +126,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    /// <summary>The video whose footage is the request's body, streamed into the memory as it arrives.</summary>
+    /// <summary>A new video from the body of the request, streamed into the memory while it arrives.</summary>
     private static Task<IResult> VideoPosted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
@@ -171,9 +171,9 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 new Visitor(person)
             );
 
-    /// <summary>The title of a timeline to start.</summary>
+    /// <summary>The title of a new timeline.</summary>
     private sealed record NewTimeline(string Title);
 
-    /// <summary>The kind and the words of a post to make.</summary>
+    /// <summary>The kind and the text of a new post.</summary>
     private sealed record NewPost(PostKind Kind, string Text);
 }

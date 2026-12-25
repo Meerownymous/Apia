@@ -1,4 +1,5 @@
 namespace ResourcePlanning.UseCases.Teams;
 
-/// <summary>Employees planned by one manager, who is an employee as well.</summary>
+/// <summary>Employees who are planned by one manager.</summary>
+// The manager is an employee too.
 public sealed record Team(Guid TeamId, Guid ManagerId, string Name, IReadOnlyList<Guid> MemberIds);

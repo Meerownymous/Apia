@@ -4,7 +4,7 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.Tests.Scenarios;
 
-/// <summary>An MP4 video of the given raw data, with an id and an owner.</summary>
+/// <summary>An MP4 video with an owner and the given raw data.</summary>
 public sealed class Mp4Video(Guid videoId, Guid ownerId, params byte[] raw)
     : PlantableEnvelope(() =>
         new Seed<IBlob<Video>>(

@@ -1,8 +1,8 @@
 namespace Timelines.Web.Routes;
 
-/// <summary>Addresses, each with the answer to a request for it.</summary>
+/// <summary>Web addresses, each with the code that answers a request.</summary>
 public interface IRoutes
 {
-    /// <summary>Makes the application answer these addresses.</summary>
+    /// <summary>Adds these addresses to the application.</summary>
     void Map(IEndpointRouteBuilder application);
 }

@@ -4,7 +4,7 @@ using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Tests.Scenarios;
 
-/// <summary>A comment on a post, written at the given moment.</summary>
+/// <summary>A comment on the post that it belongs to, written at the given time.</summary>
 public sealed class BelongingComment(string text, DateTime commentedAt)
     : BelongingEnvelope<Post>(post =>
         new Seed<Comment>(

@@ -1,11 +1,11 @@
 namespace Timelines.UseCases.Posts;
 
-/// <summary>What a content of a post is.</summary>
+/// <summary>The kind of thing that a post shows.</summary>
 public enum ContentKind
 {
     /// <summary>A picture.</summary>
     Image,
 
-    /// <summary>Footage.</summary>
+    /// <summary>A film.</summary>
     Video
 }

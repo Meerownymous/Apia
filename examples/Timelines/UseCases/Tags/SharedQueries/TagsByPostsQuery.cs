@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace Timelines.UseCases.Tags.SharedQueries;
 
-/// <summary>Every tag on any of the posts.</summary>
+/// <summary>A query for every tag on one of the given posts.</summary>
 public sealed class TagsByPostsQuery(IReadOnlyCollection<Guid> postIds) : AggregateQueryEnvelope<Tag>(
     recall => Tags(recall, postIds.ToHashSet())
 )

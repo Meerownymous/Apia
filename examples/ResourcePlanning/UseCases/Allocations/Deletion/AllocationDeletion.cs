@@ -7,7 +7,7 @@ using ResourcePlanning.UseCases.Teams;
 
 namespace ResourcePlanning.UseCases.Allocations.Deletion;
 
-/// <summary>Deletes an allocation the scopes let be deleted.</summary>
+/// <summary>Deletes an allocation, if the scopes allow it.</summary>
 public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
     : UseCaseEnvelope<AllocationDeletion.Wish, OneOf<Deleted, NoSuchAllocation, NotInTeam, StalePlan>>(async (wish, answer) =>
     {

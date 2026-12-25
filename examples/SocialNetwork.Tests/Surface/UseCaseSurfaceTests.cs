@@ -4,9 +4,8 @@ using Xunit;
 
 namespace SocialNetwork.Tests.Surface;
 
-/// <summary>
-/// A use case takes the memorizing or the recall once at most, and a memory only to run another use case within scopes.
-/// </summary>
+/// <summary>Tests that a use case takes at most one memorizing or recall.</summary>
+// Only a use case that runs another one within scopes takes a whole memory.
 public sealed class UseCaseSurfaceTests
 {
     [Fact]

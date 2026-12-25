@@ -8,7 +8,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
-/// <summary>Lets a member follow another one, once at most.</summary>
+/// <summary>Lets a member follow another one, unless they do so already.</summary>
 public sealed class FollowCreation(IMemorizing socialGraph)
     : UseCaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(async (wish, answer) =>
     {
@@ -28,7 +28,7 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             .Then(async () =>
             {
                 await branch.Save(follow);
-                // A member stays once registered, so a stale commit met the same follow from elsewhere.
+                // A member is never deleted, so a stale commit means that someone else has saved the same follow.
                 return await branch.Commit()
                     .Match(_ => false, stale => true)
                         ? new AlreadyFollowed(wish.FollowedId)
@@ -39,7 +39,7 @@ public sealed class FollowCreation(IMemorizing socialGraph)
     /// <summary>A member's wish to follow another one.</summary>
     public sealed record Wish(Guid FollowerId, Guid FollowedId);
 
-    /// <summary>The follow the wish asks for.</summary>
+    /// <summary>The follow that the wish asks for.</summary>
     private static Follow NewFollow(Wish wish) =>
         new(
             new FollowPairIdentity()
@@ -48,7 +48,7 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             wish.FollowedId
         );
 
-    /// <summary>The identity of a follow, one for each follower and followed, in that order.</summary>
+    /// <summary>The identity of a follow, which is the same for the same follower and followed member.</summary>
     private sealed class FollowPairIdentity() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new BytesIdentity()

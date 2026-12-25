@@ -1,4 +1,4 @@
 namespace ResourcePlanning.UseCases.Teams;
 
-/// <summary>The outcome that the employee is in none of the manager's teams.</summary>
+/// <summary>The outcome that the employee is not in any team of the manager.</summary>
 public readonly record struct NotInTeam(Guid EmployeeId);

@@ -1,9 +1,9 @@
 namespace Timelines.Web;
 
-/// <summary>A site that answers as the given functions do.</summary>
+/// <summary>A site made of the given functions.</summary>
 public abstract class SiteEnvelope(Func<Task> open, Func<Uri> address, Func<Task> closure, Func<Task> close) : ISite
 {
-    /// <summary>The site that answers as the one given.</summary>
+    /// <summary>The site that behaves as the given one.</summary>
     public SiteEnvelope(ISite inner) : this(inner.Open, inner.Address, inner.Closure, inner.Close) { }
 
     public Task Open() => open();

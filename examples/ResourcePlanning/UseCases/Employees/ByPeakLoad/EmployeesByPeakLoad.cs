@@ -19,6 +19,6 @@ public sealed class EmployeesByPeakLoad(IRecall recall)
             .ToListAsync();
     })
 {
-    /// <summary>A viewer's wish to see how loaded the department is from the first day through the last.</summary>
+    /// <summary>A viewer's wish to see the peak loads of the department in a period.</summary>
     public sealed record Wish(Guid ViewerId, DateOnly FirstDay, DateOnly LastDay);
 }

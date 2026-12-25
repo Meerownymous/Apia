@@ -9,10 +9,8 @@ using Xunit;
 
 namespace ResourcePlanning.Tests.UseCases.Allocations;
 
-/// <summary>
-/// Plans made at one instant: of those for one employee's last capacity one comes true, and those for different
-/// employees all do.
-/// </summary>
+/// <summary>Tests of several plans that are made at the same moment.</summary>
+// If they want the last capacity of one employee, one comes true. For different employees, all do.
 public sealed class RacingAllocationTests
 {
     [SkippableTheory]

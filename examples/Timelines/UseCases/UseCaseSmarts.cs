@@ -2,13 +2,11 @@ using Apia.Memory;
 
 namespace Timelines.UseCases;
 
-/// <summary>
-/// Fluent composition of <see cref="IUseCase{TRequest, TOutcome}"/>, wish and outcome taken from the use case:
-/// <c>memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Memorizing()))</c>.
-/// </summary>
+/// <summary>A method that wraps a use case, so that its wish and outcome need not be written.</summary>
+// Example: <c>memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Memorizing()))</c>.
 public static class UseCaseSmarts
 {
-    /// <summary>The use case, run in this memory as the person the wish names sees it.</summary>
+    /// <summary>The use case, run in this memory as the person that the wish names.</summary>
     public static IUseCase<TWish, TOutcome> OwnedUseCase<TWish, TOutcome>(
         this IMemory memory,
         Func<TWish, Guid> wishAsOwnerId,
