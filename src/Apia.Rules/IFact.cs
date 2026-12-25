@@ -1,9 +1,9 @@
 namespace Apia.Rules;
 
-/// <summary>A fact about the code, which holds or does not.</summary>
-// An analyzer targets netstandard2.0 and cannot reference Apia, so this stands beside Apia.IFact.
+/// <summary>A fact about the code, which is true or false.</summary>
+// An analyzer targets netstandard2.0 and cannot reference Apia, so it has this copy of Apia.IFact.
 public interface IFact
 {
-    /// <summary>Whether the fact holds.</summary>
+    /// <summary>Whether the fact is true.</summary>
     bool Holds();
 }

@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Apia.Modelling;
 
-/// <summary>Warns of a commit whose outcome nothing reads.</summary>
+/// <summary>A rule that warns if the outcome of a commit is not read.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnreadCommitRule : DiagnosticAnalyzer
 {
@@ -29,7 +29,7 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(AnalyzeCompilation);
     }
 
-    /// <summary>Reports every commit of the compilation whose outcome nothing reads.</summary>
+    /// <summary>Reports every commit whose outcome is not read.</summary>
     private void AnalyzeCompilation(CompilationStartAnalysisContext context)
     {
         if (context.Compilation.GetTypeByMetadataName("Apia.Memory.Branch.Commit.Stale") is { } stale)
@@ -39,7 +39,7 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
             );
     }
 
-    /// <summary>Reports the statement where it awaits a commit that may be Stale, and drops its outcome.</summary>
+    /// <summary>Reports the statement if it awaits a commit and ignores its outcome.</summary>
     private void ReportUnreadCommit(OperationAnalysisContext context, INamedTypeSymbol stale)
     {
         if (context.Operation is IExpressionStatementOperation { Operation: IAwaitOperation { Type: INamedTypeSymbol outcome } unread } &&
@@ -52,7 +52,7 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
             );
     }
 
-    /// <summary>Whether the operation calls a Commit or hands one on, as Then takes it.</summary>
+    /// <summary>Whether the operation calls Commit, or passes it on as a method, for example to Then.</summary>
     private static bool Commits(IOperation operation) =>
         operation is IInvocationOperation { TargetMethod.Name: "Commit" } or IMethodReferenceOperation { Method.Name: "Commit" } ||
         operation is not IAnonymousFunctionOperation && operation.ChildOperations.Any(Commits);
