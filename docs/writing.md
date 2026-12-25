@@ -37,8 +37,11 @@ An issue that is part of work across several repos names the goal they share.
 
 ## Doc comment
 
-A doc comment tells a developer who is new to Apia what the object is. They see its name and the comment, and nothing
-else. A comment that needs the code to be understood is not done.
+A doc comment tells a developer who is new to Apia what the object does by itself. They see its name and the comment,
+and nothing else. A comment that needs the code to be understood is not done.
+
+The object stands alone in its comment. Where it is used, who calls it and what comes before or after stay out, in the
+`//` line below too. The test: the comment stays true and complete if we take the object to another project.
 
 - We take the shape for the kind of object from the table, and fill it with words of `GLOSSARY.md` or everyday words.
 - It is one sentence of 25 words at most, and twelve are often enough. A second fact goes to a `//` line below.
@@ -61,6 +64,7 @@ These forms are signs of a comment that only its writer understands:
 
 | Sign | Before | After |
 | --- | --- | --- |
+| the place where the object is used | A recall that notes each question, so that a commit can ask it again. | A recall that notes each question with its answer. |
 | a semicolon, which hides a second sentence | …the same in whatever order they come; it prints as that query does. | …in any order. |
 | a word that only the code explains | A query for the fingerprint of the given query's results. | A query for one number that stands for all results of a query. |
 | a thing named by what it does | What came of each member. | The outcome of each member. |
