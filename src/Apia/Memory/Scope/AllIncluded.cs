@@ -1,4 +1,4 @@
 namespace Apia.Memory.Scope;
 
-/// <summary>The answer of a scope that includes every entity, naming what it is about.</summary>
+/// <summary>Answer of a scope that includes every entity of its kind.</summary>
 public readonly record struct AllIncluded(Type Entity);

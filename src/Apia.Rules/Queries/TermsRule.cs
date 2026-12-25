@@ -7,10 +7,8 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Apia.Rules.Queries;
 
-/// <summary>
-/// Fails the build where a query is made of other terms than its own nested Terms, or a class makes no query of its
-/// Terms.
-/// </summary>
+/// <summary>Rule that a query passes on its own nested Terms, and no others.</summary>
+// A class whose Terms go to no query breaks it too.
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TermsRule : DiagnosticAnalyzer
 {
@@ -60,9 +58,7 @@ public sealed class TermsRule : DiagnosticAnalyzer
         );
     }
 
-    /// <summary>
-    /// Reports the terms each termed query of the class is made of, and its own terms where none is made of them.
-    /// </summary>
+    /// <summary>Reports terms of another class, and own Terms passed to no query.</summary>
     private void Analyze(SymbolStartAnalysisContext context, ImmutableHashSet<ISymbol> termedQueries)
     {
         var declared = (INamedTypeSymbol)context.Symbol;
@@ -106,7 +102,7 @@ public sealed class TermsRule : DiagnosticAnalyzer
         );
     }
 
-    /// <summary>The terms of the termed query the operation makes, or nothing where it makes another object.</summary>
+    /// <summary>Terms of the created query, or nothing if something else is created.</summary>
     private static IEnumerable<ITypeSymbol> TermsOfMade(
         IOperation operation,
         ImmutableHashSet<ISymbol> termedQueries

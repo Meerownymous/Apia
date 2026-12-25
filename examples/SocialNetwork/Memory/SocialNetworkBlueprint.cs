@@ -8,7 +8,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.Memory;
 
-/// <summary>The members, follows, posts, comments and likes of the social network.</summary>
+/// <summary>Blueprint of the social network: members, follows, posts, comments and likes.</summary>
 public sealed class SocialNetworkBlueprint() : BlueprintEnvelope(
     new EntityBlueprint<Member>(member => member.MemberId),
     new EntityBlueprint<Follow>(

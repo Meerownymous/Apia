@@ -2,7 +2,7 @@ using Xunit;
 
 namespace Apia.Test.Shared.Databases;
 
-/// <summary>The Postgres server that APIA_POSTGRES_CONNECTION names.</summary>
+/// <summary>Postgres server that APIA_POSTGRES_CONNECTION names.</summary>
 public sealed class PostgresServer : IServer
 {
     public string ConnectionString() =>
@@ -11,7 +11,7 @@ public sealed class PostgresServer : IServer
                 .GetValueOrDefault("APIA_POSTGRES_CONNECTION", "")
         );
 
-    /// <summary>The connection string the variable holds; empty, it skips the test.</summary>
+    /// <summary>Connection string, or a SkipException if it is empty.</summary>
     private static string ConnectionString(string connectionString) =>
         connectionString.Length == 0
             ? throw new SkipException(

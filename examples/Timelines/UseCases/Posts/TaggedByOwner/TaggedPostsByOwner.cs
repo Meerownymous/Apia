@@ -3,7 +3,7 @@ using Timelines.UseCases.Posts.SharedQueries;
 
 namespace Timelines.UseCases.Posts.TaggedByOwner;
 
-/// <summary>Lists the posts of the person that have a label across all their timelines, newest first.</summary>
+/// <summary>Posts with a label in all timelines of a person, newest first.</summary>
 public sealed class TaggedPostsByOwner(IRecall recall) : UseCaseEnvelope<TaggedPostsByOwner.Wish, IReadOnlyList<PostAndLabels>>(
     async wish =>
         await recall
@@ -12,6 +12,6 @@ public sealed class TaggedPostsByOwner(IRecall recall) : UseCaseEnvelope<TaggedP
             ).ToListAsync()
 )
 {
-    /// <summary>A person's wish to find all their posts with a label, in whichever timeline.</summary>
+    /// <summary>Wish to find all own posts with a label.</summary>
     public sealed record Wish(Guid OwnerId, string Label);
 }

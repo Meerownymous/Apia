@@ -2,7 +2,7 @@ using Apia.Identity;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given identity, noting every id it resolves.</summary>
+/// <summary>Identity that notes every id it reads from an entity.</summary>
 public sealed class IdNotingIdentity<T>(IIdentity<T> inner, List<Guid> resolvedIds) : IdentityEnvelope<T>(
     new AsIdentity<T>(entity =>
         Noted(
@@ -12,7 +12,6 @@ public sealed class IdNotingIdentity<T>(IIdentity<T> inner, List<Guid> resolvedI
     )
 )
 {
-    /// <summary>The given id, noted among the resolved ones.</summary>
     private static Guid Noted(Guid id, List<Guid> resolvedIds)
     {
         resolvedIds.Add(id);

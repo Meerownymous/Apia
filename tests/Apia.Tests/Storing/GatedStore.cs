@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.Storing;
 
-/// <summary>A store whose point reads wait until the gate opens; every other call goes straight through.</summary>
+/// <summary>Store whose reads by id wait until the gate opens.</summary>
 public sealed class GatedStore<T>(Task gate, IStore<T> inner)
     : StoreEnvelope<T>(
         async id =>

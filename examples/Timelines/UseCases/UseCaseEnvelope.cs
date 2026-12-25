@@ -1,12 +1,11 @@
 namespace Timelines.UseCases;
 
-/// <summary>A use case that runs as the given function does.</summary>
+/// <summary>Use case made of a function.</summary>
 public abstract class UseCaseEnvelope<TRequest, TOutcome>(Func<TRequest, Task<TOutcome>> requestAsOutcome) : IUseCase<TRequest, TOutcome>
 {
-    /// <summary>The use case that answers as the one given.</summary>
     public UseCaseEnvelope(IUseCase<TRequest, TOutcome> inner) : this(inner.Run){ }
 
-    /// <summary>A use case that answers through an answer nothing has refused.</summary>
+    /// <summary>Use case whose function starts with an answer nothing has refused yet.</summary>
     public UseCaseEnvelope(Func<TRequest, IAnswer<TOutcome>, Task<TOutcome>> outcome)
         : this(request =>
             outcome(

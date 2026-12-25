@@ -8,10 +8,6 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// The commit count of a seldom written entity: raised once by each commit that writes it, and standing through every
-/// other commit.
-/// </summary>
 public sealed class CommitCountTests
 {
     [SkippableTheory]

@@ -2,26 +2,24 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>A log of changes to entities, one frame for each commit; a frame counts once it is whole.</summary>
+/// <summary>Log of changes to entities, one frame per commit.</summary>
+// A frame counts only once it is complete.
 public interface ICommitLog
 {
-    /// <summary>The log as far as its frames are whole when the task completes.</summary>
+    /// <summary>State of the log, up to its last complete frame.</summary>
     Task<LogState> State();
 
-    /// <summary>
-    /// Appends one frame with these changes behind the given state; it stands on the disk once the log is flushed.
-    /// </summary>
+    /// <summary>Appends a frame with these changes after the given state.</summary>
+    // It is on the disk only after a flush.
     Task Append(
         LogState basis,
         IReadOnlyCollection<OneOf<EntitySave, EntityRemoval>> changes,
         IReadOnlyCollection<string> waitingSteps
     );
 
-    /// <summary>Flushes every frame appended so far to the disk.</summary>
+    /// <summary>Flushes all appended frames to the disk.</summary>
     Task Flush();
 
-    /// <summary>
-    /// The empty log of the next generation, starting at this sequence, written beside its target and left pending.
-    /// </summary>
+    /// <summary>Empty log of the next generation, in a pending file that still has to be moved into place.</summary>
     Task<PendingMove> Successor(LogState basis, long sequence);
 }

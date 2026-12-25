@@ -5,12 +5,10 @@ using Apia.Memory.Entities;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>
-/// The given memory, which keeps blobs as well: their details and locations as entities, raw data in the contents.
-/// </summary>
+/// <summary>Memory that stores blobs too.</summary>
+// Details and location of a blob are entities, its raw data lies in the contents.
 public sealed class BlobMemory<TDetails> : MemoryEnvelope
 {
-    /// <summary>The given memory, which keeps the raw data of its blobs in the contents.</summary>
     public BlobMemory(IContents contents, IIdentity<TDetails> identity, IMemory inner)
         : this(
             new PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>>(recall =>

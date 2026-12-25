@@ -60,5 +60,5 @@ Before is `main` at 791b5eb:
 | First of 50 000 posts from `All()` | | 111 ms | 3 ms |
 
 - Heap growth halfway through `All()` over 50 000 posts: 19,5 MB before, 2,7 MB after.
-- `Max Auto Prepare=32`, which the README recommends: 4 970 point reads a second (+14 %), 936 read-then-commits a second (+6 %).
+- `Max Auto Prepare=32`, the default of a memory from a connection string: 4 970 point reads a second (+14 %), 936 read-then-commits a second (+6 %).
 - Read, then commit, stays 27 % behind raw Npgsql: the commit asks the versions in a statement of its own.

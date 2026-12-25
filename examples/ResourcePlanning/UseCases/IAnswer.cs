@@ -1,11 +1,13 @@
 namespace ResourcePlanning.UseCases;
 
-/// <summary>An answer under requirements: a refusal where one of them fails, the outcome of an action where all hold.</summary>
+/// <summary>Answer to a request with requirements.</summary>
+// A refusal if a requirement is not met, otherwise the outcome of an action.
 public interface IAnswer<TOutcome>
 {
-    /// <summary>The answer that is the given refusal where this requirement is the first to fail.</summary>
+    /// <summary>This answer with one more requirement.</summary>
+    // The refusal of the first unmet requirement counts.
     IAnswer<TOutcome> Require(bool holds, Func<TOutcome> refusal);
 
-    /// <summary>The outcome of the action where every requirement holds, and else the refusal, the action left unrun.</summary>
+    /// <summary>Outcome of the action, or the refusal if a requirement is not met.</summary>
     Task<TOutcome> Then(Func<Task<TOutcome>> action);
 }

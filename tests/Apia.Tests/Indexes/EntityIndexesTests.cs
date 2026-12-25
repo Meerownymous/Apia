@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Apia.Tests.Indexes;
 
-/// <summary>The indexes of one entity, given as expressions.</summary>
 public sealed class EntityIndexesTests
 {
     [Fact]

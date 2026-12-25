@@ -1,13 +1,12 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>
-/// The given contents, noting the location of each write and each removal; a removal leaves the raw data in place.
-/// </summary>
+/// <summary>Contents that only note a removal and leave the raw data in place.</summary>
+// Each written location is noted too.
 public sealed class LocationNotingContents(IContents inner, ICollection<Guid> writtenLocations, ICollection<Guid> removedLocations)
     : ContentsEnvelope(
         (location, raw) =>
         {
-            // Noted before the write, so a write that fails part-way is noted as well.
+            // Noted before the write, so a write that fails halfway is noted too.
             lock (writtenLocations)
                 writtenLocations.Add(location);
             return inner.Write(location, raw);

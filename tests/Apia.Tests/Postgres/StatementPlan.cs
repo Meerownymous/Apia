@@ -3,10 +3,8 @@ using Npgsql;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>
-/// The steps of the Postgres plan for the statement, one line each, without a scan of the whole table where another way
-/// is open.
-/// </summary>
+/// <summary>Steps in which Postgres would run a statement, one line for each.</summary>
+// Postgres avoids reading a whole table if there is another way.
 public sealed class StatementPlan(string connection, NpgsqlCommand statement)
     : EnumerableEnvelope<string>(
         Steps(connection, statement)

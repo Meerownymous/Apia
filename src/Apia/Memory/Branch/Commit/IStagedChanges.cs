@@ -1,20 +1,17 @@
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>Saves and removals waiting to be written, and the reads they rest on.</summary>
+/// <summary>Saves and removals not yet written, with the reads they depend on.</summary>
 public interface IStagedChanges
 {
-    /// <summary>
-    /// The entities read whose stored version has moved since, changed and newly arrived alike, each named once;
-    /// empty when every read holds.
-    /// </summary>
+    /// <summary>Entities that changed since they were read, each named once.</summary>
+    // An id read as empty counts too, if an entity is stored under it now.
     Task<IReadOnlyCollection<Changed>> StaleReads();
 
-    /// <summary>Every entity saved or removed, each named once; an entity without an identifiable id throws.</summary>
+    /// <summary>Entities saved or removed here, each named once.</summary>
+    // An entity without a usable id throws.
     IReadOnlyCollection<Changed> Writes();
 
-    /// <summary>
-    /// Writes the saves and removals, once; throws <see cref="System.Data.DBConcurrencyException"/> where a read has
-    /// moved.
-    /// </summary>
+    /// <summary>Writes the saves and removals.</summary>
+    // Throws if something read has changed since.
     Task Apply();
 }

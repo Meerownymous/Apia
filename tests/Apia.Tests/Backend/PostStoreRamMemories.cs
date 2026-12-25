@@ -10,7 +10,7 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Memories in the process, posts kept by a store of their own.</summary>
+/// <summary>Memories in this process, with an added store for posts.</summary>
 public sealed class PostStoreRamMemories : IFreshMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, Array.Empty<IFeature>());

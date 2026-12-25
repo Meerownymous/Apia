@@ -1,53 +1,56 @@
 # Verifying an issue is done
 
-What #41 cost to get right, as steps. Each one caught a defect that the step before it had declared
-green.
+These steps come from #41. Each one found a defect after the step before it had passed.
 
 ## 1. Hold every backend to the same behaviour
 
-The acceptance criterion above all others, carried in every change: a use case cannot tell the backends
-apart (ADR-0005). #41 was asked for racing commits and the mechanism it introduced left three further
-differences — a read answering from half a commit in process, a File commit failing on a later entity
-type leaving an earlier one written, and two File memories over one directory committing over each
-other. All three landed in the same change.
+A use case cannot tell the backends apart
+([ADR-0005](../adr/0005-every-backend-behaves-the-same.md)). This criterion holds for every change, ahead of all others.
 
-Done when each difference a use case could observe is either closed or driven by a test that names it.
-Throughput is not such a difference; a different answer is.
+#41 asked for racing commits. Its first solution left three other differences, and the same change closed them:
+
+- A read in the process answered from half a commit.
+- A File commit that failed on a later entity left an earlier one written.
+- Two File memories over one directory committed over each other.
+
+Done when each difference a use case could observe is closed, or a test names it. A different answer is such a
+difference. A different speed is none.
 
 ## 2. Run the whole suite against a real Postgres
 
-A local run with `APIA_POSTGRES_CONNECTION` unset skips a third of the contract suite by name, and that
-third is where concurrency defects live. #41 was green on Ram and File, five stable runs, and wrong on
-Postgres: eight of eight racing commits reported `Committed`.
+A local run without `APIA_POSTGRES_CONNECTION` skips the Postgres tests, and most concurrency defects show there. #41
+passed five runs on Ram and File. On Postgres it was wrong: eight of eight racing commits reported `Committed`.
 
-Start a database and run against it before calling an issue done — the commands are in
+Start a database and run against it before you call an issue done. The commands are in
 [build-and-test.md](build-and-test.md#postgres-is-skipped-unless-a-database-is-running). Done when the
 summary reads `Skipped: 0`.
 
 ## 3. Settle a library question by measurement
 
-Marten's `UpdateExpectedVersion` reads like the whole answer to #41 and delivers nothing until the
-document type opts in with `UseOptimisticConcurrency`. Reading the API said one thing; turning the flag
-on and reading which six tests broke said what it actually does, and that is what sent the design
-elsewhere.
+From its API, Marten's `UpdateExpectedVersion` looked like the whole answer to #41. It does nothing until the document
+opts in with `UseOptimisticConcurrency`. We turned the flag on, and the six tests that then failed showed what it does.
+So we chose another design.
 
-Where behaviour decides a design, change one thing, run the suite, read the failures. Done when a
-failure list picked the design.
+Where the behaviour of a library decides a design, change one thing, run the suite and read the failures. Done when a
+list of failures decided the design.
 
 ## 4. Drive a race over many rounds, behind a gate
 
-A race asserted once passes by luck. `RacingCommitTests` seeds an entity, has every branch read it,
-releases all of them on one `TaskCompletionSource` built with `RunContinuationsAsynchronously`, and
-counts the committed outcomes over twenty rounds. Without the gate the commits run one after another and
-the test proves nothing; without the rounds a backend that lets two through still stays green.
+A race that is asserted once may pass by luck. `RacingCommitTests` shows the form:
 
-Done when the test fails against the code as it stood before the fix. Check that first, with the fix
-reverted.
+- It seeds an entity and lets every branch read it.
+- It releases all branches on one `TaskCompletionSource`, built with `RunContinuationsAsynchronously`.
+- It counts the committed outcomes over twenty rounds.
+
+Without the gate the commits run one after another, and the test proves nothing. Without the rounds a backend that
+sometimes lets two commits through still passes.
+
+Done when the test fails against the code without the fix. Check that first.
 
 ## 5. Record a decision that amends an ADR as its own ADR
 
-The commit's mechanism contradicts guardrail 7 of ADR-0004, which promised conditional writes per
-entity. ADR-0009 states what replaced it, says what was measured, and amends the guardrail in place.
+Guardrail 7 of ADR-0004 promised conditional writes for each entity, and the commit of #41 works in another way.
+[ADR-0009](../adr/0009-the-one-commit-step-is-the-mediums-own.md) says what replaced them and amends the guardrail.
 
-A design that departs from an accepted ADR gets its own ADR and an amended line in the old one. Done
+A design that departs from an accepted ADR gets an ADR of its own, and the old one gets a line that names it. Done
 when both files name each other.

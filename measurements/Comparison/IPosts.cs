@@ -1,20 +1,20 @@
 namespace Comparison;
 
-/// <summary>The posts in Postgres, reached in one way of working.</summary>
+/// <summary>Posts in Postgres.</summary>
 public interface IPosts
 {
-    /// <summary>The post of the id.</summary>
+    /// <summary>Post with this id.</summary>
     Task<Post> Post(Guid postId);
 
-    /// <summary>Saves a new post, and answers whether it is stored.</summary>
+    /// <summary>Saves a new post, and gives whether it is stored.</summary>
     Task<bool> Save(Post post);
 
-    /// <summary>Reads a post and stores it with one more like; false where another change came first.</summary>
+    /// <summary>Adds one like to the post, or gives false if another change came first.</summary>
     Task<bool> Like(Guid postId);
 
-    /// <summary>How many posts there are.</summary>
+    /// <summary>Number of posts.</summary>
     Task<int> Count();
 
-    /// <summary>How many posts the author has written.</summary>
+    /// <summary>Number of posts by the author.</summary>
     Task<int> CountOf(Guid authorId);
 }

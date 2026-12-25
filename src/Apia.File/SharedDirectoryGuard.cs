@@ -2,10 +2,8 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>
-/// A turn on a directory that many callers share; waiting thirty seconds on a <see cref="DirectoryGuard"/> of the
-/// same name throws TimeoutException.
-/// </summary>
+/// <summary>Turn on a directory that many callers have at the same time.</summary>
+// It waits for a DirectoryGuard of the same name, and throws TimeoutException after thirty seconds.
 public sealed class SharedDirectoryGuard(string directory, string name)
     : GuardEnvelope(
         new LambdaGuard(async work =>
@@ -18,7 +16,7 @@ public sealed class SharedDirectoryGuard(string directory, string name)
     private const int LONGEST_WAIT_SECONDS = 30;
     private const int MILLISECONDS_BETWEEN_TRIES = 5;
 
-    /// <summary>The lock file opened for a turn, waited for while another holder keeps it.</summary>
+    /// <summary>Lock file of the turn, open once no caller has it alone.</summary>
     private static async Task<FileStream> Held(string directory, string name)
     {
         Directory.CreateDirectory(directory);
@@ -38,7 +36,7 @@ public sealed class SharedDirectoryGuard(string directory, string name)
         }
     }
 
-    /// <summary>The lock file opened alongside other shared holders, or default while one holds it alone.</summary>
+    /// <summary>Lock file, shared with other callers, or null while one has it alone.</summary>
     private static FileStream? Opened(string path)
     {
         FileStream? stream;

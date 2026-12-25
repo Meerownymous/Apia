@@ -2,7 +2,8 @@ using Marten;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>A Marten logger, noting every statement of its sessions, each of a batch on its own.</summary>
+/// <summary>Marten logger that notes every statement of its sessions.</summary>
+// Each statement of a batch is noted on its own.
 public sealed class StatementNotingLogger(List<string> statements) : IMartenLogger
 {
     public IMartenSessionLogger StartSession(IQuerySession session) => new StatementNotingSessionLogger(statements);

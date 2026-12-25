@@ -3,7 +3,7 @@ using Npgsql;
 
 namespace Apia.Postgres;
 
-/// <summary>The number that a statement in SQL reads from the given rows, anew each time it is asked for.</summary>
+/// <summary>Number an SQL statement computes from rows, read again each time.</summary>
 public sealed class PostgresNumber(
     IDocumentStore documents,
     IRows rows,

@@ -6,7 +6,7 @@ using Timelines.UseCases.Timelines;
 
 namespace Timelines.UseCases.Posts.ByTimeline;
 
-/// <summary>Lists the posts of a timeline of the person with their labels, newest first.</summary>
+/// <summary>Posts of a person's timeline with their labels, newest first.</summary>
 public sealed class PostsByTimeline(IRecall recall)
     : UseCaseEnvelope<PostsByTimeline.Wish, OneOf<IReadOnlyList<PostAndLabels>, NoSuchTimeline>>(async wish =>
     {
@@ -20,6 +20,6 @@ public sealed class PostsByTimeline(IRecall recall)
             ).ToListAsync();
     })
 {
-    /// <summary>A person's wish to read the posts of one of their timelines.</summary>
+    /// <summary>Wish to read the posts of a timeline.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId);
 }

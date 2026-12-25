@@ -1,4 +1,4 @@
 namespace ResourcePlanning.UseCases;
 
-/// <summary>The outcome of a deletion that took place, naming what is gone.</summary>
+/// <summary>Outcome: something was deleted.</summary>
 public readonly record struct Deleted(Guid Id);

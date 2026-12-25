@@ -7,7 +7,6 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>A read of a file memory waits for the moves that make a commit visible.</summary>
 public sealed class FileReadTests
 {
     [Fact]
@@ -19,8 +18,8 @@ public sealed class FileReadTests
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
         await seedingBranch.Commit();
-        // The commit turn is taken from outside the memory and held for as long as the read is given to
-        // answer, so the test does not depend on catching a commit of its own in mid-flight.
+        // The test takes the turn of the commits itself and keeps it while the read should wait. So it does not depend
+        // on the moment at which a real commit runs.
         await using var held = new FileStream(
             Path.Combine(directory, ".apia.turn"),
             FileMode.OpenOrCreate,

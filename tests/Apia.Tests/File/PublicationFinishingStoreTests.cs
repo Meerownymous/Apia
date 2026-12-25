@@ -10,15 +10,14 @@ using Xunit;
 
 namespace Apia.Tests.File;
 
-/// <summary>An added store of the file backend, read while the memory's publication goes out.</summary>
 public sealed class PublicationFinishingStoreTests
 {
     [Fact]
     public async Task Entities_Entity_ReturnsTheEntity_WhenACommitRecordsItsPublicationDuringTheRead()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        // The gate opens once a commit has recorded the moves of its publication, which then waits for this
-        // read to let the readers' turn go; the added store reads on inside that turn.
+        // The gate opens once a commit has recorded its moves. The commit then waits for this read to end its turn, and
+        // the added store is read inside that turn.
         var recording = Task.Run(async () =>
         {
             while (!System.IO.File.Exists(
@@ -57,7 +56,7 @@ public sealed class PublicationFinishingStoreTests
         await seedingBranch.Commit();
         var reading = memory.Entities<Post>()
             .Entity(post.PostId);
-        // More users than the log holds, so the commit merges them into the index and records its moves.
+        // These are more users than the log may have, so the commit merges them into the index and records its moves.
         var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 1100))
             await mergingBranch.Save(new User(Guid.NewGuid(), $"user {number}"));
@@ -108,7 +107,7 @@ public sealed class PublicationFinishingStoreTests
         foreach (var number in Enumerable.Range(0, 2))
             await seedingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"seeded {number}", 0, DateTime.UnixEpoch));
         await seedingBranch.Commit();
-        // The read holds its first post and reads on only once the commit has gone out.
+        // The read stops at its first post and continues only after the commit is published.
         var reading = memory.Entities<Post>()
             .All()
             .ToListAsync()
@@ -116,7 +115,7 @@ public sealed class PublicationFinishingStoreTests
         await begun.Task.WaitAsync(
             TimeSpan.FromSeconds(30)
         );
-        // More users than the log holds, so the commit merges them into the index and moves its files while
+        // These are more users than the log may have, so the commit merges them into the index and moves files while
         // readers wait.
         var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 1100))

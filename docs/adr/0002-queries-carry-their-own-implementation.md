@@ -2,6 +2,8 @@
 
 Amended by [ADR-0046](0046-a-warp-is-made-for-the-terms-of-its-query.md): a warp is made for the `Terms` of its query.
 
+Amended by [ADR-0007](0007-writing-has-its-own-entry.md): a query reads through a recall.
+
 ## Decision
 
 A query has the question and an answer that works on every backend. It reads through the memory it is given:

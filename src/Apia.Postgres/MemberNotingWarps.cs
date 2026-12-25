@@ -9,9 +9,7 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The given warps, noting the id member and the index members of every entity a warp asks its scopes for.
-/// </summary>
+/// <summary>Warps that note the id member and indexed members of each kind of entity they ask for.</summary>
 public sealed class MemberNotingWarps(
     IBlueprint blueprint,
     IDictionary<Type, MemberInfo> idMembers,
@@ -20,7 +18,7 @@ public sealed class MemberNotingWarps(
 )
     : IWarps
 {
-    // A warp reads past the stores, so its entities take their members before Marten maps them.
+    // A warp does not read through the stores, so the members are noted here, before Marten maps the entity.
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
         inner.Value.Results(
             query,
@@ -28,7 +26,7 @@ public sealed class MemberNotingWarps(
             new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes)
         );
 
-    // A warp reads past the stores, so its entities take their members before Marten maps them.
+    // A warp does not read through the stores, so the members are noted here, before Marten maps the entity.
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
         inner.Value.Result(
             query,
@@ -36,7 +34,7 @@ public sealed class MemberNotingWarps(
             new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes)
         );
 
-    /// <summary>The given scopes, noting the id member and the index members of every entity asked for.</summary>
+    /// <summary>Scopes that note the id member and indexed members of each kind of entity asked for.</summary>
     private sealed class MemberNotingScopes(
         IBlueprint blueprint,
         IDictionary<Type, MemberInfo> idMembers,
@@ -47,7 +45,8 @@ public sealed class MemberNotingWarps(
     {
         public OneOf<IScope<T>, None> Scope<T>()
         {
-            // Looking first spares every later answer the lock a write takes; writing twice writes the same members.
+            // Reading first avoids the lock that each write takes. Writing twice does no harm, for the members are the
+            // same.
             if (!indexMembers.ContainsKey(typeof(T)))
                 indexMembers[typeof(T)] = blueprint.Indexes()
                     .Of<T>()

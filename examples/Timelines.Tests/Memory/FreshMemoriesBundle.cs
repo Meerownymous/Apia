@@ -4,6 +4,6 @@ using Timelines.Memory;
 
 namespace Timelines.Tests.Memory;
 
-/// <summary>Fresh memories of timelines on every backend.</summary>
+/// <summary>Empty memories of timelines, one for each backend.</summary>
 public sealed class FreshMemoriesBundle()
     : EnumerableEnvelope<object[]>(new FreshMemoriesPerBackend(new TimelineBlueprint()));

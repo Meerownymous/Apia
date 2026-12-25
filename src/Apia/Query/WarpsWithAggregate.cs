@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>The given warps with one more aggregate warp, which answers ahead of them.</summary>
+/// <summary>Warps with one more aggregate warp, asked first.</summary>
 public sealed class WarpsWithAggregate<TTerms, TResult>(
     IWarps inner,
     IAggregateWarp<TTerms, TResult> warp
@@ -12,7 +12,7 @@ public sealed class WarpsWithAggregate<TTerms, TResult>(
     : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
-        // A query meets every warp, and their terms and results alone tell which fits.
+        // A query is offered every warp, and only the types of the terms and results tell which one fits.
 #pragma warning disable STRICT1022
         warp is IAggregateWarp<TTerms, T> fittingWarp
 #pragma warning restore STRICT1022

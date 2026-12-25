@@ -3,21 +3,23 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>The rule which entities are visible, writable and deletable.</summary>
+/// <summary>Rule for which entities can be read, saved and removed.</summary>
 public interface IScope<T>
 {
-    /// <summary>Whether the given entity may be read; one that may not reads as not found.</summary>
+    /// <summary>Whether the entity may be read.</summary>
+    // Otherwise it reads as not found.
     bool CanRead(T entity);
 
-    /// <summary>Whether the given entity may be saved.</summary>
+    /// <summary>Whether the entity may be saved.</summary>
     bool CanWrite(T entity);
 
-    /// <summary>Whether the given entity may be removed.</summary>
+    /// <summary>Whether the entity may be removed.</summary>
     bool CanDelete(T entity);
 
     /// <summary>
-    /// The rule of <see cref="CanRead"/> as a condition, as all or as none, or <see cref="None"/> where it lies outside
-    /// Apia's condition language.
+    /// Rule of <see cref="CanRead"/> as a condition, or <see cref="None"/> if Apia's condition language cannot express
+    /// it.
     /// </summary>
+    // AllIncluded means every entity, NoneIncluded none.
     OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Condition();
 }

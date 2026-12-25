@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>The turns of two guards as one, the first taken ahead of the second.</summary>
+/// <summary>Two guards as one, taking the turn of the first, then of the second.</summary>
 public sealed class JoinedGuard(IGuard first, IGuard second)
     : GuardEnvelope(
         new LambdaGuard(work =>

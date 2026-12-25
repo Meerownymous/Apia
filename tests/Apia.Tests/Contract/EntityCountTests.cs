@@ -8,7 +8,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a count promises on every backend.</summary>
 public sealed class EntityCountTests
 {
     [SkippableTheory]

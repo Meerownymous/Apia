@@ -6,9 +6,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// A commit is all or nothing across the stores of its memory, an added store among them, on every backend.
-/// </summary>
 public sealed class RefusedWriteTests
 {
     [SkippableTheory]

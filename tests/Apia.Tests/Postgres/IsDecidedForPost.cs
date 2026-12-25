@@ -4,11 +4,11 @@ using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Whether the database alone decides a session that stores one post, under these Marten options.</summary>
+/// <summary>Whether only the database can refuse a session that stores one post, with these Marten options.</summary>
 public sealed class IsDecidedForPost(Action<StoreOptions> configured)
     : FactEnvelope(() =>
     {
-        // The session stores without a connection, so no database is asked.
+        // The session stores nothing in a database here, so it needs no connection.
         var session = new ExampleDocumentStore("Host=localhost", "public", configured)
             .LightweightSession();
         session.Store(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch));

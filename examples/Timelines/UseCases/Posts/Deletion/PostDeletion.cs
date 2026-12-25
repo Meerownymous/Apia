@@ -12,7 +12,8 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
-/// <summary>Deletes a post of the person together with its tags, and the images and videos it shows that no other post shows.</summary>
+/// <summary>Deletes a person's post with its tags.</summary>
+// Its images and videos go too, unless another post shows them.
 public sealed class PostDeletion(IMemorizing memorizing)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async (wish, answer) =>
     {
@@ -33,10 +34,9 @@ public sealed class PostDeletion(IMemorizing memorizing)
         });
     })
 {
-    /// <summary>A person's wish to forget one of their posts.</summary>
+    /// <summary>Wish to delete a post.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId);
 
-    /// <summary>Deletes every tag on the post.</summary>
     private static async Task DeleteTags(IBranch branch, Guid postId)
     {
         await foreach (var tag in
@@ -45,10 +45,10 @@ public sealed class PostDeletion(IMemorizing memorizing)
             await branch.Delete<Tag>(tag.TagId);
     }
 
-    /// <summary>Deletes the images and videos of the given posts that no post of the branch shows.</summary>
+    /// <summary>Deletes the images and videos of these posts that no other post shows.</summary>
     private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> forgottenPosts)
     {
-        // The posts are deleted already, so the query finds the posts that stay.
+        // The posts are already deleted in the branch, so the query sees only the remaining ones.
         await foreach (var content in
             branch.Aggregate(new UnshownContentsQuery(forgottenPosts))
         )

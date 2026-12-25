@@ -2,7 +2,8 @@ using Xunit;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Fresh memories over every backend, those that refuse a condition outside the language and those that filter it.</summary>
+/// <summary>Fresh memories of every backend.</summary>
+// Some refuse a condition outside the condition language, others filter by it.
 public sealed class FreshMemoriesBundle : TheoryData<IFreshMemories>
 {
     public FreshMemoriesBundle()

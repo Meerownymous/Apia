@@ -1,6 +1,6 @@
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The fact that the SDK brings a class.</summary>
+/// <summary>Whether a class is part of the .NET SDK.</summary>
 public sealed class IsFromSdk(Type given)
     : FactEnvelope(() =>
         $"{given.Assembly.GetName().Name}".StartsWith(SDK_PREFIX, StringComparison.Ordinal)

@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a memory of every backend promises.</summary>
 public sealed class MemoryTests
 {
     [SkippableTheory]
@@ -217,11 +216,12 @@ public sealed class MemoryTests
     public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds_WhenCommittedApart(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        // The most changes a file log takes before a commit merges them into the index.
+        // With more changes than this, a commit merges the log of File into the index.
         const int MAX_FILE_LOG_CHANGES = 256;
         var earlierIds = new AscendingIds(MAX_FILE_LOG_CHANGES + 1);
         var laterIds = new AscendingIds(8);
-        // More than a file log holds go first, so the later entities lie in the log and the earlier ones in the index.
+        // The first commit is larger than the log of File may be. So its entities are in the index and the later ones
+        // in the log.
         foreach (var ids in new[] { earlierIds, laterIds })
         {
             var branch = memory.NewBranch();

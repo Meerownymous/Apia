@@ -18,12 +18,12 @@ the commits of its base alone.
 
 | Text | Blocks | Limit |
 | --- | --- | --- |
-| Doc comment | one sentence | 25 words |
+| Doc comment | one statement, a fragment is enough | 25 words, mostly under 12 |
 | Commit message | an order that begins with its verb | 20 words |
 | Issue title | an order that begins with its verb | 15 words |
 | Issue | `**Goal:** …`, `## Why` in relation to the goal, `## Today`, `## Done when` | 150 words |
 | Pull request title | an order that begins with its verb, with what it changes and what that reaches | 15 words |
-| Pull request | `## What`, `## Why`, `## Verified` | 120 words |
+| Pull request | `## Goal`, `## What`, `## Why` in relation to the goal, `## Verified` | 120 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
 | README section | a user story, text, code, and a link to the ADR where a special decision stands behind it | 4 sentences in a row, 72 characters in a line of code |
 | Entry in a standing document | | 2 sentences |
@@ -33,17 +33,53 @@ Code blocks, tables and links count for nothing. An ADR that describes a format 
 in a block `## Format` or `## Measured`, which is free of the limit.
 
 An issue opens with its goal, a line of its own, `**Goal:** …`, which says what is reached once the issue is done.
+A pull request opens with it under `## Goal`.
 An issue that is part of work across several repos names the goal they share.
 
 ## Doc comment
 
-- A doc comment is one sentence. It says what the object is, in the words of its name.
+A doc comment tells a developer who is new to Apia what the object does by itself. They see its name and the comment,
+and nothing else. A comment that needs the code to be understood is not done.
+
+We look at the object from outside, as its caller does. How it works inside stays in the code. The test: the comment
+stays true if we write the body anew.
+
+The object stands alone in its comment. Where it is used, who calls it and what comes before or after stay out, in the
+`//` line below too. The test: the comment stays true and complete if we take the object to another project.
+
+- A name that explains itself needs no comment, unless the build demands one (STRICT1014, STRICT1015).
+- We take the shape for the kind of object from the table, and fill it with words of `GLOSSARY.md` or everyday words.
+- What a reader expects anyway stays out. We name a behaviour only if they would assume another one.
+- Short comes before grammar: a fragment is enough, and articles go if the meaning stays.
+- It makes one statement in 25 words at most, and most need fewer than twelve. A second fact goes to a `//` line below.
 - It leaves the parameters out, for the signature shows them. "The given" stands once at most.
 
-| Object | Before | After |
+| Kind | Example |
+| --- | --- |
+| Class or interface | Commit into stores, Stale if a store refuses the write. |
+| Decorator | Branch that remembers each entity read by id. |
+| Envelope | Projection query that behaves as the given one. |
+| Constructor | Memory, composed by the function on first use. |
+| Made of functions | Store made of functions. |
+| Query | Every post of a user. |
+| Fact, `bool` | Whether the exception comes from a lost connection to the database. |
+| Method with a result | Entity with this id, or NotFound. |
+| Method without a result | Removes raw data no blob needs. |
+| Class of tests | Several tasks use one branch at the same time. |
+
+These forms are signs of a comment that only its writer understands:
+
+| Sign | Before | After |
 | --- | --- | --- |
-| `TermedProjectionQuery` | A projection query asked with the given terms, answering as the given function does and handing the terms to a warp made for them. | A projection query with terms, which answers by itself or through a warp made for the same terms. |
-| `MemoryEnvelope` constructor | The memory that answers as the one the given function composes, once, when it is first asked. | A memory that the given function composes on first use. |
+| the place where the object is used | A recall that notes each question, so that a commit can ask it again. | Recall that notes each question with its answer. |
+| the inner workings | Query that reads from a recall decorated by the function. | Query asked of a decorated recall. |
+| something nobody doubts | Whether every backend can store the text and give it back unchanged. | Whether every backend can store the text. |
+| a semicolon, which hides a second sentence | …the same in whatever order they come; it prints as that query does. | …in any order. |
+| a word that only the code explains | A query for the fingerprint of the given query's results. | One number that stands for all results of a query. |
+| a thing named by what it does | What came of each member. | Outcome of each member. |
+| "that", "one" or "it" with two possible meanings | The equality a class defines; one it inherits leaves it false. | Whether a class has its own Equals. |
+| "where" for a condition | NotFound where no entity has it. | Entity, or NotFound. |
+| a verb that does not fit the thing: a class answers, holds, stands, hands | A store that answers as the given functions do. | Store made of functions. |
 
 ## AGENTS.md of the template
 

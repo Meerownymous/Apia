@@ -6,10 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace Apia.Memory;
 
-/// <summary>
-/// The given memory, where the save of an entity with an unstorable text throws InvalidOperationException naming the
-/// entity and the text's place.
-/// </summary>
+/// <summary>Memory that throws InvalidOperationException for a saved text that not every backend can store.</summary>
 public sealed class TextVerifyingMemory(IMemory inner)
     : MemoryEnvelope(() =>
         new AsMemory(
@@ -18,10 +15,9 @@ public sealed class TextVerifyingMemory(IMemory inner)
         )
     )
 {
-    /// <summary>The given memorizing, whose branches take storable texts alone.</summary>
+    /// <summary>Memorizing whose branches check every text before they save.</summary>
     private sealed class TextVerifyingMemorizing : MemorizingEnvelope
     {
-        /// <summary>The given memorizing, its branches verifying texts.</summary>
         public TextVerifyingMemorizing(IMemorizing inner)
             : this(
                 inner,
@@ -38,14 +34,14 @@ public sealed class TextVerifyingMemory(IMemory inner)
         {
         }
 
-        // System.Text.Json keeps what it learns of an entity in these options, so all branches share them.
+        // System.Text.Json keeps what it learns about a type in these options, so all branches share them.
         private TextVerifyingMemorizing(IMemorizing inner, JsonSerializerOptions options)
             : base(() => new TextVerifyingBranch(inner.NewBranch(), options))
         {
         }
     }
 
-    /// <summary>The given branch, taking the entities whose texts pass the converters of the options.</summary>
+    /// <summary>Branch that checks every text of an entity before it saves.</summary>
     private sealed class TextVerifyingBranch(IBranch inner, JsonSerializerOptions options) : IBranch
     {
         public IRecall Recall() => inner.Recall();
@@ -62,7 +58,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
 
         public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-        /// <summary>Throws where a text of the entity is refused.</summary>
+        /// <summary>Throws if a text of the entity cannot be stored.</summary>
         private void Verify<T>(T entity)
         {
             try
@@ -81,7 +77,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
         }
     }
 
-    /// <summary>A converter that writes the values whose texts are storable and throws at the rest.</summary>
+    /// <summary>JSON converter that throws for a text that cannot be stored.</summary>
     private sealed class TextVerifyingConverter<T>(Func<T, string> valueAsText) : JsonConverter<T>
     {
         public override T Read(ref Utf8JsonReader reader, Type converted, JsonSerializerOptions options) =>
@@ -97,7 +93,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
                 StorableText(value)
             );
 
-        /// <summary>The text of the value, where it is storable.</summary>
+        /// <summary>Text of the value, refused if it cannot be stored.</summary>
         private string StorableText(T value)
         {
             var text = valueAsText(value);

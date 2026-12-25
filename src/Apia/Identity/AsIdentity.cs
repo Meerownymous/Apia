@@ -1,6 +1,7 @@
 namespace Apia.Identity;
 
-/// <summary>An identity that answers as the given function does; its statement is a call to that function.</summary>
+/// <summary>Identity made of a function.</summary>
+// Its expression only calls the function, so it names no member of the entity.
 public sealed class AsIdentity<TEntity>(Func<TEntity, Guid> entityAsId)
     : IdentityEnvelope<TEntity>(() =>
         new EntityId<TEntity>(

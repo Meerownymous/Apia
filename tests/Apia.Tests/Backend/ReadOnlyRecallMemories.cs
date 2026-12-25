@@ -4,9 +4,7 @@ using Npgsql;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>
-/// Memories in Postgres on the given server, whose recall reads through connections that only read.
-/// </summary>
+/// <summary>Memories on a Postgres server, whose recall uses connections that can only read.</summary>
 public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelope(
     new FreshPostgresMemories(
         server,
@@ -14,17 +12,18 @@ public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelo
     )
 )
 {
-    /// <summary>The connections of the recall's pool at most.</summary>
     private const int RECALL_POOL_SIZE = 4;
 
-    /// <summary>A Marten store that maps what the other maps, over its schema, through connections that only read.</summary>
+    /// <summary>
+    /// Marten store with the mapping and schema of the given one, but connections that can only read.
+    /// </summary>
     private static IDocumentStore ReadOnlyDocuments(IServer server, IDocumentStore documents) =>
         DocumentStore.For(options =>
         {
             options.Connection(
                 new NpgsqlConnectionStringBuilder(server.ConnectionString())
                 {
-                    // A replica takes no write, and every transaction of these connections refuses one too.
+                    // A replica accepts no writes, so the transactions of these connections refuse them too.
                     Options = "-c default_transaction_read_only=on",
                     MaxPoolSize = RECALL_POOL_SIZE,
                     ConnectionIdleLifetime = 1,

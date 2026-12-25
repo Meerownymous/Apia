@@ -6,7 +6,7 @@ using Apia.Tests.Query;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A user saved on the strength of all users and all posts, one of which another branch adds.</summary>
+/// <summary>New user whose commit is Stale, for another branch adds a post after all posts were read.</summary>
 public sealed class OutrunReading(IMemory memory)
     : PlantableEnvelope(async branch =>
     {

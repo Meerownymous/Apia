@@ -5,10 +5,8 @@ using Apia.Query;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>
-/// The memory that the given function makes, imprinted by the blueprint, taking storable texts alone, the warps around
-/// everything else.
-/// </summary>
+/// <summary>Memory of a blueprint, with its features and the given warps.</summary>
+// It refuses a text that not every backend can store.
 public sealed class ImprintedMemory(
     IWarps recallWarps,
     IWarps branchWarps,
@@ -32,7 +30,7 @@ public sealed class ImprintedMemory(
         )
     )
 {
-    /// <summary>The memory of the given blueprints as one.</summary>
+    /// <summary>Memory of several blueprints together.</summary>
     public ImprintedMemory(
         IWarps warps, IContents contents, Func<IIdentities, IIndexes, IMemory> memory, params IBlueprint[] blueprints
     )

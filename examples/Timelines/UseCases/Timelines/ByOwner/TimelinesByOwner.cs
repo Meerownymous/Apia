@@ -3,7 +3,7 @@ using Apia.Memory;
 
 namespace Timelines.UseCases.Timelines.ByOwner;
 
-/// <summary>Lists all timelines of a person, by title.</summary>
+/// <summary>All timelines of a person, sorted by title.</summary>
 public sealed class TimelinesByOwner(IRecall recall) : UseCaseEnvelope<TimelinesByOwner.Wish, IReadOnlyList<Timeline>>(
     async wish =>
         ByTitle(
@@ -11,16 +11,14 @@ public sealed class TimelinesByOwner(IRecall recall) : UseCaseEnvelope<Timelines
         )
 )
 {
-    /// <summary>A person's wish to see all their timelines.</summary>
+    /// <summary>Wish to see all own timelines.</summary>
     public sealed record Wish(Guid OwnerId);
 
-    /// <summary>Every timeline of the person.</summary>
     private static async Task<IReadOnlyList<Timeline>> Owned(IRecall recall, Guid ownerId) => await
         recall.Entities<Timeline>()
             .Matching(timeline => timeline.OwnerId == ownerId)
             .ToListAsync();
 
-    /// <summary>The timelines in the order of their titles.</summary>
     private static IReadOnlyList<Timeline> ByTitle(IReadOnlyList<Timeline> timelines) =>
         timelines.OrderBy(timeline => timeline.Title)
             .ThenBy(timeline => timeline.TimelineId)

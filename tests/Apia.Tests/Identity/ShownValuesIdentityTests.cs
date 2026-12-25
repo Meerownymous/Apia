@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>Results that show the same values have one id, and any others have one each.</summary>
 public sealed class ShownValuesIdentityTests
 {
     [Fact]

@@ -4,11 +4,11 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="UserFeedQuery"/> answering blank posts by the user, as many as the limit.</summary>
+/// <summary>Warp of <see cref="UserFeedQuery"/> that gives empty posts of the user, as many as the limit.</summary>
 public sealed class BlankUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
     (terms, _, scopes) =>
     {
-        // It stands for a statement over users, posts and comments, so it asks their scopes.
+        // It stands for a statement that reads users, posts and comments, so it asks for their scopes.
         new IsInScope<User>(scopes)
             .Statement();
         new IsInScope<Post>(scopes)
@@ -19,7 +19,6 @@ public sealed class BlankUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Te
     }
 )
 {
-    /// <summary>Blank summaries named for the user of the terms, as many as their limit.</summary>
     private static IAsyncEnumerable<UserPostSummary> BlankSummaries(UserFeedQuery.Terms terms) =>
         Enumerable
             .Range(0, terms.Limit)

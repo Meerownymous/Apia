@@ -8,7 +8,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.Memory.Postgres;
 
-/// <summary>A warp of <see cref="FeedQuery"/> that reads the feed in one statement.</summary>
+/// <summary>Warp of <see cref="FeedQuery"/> that reads the feed in one SQL statement.</summary>
 public sealed class PostgresFeedWarp(IDocumentStore documents)
     : AggregateWarpEnvelope<FeedQuery.Terms, Post>(
         (terms, _, scopes) =>
@@ -21,7 +21,8 @@ public sealed class PostgresFeedWarp(IDocumentStore documents)
                     + $"(select f.member_followed_id from {follows} f where f.member_follower_id = @member)",
                 new NpgsqlParameter("member", terms.MemberId)
             )
-                // Postgres keeps no column of a time, and the text of one sorts otherwise.
+                // A time has no column of its own in Postgres, and its text sorts in another order. So the posts are
+                // sorted here.
                 .OrderByDescending(post => post.PostedAt)
                 .ThenBy(post => post.PostId)
     );

@@ -4,7 +4,8 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>The blueprint of the example entities other than Note, with features for its blobs and for its posts.</summary>
+/// <summary>Blueprint of the example entities, with features for blobs and posts.</summary>
+// Note is missing on purpose.
 public sealed class ExampleBlueprint(IFeature blobs, IFeature[] postFeatures) : BlueprintEnvelope(
     new EntityBlueprint<User>(new UserIdentity()),
     new EntityBlueprint<Post>(new PostIdentity(), postFeatures),
@@ -26,6 +27,6 @@ public sealed class ExampleBlueprint(IFeature blobs, IFeature[] postFeatures) : 
     )
 )
 {
-    /// <summary>The blueprint of the example entities, with raw data in the contents of its memory.</summary>
+    /// <summary>Blueprint whose raw data is in the contents of the memory.</summary>
     public ExampleBlueprint() : this(new BlobFeature(), []) { }
 }

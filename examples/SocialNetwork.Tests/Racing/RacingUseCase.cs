@@ -5,10 +5,8 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Tests.Racing;
 
-/// <summary>
-/// A use case run for twenty rounds of several wishes at once, each commit held until the commits of its whole round
-/// have come.
-/// </summary>
+/// <summary>Use case that runs several wishes at once, for twenty rounds.</summary>
+// In each round, no commit starts before all are ready.
 public sealed class RacingUseCase<TWish, TOutcome>(
     IMemorizing memorizing,
     Func<IMemorizing, IUseCase<TWish, TOutcome>> memorizingAsUseCase
@@ -31,7 +29,6 @@ public sealed class RacingUseCase<TWish, TOutcome>(
 {
     private const int ROUNDS = 20;
 
-    /// <summary>The outcomes of the wishes, all run at once.</summary>
     private static async Task<IReadOnlyCollection<TOutcome>> RoundOutcomes(
         IMemorizing memorizing,
         Func<IMemorizing, IUseCase<TWish, TOutcome>> memorizingAsUseCase,
@@ -46,12 +43,12 @@ public sealed class RacingUseCase<TWish, TOutcome>(
         );
     }
 
-    /// <summary>A memorizing whose branches hold every commit until as many as the given count have come.</summary>
+    /// <summary>Memorizing whose commits wait until a given number has arrived.</summary>
     private sealed class CommitHoldingMemorizing : MemorizingEnvelope
     {
         private const int MAX_WAIT_SECONDS = 60;
 
-        /// <summary>The given memorizing, no commit of which has come yet.</summary>
+        /// <summary>Memorizing before the first commit arrives.</summary>
         public CommitHoldingMemorizing(IMemorizing inner, int count)
             : this(
                 inner,
@@ -67,7 +64,7 @@ public sealed class RacingUseCase<TWish, TOutcome>(
         {
         }
 
-        /// <summary>One commit more, which ends when all have come.</summary>
+        /// <summary>Counts one more commit, and completes once all have arrived.</summary>
         private static Task Arrival(int count, TaskCompletionSource gate, StrongBox<int> arrivals)
         {
             if (Interlocked.Increment(ref arrivals.Value) == count)

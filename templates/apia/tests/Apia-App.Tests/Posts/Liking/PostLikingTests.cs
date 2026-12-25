@@ -71,7 +71,6 @@ public sealed class PostLikingTests
         );
     }
 
-    /// <summary>A memory that holds the post.</summary>
     private static async Task<IMemory> MemoryWith(Post post)
     {
         var memory = new RamMemory(new ApplicationBlueprint());
@@ -81,7 +80,6 @@ public sealed class PostLikingTests
         return memory;
     }
 
-    /// <summary>The number of likes the memory holds of the post.</summary>
     private static Task<int> LikeCount(IMemory memory, Post post) =>
         new LikeCountByPost(memory.Recall())
             .Run(new(post.PostId));

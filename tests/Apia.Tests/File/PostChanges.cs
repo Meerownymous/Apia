@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Tests.File;
 
-/// <summary>The changes of a commit that saves one post of the given body.</summary>
+/// <summary>Changes of a commit that saves one post, stored as the given text.</summary>
 public sealed class PostChanges(string body)
     : ReadOnlyCollectionEnvelope<OneOf<EntitySave, EntityRemoval>>(() =>
         [

@@ -141,6 +141,14 @@ STRICT2001 to STRICT2006 check the layout in every file, tests and examples incl
 
 `docs/writing.md` holds the forms and the limits that Apia's checks hold a text to, and what Apia adds to the Home rules. `scripts/prose-check` and STRICT4008 hold the build to it.
 
+Every comment in code, checked again before each commit:
+
+1. None if name and signature say it all and the build does not demand one.
+2. What the object does by itself, seen from outside. Never how it works inside, where it is used, who calls it or what it is good for.
+3. As short as it gets. Fragments are fine, concise beats grammar: "Branch that remembers each entity read by id."
+4. Nothing a reader expects anyway: "store the text", without "and give it back unchanged".
+5. Clear to a new developer without the code. One statement, no semicolon, words of `GLOSSARY.md` or everyday words.
+
 ## Working on a change
 
 - A rule of Apia is written here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Strictify.

@@ -3,29 +3,27 @@ using OneOf;
 
 namespace Apia.Memory.Store;
 
-/// <summary>Stored entities, each at a version.</summary>
+/// <summary>Stored entities of one kind, each with its version.</summary>
 public interface IStore<T>
 {
-    /// <summary>
-    /// The stored entity with the given id at the version it is stored at, or <see cref="NotFound"/>.
-    /// </summary>
+    /// <summary>Stored entity with its version, or <see cref="NotFound"/>.</summary>
     Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id);
 
-    /// <summary>The stored version of each given id, by id; an id that holds nothing is left out.</summary>
+    /// <summary>Stored version of each id, without ids that hold nothing.</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids);
 
-    /// <summary>Every stored entity, ascending by id as the 32 hexadecimal digits of the ids compare.</summary>
+    /// <summary>Every stored entity, ascending by id.</summary>
+    // Ids are compared by their 32 hexadecimal digits.
     IAsyncEnumerable<T> All();
 
-    /// <summary>
-    /// Every stored entity satisfying all given conditions in Apia's condition language, ascending by id; every one
-    /// when none is given.
-    /// </summary>
+    /// <summary>Stored entities that satisfy all conditions, ascending by id.</summary>
+    // Without a condition it gives every entity.
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 
     /// <summary>
-    /// Stores the given entities under fresh versions and removes the ids, all or nothing; a moved read throws
-    /// <see cref="System.Data.DBConcurrencyException"/>, nothing written.
+    /// Saves and removes together, or throws <see cref="System.Data.DBConcurrencyException"/> if something read has
+    /// changed since.
     /// </summary>
+    // Each saved entity gets a new version.
     Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads);
 }

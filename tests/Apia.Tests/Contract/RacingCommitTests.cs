@@ -7,9 +7,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>
-/// Of commits racing at one instant, one commits per contested entity or answer, and a stale one writes nothing.
-/// </summary>
 public sealed class RacingCommitTests
 {
     [SkippableTheory]
@@ -260,7 +257,7 @@ public sealed class RacingCommitTests
             var seedingBranch = memory.NewBranch();
             await seedingBranch.Save(contestedUser);
             await seedingBranch.Commit();
-            // Half of the branches also race for one entity, so that some of them come back stale for a reason.
+            // Half of the branches also compete for one entity, so some of them are Stale for a real reason.
             var racingMemorizing = Enumerable.Range(0, 8)
                 .Select(index => (
                     Branch: memory.NewBranch(),

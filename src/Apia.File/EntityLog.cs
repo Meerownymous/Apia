@@ -3,7 +3,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>What the commit log holds of one entity: where each changed id lies, or that it was removed.</summary>
+/// <summary>Place or removal of each changed id of one kind of entity, as the commit log has it.</summary>
 public sealed record EntityLog(
     string Directory,
     string Name,

@@ -3,6 +3,6 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="ViewedPictureQuery"/> answering the picture of the given number.</summary>
+/// <summary>Warp of <see cref="ViewedPictureQuery"/> that always gives the picture with this number.</summary>
 public sealed class GivenViewedPictureWarp(int number)
     : ProjectionWarpEnvelope<ViewedPictureQuery.Terms, ViewedPicture>((_, _, _) => Task.FromResult(new ViewedPicture(number, 1)));

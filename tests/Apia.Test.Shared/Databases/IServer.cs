@@ -1,8 +1,9 @@
 namespace Apia.Test.Shared.Databases;
 
-/// <summary>A database server, known by its connection string.</summary>
+/// <summary>Database server, known by its connection string.</summary>
 public interface IServer
 {
-    /// <summary>The connection string of the server, or a SkipException where there is none.</summary>
+    /// <summary>Connection string of the server.</summary>
+    // Throws SkipException if there is no server.
     string ConnectionString();
 }

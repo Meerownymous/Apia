@@ -5,10 +5,8 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion;
 
-/// <summary>
-/// The discussion as a member sees it: the posts their follows show, comments and likes to change, every other entity
-/// to read.
-/// </summary>
+/// <summary>Scopes of a member in the discussion.</summary>
+// The member sees the posts FollowerScopes allows, may change comments and likes, and only reads everything else.
 public sealed class DiscussionScopes(Guid memberId, IReadOnlyCollection<Guid> followedIds) : ScopesEnvelope(
     new FollowerScopes(memberId, followedIds),
     new ContextScopes(typeof(Comment), typeof(Like))

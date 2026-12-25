@@ -6,7 +6,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>A memory in the given schema whose blueprint names an index of posts by author.</summary>
+/// <summary>Memory in a schema, whose blueprint has an index of posts by author.</summary>
 public sealed class IndexedPostMemory(string connection, string schema)
     : MemoryEnvelope(
         new PostgresMemory(

@@ -3,7 +3,7 @@ using Npgsql;
 
 namespace Comparison;
 
-/// <summary>The posts through Dapper and SQL written by hand, a row version against lost changes.</summary>
+/// <summary>Posts through Dapper and handwritten SQL, with a row version against lost changes.</summary>
 public sealed class DapperPosts(NpgsqlDataSource database) : IPosts
 {
     private const string POST_BY_ID =

@@ -4,7 +4,8 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>A memory of the example entities in the process, which asks each query twice.</summary>
+/// <summary>Memory of the example entities in this process that asks every query twice.</summary>
+// So it finds answers that change by themselves.
 public sealed class VerifiedRamMemory()
     : MemoryEnvelope(
         new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))

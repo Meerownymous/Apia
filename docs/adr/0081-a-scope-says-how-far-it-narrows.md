@@ -43,7 +43,7 @@ narrows it.
 
 ## Rejected
 
-- The choice between the two rows in each warp: a wrong branch would pass the scope by.
+- The choice between the two rows in each warp: a wrong choice would read past the scope.
 - `PostgresRows<T>` for every scope: a scope that includes everything would pay for the translation of a condition.
 - A translation of our own from expression to SQL: Marten has one, and the stores read by it.
 

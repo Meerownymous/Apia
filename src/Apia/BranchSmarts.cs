@@ -8,12 +8,11 @@ namespace Apia;
 /// <summary>Fluent access to a branch: <c>memory.NewBranch()</c>.</summary>
 public static class BranchSmarts
 {
-    /// <summary>A new branch of this memory.</summary>
+    /// <summary>New branch of this memory.</summary>
     public static IBranch NewBranch(this IMemory memory) => new MemoryBranch(memory);
 
     /// <summary>
-    /// Writes every staged change as one; a commit that is <see cref="Stale"/> throws
-    /// <see cref="DBConcurrencyException"/>, with nothing written.
+    /// Writes all staged changes, or throws <see cref="DBConcurrencyException"/> if <see cref="Stale"/>.
     /// </summary>
     public static Task<Committed> CommitOrThrow(this IBranch branch) =>
         branch.Commit()
@@ -24,7 +23,7 @@ public static class BranchSmarts
                 )
             );
 
-    /// <summary>The changed entities and answers, named one after the other.</summary>
+    /// <summary>Names of the changed entities and answers, separated by commas.</summary>
     private static string Moved(Stale stale) =>
         string.Join(
             ", ",

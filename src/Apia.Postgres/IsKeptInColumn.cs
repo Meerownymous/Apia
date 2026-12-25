@@ -3,12 +3,12 @@ using JasperFx.Core.Reflection;
 
 namespace Apia.Postgres;
 
-/// <summary>The fact that a column of its own holds the member exactly as the document does.</summary>
+/// <summary>Whether a column of its own can keep the exact value of the member.</summary>
 public sealed class IsKeptInColumn(MemberInfo member)
     : FactEnvelope(() => HoldsItsText(member))
 {
-    /// <summary>Whether Postgres reads the text of the member in the document as the very value it stands for.</summary>
-    // Postgres rounds a time to the microsecond where .NET counts further, and an enum is a number or a text by choice.
+    /// <summary>Whether Postgres reads the member from its text without loss.</summary>
+    // Postgres rounds a time to microseconds. An enum may be stored as number or text.
     private static bool HoldsItsText(MemberInfo member)
     {
         var named = member.GetRawMemberType();

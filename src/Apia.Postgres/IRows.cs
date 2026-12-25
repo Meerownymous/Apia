@@ -2,12 +2,11 @@ using Npgsql;
 
 namespace Apia.Postgres;
 
-/// <summary>Rows of one entity, for a statement in SQL to read from.</summary>
+/// <summary>Rows of one kind of entity, as a source for an SQL statement.</summary>
 public interface IRows
 {
-    /// <summary>
-    /// The rows as they stand behind <c>from</c>, each column of the table included; their values join the parameters.
-    /// </summary>
-    /// <remarks>It may take a connection from the pool.</remarks>
+    /// <summary>Rows as SQL that fits after <c>from</c>, with every column.</summary>
+    /// <remarks>It may open a connection.</remarks>
+    // The values this SQL needs are added to the parameters.
     Task<string> Source(NpgsqlParameterCollection parameters);
 }

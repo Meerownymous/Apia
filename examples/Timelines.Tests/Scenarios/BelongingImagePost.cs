@@ -4,7 +4,8 @@ using Timelines.UseCases.Timelines;
 
 namespace Timelines.Tests.Scenarios;
 
-/// <summary>A post in the timeline it belongs to that shows the image of the given id, posted on 1 January 2026.</summary>
+/// <summary>Post with one image, in the timeline it belongs to.</summary>
+// Posted on 1 January 2026.
 public sealed class BelongingImagePost(Guid postId, Guid imageId, string caption, params IBelonging<Post>[] belongings)
     : BelongingEnvelope<Timeline>(timeline =>
         new Seed<Post>(

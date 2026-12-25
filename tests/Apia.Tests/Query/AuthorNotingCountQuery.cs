@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>How many posts one author has written, noting the author in the given list each time it is asked.</summary>
+/// <summary>Number of posts of an author, who is noted each time.</summary>
 public sealed class AuthorNotingCountQuery(Guid authorId, List<Guid> askings) : ProjectionQueryEnvelope<int>(
     async recall =>
     {

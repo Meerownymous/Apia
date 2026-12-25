@@ -5,7 +5,6 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>A read beside a running commit sees that commit whole or none of it.</summary>
 public sealed class CommitVisibilityTests
 {
     [SkippableTheory]
@@ -27,8 +26,7 @@ public sealed class CommitVisibilityTests
             await writingBranch.Save(new User(userId, name));
             await writingBranch.Save(new Post(postId, userId, name, round, DateTime.UnixEpoch));
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Both sides are scheduled and waiting before the gate opens, so the reader runs beside
-            // the commit.
+            // Both tasks are started and wait before the gate opens, so the reads run during the commits.
             var commits = Task.Run(async () =>
             {
                 await release.Task;
@@ -39,9 +37,8 @@ public sealed class CommitVisibilityTests
                 await release.Task;
                 var seen = false;
                 foreach (var look in Enumerable.Range(0, 100))
-                    // The user is read first, so finding it written means the commit it belongs to has
-                    // gone out. The post, read after that, can only still be unchanged where a commit
-                    // became visible one after another.
+                    // The user is read first. If it is already changed, the commit is visible. The post, read
+                    // afterwards, can then be unchanged only if the commit became visible in parts.
                     seen |=
                         await memory.Entities<User>()
                             .Entity(userId)

@@ -4,13 +4,11 @@ using OneOf;
 
 namespace ResourcePlanning.UseCases;
 
-/// <summary>
-/// Fluent composition of <see cref="IUseCase{TRequest, TOutcome}"/>, wish and outcome taken from the use case:
-/// <c>memory.ScopedUseCase(wish => wish.ViewerId, scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall()))</c>.
-/// </summary>
+/// <summary>Methods that wrap a use case.</summary>
+// Example: <c>memory.ScopedUseCase(wish => wish.ViewerId, scoped => new EmployeesByPeakLoad(scoped.Recall()))</c>.
 public static class UseCaseSmarts
 {
-    /// <summary>The use case, run in this memory as the employee the wish names sees it.</summary>
+    /// <summary>Use case, run in this memory with the scopes of the employee the wish names.</summary>
     public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
         this IMemory memory,
         Func<TWish, Guid> wishAsEmployeeId,
@@ -21,7 +19,8 @@ public static class UseCaseSmarts
             (scopedMemory, _) => memoryAsUseCase(scopedMemory)
         );
 
-    /// <summary>The use case, run in this memory as the employee the wish names sees it, and handed their scopes.</summary>
+    /// <summary>Use case, run in this memory with the scopes of the employee the wish names.</summary>
+    // The function gets these scopes too.
     public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
         this IMemory memory,
         Func<TWish, Guid> wishAsEmployeeId,
@@ -29,7 +28,7 @@ public static class UseCaseSmarts
     ) =>
         new ScopedUseCase<TWish, TOutcome>(memory, wishAsEmployeeId, useCase);
 
-    /// <summary>The use case, run once more where it answers StalePlan.</summary>
+    /// <summary>Use case, run a second time if its outcome is StalePlan.</summary>
     public static IUseCase<TWish, TOutcome> RetryingOnStale<TWish, TOutcome>(this IUseCase<TWish, TOutcome> useCase)
         where TOutcome : IOneOf =>
         new RetryingUseCase<TWish, TOutcome>(useCase);

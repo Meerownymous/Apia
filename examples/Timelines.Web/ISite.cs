@@ -1,17 +1,17 @@
 namespace Timelines.Web;
 
-/// <summary>A website that answers while it is open.</summary>
+/// <summary>Website visitors can use while it is open.</summary>
 public interface ISite
 {
-    /// <summary>Starts answering visitors.</summary>
+    /// <summary>Opens the site for visitors.</summary>
     Task Open();
 
-    /// <summary>Where visitors reach the open site.</summary>
+    /// <summary>Address of the open site.</summary>
     Uri Address();
 
-    /// <summary>Completes when the machine asks the site to shut down.</summary>
+    /// <summary>Waits until the machine asks the site to shut down.</summary>
     Task Closure();
 
-    /// <summary>Stops answering visitors, for good.</summary>
+    /// <summary>Closes the site for good.</summary>
     Task Close();
 }

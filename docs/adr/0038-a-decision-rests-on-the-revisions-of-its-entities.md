@@ -6,6 +6,8 @@ status: accepted
 
 Amended by [ADR-0066](0066-the-branches-of-a-memory-renew-the-revisions-in-turn.md): the branches of a memory renew the revisions in turn.
 
+Amended by [ADR-0084](0084-an-answer-compares-by-all-a-caller-reads.md): an answer compares by every value a caller can read.
+
 ## Decision
 
 `Revision<Post>(Guid Id)` is an entity that stands for all posts.

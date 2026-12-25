@@ -19,6 +19,6 @@ public sealed class LikeCountByPost(IRecall discussion)
             : await discussion.Projection(new CountQuery<Like>(like => like.PostId == wish.PostId));
     })
 {
-    /// <summary>A member's wish to know how many members like a post.</summary>
+    /// <summary>Wish to know the likes of a post.</summary>
     public sealed record Wish(Guid MemberId, Guid PostId);
 }

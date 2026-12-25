@@ -8,10 +8,8 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The given commit, tried again where Postgres refuses it; a moved read makes it Stale, and thirty seconds of
-/// refusals throw TimeoutException.
-/// </summary>
+/// <summary>Commit, tried again while Postgres refuses it.</summary>
+// Stale if a read has moved. Throws TimeoutException after thirty seconds of refusals.
 public sealed class RetryingCommit(IStores stores, ICommit inner)
     : CommitEnvelope(async staged =>
     {
@@ -45,7 +43,7 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
 {
     private const int LONGEST_WAIT_SECONDS = 30;
 
-    /// <summary>The reads of the staged changes that the stores contradict.</summary>
+    /// <summary>Reads of the staged changes that have moved.</summary>
     private static Task<IReadOnlyCollection<Changed>> OvertakenReads(IStores stores, IStagings staged) =>
         staged.Changes(stores)
             .StaleReads();
@@ -56,7 +54,7 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
             || Reports(exception, PostgresErrorCodes.DeadlockDetected)
             || Reports(exception, PostgresErrorCodes.UniqueViolation);
 
-    /// <summary>Whether a moved read refused the commit, as the exception or one it wraps reports.</summary>
+    /// <summary>Whether the exception, or an inner one, reports a moved read.</summary>
     private static bool ReportsAMovedRead(Exception exception) =>
         // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
 #pragma warning disable STRICT1022

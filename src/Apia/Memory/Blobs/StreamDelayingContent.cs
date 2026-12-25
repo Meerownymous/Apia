@@ -1,6 +1,6 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>The given content, which runs the work to its end before it gives its stream.</summary>
+/// <summary>Content that finishes the work before it opens its stream.</summary>
 public sealed class StreamDelayingContent(IContent inner, Func<Task> workAhead)
     : ContentEnvelope(async () =>
     {

@@ -2,10 +2,9 @@ using Apia.Memory;
 
 namespace Apia.Test.Shared.Backends;
 
-/// <summary>Fresh memories that the given function makes.</summary>
+/// <summary>Fresh memories made of a function.</summary>
 public abstract class FreshMemoriesEnvelope(Func<IMemory> inner) : IFreshMemories
 {
-    /// <summary>The fresh memories that answer as the ones given.</summary>
     public FreshMemoriesEnvelope(IFreshMemories inner) : this(inner.Memory) { }
 
     public IMemory Memory() => inner();

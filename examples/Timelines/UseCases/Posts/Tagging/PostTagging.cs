@@ -10,7 +10,8 @@ using Timelines.UseCases.Tags;
 
 namespace Timelines.UseCases.Posts.Tagging;
 
-/// <summary>Labels a post of the person, where the same label on the same post is one tag.</summary>
+/// <summary>Adds a label to a person's post.</summary>
+// Adding the same label again changes nothing.
 public sealed class PostTagging(IMemorizing memorizing)
     : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
@@ -31,10 +32,9 @@ public sealed class PostTagging(IMemorizing memorizing)
             });
     })
 {
-    /// <summary>A person's wish to label one of their posts.</summary>
+    /// <summary>Wish to label a post.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId, string Label);
 
-    /// <summary>The tag the wish asks for.</summary>
     private static Tag NewTag(Wish wish) =>
         new(
             new TagPairIdentity()
@@ -44,7 +44,7 @@ public sealed class PostTagging(IMemorizing memorizing)
             wish.Label
         );
 
-    /// <summary>The identity of a tag, one for each post and label.</summary>
+    /// <summary>Same id for the same post and label.</summary>
     private sealed class TagPairIdentity() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new Guid(

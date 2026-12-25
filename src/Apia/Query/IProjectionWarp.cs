@@ -3,9 +3,10 @@ using Apia.Memory.Scope;
 
 namespace Apia.Query;
 
-/// <summary>A deterministic, shorter way to the result of a projection query, the same as the query gives.</summary>
+/// <summary>Faster way to the result of a projection query, such as one SQL statement.</summary>
 public interface IProjectionWarp<in TTerms, T>
 {
-    /// <summary>The result for the given terms, each entity it reads narrowed by its scope.</summary>
+    /// <summary>Result for the terms.</summary>
+    // A warp has to apply the scope of each entity it reads.
     Task<T> Result(TTerms terms, IRecall recall, IScopes scopes);
 }

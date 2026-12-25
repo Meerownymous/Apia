@@ -6,20 +6,18 @@ using Apia.Query;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Memories of the example entities, each with storage of its own.</summary>
+/// <summary>Empty memories of the example entities, each with its own storage.</summary>
 public interface IFreshMemories
 {
-    /// <summary>A fresh memory that answers queries through the given warps.</summary>
+    /// <summary>New memory that answers queries through the given warps.</summary>
     IMemory Memory(IWarps warps);
 
-    /// <summary>A fresh memory that answers through the warps and keeps one entity in the given store.</summary>
+    /// <summary>New memory with these warps that keeps one entity in the given store.</summary>
     IMemory Memory<T>(IWarps warps, IStore<T> store);
 
-    /// <summary>
-    /// A fresh memory that answers through the warps and keeps the raw data of its blobs in the given contents.
-    /// </summary>
+    /// <summary>New memory with these warps that keeps raw data in the given contents.</summary>
     IMemory Memory(IWarps warps, IContents contents);
 
-    /// <summary>A fresh memory that answers through the warps, its posts with the given features.</summary>
+    /// <summary>New memory with these warps, whose posts have the given features.</summary>
     IMemory Memory(IWarps warps, IFeature[] postFeatures);
 }

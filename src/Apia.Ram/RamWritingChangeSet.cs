@@ -1,9 +1,9 @@
 namespace Apia.Ram;
 
-/// <summary>A change set kept in the process, for one task at a time.</summary>
+/// <summary>Change set in this process, for one task at a time.</summary>
 public sealed class RamWritingChangeSet : WritingChangeSetEnvelope
 {
-    /// <summary>A change set with nothing staged.</summary>
+    /// <summary>Change set with nothing staged.</summary>
     public RamWritingChangeSet()
         : this(new List<IWriting>())
     {

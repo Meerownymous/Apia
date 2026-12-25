@@ -3,8 +3,8 @@ using System.Runtime.CompilerServices;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The fact that a class itself defines when two of its objects are equal; one it inherits leaves it false.</summary>
-// An inherited equality knows nothing of what the class adds.
+/// <summary>Whether a class has its own Equals.</summary>
+// An inherited Equals does not count, for it knows nothing of what the class adds.
 public sealed class DefinesEquality(Type holder)
     : FactEnvelope(() =>
         new IsWrittenByHand(holder)
@@ -15,18 +15,19 @@ public sealed class DefinesEquality(Type holder)
                 .Any(IsWrittenOut)
     )
 {
-    /// <summary>The methods by which the class compares its objects to another one.</summary>
+    /// <summary>Equals methods the class declares.</summary>
     private static IEnumerable<MethodInfo> Equalities(Type holder) =>
         holder
             .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
             .Where(method => method.Name == nameof(Equals))
             .Where(method => ComparesTo(typeof(object), method) || ComparesTo(holder, method));
 
-    /// <summary>Whether the method takes one such object to compare to.</summary>
+    /// <summary>Whether the method compares to an object of this class only.</summary>
     private static bool ComparesTo(Type other, MethodInfo method) =>
         method.GetParameters() is [var parameter] && parameter.ParameterType == other;
 
-    /// <summary>Whether the source holds the method; the compiler marks those it adds to a record.</summary>
+    /// <summary>Whether the method is written in the source.</summary>
+    // The compiler marks the ones it adds to a record.
     private static bool IsWrittenOut(MethodInfo method) =>
         !method.IsDefined(typeof(CompilerGeneratedAttribute));
 }

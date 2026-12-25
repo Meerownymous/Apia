@@ -6,6 +6,8 @@ status: accepted
 
 Amends [ADR-0007](0007-writing-has-its-own-entry.md): the entry is named.
 
+Amended by [ADR-0051](0051-a-memory-scopes-itself-and-takes-its-warps-along.md): a memory has a third member, `Scoped`.
+
 ## Decision
 
 The writing side of a memory is `IMemorizing`, and it gives a branch through `NewBranch()`. A writing use case takes

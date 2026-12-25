@@ -3,10 +3,6 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>
-/// Commits that write the same entities wait for each other in whatever order their branches staged them, and Postgres
-/// detects no deadlock between them.
-/// </summary>
 public sealed class PostgresWriteOrderTests
 {
     [SkippableFact]
@@ -107,7 +103,7 @@ public sealed class PostgresWriteOrderTests
     [SkippableFact]
     public async Task Commit_MeetsNoDeadlock_WhenTwoBranchesSaveManyEntitiesInOppositeOrders()
     {
-        // Two hundred users are more than a commit saves or removes one at a time.
+        // These are enough users for a commit to save or remove them in bulk.
         var users = new NumberedUsers(200);
 
         Assert.Equal(
@@ -135,7 +131,7 @@ public sealed class PostgresWriteOrderTests
     [SkippableFact]
     public async Task Commit_MeetsNoDeadlock_WhenEachBranchDeletesTheManyEntitiesTheOtherSaves()
     {
-        // Two hundred users are more than a commit saves or removes one at a time.
+        // These are enough users for a commit to save or remove them in bulk.
         var firstUsers = new NumberedUsers(200);
         var secondUsers = new NumberedUsers(200);
 

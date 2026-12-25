@@ -3,5 +3,5 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>The identity of a comment, given by its comment id.</summary>
+/// <summary>Identity of a comment: its CommentId.</summary>
 public sealed class CommentIdentity() : IdentityEnvelope<Comment>(entity => entity.CommentId);

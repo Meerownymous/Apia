@@ -4,7 +4,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>A staging that answers as the given functions do.</summary>
+/// <summary>Staging made of functions.</summary>
 public abstract class StagingEnvelope<T>(
     Action<T> save,
     Action<Guid> delete,
@@ -14,7 +14,7 @@ public abstract class StagingEnvelope<T>(
 )
     : IStaging<T>
 {
-    /// <summary>The staging that answers as the one given.</summary>
+    /// <summary>Staging that behaves as the given one.</summary>
     public StagingEnvelope(IStaging<T> inner)
         : this(inner.Save, inner.Delete, inner.Entities, inner.Changes, inner.Snapshot)
     {

@@ -4,7 +4,7 @@ using ResourcePlanning.UseCases.Projects;
 
 namespace ResourcePlanning.Tests.Scenarios;
 
-/// <summary>An employee in a team of the given manager, and a project to plan them onto.</summary>
+/// <summary>Employee in a team of the given manager, with a project.</summary>
 public sealed class PlannableEmployee(
     Employee employee, Guid managerId, Project project, params IBelonging<Employee>[] belongings
 )

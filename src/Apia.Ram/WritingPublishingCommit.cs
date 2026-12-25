@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>The given commit, which publishes its change set where it is Committed and discards it otherwise.</summary>
+/// <summary>Commit that publishes its change set if Committed, and discards it otherwise.</summary>
 public sealed class WritingPublishingCommit(IWritingChangeSet changeSet, ICommit inner)
     : CommitEnvelope(async stagings =>
     {

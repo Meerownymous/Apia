@@ -17,7 +17,8 @@ public sealed class IndexedEntityFilesTests
         var users = Enumerable.Range(0, 1100)
             .Select(index => new User(Guid.NewGuid(), $"user-{index}"))
             .ToList();
-        // More than the log holds changed, so the commit is merged and the bodies lie one behind another.
+        // These are more changes than the log may have, so the commit is merged and the entities are next to each other
+        // in one file.
         var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         foreach (var user in users)

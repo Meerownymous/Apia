@@ -3,5 +3,5 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>The identity of a reel, given by its medium id.</summary>
+/// <summary>Identity of a reel: its MediumId.</summary>
 public sealed class ReelIdentity() : IdentityEnvelope<Reel>(entity => entity.MediumId);

@@ -4,6 +4,9 @@ status: accepted
 
 # Every backend behaves the same for a use case
 
+Amended by [ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md): an entity may allow a condition outside
+the language.
+
 ## Decision
 
 A use case that is green on Ram is green on File and Postgres. Every difference is a defect. File is atomic across
@@ -27,8 +30,8 @@ passed in tests and threw in production.
 - Two differences remain, each named by a test.
 - A Postgres memory composed from a connection string answers differently for a computed id
   ([ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md)).
-- Each memory of one `RamStorage` starts empty. Memories of one directory or schema share their entities
-  ([ADR-0028](0028-a-blueprint-is-built-in-a-storage.md)).
+- Each memory of one `RamTheoryMemory` starts empty. Memories of one directory or schema share their entities
+  ([ADR-0032](0032-what-only-tests-use-stands-in-apia-test-shared.md)).
 
 ## Rejected
 

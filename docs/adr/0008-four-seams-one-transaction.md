@@ -6,9 +6,12 @@ status: accepted
 
 Amended by [ADR-0075](0075-a-store-keeps-entities-and-no-rule-of-the-domain.md): a store keeps no rule of the domain.
 
+Amended by [ADR-0045](0045-an-application-keeps-one-memory-and-a-context-is-a-scope.md): an entity kept in another
+system has a store in the one memory.
+
 ## Decision
 
-Four parts are replaceable: the backend of the whole memory, the store of one entity, a query through an override,
+Four parts are replaceable: the backend of the whole memory, the store of one entity, a query through a warp,
 and the scope. A use case only saves. Every store of a memory commits in the memory's one transaction. An entity
 that belongs in another system gets a store of its own in the memory.
 

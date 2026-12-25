@@ -2,13 +2,12 @@ using Apia.Query;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>
-/// A query for whether a query gives the given answer, false where it throws; it prints as that query does.
-/// </summary>
-public sealed class SameAnswerQuery<T>(IProjectionQuery<T> query, T answer)
+/// <summary>Whether a query still gives the same answer.</summary>
+public sealed class IsAnswerSameQuery<T>(IProjectionQuery<T> query, T answer)
     : ProjectionQueryEnvelope<bool>(recall => IsSame(query, answer, recall))
     where T : IEquatable<T>
 {
+    // A Stale commit prints the question whose answer changed, and we look for the query there.
     public override string ToString() => $"{query}";
 
     private static async Task<bool> IsSame(IProjectionQuery<T> query, T answer, IRecall recall)
@@ -22,6 +21,7 @@ public sealed class SameAnswerQuery<T>(IProjectionQuery<T> query, T answer)
         }
         catch (Exception)
         {
+            // It gave an answer before, so a failure is another one.
             same = false;
         }
         return same;

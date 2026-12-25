@@ -11,7 +11,7 @@ namespace Apia_App.Posts.Liking;
 public sealed class PostLiking(IMemorizing memorizing)
     : IUseCase<PostLiking.Wish, OneOf<Like, NoSuchPost, Stale>>
 {
-    /// <summary>A reader's wish to like a post.</summary>
+    /// <summary>Wish to like a post.</summary>
     public sealed record Wish(Guid ReaderId, Guid PostId);
 
     public async Task<OneOf<Like, NoSuchPost, Stale>> Run(Wish wish)
@@ -27,7 +27,6 @@ public sealed class PostLiking(IMemorizing memorizing)
             : new NoSuchPost(wish.PostId);
     }
 
-    /// <summary>The like the wish asks for, saved.</summary>
     private static async Task<OneOf<Like, NoSuchPost, Stale>> SavedLike(IBranch branch, Wish wish)
     {
         // A like is an entity of its own, so many readers like one post at once.
@@ -42,7 +41,7 @@ public sealed class PostLiking(IMemorizing memorizing)
             : like;
     }
 
-    /// <summary>The id of the like, the same for each wish of one reader for one post.</summary>
+    /// <summary>Same id for each wish of one reader for one post.</summary>
     private static Guid LikeId(Wish wish) =>
         new BytesIdentity()
             .Of([..wish.PostId.ToByteArray(), ..wish.ReaderId.ToByteArray()]);

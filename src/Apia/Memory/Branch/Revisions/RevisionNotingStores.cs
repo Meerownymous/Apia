@@ -4,12 +4,11 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>
-/// The given stores, noting every revision of the entities they read; an entity without an identity has no revision.
-/// </summary>
+/// <summary>Stores that note the revisions of the entities they read.</summary>
+// An entity without an identity has no revision.
 public sealed class RevisionNotingStores(IStores inner, IIdentities identities, IStagings stagings) : IStores
 {
-    // Made for each branch, and a branch reads few kinds of entities.
+    // They are made for each branch, and a branch reads few kinds of entities.
     private readonly KeptKindValues notingStores = new();
 
     public IStore<T> Store<T>() =>

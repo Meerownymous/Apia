@@ -4,21 +4,21 @@ using OneOf;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>Entities: one by id, all, or narrowed by conditions.</summary>
+/// <summary>Stored entities of one kind, read by id, by conditions or all together.</summary>
 public interface IEntities<T>
 {
-    /// <summary>The entity with the given id, or <see cref="NotFound"/> where there is none.</summary>
+    /// <summary>Entity with this id, or <see cref="NotFound"/>.</summary>
     Task<OneOf<T, NotFound>> Entity(Guid id);
 
-    /// <summary>
-    /// Every entity, all of them being read, ascending by id as the 32 hexadecimal digits of the ids compare.
-    /// </summary>
+    /// <summary>Every entity, ascending by id.</summary>
+    // Ids are compared by their 32 hexadecimal digits.
     IAsyncEnumerable<T> All();
 
-    /// <summary>Every entity satisfying all given conditions, ascending by id; every one when none is given.</summary>
+    /// <summary>Entities that satisfy all conditions, ascending by id.</summary>
     /// <remarks>
-    /// A construct outside Apia's condition language throws, naming it, unless the entity allows unwarped filtering
-    /// (docs/adr/0074); a read of a <see cref="Blobs.IBlob{T}"/> throws too.
+    /// A condition outside Apia's condition language throws, unless the entity allows unwarped filtering.
     /// </remarks>
+    // Without a condition it gives every entity.
+    // The exception names the part at fault (docs/adr/0074). A blob cannot be read by condition.
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 }

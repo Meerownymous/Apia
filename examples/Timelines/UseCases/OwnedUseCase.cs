@@ -9,7 +9,7 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases;
 
-/// <summary>A use case that runs in the memory of the person who wishes it, where whatever another person owns reads as missing.</summary>
+/// <summary>Use case that runs in the memory of one person, who does not see what others own.</summary>
 public sealed class OwnedUseCase<TWish, TOutcome>(
     IMemory memory,
     Func<TWish, Guid> wishAsOwnerId,
@@ -25,7 +25,9 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
         ).Run(wish)
     )
 {
-    /// <summary>Timelines, posts, tags, images and videos, each visible and writable for this owner alone.</summary>
+    /// <summary>
+    /// Scopes that let the owner see and change only their own timelines, posts, tags, images and videos.
+    /// </summary>
     private static IScopes OwnerScopes(Guid ownerId) =>
         new JoinedScopes(
             new OwnerScopes<Timeline>(timeline => timeline.OwnerId, ownerId),

@@ -3,12 +3,11 @@ using Apia.Memory.Blobs;
 
 namespace Apia.Ram;
 
-/// <summary>Contents kept in the process.</summary>
+/// <summary>Contents in this process.</summary>
 public sealed class RamContents : ContentsEnvelope
 {
     private const int CHUNK_BYTES = 80 * 1024;
 
-    /// <summary>Contents that hold nothing yet.</summary>
     public RamContents()
         : this(new ConcurrentDictionary<Guid, MemoryStream>())
     {
@@ -20,7 +19,7 @@ public sealed class RamContents : ContentsEnvelope
             {
                 var copy = new MemoryStream();
                 await Copy(raw, copy);
-                // The copy itself is kept and read through its own buffer, so the raw data lies in process once.
+                // The copy itself is kept and read through its own buffer, so the raw data is in memory only once.
                 held[location] = copy;
             },
             location =>
@@ -40,7 +39,7 @@ public sealed class RamContents : ContentsEnvelope
     {
     }
 
-    /// <summary>Copies the raw data in chunks of at most <see cref="CHUNK_BYTES"/> bytes.</summary>
+    /// <summary>Copies the raw data in chunks.</summary>
     private static async Task Copy(Stream raw, Stream target)
     {
         var chunk = new byte[CHUNK_BYTES];

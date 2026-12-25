@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 
 namespace Apia.Query;
 
-/// <summary>A query for every entity that satisfies all given conditions.</summary>
+/// <summary>Every entity that satisfies all conditions.</summary>
 public sealed class MatchingEntitiesQuery<T>(IReadOnlyList<Expression<Func<T, bool>>> conditions)
     : AggregateQueryEnvelope<T>(recall =>
         recall.Entities<T>()

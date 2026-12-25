@@ -6,12 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Queries;
 
-/// <summary>
-/// Fails the build where a warp is made for anything but the Terms of a query of its own kind and result.
-/// </summary>
-/// <remarks>
-/// A warp that leaves its terms open fails as well; only the abstract envelopes may.
-/// </remarks>
+/// <summary>Rule that a warp is made for the Terms of a query with the same kind and result.</summary>
+/// <remarks>A warp that leaves its terms open breaks the rule too, unless it is abstract.</remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WarpTermsRule : DiagnosticAnalyzer
 {
@@ -24,7 +20,8 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    // Each warp interface with the name of the query interface its terms belong to, both as metadata spells them.
+    // Each warp interface, with the query interface that its terms belong to. Both have the names that they have in
+    // metadata.
     private readonly ImmutableDictionary<string, string> queryNameByWarp =
         ImmutableDictionary<string, string>.Empty
             .Add("Apia.Query.IAggregateWarp`2", "Apia.Query.IAggregateQuery`1")
@@ -63,7 +60,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         );
     }
 
-    /// <summary>Reports each warp interface the class wears that is made for terms other than its query's.</summary>
+    /// <summary>Reports each warp interface of the class whose terms do not fit.</summary>
     private void Analyze(
         SymbolAnalysisContext context,
         ImmutableDictionary<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>> queryInterfacesByWarp
@@ -87,7 +84,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                 );
     }
 
-    /// <summary>What is wrong with a warp of the given result made for the terms, or nothing where they fit.</summary>
+    /// <summary>What is wrong with the terms for a warp of this result, or an empty text.</summary>
     private static string Flaw(
         ITypeSymbol terms,
         ITypeSymbol result,
@@ -100,7 +97,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                     ? ResultFlaw(terms.ContainingType, result, queryInterfaces)
                     : "which is no record named Terms nested in a query";
 
-    /// <summary>What is wrong with the result the query answers, or nothing where it is the warp's.</summary>
+    /// <summary>What is wrong with the query's result, or an empty text if it is the warp's.</summary>
     private static string ResultFlaw(
         ITypeSymbol query,
         ITypeSymbol result,
@@ -112,9 +109,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                 : $"whose query answers '{answered.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"
             : "whose type is no query of this kind";
 
-    /// <summary>
-    /// The result of the given query interface on the query, or nothing where the query lacks that interface.
-    /// </summary>
+    /// <summary>Result of the query, or nothing if it has none of these interfaces.</summary>
     private static ITypeSymbol? AnsweredResult(
         ITypeSymbol query,
         ImmutableHashSet<INamedTypeSymbol> queryInterfaces

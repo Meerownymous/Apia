@@ -45,6 +45,6 @@ On Postgres, Marten threw `AmbiguousDocumentTypeAliasesException` where Ram stor
 - `<Full name>.ids`: the index, which was `<Entity>.index`.
 - `<Full name>.<generation>.bodies` and `<Full name>.<generation>.reading`: as before, under the full name.
 - A frame of the log starts with `H`. A log whose first frame starts with `F` or `G` is refused.
-- `mt_doc_<alias>_<digest>`: the alias that Marten gives, cut behind 39 letters, and the first eight digits of the
+- `mt_doc_<alias>_<digest>`: the alias that Marten gives, cut after 39 letters, and the first eight digits of the
   SHA-256 of the full name.
 - Weasel shortens the name of a long index.

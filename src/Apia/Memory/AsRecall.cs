@@ -4,10 +4,10 @@ using Apia.Query;
 
 namespace Apia.Memory;
 
-/// <summary>The recall of the given entities, which evaluates the values of every condition before it reads.</summary>
+/// <summary>Recall that reads from the given entities.</summary>
 public sealed class AsRecall(IAllEntities all) : IRecall
 {
-    // Every read passes here, so what stands around the entities is made once. Most recalls meet few entities.
+    // Every read passes here, so the wrapper around the entities is made once. Most recalls read few kinds of entities.
     private readonly KeptKindValues resolvingEntities = new();
 
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);

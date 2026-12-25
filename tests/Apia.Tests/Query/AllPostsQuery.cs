@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>Every post there is.</summary>
+/// <summary>Every post.</summary>
 public sealed class AllPostsQuery() : AggregateQueryEnvelope<Post>(
     new TermedAggregateQuery<AllPostsQuery.Terms, Post>(
         new Terms(),
@@ -13,6 +13,6 @@ public sealed class AllPostsQuery() : AggregateQueryEnvelope<Post>(
     )
 )
 {
-    /// <summary>No value: the query asks for every post.</summary>
+    /// <summary>No values.</summary>
     public sealed record Terms;
 }

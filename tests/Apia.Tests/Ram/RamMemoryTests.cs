@@ -76,7 +76,7 @@ public sealed class RamMemoryTests
         var partialCounts = new List<int>();
         while (!committing.IsCompleted)
         {
-            // Long enough for the store to forget what it sorted for the stream before.
+            // This is long enough for the store to forget what it sorted for the last stream.
             await Task.Delay(20);
             var count = await memory.Entities<Post>()
                 .Matching(post => post.AuthorId == authorId)

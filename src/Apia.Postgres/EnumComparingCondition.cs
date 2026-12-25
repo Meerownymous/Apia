@@ -4,9 +4,8 @@ using Apia.Memory.Entities;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The given condition, comparing an enum member with each value where it asks a collection to hold the member.
-/// </summary>
+/// <summary>Condition that compares an enum member with each value, instead of asking a collection for it.</summary>
+// Example: <c>states.Contains(order.State)</c> becomes <c>order.State == Open || order.State == Paid</c>.
 public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
     () =>
         Expression.Lambda<Func<T, bool>>(
@@ -15,7 +14,7 @@ public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> conditio
         )
 )
 {
-    /// <summary>The piece with every containment of an enum member written as comparisons.</summary>
+    /// <summary>Part of the condition, with each Contains on an enum member written as comparisons.</summary>
     private static Expression Compared(Expression piece) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
@@ -44,7 +43,7 @@ public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> conditio
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>Whether the member equals any of the values; false where there are none.</summary>
+    /// <summary>Whether the member equals one of the values, false if there are none.</summary>
     private static Expression Comparisons(MemberExpression member, IEnumerable values) =>
         values.Cast<object>()
             .Select(value => Comparison(member, value))
@@ -52,9 +51,7 @@ public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> conditio
                 Expression.Constant(false)
             ).Aggregate(Expression.OrElse);
 
-    /// <summary>
-    /// Whether the member equals the value, both as the number beneath the enum, as C# writes it.
-    /// </summary>
+    /// <summary>Whether the member equals the value, compared as numbers.</summary>
     private static Expression Comparison(MemberExpression member, object value) =>
         Expression.Equal(
             Expression.Convert(member, typeof(int)),

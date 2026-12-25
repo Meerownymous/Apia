@@ -3,5 +3,5 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>The identity of a concert, given by its concert id.</summary>
+/// <summary>Identity of a concert: its ConcertId.</summary>
 public sealed class ConcertIdentity() : IdentityEnvelope<Concert>(entity => entity.ConcertId);

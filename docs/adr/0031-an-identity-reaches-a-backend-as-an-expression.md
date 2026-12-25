@@ -27,7 +27,7 @@ A condition already reaches a backend as an expression
 
 - `IIdentities` has one method. `IIdMembers`, `IdMembersExcept` and `MemberIdentity` are gone.
 - The identities compile the function once. A memory asks them once for each entity.
-- Marten learns an entity at its first use, and `IdMemberNotingChangeStagingStores` notes the member then.
+- Marten learns an entity at its first use, and `MemberNotingStagingStores` notes the member then.
 - Amends [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md).
 
 ## Rejected

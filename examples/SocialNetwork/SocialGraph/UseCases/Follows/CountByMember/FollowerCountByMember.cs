@@ -9,6 +9,6 @@ public sealed class FollowerCountByMember(IRecall socialGraph) : UseCaseEnvelope
     socialGraph.Projection(new CountQuery<Follow>(follow => follow.FollowedId == wish.MemberId))
 )
 {
-    /// <summary>A wish to see how many follow a member.</summary>
+    /// <summary>Wish to know the number of followers.</summary>
     public sealed record Wish(Guid MemberId);
 }

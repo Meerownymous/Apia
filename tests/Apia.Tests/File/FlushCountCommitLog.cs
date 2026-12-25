@@ -3,7 +3,8 @@ using Apia.File;
 
 namespace Apia.Tests.File;
 
-/// <summary>A log that counts its flushes, the first one waiting until it is let go.</summary>
+/// <summary>Commit log that counts its flushes.</summary>
+// The first flush waits for a signal.
 public sealed class FlushCountCommitLog(StrongBox<int> flushes, TaskCompletionSource firstRuns, TaskCompletionSource firstLeaves)
     : CommitLogEnvelope(
         new FileCommitLog("never written"),

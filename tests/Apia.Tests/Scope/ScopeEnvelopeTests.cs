@@ -3,7 +3,6 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>A scope stated once reads, saves, removes and filters by that one statement.</summary>
 public sealed class ScopeEnvelopeTests
 {
     [Theory]

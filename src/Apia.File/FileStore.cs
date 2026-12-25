@@ -8,9 +8,8 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>
-/// A store of entities in files, which stages a write in the given change set; All streams one state to its end.
-/// </summary>
+/// <summary>Store of entities in files, which stages its writes in a change set.</summary>
+// All streams the entities of one state, even if commits follow meanwhile.
 public sealed class FileStore<T>(
     IIdentity<T> identity,
     IReadOnlyList<EntityIndex<T>> indexes,
@@ -41,13 +40,13 @@ public sealed class FileStore<T>(
         (saved, removed, reads) => Write(identity, changeSet, guard, files, saved, removed, reads)
     )
 {
-    /// <summary>A store of entities in files without an index.</summary>
+    /// <summary>Store without indexes.</summary>
     public FileStore(IIdentity<T> identity, IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
         : this(identity, [], changeSet, guard, files)
     {
     }
 
-    /// <summary>A store of entities in files with these indexes.</summary>
+    /// <summary>Store with indexes.</summary>
     public FileStore(
         IIdentity<T> identity,
         IReadOnlyList<EntityIndex<T>> indexes,
@@ -59,17 +58,17 @@ public sealed class FileStore<T>(
     {
     }
 
-    /// <summary>All the entities, streamed in one state.</summary>
+    /// <summary>All entities of one state.</summary>
     private static async IAsyncEnumerable<T> All(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
     {
         await changeSet.Resume();
-        // The state is taken under the guard, and the stream reads it on after the guard is let go.
+        // The state is taken under the guard, and the stream goes on reading it after the guard is released.
         await foreach (var stored in await guard.Run(async () => await files.Entities(await changeSet.LogState())))
             yield return stored.Entity;
     }
 
     /// <summary>
-    /// The entities meeting every condition, read through the first index they ask of, else all of them.
+    /// Entities that satisfy every condition, read through the first index that fits, or from all entities.
     /// </summary>
     private static IAsyncEnumerable<T> Indexed(
         IReadOnlyList<EntityIndex<T>> indexes,
@@ -85,6 +84,8 @@ public sealed class FileStore<T>(
                     Narrowed(
                         Holding(changeSet, guard, files, asked),
                         conditions,
+                        // For the few entities that an index gives, interpreting a condition costs less than compiling
+                        // it.
                         condition => condition.Compile(true)
                     )
                 )
@@ -92,11 +93,12 @@ public sealed class FileStore<T>(
                 Narrowed(
                     All(changeSet, guard, files),
                     conditions,
+                    // A read of all entities tests many, so it compiles each shape of condition once.
                     compiledConditions.Compiled
                 )
             ).First()();
 
-    /// <summary>Stages the write, where the stored versions stand as the reads found them.</summary>
+    /// <summary>Stages the write, or throws if a version that was read has changed.</summary>
     private static async Task Write(IIdentity<T> identity, IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
     {
         await changeSet.Resume();
@@ -122,18 +124,16 @@ public sealed class FileStore<T>(
         );
     }
 
-    /// <summary>The entities whose member holds one of the values asked of it, in one state.</summary>
+    /// <summary>Entities of one state whose member has one of the values.</summary>
     private static async IAsyncEnumerable<T> Holding(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, MemberValues asked)
     {
         await changeSet.Resume();
-        // As for all of them, the stream reads its state on after the guard is let go.
+        // As with All, the stream goes on reading its state after the guard is released.
         await foreach (var stored in await guard.Run(async () => await files.Holding(asked, await changeSet.LogState())))
             yield return stored.Entity;
     }
 
-    /// <summary>The entities meeting every condition.</summary>
-    // Interpreting a condition spares the compiling, which costs more than reading the few entities an index names.
-    // A scan reads many, and compiles each shape of condition once.
+    /// <summary>Entities that satisfy every condition.</summary>
     private static IAsyncEnumerable<T> Narrowed(
         IAsyncEnumerable<T> entities,
         IEnumerable<Expression<Func<T, bool>>> conditions,
@@ -147,7 +147,7 @@ public sealed class FileStore<T>(
                 )
         );
 
-    /// <summary>Throws where the stored versions contradict a read.</summary>
+    /// <summary>Throws if a stored version differs from what was read.</summary>
     private static void Refuse(Reads reads, IReadOnlyDictionary<Guid, Guid> stored)
     {
         if (new StaleIds(reads, stored)
@@ -156,7 +156,8 @@ public sealed class FileStore<T>(
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
     }
 
-    /// <summary>Each saved entity under its id at a fresh version; a later entity under one id wins.</summary>
+    /// <summary>Saved entities by id, each with a new version.</summary>
+    // Of two with the same id, the later one wins.
     private static Dictionary<Guid, Versioned<T>> Stamped(IIdentity<T> identity, IEnumerable<T> saved)
     {
         var versionedEntities = new Dictionary<Guid, Versioned<T>>();

@@ -1,9 +1,10 @@
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>The values that results show to whoever reads them.</summary>
+/// <summary>Values a result shows to its reader.</summary>
 public interface IShownValues
 {
-    /// <summary>The values the result shows, as bytes; the function gives equal values of a class the id they share.</summary>
-    // A result that may hide a value gives other bytes at each call, so nothing it is compared to looks equal.
+    /// <summary>Shown values of the result, as bytes.</summary>
+    // The function gives equal values of a class one id.
+    // A result that may hide a value gives other bytes at each call, so it equals no other result.
     byte[] Bytes<T>(T result, Func<Type, object, Guid> sharedId);
 }

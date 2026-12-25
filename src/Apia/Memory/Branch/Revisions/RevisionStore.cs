@@ -3,13 +3,13 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>The given store of revisions, each read at the version it had when the first one was read.</summary>
+/// <summary>Store of revisions.</summary>
 public sealed class RevisionStore<T> : StoreEnvelope<Revision<T>>
 {
-    /// <summary>The given store of revisions, their versions read once.</summary>
     public RevisionStore(IStore<Revision<T>> inner)
         : this(
             inner,
+            // One read brings all versions, which saves a round trip for each.
             new Lazy<Task<IReadOnlyDictionary<Guid, Guid>>>(() => inner.Versions(new RevisionIds()))
         )
     {

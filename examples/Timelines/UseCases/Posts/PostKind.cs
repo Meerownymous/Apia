@@ -1,14 +1,14 @@
 namespace Timelines.UseCases.Posts;
 
-/// <summary>What the words of a post are.</summary>
+/// <summary>Kind of text a post has.</summary>
 public enum PostKind
 {
-    /// <summary>A place, named by its words.</summary>
+    /// <summary>Name of a place.</summary>
     Place,
 
-    /// <summary>A link, whose words are an absolute web address.</summary>
+    /// <summary>Absolute web address.</summary>
     Link,
 
-    /// <summary>A text, whose words are the text itself.</summary>
+    /// <summary>Any other text.</summary>
     Text
 }

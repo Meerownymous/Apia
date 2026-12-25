@@ -9,9 +9,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>
-/// The given branch, answering a repeated read by id with the entity it read before, until it saves or deletes.
-/// </summary>
+/// <summary>Branch that remembers each entity read by id until it saves or deletes.</summary>
 public sealed class RememberingBranch(IBranch inner) : IBranch
 {
     private Lazy<IRecall> recall = new(() => new RememberingRecall(inner.Recall()));
@@ -34,10 +32,10 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    /// <summary>The given recall, its entities answering a repeated read by id with the entity it read before.</summary>
+    /// <summary>Recall that remembers each entity read by id.</summary>
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
-        // Made for each branch, and a branch reads few kinds of entities.
+        // There is one for each branch, and a branch reads few kinds of entities.
         private readonly KeptKindValues entities = new();
 
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => inner.Aggregate(query);
@@ -51,10 +49,9 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
             );
     }
 
-    /// <summary>The given entities, answering a repeated read by id with the entity it read before.</summary>
+    /// <summary>Entities that remember each one read by id.</summary>
     private sealed class RememberingEntities<T> : EntitiesEnvelope<T>
     {
-        /// <summary>The given entities, with no answer yet.</summary>
         public RememberingEntities(IEntities<T> inner)
             : this(
                 inner,

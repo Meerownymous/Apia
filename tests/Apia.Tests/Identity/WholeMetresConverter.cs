@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>A converter that writes a length in whole metres.</summary>
+/// <summary>Converter that writes a length in whole metres.</summary>
 public sealed class WholeMetresConverter : JsonConverter<Length>
 {
     private const int CENTIMETRES_PER_METRE = 100;
