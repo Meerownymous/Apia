@@ -18,5 +18,10 @@ public sealed class JoinedStagings(IStagings first, IStagings second)
             new JoinedStagings(
                 first.Snapshot(),
                 second.Snapshot()
+            ),
+        kinds =>
+            new JoinedStagings(
+                first.Stagings(kinds),
+                second.Stagings(kinds)
             )
     );

@@ -7,16 +7,19 @@ namespace Apia.Memory.Branch;
 public abstract class StagingsEnvelope(
     IStagings inner,
     Func<IStores, IStagedChanges> storesAsChanges,
-    Func<IStagings> snapshot
+    Func<IStagings> snapshot,
+    Func<IReadOnlyCollection<Type>, IStagings> kindsAsStagings
 )
     : IStagings
 {
     /// <summary>Stagings that behave as the given ones.</summary>
-    public StagingsEnvelope(IStagings inner) : this(inner, inner.Changes, inner.Snapshot) { }
+    public StagingsEnvelope(IStagings inner) : this(inner, inner.Changes, inner.Snapshot, inner.Stagings) { }
 
     public IStaging<T> Staging<T>() => inner.Staging<T>();
 
     public IStagedChanges Changes(IStores stores) => storesAsChanges(stores);
 
     public IStagings Snapshot() => snapshot();
+
+    public IStagings Stagings(IReadOnlyCollection<Type> kinds) => kindsAsStagings(kinds);
 }
