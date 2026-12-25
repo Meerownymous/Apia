@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>The steps of a publication as lines, the kind of each in its first field.</summary>
+/// <summary>The steps of a publication as lines, whose first field names the kind of step.</summary>
 public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsFormat)
     : LineFormatEnvelope<OneOf<PendingMove, Erasure, Leftover>>(
         step =>
@@ -25,7 +25,7 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
             leftover => ["L", leftover.File, leftover.Waiting.Directory, leftover.Waiting.Name, $"{leftover.Waiting.Generation}"]
         );
 
-    /// <summary>The step these fields name, or <see cref="None"/> where they name none.</summary>
+    /// <summary>The step that these fields name, or <see cref="None"/> if they name none.</summary>
     private static OneOf<OneOf<PendingMove, Erasure, Leftover>, None> Step(IReadOnlyList<string> fields) =>
         fields switch
         {

@@ -3,10 +3,8 @@ using Marten.Schema;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// The SQL clauses that leave out of a table <c>d</c> what Marten's own queries leave out: soft deleted documents and
-/// those of sibling subclasses.
-/// </summary>
+/// <summary>The SQL clauses that leave out the same rows as Marten's own queries.</summary>
+// These are soft deleted documents and those of other subclasses. The clauses expect the table under the name <c>d</c>.
 public sealed class MartenFilterClauses(IDocumentType mapping, Type entity) : ReadOnlyCollectionEnvelope<string>(() =>
     UndeletedRowClauses(mapping)
         .Concat(
@@ -17,7 +15,7 @@ public sealed class MartenFilterClauses(IDocumentType mapping, Type entity) : Re
         ).ToArray()
 )
 {
-    /// <summary>The clause that leaves out soft deleted documents, none where Marten deletes for good.</summary>
+    /// <summary>The clause that leaves out soft deleted documents, or none if Marten deletes the rows.</summary>
     private static string[] UndeletedRowClauses(IDocumentType mapping) =>
         new KeepsDeletedRows(mapping)
             .Holds()

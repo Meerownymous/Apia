@@ -3,17 +3,17 @@ using Marten.Schema;
 namespace Apia.Postgres;
 
 /// <summary>
-/// The fact that a <see cref="DirectUpsertOperation"/> writes the row of a document as Marten would.
+/// The fact that a <see cref="DirectUpsertOperation"/> writes the same row for a document as Marten does.
 /// </summary>
 public sealed class IsUpsertedDirectly(IDocumentType mapping)
     : FactEnvelope(() =>
-        // Marten states its partitions and revisions on the class of its mapping alone.
+        // Only the class of Marten's mapping tells whether there are partitions and revisions.
 #pragma warning disable STRICT1022
         mapping is DocumentMapping { UseNumericRevisions: false, UseOptimisticConcurrency: false } document
 #pragma warning restore STRICT1022
             && !SplitsDeletedRows(document)
             && FillsMetadata(mapping.Metadata)
-            // Marten converts a time, an enum and a collection in ways of its own.
+            // Marten converts times, enums and collections in its own way.
             && mapping.DuplicatedFields.All(field =>
                 !field.OnlyForSearching
                     && new IsKeptInColumn(field.Members[^1])
@@ -21,17 +21,19 @@ public sealed class IsUpsertedDirectly(IDocumentType mapping)
             )
     )
 {
-    /// <summary>Whether a deleted row may stand in another partition than the one that a save writes.</summary>
+    /// <summary>Whether a deleted row may be in another partition than the one that a save writes to.</summary>
     private static bool SplitsDeletedRows(DocumentMapping mapping) =>
-        // Marten answers null for the partitions of a table that has none.
+        // Marten gives null for the partitions of a table that has none.
 #pragma warning disable STRICT1016
         mapping.Partitioning != null
 #pragma warning restore STRICT1016
             && new KeepsDeletedRows(mapping)
                 .Holds();
 
-    /// <summary>Whether the table has the columns that the statement fills, and the document takes none of them back.</summary>
-    // Marten answers null for a member that the document does not name.
+    /// <summary>
+    /// Whether the table has exactly the metadata columns that the statement fills, and no document member reads them.
+    /// </summary>
+    // Marten gives null for a member that the document does not have.
 #pragma warning disable STRICT1016
     private static bool FillsMetadata(DocumentMetadataCollection metadata) =>
         metadata is

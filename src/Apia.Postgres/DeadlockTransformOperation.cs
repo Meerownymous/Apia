@@ -9,16 +9,14 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>
-/// An operation that reads and writes nothing; a deadlock of its batch comes out as a <see
-/// cref="DBConcurrencyException"/>.
-/// </summary>
-// Marten asks the operations of a failed batch to translate the failure, so the one class carries both interfaces.
+/// <summary>An operation that turns a deadlock of its batch into a <see cref="DBConcurrencyException"/>.</summary>
+// It reads and writes nothing.
+// Marten asks the operations of a failed batch to translate the failure, so this one class has both interfaces.
 #pragma warning disable STRICT1002
 public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTransform
 #pragma warning restore STRICT1002
 {
-    // Marten's interface asks for the property; StorageFeatures stands there for an operation that is about no entity.
+    // Marten's interface asks for a document type. StorageFeatures stands for an operation that has none.
     public Type DocumentType => typeof(StorageFeatures);
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session) => builder.Append("select 1");

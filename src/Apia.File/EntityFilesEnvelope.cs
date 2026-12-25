@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Entity files that answer as the given functions do.</summary>
+/// <summary>Entity files made of the given functions.</summary>
 public abstract class EntityFilesEnvelope<T>(
     Func<Guid, LogState, Task<OneOf<Versioned<T>, NotFound>>> entity,
     Func<IReadOnlyCollection<Guid>, LogState, Task<IReadOnlyDictionary<Guid, Guid>>> versions,
@@ -14,7 +14,7 @@ public abstract class EntityFilesEnvelope<T>(
 )
     : IEntityFiles<T>
 {
-    /// <summary>The entity files that answer as the ones given.</summary>
+    /// <summary>The entity files that behave as the given ones.</summary>
     public EntityFilesEnvelope(IEntityFiles<T> inner)
         : this(inner.Entity, inner.Versions, inner.Entities, inner.Holding, inner.Changes)
     {

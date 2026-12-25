@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 
 namespace Apia.Ram;
 
-/// <summary>The given change set, noting each publication from its start, as a task that ends with it.</summary>
+/// <summary>The given change set, which keeps a task that ends when its latest publication does.</summary>
 public sealed class PublicationNotingChangeSet(StrongBox<Task> publication, IWritingChangeSet inner)
     : WritingChangeSetEnvelope(
         inner.Stage,

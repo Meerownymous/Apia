@@ -2,15 +2,17 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>The table that keeps the commit count of each entity in a schema of Postgres.</summary>
+/// <summary>The table in Postgres that has the commit count of each kind of entity.</summary>
 public interface ICountTable
 {
-    /// <summary>Creates the schema and the table on a connection of their own, leaving standing ones as they are.</summary>
+    /// <summary>Creates the schema and the table, if they do not exist yet.</summary>
+    // It uses a connection of its own.
     Task Create();
 
-    /// <summary>The commit count of the entity, read through the session; zero where the table is missing.</summary>
+    /// <summary>The commit count of this kind of entity, or zero if the table is missing.</summary>
     Task<long> Count<T>(IDocumentSession session);
 
-    /// <summary>Queues into the session a raise of the count of the entity by one; throws UndefinedTable before the table is seen.</summary>
+    /// <summary>Raises the commit count of this kind of entity by one when the session is saved.</summary>
+    // Throws a PostgresException with the state UndefinedTable while the table is not known to exist.
     void Raise<T>(IDocumentSession session);
 }

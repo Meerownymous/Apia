@@ -1,12 +1,14 @@
 namespace Apia.File;
 
-/// <summary>An index of ids that throws InvalidOperationException where an earlier version left files of its entity.</summary>
+/// <summary>
+/// An index of ids that throws InvalidOperationException if an earlier version left files of its entity.
+/// </summary>
 public sealed class FormatVerifyingIdIndex : IdIndexEnvelope
 {
-    /// <summary>The index beside which no file may stand under the name an earlier version gave the entity.</summary>
+    /// <summary>The given index, refused if a file exists under the name that an earlier version used.</summary>
     public FormatVerifyingIdIndex(string directory, string earlierFileName, IIdIndex inner)
         : this(
-            // A directory once found clean stays so, and one that was refused is looked at again.
+            // Once the directory is found clean, it is not checked again. A refused directory is.
             new Lazy<IIdIndex>(
                 () => Verified(directory, earlierFileName, inner),
                 LazyThreadSafetyMode.PublicationOnly
@@ -24,10 +26,11 @@ public sealed class FormatVerifyingIdIndex : IdIndexEnvelope
     {
     }
 
-    /// <summary>The index, where no file of an earlier version stands.</summary>
+    /// <summary>The index, refused if a file of an earlier version exists.</summary>
     private static IIdIndex Verified(string directory, string earlierFileName, IIdIndex inner)
     {
-        // The oldest version kept one JSON document, the next one file of index and entities, the last an index.
+        // The oldest version kept one JSON file, the next one a file with index and entities, and the last one an index
+        // file.
         foreach (var path in
             new[] { "json", "entities", "index" }
                 .Select(ending => Path.Combine(directory, $"{earlierFileName}.{ending}"))

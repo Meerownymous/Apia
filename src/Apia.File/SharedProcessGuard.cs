@@ -3,13 +3,11 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>
-/// A turn in this process that many callers share; a sole holder waits for them, and whoever arrives behind it
-/// waits for it.
-/// </summary>
+/// <summary>A turn in this process that many callers have at the same time.</summary>
+// A caller that needs the turn alone waits for them, and callers that arrive later wait for it.
 public sealed class SharedProcessGuard : GuardEnvelope
 {
-    /// <summary>The turn behind the given permits.</summary>
+    /// <summary>The turn that uses the given semaphores.</summary>
     public SharedProcessGuard(SemaphoreSlim arrivals, SemaphoreSlim room)
         : this(
             arrivals,
@@ -20,7 +18,7 @@ public sealed class SharedProcessGuard : GuardEnvelope
     {
     }
 
-    // Keeps the count of the sharers out of the public constructor.
+    // A private constructor, so the count of the callers does not show in the public one.
     private SharedProcessGuard(SemaphoreSlim arrivals, SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)
         : base(
             new LambdaGuard(async work =>
@@ -39,12 +37,12 @@ public sealed class SharedProcessGuard : GuardEnvelope
     {
     }
 
-    /// <summary>The entry of one more sharer, the first of them taking the room.</summary>
+    /// <summary>Lets one more caller in; the first one takes the room.</summary>
     private static async Task Entered(
         SemaphoreSlim arrivals, SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers
     )
     {
-        // A sole holder keeps the arrivals, so a sharer that comes after it waits here.
+        // A caller that has the turn alone keeps the arrivals, so later callers wait here.
         await arrivals.WaitAsync();
         arrivals.Release();
         await counting.WaitAsync();
@@ -60,7 +58,7 @@ public sealed class SharedProcessGuard : GuardEnvelope
         }
     }
 
-    /// <summary>The exit of one sharer, the last of them giving the room back.</summary>
+    /// <summary>Lets one caller out; the last one gives the room back.</summary>
     private static async Task Left(SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)
     {
         await counting.WaitAsync();

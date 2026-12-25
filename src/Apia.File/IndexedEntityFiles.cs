@@ -9,13 +9,11 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>
-/// The files of entities, their index and bodies; a directory in the format of an earlier version throws
-/// InvalidOperationException.
-/// </summary>
+/// <summary>The files of one kind of entity: an index and the bytes of the entities.</summary>
+// A directory in the format of an earlier version throws InvalidOperationException.
 public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
 {
-    // The most bytes of adjoining entities one erasure overwrites.
+    // One erasure overwrites at most this many bytes of neighbouring entities.
     private const int MAX_ERASED_BYTES = 1 << 20;
 
     /// <summary>The files of the entities in the given directory.</summary>
@@ -59,21 +57,21 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                     : Indexed(json, idIndex, id)
         );
 
-    /// <summary>The entity as the index holds it under this id.</summary>
+    /// <summary>The entity with this id, as the index has it.</summary>
     private static async Task<OneOf<Versioned<T>, NotFound>> Indexed(IEntityJson<T> json, Lazy<IIdIndex> idIndex, Guid id) =>
         (await idIndex.Value.Places([id])).Places
             .TryGetValue(id, out var stored)
                 ? StoredEntity(json, stored)
                 : new NotFound(id);
 
-    /// <summary>The entity lying at a place.</summary>
+    /// <summary>The entity at a place.</summary>
     private static Versioned<T> StoredEntity(IEntityJson<T> json, StoredPlace place)
     {
         using var held = Handle(place.File);
         return StoredEntity(json, held, place);
     }
 
-    /// <summary>The entity lying at a place of the file held open.</summary>
+    /// <summary>The entity at a place of the open file.</summary>
     private static Versioned<T> StoredEntity(IEntityJson<T> json, SafeFileHandle held, StoredPlace place) =>
         new(
             json.Entity(
@@ -125,9 +123,8 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         );
     }
 
-    /// <summary>
-    /// The stream over a state that marks show as being read; its bytes stay as they are until the marks are let go.
-    /// </summary>
+    /// <summary>The stream over one state, which mark files protect while it is read.</summary>
+    // Its bytes are not overwritten until the marks are released.
     private static IAsyncEnumerable<Versioned<T>> Marked(
         string directory,
         EntityLog entries,
@@ -137,7 +134,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     )
     {
         Directory.CreateDirectory(directory);
-        // Opened for reading, the marks are locked on every file system .NET locks at all.
+        // A mark file opened for reading is locked on every file system where .NET can lock files.
         var marks = new List<IDisposable> { Mark(
             Path.Combine(directory, $"{typeof(T)}.{Math.Max(entries.Sequence, generation)}.reading")
         ) };
@@ -155,10 +152,8 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         }
     }
 
-    /// <summary>
-    /// The entities whose member holds one of the values asked, ascending by id; the marks and the log are let go at the
-    /// end.
-    /// </summary>
+    /// <summary>The entities whose member has one of the given values, in ascending order of the ids.</summary>
+    // At the end, the marks and the log are released.
     private static async IAsyncEnumerable<Versioned<T>> Held(
         IEntityJson<T> json,
         ConcurrentDictionary<MemberInfo, MemberIds> memberIds,
@@ -181,7 +176,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                 (_, present) => present.Generation > known.Generation ? present : known
             );
             var held = Indexed(json, asked, known, entries);
-            // What the log saved is read entity by entity, as the index of the member holds none of it.
+            // Saves in the log are read one by one, for the index of the member does not have them.
             foreach (var saved in Saved(entries))
             {
                 var entity = SavedEntity(json, saved.Value, log);
@@ -201,11 +196,13 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         }
     }
 
-    /// <summary>The entities the index of the member names under the values asked, without the ids the log holds.</summary>
+    /// <summary>
+    /// The entities that the index of the member has for the given values, without the ids in the log.
+    /// </summary>
     private static List<KeyValuePair<Guid, Versioned<T>>> Indexed(IEntityJson<T> json, MemberValues asked, MemberIds known, EntityLog entries)
     {
         var held = new List<KeyValuePair<Guid, Versioned<T>>>();
-        // Each file of bodies is opened once for all the places in it.
+        // Each file is opened once for all its places.
         foreach (var file in
             asked.Values
                 .SelectMany(value => known.Places.TryGetValue(value, out var places) ? places : [])
@@ -225,11 +222,9 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         return held;
     }
 
-    /// <summary>
-    /// The places by value of the member, of every entity the bodies name and the log holds no entry of.
-    /// </summary>
-    // An entry stays in the log until the index of ids takes it in under a new generation, so leaving it out here holds
-    // for every read of this generation; the bytes the index names for it may be overwritten already.
+    /// <summary>The places of the entities by the value of their member, without the entities in the log.</summary>
+    // An entry stays in the log until a merge puts it into the index under a new generation. So it can be left out for
+    // every read of this generation. Its old bytes may already be overwritten.
     private static async Task<MemberIds> Gathered(IEntityJson<T> json, MemberInfo member, IndexedBodies bodies, EntityLog entries)
     {
         var entity = Expression.Parameter(typeof(T), "entity");
@@ -253,7 +248,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         return new MemberIds(bodies.Generation, entityAsValue, places);
     }
 
-    /// <summary>Notes the place of the entity under the value, where there is one.</summary>
+    /// <summary>Notes the place of the entity under the value, if it has one.</summary>
     private static void Note(Dictionary<object, List<KeyValuePair<Guid, StoredPlace>>> places, object? value, StoredEntity stored)
     {
         if (value is { } present)
@@ -275,7 +270,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         LogState logState
     )
     {
-        // Every saved entity is serialised first, so one that cannot be throws before any step is made.
+        // Every entity is written as JSON first, so one that cannot be throws before any step is made.
         var removedIds = removed.ToHashSet();
         var bodies = saved
             .Where(entity => !removedIds.Contains(entity.Key))
@@ -317,7 +312,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                     )
             )
         );
-        // Only ids stored somewhere end bytes: the ones the index found, and the ones the log saved.
+        // Only ids that are stored already have bytes to erase: those in the index and those saved in the log.
         steps.AddRange(
             Erasures(
                 indexState.Places.Values.Concat(
@@ -335,13 +330,13 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         return steps;
     }
 
-    /// <summary>The name an earlier version gave the files of an entity, generic arguments spelled out.</summary>
+    /// <summary>The name that an earlier version gave the files of an entity, with its generic arguments.</summary>
     private static string EarlierFileName(Type entity) =>
         entity.IsGenericType
             ? $"{entity.Name.Split('`')[0]}-{string.Join("-", entity.GetGenericArguments().Select(EarlierFileName))}"
             : entity.Name;
 
-    /// <summary>One erasure for each run of these places lying one behind another.</summary>
+    /// <summary>The erasures for these places, with one for each group of neighbouring places.</summary>
     private static IReadOnlyList<Erasure> Erasures(IEnumerable<StoredPlace> places, Readers waitingReaders)
     {
         var erasures = new List<Erasure>();
@@ -358,15 +353,13 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         return erasures;
     }
 
-    /// <summary>
-    /// Whether the place starts right behind the erased bytes and their run stays within one erasure.
-    /// </summary>
+    /// <summary>Whether the place follows directly after the erased bytes and both fit into one erasure.</summary>
     private static bool Adjoins(Erasure erasure, StoredPlace place) =>
         erasure.File == place.File
             && erasure.Offset + erasure.Length + 1 == place.Offset
             && place.Offset + place.Length - erasure.Offset <= MAX_ERASED_BYTES;
 
-    /// <summary>What the log holds of these entities, nothing where it holds nothing.</summary>
+    /// <summary>What the log has about these entities, which may be nothing.</summary>
     private static EntityLog Logged(string directory, LogState logState) =>
         logState.EntityLogs.TryGetValue(
             Path.Combine(
@@ -383,7 +376,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                 ImmutableDictionary<Guid, OneOf<StoredPlace, None>>.Empty
             );
 
-    /// <summary>Where the log holds the bytes of these ids, for the ids it saved.</summary>
+    /// <summary>The places in the log of these ids, without the ids that it did not save.</summary>
     private static IEnumerable<StoredPlace> Logged(IReadOnlyCollection<Guid> ids, EntityLog entries) =>
         entries.Entries.Count == 0
             ? Array.Empty<StoredPlace>()
@@ -392,7 +385,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                 : Array.Empty<StoredPlace>()
             );
 
-    /// <summary>The log opened for reading, behind a mark that is added to these.</summary>
+    /// <summary>The open log, whose mark is added to the given marks.</summary>
     private static SafeFileHandle MarkedLog(LogState logState, ICollection<IDisposable> marks)
     {
         marks.Add(
@@ -401,18 +394,16 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         return Handle(logState.Log);
     }
 
-    /// <summary>A mark file opened for reading, beside every other reader of its state.</summary>
+    /// <summary>A mark file, opened so that other readers of the same state can open it too.</summary>
     private static FileStream Mark(string path) =>
         new(path, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-    /// <summary>A file opened for reading beside writers that append to it.</summary>
+    /// <summary>A file opened for reading while others append to it.</summary>
     private static SafeFileHandle Handle(string path) =>
         System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-    /// <summary>
-    /// Every entity of a state in index order, with the saves of the log; the marks and the log are let go at the
-    /// end.
-    /// </summary>
+    /// <summary>Every entity of a state, from the index and the log, in the order of the ids.</summary>
+    // At the end, the marks and the log are released.
     private static async IAsyncEnumerable<Versioned<T>> Streamed(
         IEntityJson<T> json,
         IAsyncEnumerable<StoredEntity> indexedEntities,
@@ -431,7 +422,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             {
                 if (loggedIds.Contains(stored.Id))
                     continue;
-                // An entity the log saved under a lower id goes first, so the stream stays in index order.
+                // An entity in the log with a lower id goes first, so the stream stays in the order of the ids.
                 while (saved.TryPeek(out var next) && next.Key < stored.Id)
                     yield return SavedEntity(json, saved.Dequeue().Value, log);
                 yield return new Versioned<T>(
@@ -450,7 +441,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         }
     }
 
-    /// <summary>The places of the entities the log saved, under their ids, in index order.</summary>
+    /// <summary>The places of the entities that the log saved, in the order of the ids.</summary>
     private static IEnumerable<KeyValuePair<Guid, StoredPlace>> Saved(EntityLog entries) =>
         entries.Entries
             .OrderBy(entry => entry.Key.ToString("N"), StringComparer.Ordinal)
@@ -461,16 +452,15 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                 )
             );
 
-    /// <summary>The entity the log saved at a place, read through the held log where there is one.</summary>
+    /// <summary>The entity at a place of the log, read through the open log if there is one.</summary>
     private static Versioned<T> SavedEntity(IEntityJson<T> json, StoredPlace place, OneOf<SafeFileHandle, None> log) =>
         log.Match(
             held => StoredEntity(json, held, place),
             _ => StoredEntity(json, place)
         );
 
-    /// <summary>The bytes lying at a place, read from the file it names, held open.</summary>
-    // A file opened for asynchronous reads brings these few bytes through another thread, which takes longer than the
-    // read itself.
+    /// <summary>The bytes at a place of the open file.</summary>
+    // Reading these few bytes asynchronously would go through another thread, which takes longer than the read itself.
     private static byte[] Bytes(SafeFileHandle held, StoredPlace place)
     {
         var body = new byte[place.Length];
@@ -484,7 +474,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         return body;
     }
 
-    /// <summary>How many bytes one read brought; a file that ends before them throws.</summary>
+    /// <summary>How many bytes one read brought; throws if the file ends too early.</summary>
     private static int Brought(SafeFileHandle file, Span<byte> into, long offset)
     {
         var readBytes = RandomAccess.Read(file, into, offset);
@@ -493,7 +483,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             : throw new EndOfStreamException($"The files of {typeof(T)} end before the bytes their index or log names.");
     }
 
-    /// <summary>The places of the entities by the value their member holds, in one state of the index of ids.</summary>
+    /// <summary>The places of the entities by the value of their member, for one generation of the index.</summary>
     private sealed record MemberIds(
         long Generation,
         Func<T, object?> EntityAsValue,

@@ -1,11 +1,12 @@
 using Marten;
 using Npgsql;
 
-// Marten demands notnull types; the warning stops at this border so the library above stays free of the constraint.
+// Marten accepts only notnull types. The warning is turned off here, so the library above does not need this
+// constraint.
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>The results that a statement in SQL reads from the given rows, anew each time they are asked for.</summary>
+/// <summary>The results that an SQL statement selects from the given rows, read again each time.</summary>
 public sealed class PostgresResults<T>(
     IDocumentStore documents,
     IReadOnlyList<IRows> rows,
@@ -14,7 +15,7 @@ public sealed class PostgresResults<T>(
     IReadOnlyList<NpgsqlParameter> parameters
 ) : IAsyncEnumerable<T>
 {
-    /// <summary>The entities that a statement selects as their data from the given rows of two entities.</summary>
+    /// <summary>The entities that an SQL statement selects from the rows of two kinds of entity.</summary>
     public PostgresResults(
         IDocumentStore documents,
         IRows firstRows,
@@ -44,12 +45,12 @@ public sealed class PostgresResults<T>(
                 await entityRows.Source(command.Parameters)
             );
         command.CommandText = sourcesAsStatement(sources);
-        // A parameter belongs to one command, so each reading takes copies.
+        // A parameter can belong to only one command, so each read makes copies.
         foreach (var parameter in parameters)
             command.Parameters.Add(
                 parameter.Clone()
             );
-        // A source may take a connection from the pool, so this one opens after them.
+        // The rows may need a connection while they become SQL, so this one opens after that.
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync(cancellationToken);
         command.Connection = connection;

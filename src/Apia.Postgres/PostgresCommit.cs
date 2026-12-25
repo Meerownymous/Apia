@@ -14,9 +14,9 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>
-/// A commit in one serializable transaction of the given document store, which reads by key; a transaction the database
-/// refuses throws.
+/// A commit in one serializable transaction of Postgres, which throws if Postgres refuses the transaction.
 /// </summary>
+// It reads rows by their key, so commits to other rows do not disturb it.
 public sealed class PostgresCommit(
     IDocumentStore store,
     IIdentities identities,
@@ -26,7 +26,8 @@ public sealed class PostgresCommit(
 )
     : CommitEnvelope(async staged =>
     {
-        // Marten creates a table on a connection of its own, and transactions may hold every connection of a narrow pool.
+        // Marten creates a table on a connection of its own, and transactions may use all connections of a small pool.
+        // So the tables are created before the transaction starts.
         await CreateTables(store, identities, changeStagingStores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
@@ -46,20 +47,20 @@ public sealed class PostgresCommit(
         }
         finally
         {
-            // A pool may hand its connections on unreset, and an added store may leave settings behind on this one.
+            // A pool may reuse a connection without resetting it, and an added store may have changed its settings.
             if (addedStores.Count > 0 && connection.State == ConnectionState.Open)
                 await Reset(connection);
         }
         return published;
     })
 {
-    /// <summary>The commands that put a session back as it was opened, those that Npgsql sends ahead of a reuse.</summary>
+    /// <summary>The commands that reset a session, the same that Npgsql sends before it reuses a connection.</summary>
     private const string SESSION_RESET =
         "set session authorization default; reset all; close all; unlisten *; select pg_advisory_unlock_all(); "
         + "discard sequences; discard temp";
 
     /// <summary>
-    /// The outcome of the staged changes, written in one serializable transaction on the connection.
+    /// The outcome of the staged changes, written in one serializable transaction on this connection.
     /// </summary>
     private static async Task<OneOf<Committed, Stale>> Published(
         IDocumentStore store,
@@ -71,15 +72,15 @@ public sealed class PostgresCommit(
         IStagings staged
     )
     {
-        // The transaction is opened here, so whatever Marten writes lands only when it is committed here.
+        // The transaction is opened here, so what Marten writes is stored only when it is committed here.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
         await using var session = store.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        // A scan of a table takes a predicate lock on all of it, and every commit that writes there then refuses this
-        // one. Read through the keys, the transaction depends on the rows it reads alone.
+        // Reading a whole table locks all of it, and Postgres then refuses this commit if another one writes there.
+        // Reading by key depends only on the rows that are read.
         session.QueueSqlCommand("set local enable_seqscan = off");
-        // The stores of a seldom written entity queue the raise of its count into the transaction of the commit.
+        // The stores of a seldom written entity raise its count in the same transaction.
         var outcome = await new StoreCommit(
             new ImprintedStores(
                 blueprint,
@@ -87,21 +88,21 @@ public sealed class PostgresCommit(
                 new PostgresCommitCounts(session, table)
             )
         ).Write(staged);
-        // A stale outcome leaves the transaction uncommitted, and disposing it drops whatever the stores queued.
+        // If the outcome is Stale, the transaction is not committed, and disposing it discards what the stores queued.
         return await outcome.Match(
             committed => Publish(session, connection, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
     }
 
-    /// <summary>Puts the session of the connection back as it was opened.</summary>
+    /// <summary>Resets the session of the connection.</summary>
     private static async Task Reset(NpgsqlConnection connection)
     {
         await using var reset = new NpgsqlCommand(SESSION_RESET, connection);
         await reset.ExecuteNonQueryAsync();
     }
 
-    /// <summary>Creates the tables of the staged documents and of every document the Marten store maps.</summary>
+    /// <summary>Creates the tables of the staged documents and of every document that the Marten store maps.</summary>
     private static async Task CreateTables(
         IDocumentStore store,
         IIdentities identities,
@@ -109,14 +110,14 @@ public sealed class PostgresCommit(
         IStagings staged
     )
     {
-        // Marten looks up a table for StorageFeatures too, where an operation is about no entity.
+        // Marten also asks for a table of StorageFeatures, for operations that have no document type.
         var documents = new HashSet<Type>(
             store.Options.AllKnownDocumentTypes()
                 .Select(mapped => mapped.DocumentType)
         ) { typeof(StorageFeatures) };
         await using var session = store.LightweightSession();
-        // Asking for the changes notes each kind of document. Naming them throws for an entity no id can be read
-        // from, ahead of anything Marten would say about it.
+        // Asking for the changes notes each kind of document. Writes throws for an entity without a readable id, before
+        // Marten can throw a less clear exception.
         staged.Changes(
             new PostgresStores(
                 session,
@@ -129,18 +130,19 @@ public sealed class PostgresCommit(
     }
 
     /// <summary>
-    /// Publishes the session: Committed where the transaction goes through, Stale with each moved read that refuses it.
+    /// Committed if the transaction succeeds, or Stale with the moved reads that made Postgres refuse it.
     /// </summary>
     private static async Task<OneOf<Committed, Stale>> Publish(
         IDocumentSession session, NpgsqlConnection connection, NpgsqlTransaction transaction, Committed committed
     )
     {
         OneOf<Committed, Stale> outcome;
-        // Where Marten has a say after the batch, the transaction waits for it and takes a round trip more.
+        // If Marten still has something to check after the batch, the commit is sent separately, which takes one more
+        // round trip.
         var commitsInBatch = new IsDecidedByDatabase(session)
             .Holds();
-        // Marten repeats a batch that failed with a deadlock inside the transaction the deadlock has aborted, and throws
-        // what comes of that.
+        // After a deadlock, Marten sends the batch again in the same transaction. That one is aborted, so the second
+        // failure would hide the deadlock.
         session.QueueOperation(
             commitsInBatch ? new BatchCommittingTransformOperation() : new DeadlockTransformOperation()
         );
@@ -161,7 +163,7 @@ public sealed class PostgresCommit(
         catch
         {
             await transaction.DisposeAsync();
-            // A batch of an added store may fail between two rows of one statement.
+            // The batch of an added store may fail between two rows of one statement.
             if (!commitsInBatch)
                 Forget(connection);
             throw;
@@ -173,20 +175,20 @@ public sealed class PostgresCommit(
         return outcome;
     }
 
-    /// <summary>Lets the connection forget every statement it has prepared.</summary>
+    /// <summary>Makes the connection forget its prepared statements.</summary>
     private static void Forget(NpgsqlConnection connection)
     {
-        // Npgsql goes on to count the later statements of a batch as prepared where it fails between two rows, and a
-        // pooled connection keeps the error.
+        // If a batch fails between two rows, Npgsql wrongly takes its later statements for prepared, and a pooled
+        // connection keeps this error.
         if (connection.State == ConnectionState.Open && !Multiplexes(connection))
             connection.UnprepareAll();
     }
 
-    /// <summary>Whether the connection shares its physical ones with others, as Npgsql's multiplexing has it.</summary>
+    /// <summary>Whether several users share one physical connection through Npgsql's multiplexing.</summary>
     private static bool Multiplexes(NpgsqlConnection connection) =>
         new NpgsqlConnectionStringBuilder(connection.ConnectionString).Multiplexing;
 
-    /// <summary>The moved reads the exception and every exception it wraps name.</summary>
+    /// <summary>The moved reads that the exception and those inside it name.</summary>
     private static IEnumerable<Changed> MovedReads(Exception exception) =>
         // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
@@ -208,7 +210,7 @@ public sealed class PostgresCommit(
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>The given change staging stores, noting every entity they hold a store for.</summary>
+    /// <summary>The given change staging stores, which note every kind of entity that they have a store for.</summary>
     private sealed class PresenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
         : IChangeStagingStores<IDocumentSession>
     {
@@ -224,7 +226,7 @@ public sealed class PostgresCommit(
                 );
     }
 
-    /// <summary>The given change staging stores, noting every entity they hold none for.</summary>
+    /// <summary>The given change staging stores, which note every kind of entity that they have no store for.</summary>
     private sealed class AbsenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
         : IChangeStagingStores<IDocumentSession>
     {

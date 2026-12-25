@@ -4,10 +4,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>
-/// The given commit, which publishes its change set where it is Committed and discards it where it is Stale or
-/// throws.
-/// </summary>
+/// <summary>The given commit, which publishes its change set if it is Committed and discards it otherwise.</summary>
 public sealed class FilePublishingCommit(IFileChangeSet changeSet, ICommit inner)
     : CommitEnvelope(async stagings =>
     {

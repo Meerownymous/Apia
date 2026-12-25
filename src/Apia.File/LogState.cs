@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace Apia.File;
 
-/// <summary>The commit log of a directory, as far as its frames are whole.</summary>
+/// <summary>The state of a commit log, up to its last complete frame.</summary>
 public sealed record LogState(
     string Log,
     long Generation,

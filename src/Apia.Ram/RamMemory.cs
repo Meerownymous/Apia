@@ -13,7 +13,7 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Ram;
 
-/// <summary>A memory in the process, which keeps entities as the very instances saved.</summary>
+/// <summary>A memory in this process, which keeps the saved entity objects themselves and no copies.</summary>
 public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(
         new ImprintedMemory(
@@ -30,19 +30,20 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         )
     )
 {
-    /// <summary>A memory of the blueprint, whose queries all answer by their own implementation.</summary>
+    /// <summary>A memory of the blueprint, without warps.</summary>
     public RamMemory(params IBlueprint[] blueprints)
         : this(new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>A memory of the blueprint, which answers queries through the given warps.</summary>
+    /// <summary>A memory of the blueprint that answers queries through the given warps.</summary>
     public RamMemory(IWarps warps, params IBlueprint[] blueprints)
         : this(warps, new EmptyChangeStagingStores<IWritingChangeSet>(), blueprints)
     {
     }
 
-    /// <summary>The memory of the stores in the process, whose reads wait for a publication alone.</summary>
+    /// <summary>The memory made of the stores in this process.</summary>
+    // A read waits only while a publication runs.
     private static IMemory StoreMemory(
         IIdentities identities,
         IIndexes indexes,
@@ -65,8 +66,8 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
             new AsIdentity<CommitCount>(count => count.Id),
             changeSet
         );
-        // The stores of the memory itself change in a publication alone. An added store may change at any point of a
-        // commit, so its reads take the turn of the commits.
+        // The stores of the memory itself change only in a publication. An added store may change at any point of a
+        // commit, so its reads wait for the turn of the commits.
         var readStores = new IdentityVerifyingStores(
             identities,
             new OwnAndAddedStores<IWritingChangeSet>(

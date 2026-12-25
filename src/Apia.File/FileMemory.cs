@@ -12,8 +12,9 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.File;
 
-/// <summary>A memory in files under one directory, for a single process.</summary>
-/// <remarks>A directory an earlier version wrote throws InvalidOperationException.</remarks>
+/// <summary>A memory in files under one directory.</summary>
+/// <remarks>A directory that an earlier version wrote throws InvalidOperationException.</remarks>
+// Several memories and processes may use the directory at the same time, for they take turns.
 public sealed class FileMemory(
     string directory, IWarps warps, IChangeStagingStores<IFileChangeSet> changeStagingStores, params IBlueprint[] blueprints
 )
@@ -39,19 +40,19 @@ public sealed class FileMemory(
     private const string VISIBLE_FILE_NAME = ".apia.visible";
     private const string CONTENTS_DIRECTORY_NAME = "contents";
 
-    /// <summary>A memory under the directory whose queries answer by themselves.</summary>
+    /// <summary>A memory in the directory, without warps.</summary>
     public FileMemory(string directory, params IBlueprint[] blueprints)
         : this(directory, new EmptyWarps(), blueprints)
     {
     }
 
-    /// <summary>A memory under the directory that answers queries through the given warps.</summary>
+    /// <summary>A memory in the directory that answers queries through the given warps.</summary>
     public FileMemory(string directory, IWarps warps, params IBlueprint[] blueprints)
         : this(directory, warps, new EmptyChangeStagingStores<IFileChangeSet>(), blueprints)
     {
     }
 
-    /// <summary>The memory of the stores under the directory.</summary>
+    /// <summary>The memory made of the stores in the directory.</summary>
     private static IMemory StoreMemory(
         string directory,
         IIdentities identities,
@@ -68,7 +69,8 @@ public sealed class FileMemory(
         var log = new FileCommitLog(directory);
         var arrivals = new SemaphoreSlim(1, 1);
         var room = new SemaphoreSlim(1, 1);
-        // A publication keeps the arrivals while it waits for the room, so the reads that arrive after it wait for it.
+        // A publication keeps the arrivals while it waits for the room. So reads that arrive after it wait until it is
+        // done.
         var changeSet = new DirectoryFileChangeSet(
             directory,
             new JoinedGuard(
@@ -99,8 +101,8 @@ public sealed class FileMemory(
                 changeSet
             )
         );
-        // A commit holds the directory alone, and every publication runs within one. So its own stores read without the
-        // turn of the readers: the guard they get is theirs alone.
+        // A commit has the directory for itself, and every publication runs inside a commit. So the stores of a commit
+        // need no turn of the readers and get a guard of their own.
         var commitStores = new OwnAndAddedStores<IFileChangeSet>(
             new FileStores(
                 directory,
@@ -139,7 +141,7 @@ public sealed class FileMemory(
             new StoreMemorizing(
                 verifyingStores,
                 identities,
-                // The flush takes a turn of its own behind the commits that wait, so they share one.
+                // The flush waits for its turn behind the commits that already wait, so they can share one flush.
                 new LogFlushingCommit(
                     new FlushSharingCommitLog(
                         commits,
@@ -150,7 +152,8 @@ public sealed class FileMemory(
                         new FilePublishingCommit(
                             changeSet,
                             new StoreCommit(
-                                // The stores of a seldom written entity raise its count in the change set of the commit.
+                                // The store of a seldom written entity raises its count in the same change set as the
+                                // commit.
                                 new ImprintedStores(
                                     blueprint,
                                     commitStores,
@@ -164,7 +167,7 @@ public sealed class FileMemory(
         );
     }
 
-    /// <summary>The store of the commit counts under the directory.</summary>
+    /// <summary>The store of the commit counts in the directory.</summary>
     private static IStore<CommitCount> CountStore(string directory, IFileChangeSet changeSet, IGuard guard) =>
         new FileStore<CommitCount>(
             new AsIdentity<CommitCount>(count => count.Id),

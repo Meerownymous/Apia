@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>An index of ids that answers as the given functions do.</summary>
+/// <summary>An index of ids made of the given functions.</summary>
 public abstract class IdIndexEnvelope(
     Func<IReadOnlyCollection<Guid>, Task<IndexedPlaces>> idsAsPlaces,
     Func<Task<IndexedBodies>> entities,
@@ -10,7 +10,7 @@ public abstract class IdIndexEnvelope(
 )
     : IIdIndex
 {
-    /// <summary>The index of ids that answers as the one given.</summary>
+    /// <summary>The index of ids that behaves as the given one.</summary>
     public IdIndexEnvelope(IIdIndex inner) : this(inner.Places, inner.Entities, inner.MergeSteps) { }
 
     public Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids) => idsAsPlaces(ids);

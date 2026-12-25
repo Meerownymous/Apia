@@ -1,4 +1,4 @@
 namespace Apia.File;
 
-/// <summary>Where the bytes of one stored entity lie in a file, and the version they hold.</summary>
+/// <summary>The place of one stored entity's bytes in a file, and its version.</summary>
 public sealed record StoredPlace(string File, Guid Version, long Offset, int Length);

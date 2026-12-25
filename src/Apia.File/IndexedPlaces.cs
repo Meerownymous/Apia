@@ -1,4 +1,4 @@
 namespace Apia.File;
 
-/// <summary>Where an index says some ids lie, and the generation of the state it names them in.</summary>
+/// <summary>The places of some ids in an index, and the generation of its state.</summary>
 public sealed record IndexedPlaces(long Generation, IReadOnlyDictionary<Guid, StoredPlace> Places);

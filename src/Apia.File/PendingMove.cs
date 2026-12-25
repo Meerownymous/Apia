@@ -1,4 +1,4 @@
 namespace Apia.File;
 
-/// <summary>The replacement of a target by a file.</summary>
+/// <summary>A written file that still has to be moved to its target.</summary>
 public sealed record PendingMove(string Pending, string Target);

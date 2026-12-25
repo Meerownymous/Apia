@@ -3,10 +3,10 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>The given log, whose callers that wait for a flush together share one, run in a turn of the guard.</summary>
+/// <summary>The given log, where callers that wait at the same time share one flush.</summary>
 public sealed class FlushSharingCommitLog : CommitLogEnvelope
 {
-    /// <summary>The given log, flushed in turns of the guard.</summary>
+    /// <summary>The given log, whose flush waits for its turn at the guard.</summary>
     public FlushSharingCommitLog(IGuard guard, ICommitLog inner)
         : this(
             guard,
@@ -18,7 +18,7 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
     {
     }
 
-    // Keeps the state of the shared flush out of the public constructor.
+    // A private constructor, so the state of the shared flush does not show in the public one.
     private FlushSharingCommitLog(
         IGuard guard, ICommitLog inner, object turn, Task[] sharedFlush, StrongBox<bool> waiting
     )
@@ -40,12 +40,12 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
     {
     }
 
-    /// <summary>The flush for everyone who waits as it begins.</summary>
-    // It queues for its turn behind the commits that wait there, so one flush puts all their frames on the disk.
+    /// <summary>The flush for everyone who waits when it starts.</summary>
+    // It waits for its turn behind the commits that already wait, so one flush writes all their frames to the disk.
     private static Task<bool> NextFlush(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
         guard.Run(async () =>
         {
-            // Whoever asks from here on may have appended behind this flush and shares the next one.
+            // Whoever asks from now on may have appended after this flush started, and shares the next one.
             lock (turn)
                 waiting.Value = false;
             await inner.Flush();
