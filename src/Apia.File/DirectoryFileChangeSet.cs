@@ -93,7 +93,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             : Task.CompletedTask;
 
     /// <summary>Appends the change set to the log.</summary>
-    // What it replaces is removed by the next empty publication.
+    // What it replaces stays on the disk.
     private static async Task Append(string directory, ICommitLog log, StagedSteps staged, LogState state)
     {
         // After the commit, the flush reads this list. So a damaged list throws here, before the commit is stored.
@@ -101,6 +101,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         await log.Append(
             state,
             staged.Changes,
+            // The next empty publication carries out these steps, which remove what the change set replaces.
             StepLines(
                 Later(staged.KeptSteps)
             ).ToList()
@@ -385,6 +386,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static void Note(StagedSteps staged, LogState state, IEnumerable<string> lines)
     {
         var settled = Settled(staged);
+        // Carrying out a step twice leaves the same bytes. Noting it saves that work.
         var settledLines = settled.Lines.Union(lines);
         // The steps carried out at the start of the log are only counted, so a long log is not searched again from the
         // start.
@@ -663,22 +665,21 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         }
     }
 
-    /// <summary>The path of the record that a publication writes before it moves files.</summary>
+    /// <summary>The path of the record, which lists the steps of one publication.</summary>
     private static string RecordPath(string directory) => Path.Combine(directory, ".apia.publication");
 
-    /// <summary>The path where the record is written before it is moved into place.</summary>
+    /// <summary>The path of a record that is still being written.</summary>
     private static string RecordingPath(string directory) => Path.Combine(directory, ".apia.publication.written");
 
     /// <summary>The path of the list of steps that wait for readers.</summary>
     private static string DeferredPath(string directory) => Path.Combine(directory, ".apia.deferred");
 
-    /// <summary>The path where that list is written before it is moved into place.</summary>
+    /// <summary>The path of a list of waiting steps that is still being written.</summary>
     private static string DeferringPath(string directory) => Path.Combine(directory, ".apia.deferred.written");
 
     /// <summary>
     /// The staged changes of entities, the other staged steps, and the steps of the log that are carried out.
     /// </summary>
-    // Carrying out a step twice leaves the same bytes. Noting it saves that work.
     private sealed record StagedSteps(
         List<OneOf<EntitySave, EntityRemoval>> Changes,
         List<OneOf<PendingMove, Erasure, Leftover>> KeptSteps,

@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>The steps of a publication as lines, whose first field names the kind of step.</summary>
+/// <summary>Moves, erasures and deletions of files as lines, whose first field names the kind of step.</summary>
 public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsFormat)
     : LineFormatEnvelope<OneOf<PendingMove, Erasure, Leftover>>(
         step =>

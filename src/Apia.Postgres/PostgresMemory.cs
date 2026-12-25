@@ -96,7 +96,6 @@ public sealed class PostgresMemory : MemoryEnvelope
     /// <summary>
     /// A memory that recalls from one Marten store, while its branches read and commit in another one.
     /// </summary>
-    // So the recall can read a replica.
     public PostgresMemory(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
@@ -471,7 +470,6 @@ public sealed class PostgresMemory : MemoryEnvelope
     }
 
     /// <summary>The stores that read one Marten store and throw at every write.</summary>
-    // Missing tables are created through the store of the branches.
     private static IStores ReadOnlyStores(
         IDocumentStore documents,
         IDocumentStore memorizingDocuments,
@@ -481,6 +479,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         new IdentityVerifyingStores(
             identities,
             new TableCreatingStores(
+                // Missing tables are created through the store of the branches.
                 memorizingDocuments,
                 new WriteForbiddingPostgresStores(
                     documents.LightweightSession(),

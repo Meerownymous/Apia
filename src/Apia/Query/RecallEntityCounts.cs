@@ -13,7 +13,7 @@ public sealed class RecallEntityCounts(IRecall recall) : IEntityCounts
             conditions
         ).CountAsync();
 
-    /// <summary>The entities to count.</summary>
+    /// <summary>The entities that satisfy every condition.</summary>
     private static IAsyncEnumerable<T> MatchingEntities<T>(
         IEntities<T> entities,
         IReadOnlyList<Expression<Func<T, bool>>> conditions

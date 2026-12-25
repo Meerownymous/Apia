@@ -5,7 +5,7 @@ namespace Apia.Memory.Branch.Questions;
 
 /// <summary>An identity that gives two results one id if a caller reads the same values from both.</summary>
 // A result that may hide a value gets a new id each time.
-// It alone knows the ids it gave to equal values, so two answers are compared by one identity.
+// Only ids of the same identity can be compared, for another one may give equal values other ids.
 public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 {
     /// <summary>An identity that looks at each class for the first time.</summary>

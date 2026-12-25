@@ -34,9 +34,9 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
             .Replace("\r", "\u001br");
 
     /// <summary>Whether the field holds an escape character, a tab or a line break.</summary>
-    // One search checks for all four characters at once, for a merge can write a line for each of many thousand
-    // entities.
     private static bool NeedsEscaping(string field) =>
+        // One search checks for all four characters at once, for a merge can write a line for each of many thousand
+        // entities.
         field.AsSpan()
             .IndexOfAny("\u001b\t\n\r") >= 0;
 

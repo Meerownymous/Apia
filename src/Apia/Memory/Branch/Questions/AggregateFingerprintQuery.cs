@@ -5,7 +5,7 @@ using Apia.Query;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>A query for one number that stands for all results of a query, in any order.</summary>
-// Equal results give the same number, so a commit compares two numbers in place of all results.
+// Equal results give the same number.
 public sealed class AggregateFingerprintQuery<T>(IAggregateQuery<T> query, IIdentity<T> identity)
     : ProjectionQueryEnvelope<UInt128>(recall =>
         Sum(

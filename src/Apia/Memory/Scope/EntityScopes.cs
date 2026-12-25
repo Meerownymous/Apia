@@ -39,8 +39,7 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     }
 
     /// <summary>Scopes of one entity made of the given functions, with the condition as an expression.</summary>
-    // A lambda that gives None fits two constructors. The priority picks this one, for authors of scopes write
-    // expressions.
+    // A lambda that gives None fits two constructors, and the priority picks this one.
     [OverloadResolutionPriority(1)]
     public EntityScopes(
         Func<TEntity, bool> canRead,

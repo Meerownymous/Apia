@@ -309,14 +309,14 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     /// <summary>The frames before the first damaged one.</summary>
     // A frame is damaged if the bytes of an entity differ from what was written and no later frame replaces them.
-    // The bytes of an entity are erased only after the frame that replaces them is on the disk, and all earlier frames
-    // are there too. So a frame whose replaced bytes are gone still counts as complete.
     private static IEnumerable<ReadFrame> Uncut(IReadOnlyList<ReadFrame> frames, byte[] bytes, long offset)
     {
         var replacedIds = new HashSet<(string, string, Guid)>();
         var end = frames.Count;
         for (var at = frames.Count - 1; at >= 0; at--)
         {
+            // The bytes of an entity are erased only after the frame that replaces them is on the disk, and all earlier
+            // frames are there too. So a frame whose replaced bytes are gone still counts as complete.
             if (!frames[at].Changes.All(change =>
                 replacedIds.Contains((change.Folder, change.Name, change.Id)) || Stands(change, bytes, offset)
             ))

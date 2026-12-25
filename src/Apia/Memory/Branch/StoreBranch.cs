@@ -124,9 +124,9 @@ public sealed class StoreBranch(
     }
 
     /// <summary>Notes that the commit has to save a new revision for this kind of entity.</summary>
-    // The revision is staged at the commit. If it was staged earlier, a question would read the staged one, and its
-    // stored version would not be noted.
     private void Renew<T>() =>
+        // The revision is staged at the commit. If it was staged earlier, a question would read the staged one, and its
+        // stored version would not be noted.
         renewals.TryAdd(
             typeof(T),
             stagings =>

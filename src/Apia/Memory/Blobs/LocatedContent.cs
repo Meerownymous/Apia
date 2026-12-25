@@ -40,11 +40,11 @@ public sealed class LocatedContent<TDetails>(
     })
 {
     /// <summary>The raw data at the location, refused if the location was saved with other details.</summary>
-    // Such a location belongs to a blob that was committed after these details were read.
     private static Task<Stream> Opened(
         Guid id, TDetails details, IContents contents, OneOf<BlobLocation<TDetails>, NotFound> located
     ) =>
         located.Match(
+            // A location with other details belongs to a blob that was committed after these details were read.
             location => location.DetailsFingerprint == Fingerprint(details)
                 ? contents.Stream(location.Location)
                 : throw Outdated(id),

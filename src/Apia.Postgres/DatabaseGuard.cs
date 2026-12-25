@@ -98,8 +98,8 @@ public sealed class DatabaseGuard : GuardEnvelope
     }
 
     /// <summary>Takes the slot that has been idle longest, if this process still has it.</summary>
-    // The caller already has the permit for it.
     private static OneOf<Lease, None> TakeIdle(HeldSlots held, IdleSlots idle) =>
+        // The caller already has the permit for this slot.
         idle.Queue.TryDequeue(out var kept) && Holds(held, kept.Lease)
             ? kept.Lease
             : new None(typeof(Lease));

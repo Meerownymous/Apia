@@ -41,8 +41,9 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
     }
 
     /// <summary>The flush for everyone who waits when it starts.</summary>
-    // It waits for its turn behind the commits that already wait, so one flush writes all their frames to the disk.
     private static Task<bool> NextFlush(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
+        // It waits for its turn behind the commits that already wait, so one flush writes all their frames to the
+        // disk.
         guard.Run(async () =>
         {
             // Whoever asks from now on may have appended after this flush started, and shares the next one.

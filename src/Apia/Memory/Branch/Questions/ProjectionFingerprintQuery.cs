@@ -4,7 +4,7 @@ using Apia.Query;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>A query for one number that stands for the result of a query.</summary>
-// Equal results give the same number, so a commit compares two numbers in place of the results.
+// Equal results give the same number.
 public sealed class ProjectionFingerprintQuery<T>(IProjectionQuery<T> query, IIdentity<T> identity)
     : ProjectionQueryEnvelope<UInt128>(recall =>
         new AggregateFingerprintQuery<T>(

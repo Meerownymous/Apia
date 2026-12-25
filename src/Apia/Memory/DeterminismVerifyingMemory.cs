@@ -193,10 +193,11 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
                 : outcome;
         }
 
-        /// <summary>Half of the equal answers, rounded up, for each query was asked twice.</summary>
+        /// <summary>Half of the equal answers, rounded up.</summary>
         private static IReadOnlyCollection<ChangedAnswer> AskedAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
             answers
                 .GroupBy(answer => answer)
+                // Each query was asked twice, so half of its answers are left out.
                 .SelectMany(alike => alike.Take((alike.Count() + 1) / 2))
                 .ToList();
     }

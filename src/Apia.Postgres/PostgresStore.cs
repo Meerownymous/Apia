@@ -204,6 +204,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     {
         // Reading by key locks only the rows that are written.
         session.QueueSqlCommand("set local enable_seqscan = off");
+        // The lock gives a row. If it were queued as plain SQL, the next operation would read that row as its own
+        // result.
         session.QueueOperation(
             new RowLockingOperation(mapping, ids)
         );

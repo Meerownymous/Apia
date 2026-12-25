@@ -14,8 +14,6 @@ namespace Apia.Postgres;
 
 /// <summary>An operation that inserts or updates many entities of one table in one statement.</summary>
 // Soft deleted entities among them become visible again.
-// Marten's own upsert function does not restore them. It also reads each row back, for which Postgres refuses commits
-// that run at the same time.
 public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entities, Guid[] ids) : IStorageOperation
 {
     // Marten's interface asks for the document type whose table is written.
@@ -25,6 +23,8 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
     {
         var columns = Columns(mapping);
         var keys = Keys(mapping);
+        // Marten's own upsert function does not restore soft deleted documents. It also reads each row back, for which
+        // Postgres refuses commits that run at the same time.
         builder.Append(
             $"insert into {mapping.TableName.QualifiedName} "
             + $"({string.Join(", ", columns.Select(column => column.Name))}{TenantColumn(mapping)}) "

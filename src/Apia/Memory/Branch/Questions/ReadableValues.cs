@@ -13,7 +13,7 @@ using OneOf;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>The values of a result that a caller can read.</summary>
-// It remembers how each class is written and keeps no value, so one serves every answer of a memory.
+// It remembers how each class is written and keeps no value.
 public sealed class ReadableValues : IShownValues
 {
     private readonly KnownWritings known = new(
@@ -168,8 +168,9 @@ public sealed class ReadableValues : IShownValues
     }
 
     /// <summary>How a collection is written: by its elements.</summary>
-    // A query may answer with any collection of the SDK, so the class counts only for a collection of an app.
+    // The name of the class is written only for a collection of an app.
     private static Action<ResultJson, object> ElementsWriting(Type given, Action<ResultJson, object> inner) =>
+        // A query may answer with any collection of the SDK, so the class of such a collection does not count.
         new IsWrittenByHand(given)
             .Holds()
                 ? NamedWriting(given, inner)
@@ -190,9 +191,9 @@ public sealed class ReadableValues : IShownValues
                 : FreshWriting();
 
     /// <summary>The given writing with the name of the class ahead.</summary>
-    // A caller can tell two classes apart, even where both hold the same values.
     private static Action<ResultJson, object> NamedWriting(Type given, Action<ResultJson, object> inner)
     {
+        // A caller can tell two classes apart, even where both hold the same values.
         var name = JsonEncodedText.Encode($"{given}");
         return (target, value) =>
         {

@@ -84,6 +84,8 @@ public sealed class FileStore<T>(
                     Narrowed(
                         Holding(changeSet, guard, files, asked),
                         conditions,
+                        // For the few entities that an index gives, interpreting a condition costs less than compiling
+                        // it.
                         condition => condition.Compile(true)
                     )
                 )
@@ -91,6 +93,7 @@ public sealed class FileStore<T>(
                 Narrowed(
                     All(changeSet, guard, files),
                     conditions,
+                    // A read of all entities tests many, so it compiles each shape of condition once.
                     compiledConditions.Compiled
                 )
             ).First()();
@@ -131,8 +134,6 @@ public sealed class FileStore<T>(
     }
 
     /// <summary>The entities that satisfy every condition.</summary>
-    // For the few entities that an index gives, interpreting a condition costs less than compiling it.
-    // A read of all entities tests many, so it compiles each shape of condition once.
     private static IAsyncEnumerable<T> Narrowed(
         IAsyncEnumerable<T> entities,
         IEnumerable<Expression<Func<T, bool>>> conditions,

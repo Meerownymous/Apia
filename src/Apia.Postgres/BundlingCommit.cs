@@ -141,7 +141,7 @@ public sealed class BundlingCommit : CommitEnvelope
     }
 
     /// <summary>
-    /// Writes the independent members as one, and answers None to every other one, which then commits alone.
+    /// Writes the independent members as one, and answers None to every other one.
     /// </summary>
     private static async Task Bundled(
         IDocumentStore store,
@@ -165,6 +165,7 @@ public sealed class BundlingCommit : CommitEnvelope
         }
         finally
         {
+            // A member without an answer gets None here and then commits alone.
             foreach (var member in members)
                 member.Answer.TrySetResult(new None());
         }

@@ -76,11 +76,12 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         );
 
     /// <summary>The entities of this state, in ascending order of the ids.</summary>
-    // Walking the sorted tree takes several times as long as reading a list. While many commits run, only a few streams
-    // read the same state, and a list would not pay off. So only a state that many streams read gets a list.
     private static IEnumerable<T> Entities(StoredState stored)
     {
         var listed = Published(stored.Listed);
+        // Walking the sorted tree takes several times as long as reading a list. While many commits run, only a few
+        // streams read the same state, and a list would not pay off. So only a state that many streams read gets a
+        // list.
         return listed.Count == stored.Entities.Count
             ? listed
             : Interlocked.Increment(ref stored.Walks.Value) % WALKS_PER_LIST == 0
@@ -89,7 +90,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     }
 
     /// <summary>The entities of this state, in ascending order of the ids.</summary>
-    // Once they are read to the end, their list is kept for later streams.
+    // Once they are read to the end, their list is kept.
     private static IEnumerable<T> ListedEntities(StoredState stored)
     {
         var listed = new List<T>(stored.Entities.Count);
@@ -115,6 +116,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     Narrowed(
                         IndexedEntities(stored, asked),
                         conditions,
+                        // For the few entities that an index gives, interpreting a condition costs less than compiling
+                        // it.
                         condition => condition.Compile(true)
                     )
                 )
@@ -122,6 +125,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 Narrowed(
                     Entities(stored),
                     conditions,
+                    // A read of all entities tests many, so it compiles each shape of condition once.
                     compiledConditions.Compiled
                 )
             ).First()()
@@ -151,6 +155,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     /// <summary>The sorted state of what is stored now.</summary>
     private static StoredState State(KeptEntities kept)
     {
+        // A read by id uses the latest entities. A stream needs all entities of one moment, so it sorts in what the log
+        // has.
         var sequence = Published(kept.Log).Sequence;
         var found = Published(kept.Sorted);
         return found.Sequence >= sequence ? found : SharedState(kept, sequence);
@@ -252,7 +258,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         Volatile.Read(ref box.Value!);
 #pragma warning restore STRICT1024
 
-    /// <summary>The value of the box, read by the write that replaces it.</summary>
+    /// <summary>The value of the box, by a plain read.</summary>
     private static TValue Written<TValue>(StrongBox<TValue> box) =>
         // A plain read is enough here, for only this write replaces the value. StrongBox declares its value as maybe
         // missing, and every box here always has one.
@@ -260,7 +266,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         box.Value!;
 #pragma warning restore STRICT1024
 
-    /// <summary>This state, remembered for the next stream.</summary>
+    /// <summary>This state, once it is remembered.</summary>
     private static StoredState Remembered(KeptEntities kept, StoredState state)
     {
         Volatile.Write(ref kept.Sorted.Value, state);
@@ -293,8 +299,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         ).ToList();
 
     /// <summary>The entities that satisfy every condition.</summary>
-    // For the few entities that an index gives, interpreting a condition costs less than compiling it. A read of all
-    // entities tests many, so it compiles each shape of condition once.
     private static IEnumerable<T> Narrowed(
         IEnumerable<T> entities,
         IEnumerable<Expression<Func<T, bool>>> conditions,
@@ -468,8 +472,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     /// What a store keeps: the latest entities, the log of their changes, the last sorted state and the indexed
     /// members.
     /// </summary>
-    // A read by id uses the latest entities. A stream needs all entities of one moment, so it sorts in what the log
-    // has.
     private sealed record KeptEntities(
         ConcurrentDictionary<Guid, Versioned<T>> Latest,
         StrongBox<ChangeLog> Log,

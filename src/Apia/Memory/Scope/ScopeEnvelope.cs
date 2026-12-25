@@ -18,8 +18,7 @@ public abstract class ScopeEnvelope<T>(
     public ScopeEnvelope(IScope<T> inner) : this(inner.CanRead, inner.CanWrite, inner.CanDelete, inner.Condition) { }
 
     /// <summary>A scope made of the given functions, with the condition as an expression.</summary>
-    // A lambda that gives None fits two constructors. The priority picks this one, for authors of scopes write
-    // expressions.
+    // A lambda that gives None fits two constructors, and the priority picks this one.
     [OverloadResolutionPriority(1)]
     public ScopeEnvelope(
         Func<T, bool> canRead,

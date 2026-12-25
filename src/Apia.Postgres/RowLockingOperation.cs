@@ -9,7 +9,6 @@ namespace Apia.Postgres;
 /// <summary>
 /// An operation that locks the stored rows with these ids, in the order in which Postgres sorts them.
 /// </summary>
-// The lock gives a row. If it were queued as plain SQL, the next operation would read that row as its own result.
 public sealed class RowLockingOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
     // Marten's interface asks for the document type whose table is locked.

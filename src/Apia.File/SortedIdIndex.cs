@@ -785,7 +785,7 @@ public sealed class SortedIdIndex(string directory, string entity)
     }
 
     /// <summary>Deletes a pending file.</summary>
-    // If the system refuses, the file stays, and no index names it.
+    // If the system refuses, the file stays.
     private static void Discard(string target)
     {
         try
@@ -794,6 +794,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         }
         catch (IOException)
         {
+            // No index names the file, so it does no harm if it stays.
         }
         catch (UnauthorizedAccessException)
         {

@@ -223,8 +223,6 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     }
 
     /// <summary>The places of the entities by the value of their member, without the entities in the log.</summary>
-    // An entry stays in the log until a merge puts it into the index under a new generation. So it can be left out for
-    // every read of this generation. Its old bytes may already be overwritten.
     private static async Task<MemberIds> Gathered(IEntityJson<T> json, MemberInfo member, IndexedBodies bodies, EntityLog entries)
     {
         var entity = Expression.Parameter(typeof(T), "entity");
@@ -237,6 +235,8 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         ).Compile();
         var places = new Dictionary<object, List<KeyValuePair<Guid, StoredPlace>>>();
         await foreach (var stored in bodies.Entities)
+            // An entry stays in the log until a merge puts it into the index under a new generation. So it can be left
+            // out for every read of this generation. Its old bytes may already be overwritten.
             if (!entries.Entries.ContainsKey(stored.Id))
                 Note(
                     places,
