@@ -18,7 +18,7 @@ the commits of its base alone.
 
 | Text | Blocks | Limit |
 | --- | --- | --- |
-| Doc comment | one sentence | 25 words |
+| Doc comment | one statement, a fragment is enough | 25 words, mostly under 12 |
 | Commit message | an order that begins with its verb | 20 words |
 | Issue title | an order that begins with its verb | 15 words |
 | Issue | `**Goal:** …`, `## Why` in relation to the goal, `## Today`, `## Done when` | 150 words |
@@ -44,33 +44,34 @@ The object stands alone in its comment. Where it is used, who calls it and what 
 `//` line below too. The test: the comment stays true and complete if we take the object to another project.
 
 - We take the shape for the kind of object from the table, and fill it with words of `GLOSSARY.md` or everyday words.
-- It is one sentence of 25 words at most, and twelve are often enough. A second fact goes to a `//` line below.
+- Short comes before grammar: a fragment is enough, and articles go if the meaning stays.
+- It makes one statement in 25 words at most, and most need fewer than twelve. A second fact goes to a `//` line below.
 - It leaves the parameters out, for the signature shows them. "The given" stands once at most.
 
 | Kind | Example |
 | --- | --- |
-| Class or interface | A commit into the given stores, which is Stale if a store refuses the write. |
-| Decorator | The given branch, which remembers each entity read by id. |
-| Envelope | A projection query that behaves as the given one. |
-| Constructor | A memory that the given function composes on first use. |
-| Made of functions | A store made of the given functions. |
-| Query | A query for every post of a user. |
+| Class or interface | Commit into stores, Stale if a store refuses the write. |
+| Decorator | Branch that remembers each entity read by id. |
+| Envelope | Projection query that behaves as the given one. |
+| Constructor | Memory, composed by the function on first use. |
+| Made of functions | Store made of functions. |
+| Query | Every post of a user. |
 | Fact, `bool` | Whether the exception comes from a lost connection to the database. |
-| Method with a result | The entity with the given id, or NotFound if there is none. |
-| Method without a result | Removes the raw data that no blob needs any more. |
-| Class of tests | Tests of one branch that several tasks use at the same time. |
+| Method with a result | Entity with this id, or NotFound. |
+| Method without a result | Removes raw data no blob needs. |
+| Class of tests | Several tasks use one branch at the same time. |
 
 These forms are signs of a comment that only its writer understands:
 
 | Sign | Before | After |
 | --- | --- | --- |
-| the place where the object is used | A recall that notes each question, so that a commit can ask it again. | A recall that notes each question with its answer. |
+| the place where the object is used | A recall that notes each question, so that a commit can ask it again. | Recall that notes each question with its answer. |
 | a semicolon, which hides a second sentence | …the same in whatever order they come; it prints as that query does. | …in any order. |
-| a word that only the code explains | A query for the fingerprint of the given query's results. | A query for one number that stands for all results of a query. |
-| a thing named by what it does | What came of each member. | The outcome of each member. |
-| "that", "one" or "it" with two possible meanings | The equality a class defines; one it inherits leaves it false. | The fact that a class has an Equals of its own. |
-| "where" for a condition | NotFound where no entity has it. | NotFound if there is no such entity. |
-| a verb that does not fit the thing: a class answers, holds, stands, hands | A store that answers as the given functions do. | A store made of the given functions. |
+| a word that only the code explains | A query for the fingerprint of the given query's results. | One number that stands for all results of a query. |
+| a thing named by what it does | What came of each member. | Outcome of each member. |
+| "that", "one" or "it" with two possible meanings | The equality a class defines; one it inherits leaves it false. | Whether a class has its own Equals. |
+| "where" for a condition | NotFound where no entity has it. | Entity, or NotFound. |
+| a verb that does not fit the thing: a class answers, holds, stands, hands | A store that answers as the given functions do. | Store made of functions. |
 
 ## AGENTS.md of the template
 
