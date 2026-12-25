@@ -9,7 +9,8 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>A scoped memory is a complete boundary on every backend: a query answers the same with and without a warp.</summary>
+/// <summary>Tests that a scoped memory never shows anything outside its scopes, on every backend.</summary>
+// A query gives the same answer with and without a warp.
 public sealed class ScopeBoundaryTests
 {
     [SkippableTheory]

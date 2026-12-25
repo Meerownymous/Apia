@@ -1,11 +1,11 @@
 namespace Apia.Test.Shared.Databases;
 
-/// <summary>A database that exists between its creation and its drop.</summary>
+/// <summary>A database that exists only for a time, for example for one test run.</summary>
 public interface ITemporaryDatabase
 {
-    /// <summary>Creates the database, empty.</summary>
+    /// <summary>Creates the database without any content.</summary>
     void Create();
 
-    /// <summary>Drops the database together with everything in it.</summary>
+    /// <summary>Deletes the database and everything in it.</summary>
     void Drop();
 }

@@ -4,10 +4,8 @@ using Xunit;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>
-/// Fresh memories over every backend that refuse a condition outside the language: on own stores, with posts
-/// apart or seldom written, with a read-only recall.
-/// </summary>
+/// <summary>Fresh memories of every backend that refuse a condition outside the condition language.</summary>
+// Some keep posts in an added store or as seldom written entities, and one has a read-only recall.
 public sealed class ConditionVerifyingMemoriesBundle : TheoryData<IFreshMemories>
 {
     public ConditionVerifyingMemoriesBundle()

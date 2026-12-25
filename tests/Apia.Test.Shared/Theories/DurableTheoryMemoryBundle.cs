@@ -3,10 +3,11 @@ using Xunit;
 
 namespace Apia.Test.Shared.Theories;
 
-/// <summary>The theory memories that outlive their process: File, and Postgres where APIA_POSTGRES_CONNECTION names a database.</summary>
+/// <summary>The theory memories that keep their data after the process ends.</summary>
+// These are File, and Postgres if APIA_POSTGRES_CONNECTION names a database.
 public sealed class DurableTheoryMemoryBundle : TheoryData<ITheoryMemory>
 {
-    /// <summary>The durable theory memories whose memories answer every query by its own implementation.</summary>
+    /// <summary>The durable theory memories without warps.</summary>
     public DurableTheoryMemoryBundle()
     {
         Add(new FileTheoryMemory());

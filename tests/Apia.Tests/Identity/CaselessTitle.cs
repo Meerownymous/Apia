@@ -1,7 +1,7 @@
 namespace Apia.Tests.Identity;
 
-/// <summary>A title that equals another one whatever the case of their letters.</summary>
-// It stands for a result an app writes with an equality of its own.
+/// <summary>A title that equals another one if they differ only in capital and small letters.</summary>
+// It stands for a result of an app that has an Equals of its own.
 #pragma warning disable STRICT1003, STRICT1009
 public record CaselessTitle(string Title)
 #pragma warning restore STRICT1003, STRICT1009

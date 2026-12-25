@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A post of nobody in particular, another one each time it is staged.</summary>
+/// <summary>A post with any content, which is a new one each time it is staged.</summary>
 public sealed class AnyPost()
     : PlantableEnvelope(branch =>
         branch.Save(

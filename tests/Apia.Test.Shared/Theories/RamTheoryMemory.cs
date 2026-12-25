@@ -4,7 +4,7 @@ using Apia.Ram;
 
 namespace Apia.Test.Shared.Theories;
 
-/// <summary>A theory memory in the process, whose memories are empty and answer through the given warps.</summary>
+/// <summary>A theory memory in this process, whose memories always start empty.</summary>
 public sealed class RamTheoryMemory(IWarps warps)
     : TheoryMemoryEnvelope(blueprints =>
         new DeterminismVerifyingMemory(
@@ -12,6 +12,6 @@ public sealed class RamTheoryMemory(IWarps warps)
         )
     )
 {
-    /// <summary>A theory memory whose memories answer every query by its own implementation.</summary>
+    /// <summary>A theory memory without warps.</summary>
     public RamTheoryMemory() : this(new EmptyWarps()) { }
 }

@@ -7,7 +7,7 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>A feature whose stores note the ids of every read put to them in the given list.</summary>
+/// <summary>A feature whose stores note the ids of every read by id.</summary>
 public sealed class IdNotingFeature(List<IReadOnlyCollection<Guid>> askedIds) : IFeature
 {
     public IIdentities Identities<T>() => new EmptyIdentities();

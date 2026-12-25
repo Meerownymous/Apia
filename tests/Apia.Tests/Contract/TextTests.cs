@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a memory of every backend promises about the texts of its entities.</summary>
+/// <summary>Tests of the texts in entities, on every backend.</summary>
 public sealed class TextTests
 {
     [SkippableTheory]

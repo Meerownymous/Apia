@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>The branches of one memory renew the revisions of an entity in turn.</summary>
+/// <summary>Tests that the branches of one memory renew each revision once before they start again.</summary>
 public sealed class RevisionTurnTests
 {
     [SkippableTheory]

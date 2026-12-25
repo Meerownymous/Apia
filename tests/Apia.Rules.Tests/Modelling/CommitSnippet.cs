@@ -1,6 +1,6 @@
 namespace Apia.Rules.Tests.Modelling;
 
-/// <summary>A method of the statements, beside the commit they await.</summary>
+/// <summary>A snippet with a method made of the given statements, and the commit that they await.</summary>
 public sealed class CommitSnippet(string statements) : ISnippet
 {
     public string Code() =>

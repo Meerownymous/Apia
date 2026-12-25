@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>The deadlocks that Postgres detects while pairs of commits race in a database of their own.</summary>
+/// <summary>The number of deadlocks that Postgres finds while pairs of commits race in a new database.</summary>
 public sealed class DeadlockCount(
     Func<IBranch, Task> seeding, Func<IBranch, Task> firstStaging, Func<IBranch, Task> secondStaging
 )
@@ -14,7 +14,7 @@ public sealed class DeadlockCount(
 {
     private const int COMMIT_PAIRS = 10;
 
-    /// <summary>How long the backends of a database take at most to end once their connections closed.</summary>
+    /// <summary>The longest time to wait until Postgres has ended the processes of closed connections.</summary>
     private const int MAX_BACKEND_EXIT_MS = 10_000;
 
     public async Task<long> Number()
@@ -31,7 +31,7 @@ public sealed class DeadlockCount(
         {
             var raced = $"{new EnvironmentVariables().GetValueOrDefault(variable, "")};Pooling=false";
             var deadlocksBefore = await Deadlocks(raced);
-            // Without a pool the connections of the store end their backend once they close.
+            // Without a pool, Postgres ends the process of a connection as soon as the store closes it.
             using (var documents = new ExampleDocumentStore(raced))
             {
                 var memory = new ExamplePostgresMemory(documents);
@@ -52,9 +52,8 @@ public sealed class DeadlockCount(
         }
     }
 
-    /// <summary>
-    /// The deadlocks Postgres counted in the database, read once every other backend of it has ended.
-    /// </summary>
+    /// <summary>The number of deadlocks that Postgres counted in the database.</summary>
+    // It is read once all other connections have ended, so each of them has reported its deadlocks.
     private static async Task<long> Deadlocks(string connection)
     {
         await using var source = NpgsqlDataSource.Create(connection);

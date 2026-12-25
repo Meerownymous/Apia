@@ -10,7 +10,8 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Memories in files, each under a directory of its own, posts kept by a store of their own in a folder beside.</summary>
+/// <summary>Memories in files, each in a new directory, with an added store for posts.</summary>
+// The added store has a folder of its own.
 public sealed class PostStoreFileMemories : IFreshMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, Array.Empty<IFeature>());
@@ -23,7 +24,7 @@ public sealed class PostStoreFileMemories : IFreshMemories
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) => ExampleMemory(Fresh(), warps, new BlobFeature(), posts => posts, postFeatures);
 
-    /// <summary>A memory under the directory, its added stores made of the post store and its stores decorated.</summary>
+    /// <summary>A memory in this directory, whose added stores the function makes from the post store.</summary>
     private static IMemory ExampleMemory(
         string directory,
         IWarps warps,
@@ -50,7 +51,7 @@ public sealed class PostStoreFileMemories : IFreshMemories
             new EmptyChangeStagingStores<IFileChangeSet>()
         );
 
-    /// <summary>The given change staging stores, extended by a file store of posts in their own folder, read beside each other.</summary>
+    /// <summary>The given change staging stores, with a file store of posts in this folder.</summary>
     private static IChangeStagingStores<IFileChangeSet> WithPostStore(string folder, IChangeStagingStores<IFileChangeSet> changeStagingStores) =>
         changeStagingStores.With(changeSet =>
             new FileStore<Post>(

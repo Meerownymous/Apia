@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Commit;
 
-/// <summary>A changed answer prints the query it names.</summary>
+/// <summary>Tests that a changed answer prints the query that it names.</summary>
 public sealed class ChangedAnswerTests
 {
     [Fact]

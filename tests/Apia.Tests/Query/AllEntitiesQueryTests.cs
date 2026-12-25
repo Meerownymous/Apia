@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A query for all entities prints what it reads.</summary>
+/// <summary>Tests that a query for all entities prints what it reads.</summary>
 public sealed class AllEntitiesQueryTests
 {
     [Fact]

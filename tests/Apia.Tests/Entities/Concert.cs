@@ -1,4 +1,4 @@
 namespace Apia.Tests.Entities;
 
-/// <summary>A concert, referring by id to the blob of its poster.</summary>
+/// <summary>A concert, with the id of the blob that is its poster.</summary>
 public sealed record Concert(Guid ConcertId, string Name, Guid PosterId);

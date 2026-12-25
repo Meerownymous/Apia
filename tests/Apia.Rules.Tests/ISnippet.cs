@@ -1,8 +1,8 @@
 namespace Apia.Rules.Tests;
 
-/// <summary>A snippet of C# code.</summary>
+/// <summary>A piece of C# code that a rule is tested on.</summary>
 public interface ISnippet
 {
-    /// <summary>The whole code of the piece, as it compiles.</summary>
+    /// <summary>The whole code, which compiles as it is.</summary>
     string Code();
 }

@@ -6,7 +6,7 @@ namespace Apia.Tests.Counting;
 /// <summary>The given contents, whose first removal fails.</summary>
 public sealed class FirstRemovalFailingContents : ContentsEnvelope
 {
-    /// <summary>The given contents, none of which is removed yet.</summary>
+    /// <summary>The given contents, before the first removal.</summary>
     public FirstRemovalFailingContents(IContents inner) : this(inner, new StrongBox<int>()) { }
 
     private FirstRemovalFailingContents(IContents inner, StrongBox<int> removals)

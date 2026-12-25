@@ -4,9 +4,8 @@ using Npgsql;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>
-/// The predicate locks on a whole table of the schema that the work leaves behind, its tables analysed as small ahead.
-/// </summary>
+/// <summary>The number of locks on a whole table that the work leaves in a schema.</summary>
+// The tables are analysed first, so Postgres knows that they are small.
 public sealed class WholeTableLockCount(string connection, string schema, Func<Task> work) : ICount
 {
     public async Task<long> Number()
@@ -16,7 +15,8 @@ public sealed class WholeTableLockCount(string connection, string schema, Func<T
             $"analyze {schema}.mt_doc_post_ab04df70, {schema}.mt_doc_revisionpost_66a1f4ea"
         ))
             await analysing.ExecuteNonQueryAsync();
-        // A serializable transaction that began earlier and runs on keeps the predicate locks of the work after its commit.
+        // While an older serializable transaction still runs, Postgres keeps the predicate locks of the work after its
+        // commit.
         await using var overlapping = await database.OpenConnectionAsync();
         await using var transaction = await overlapping.BeginTransactionAsync(IsolationLevel.Serializable);
         await using (var beginning = new NpgsqlCommand("select 1", overlapping))

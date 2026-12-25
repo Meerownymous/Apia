@@ -1,8 +1,8 @@
 namespace Apia.Tests.Counting;
 
-/// <summary>A number of things that happened.</summary>
+/// <summary>A number that a test counts, for example of commits.</summary>
 public interface ICount
 {
-    /// <summary>The number, counted anew each time it is asked for.</summary>
+    /// <summary>The number, counted again each time.</summary>
     Task<long> Number();
 }

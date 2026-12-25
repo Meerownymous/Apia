@@ -3,7 +3,8 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>Scopes of the posts of one author, who alone sees, changes and removes them; they have no condition.</summary>
+/// <summary>Scopes in which an author sees, changes and removes only their own posts.</summary>
+// They have no condition.
 public sealed class AuthorScopes(Guid authorId) : ScopesEnvelope(
     new EntityScopes<Post>(
         post => post.AuthorId == authorId,

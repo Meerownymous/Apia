@@ -9,9 +9,8 @@ using Xunit;
 
 namespace Apia.Tests.Scope;
 
-/// <summary>
-/// A narrowed read behind a scope returns the matches the scope includes, whichever shape its rule has.
-/// </summary>
+/// <summary>Tests that a read with conditions gives only entities in the scope.</summary>
+// A scope may state its rule as a condition or as a function.
 public sealed class ScopedReadTests
 {
     [Theory]

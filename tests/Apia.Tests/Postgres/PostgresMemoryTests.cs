@@ -21,7 +21,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>What a Postgres memory brings with it, on a real database.</summary>
+/// <summary>Tests of what only a Postgres memory does, with a real database.</summary>
 public sealed class PostgresMemoryTests
 {
     [SkippableFact]
@@ -446,7 +446,7 @@ public sealed class PostgresMemoryTests
                 questionnaire => new { questionnaire.ResponsibleDepartmentId, questionnaire.QuestionnaireId }
             )
         );
-        // The second memory finds the table and the indexes that the first one made.
+        // The second memory finds the table and the indexes that the first one created.
         foreach (var memory in new[] { blueprint.In(backend), blueprint.In(backend) })
             await memory.CommitOrThrow(branch =>
                 branch.Save(
@@ -527,7 +527,7 @@ public sealed class PostgresMemoryTests
         );
         await branch.Commit();
         await using var database = NpgsqlDataSource.Create(connection);
-        // The document now names another id than its row, so only a search of the row's key finds it.
+        // The document now names another id than its row, so only a search by the key of the row finds it.
         await using var command = database.CreateCommand(
             $"update {schema}.mt_doc_post_ab04df70 set data = jsonb_set(data, '{{PostId}}', to_jsonb(gen_random_uuid()))"
         );
@@ -930,7 +930,7 @@ public sealed class PostgresMemoryTests
         foreach (var user in new[] { formerUser, leavingUser, refusedUser })
             await seedingBranch.Save(user);
         await seedingBranch.Commit();
-        // The second deletion is the one Npgsql prepares.
+        // Npgsql prepares the statement at the second deletion.
         var warmingBranch = memorizing.NewBranch();
         await warmingBranch.Delete<User>(formerUser.UserId);
         await warmingBranch.Commit();
@@ -940,7 +940,7 @@ public sealed class PostgresMemoryTests
         await branch.Entities<User>()
             .Entity(refusedUser.UserId);
         await branch.Delete<User>(leavingUser.UserId);
-        // A view in place of the table hands over the row of one user and refuses that of the other, the first time.
+        // The view replaces the table. At the first read, it gives the row of one user and throws for the other one.
         await using (var session = store.LightweightSession())
             await session.ExecuteAsync(
                 new NpgsqlCommand(

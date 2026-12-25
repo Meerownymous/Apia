@@ -3,7 +3,7 @@ using Apia.Memory.Entities;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given entities, noting the conditions of every narrowed read, one entry per read.</summary>
+/// <summary>The given entities, which note the conditions of each read with conditions.</summary>
 public sealed class ConditionNotingEntities<T>(
     IEntities<T> inner,
     List<IReadOnlyCollection<Expression<Func<T, bool>>>> askedConditions

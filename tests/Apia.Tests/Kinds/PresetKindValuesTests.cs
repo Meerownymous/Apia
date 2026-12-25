@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Apia.Tests.Kinds;
 
-/// <summary>Values of many kinds, one of them given ahead.</summary>
+/// <summary>Tests of values for many kinds, one of which is given from the start.</summary>
 public sealed class PresetKindValuesTests
 {
     [Fact]

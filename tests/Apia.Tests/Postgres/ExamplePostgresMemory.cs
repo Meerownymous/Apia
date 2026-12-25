@@ -8,7 +8,7 @@ using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>A Postgres memory over the given Marten stores, which commits four at once and has no warps.</summary>
+/// <summary>A memory in the given Marten stores, without warps, which runs four commits at once.</summary>
 public sealed class ExamplePostgresMemory(
     IDocumentStore recallDocuments, IDocumentStore memorizingDocuments, IBlueprint blueprint
 )
@@ -24,15 +24,15 @@ public sealed class ExamplePostgresMemory(
         )
     )
 {
-    /// <summary>The memory of the example entities that reads and commits through one Marten store.</summary>
+    /// <summary>A memory of the example entities that reads and commits in one Marten store.</summary>
     public ExamplePostgresMemory(IDocumentStore documents) : this(documents, documents) { }
 
-    /// <summary>The memory of the example entities whose recall reads a Marten store of its own.</summary>
+    /// <summary>A memory of the example entities, whose recall reads another Marten store than its branches.</summary>
     public ExamplePostgresMemory(IDocumentStore recallDocuments, IDocumentStore memorizingDocuments)
         : this(recallDocuments, memorizingDocuments, new ExampleBlueprint())
     {
     }
 
-    /// <summary>The memory of the blueprint that reads and commits through one Marten store.</summary>
+    /// <summary>A memory of the blueprint that reads and commits in one Marten store.</summary>
     public ExamplePostgresMemory(IDocumentStore documents, IBlueprint blueprint) : this(documents, documents, blueprint) { }
 }

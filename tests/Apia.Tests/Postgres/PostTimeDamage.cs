@@ -2,7 +2,7 @@ using Npgsql;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Damage to the time of each post in the schema, so no row reads as a post any longer.</summary>
+/// <summary>Damage to the time of each post in a schema, so that no row can be read as a post.</summary>
 public sealed class PostTimeDamage(string connection, string schema) : IDamage
 {
     public async Task Happen()

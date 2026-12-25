@@ -3,7 +3,7 @@ using Apia.Test.Shared.Seeding;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A blob of the given details and raw data.</summary>
+/// <summary>A blob to plant, with the given details and raw data.</summary>
 public sealed class BlobSeed<TDetails>(TDetails details, byte[] rawData)
     : PlantableEnvelope(branch =>
         branch.Save<IBlob<TDetails>>(

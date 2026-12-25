@@ -11,7 +11,7 @@ public sealed class PostgresServer : IServer
                 .GetValueOrDefault("APIA_POSTGRES_CONNECTION", "")
         );
 
-    /// <summary>The connection string the variable holds; empty, it skips the test.</summary>
+    /// <summary>The connection string from the variable, or a SkipException if it is empty.</summary>
     private static string ConnectionString(string connectionString) =>
         connectionString.Length == 0
             ? throw new SkipException(

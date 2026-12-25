@@ -2,7 +2,7 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The count of the commits that wrote the entity, as the given reads hand it out.</summary>
+/// <summary>The commit count of an entity, as the given counted reads give it.</summary>
 public sealed class EntityCommitCount<T>(ICountedReads reads) : ICount
 {
     public async Task<long> Number()

@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The most recent posts, as many as the limit names.</summary>
+/// <summary>A query for the newest posts, up to a limit.</summary>
 public sealed class LatestPostsQuery(int limit) : AggregateQueryEnvelope<Post>(
     new TermedAggregateQuery<LatestPostsQuery.Terms, Post>(
         new Terms(limit),
@@ -16,6 +16,6 @@ public sealed class LatestPostsQuery(int limit) : AggregateQueryEnvelope<Post>(
     )
 )
 {
-    /// <summary>How many posts the query answers at most.</summary>
+    /// <summary>The most posts that the query gives.</summary>
     public sealed record Terms(int Limit);
 }

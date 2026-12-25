@@ -13,7 +13,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>What a commit costs Postgres, counted in round trips.</summary>
+/// <summary>Tests of how many round trips to Postgres a commit needs.</summary>
 public sealed class PostgresCommitRoundTripTests
 {
     [SkippableFact]

@@ -13,10 +13,8 @@ using Npgsql;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>
-/// Memories in Postgres, each in a schema and a pool of its own, committing as widely as that pool, their posts with
-/// the features.
-/// </summary>
+/// <summary>Memories in Postgres, each in a new schema, whose posts have the given features.</summary>
+// Each has its own connection pool and runs as many commits at once as the pool has connections.
 public sealed class FreshPostgresMemories(
     IServer server,
     int pool,
@@ -71,7 +69,7 @@ public sealed class FreshPostgresMemories(
                 .ToArray()
         );
 
-    /// <summary>A memory of the example entities in a fresh schema, its posts with the features.</summary>
+    /// <summary>A memory of the example entities in a new schema, whose posts have these features.</summary>
     private IMemory ExampleMemory(
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -86,7 +84,7 @@ public sealed class FreshPostgresMemories(
             postFeatures
         );
 
-    /// <summary>A memory of the example entities in the Marten store, its posts with the features.</summary>
+    /// <summary>A memory of the example entities in this Marten store, whose posts have these features.</summary>
     private IMemory ExampleMemory(
         IDocumentStore documents,
         IWarps warps,

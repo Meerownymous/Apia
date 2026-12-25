@@ -3,9 +3,8 @@ using Apia.Test.Shared;
 
 namespace Apia.Tests.Kinds;
 
-/// <summary>
-/// Asks of the given values, each for a kind of its own: a list of the kind before, from a list of TKind on.
-/// </summary>
+/// <summary>Functions that each ask the given values for another kind.</summary>
+// The kinds are a list of TKind, then a list of such lists, and so on.
 public sealed class KindAsks<TKind>(IKindValues values, int kinds)
     : EnumerableEnvelope<Func<object>>(
         Asks(values, kinds)

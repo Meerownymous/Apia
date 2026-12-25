@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>What a point read costs the file backend, counted in entities parsed.</summary>
+/// <summary>Tests of how many entities File parses to read one by its id.</summary>
 public sealed class PointReadTests
 {
     [Fact]
@@ -27,8 +27,8 @@ public sealed class PointReadTests
             new User(Guid.NewGuid(), "spoiled")
         );
         await branch.Commit();
-        // The spoiled entity's own bytes are made unparseable without moving any other entity's, wherever the
-        // directory holds them: a read that answers for the sought id proves it never looked at the rest.
+        // The bytes of one entity are damaged in place, so it cannot be parsed and all others stay as they are. If the
+        // read of another id succeeds, it did not parse the damaged one.
         foreach (var stored in Directory.EnumerateFiles(directory))
             await System.IO.File.WriteAllBytesAsync(
                 stored,
@@ -57,8 +57,8 @@ public sealed class PointReadTests
         var seedingBranch = new DeterminismVerifyingMemory(
             new FileMemory(directory, new ExampleBlueprint())
         ).NewBranch();
-        // Counted from one: an id of all zeroes identifies nothing and no backend stores one, which
-        // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md states.
+        // The numbers start at one, for no backend stores an id of only zeroes, as
+        // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md says.
         foreach (var index in Enumerable.Range(1, stored))
             await seedingBranch.Save(
                 new User(
@@ -67,7 +67,7 @@ public sealed class PointReadTests
                 )
             );
         await seedingBranch.Commit();
-        // Composed by hand, so that what the file hands to a parse is counted where it happens.
+        // The store is made by hand here, so the test can count what File gives to the parser.
         await new FileStore<User>(
             new IdVerifyingIdentity<User>(new ExampleIdentities()),
             new DirectoryFileChangeSet(

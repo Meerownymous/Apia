@@ -4,7 +4,7 @@ using Apia.Tests.Counting;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>A memory in a fresh schema of the server, noting each command it sends.</summary>
+/// <summary>A memory in a new schema of the server, which notes each command that it sends.</summary>
 public sealed class CommandMemory(IServer server, List<string> commands)
     : MemoryEnvelope(() =>
         new DeterminismVerifyingMemory(

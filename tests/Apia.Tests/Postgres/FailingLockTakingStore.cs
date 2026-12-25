@@ -6,7 +6,7 @@ using Npgsql;
 namespace Apia.Tests.Postgres;
 
 /// <summary>
-/// The given store of posts, which at a write takes the advisory lock of the key for the session and then refuses.
+/// The given store of posts, which refuses every write after it has taken an advisory lock for the session.
 /// </summary>
 public sealed class FailingLockTakingStore(IDocumentSession session, int lockKey, IStore<Post> inner)
     : StoreEnvelope<Post>(

@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>What a read costs Postgres, counted in commands.</summary>
+/// <summary>Tests of how many commands a read sends to Postgres.</summary>
 public sealed class PostgresReadRoundTripTests
 {
     [SkippableFact]
@@ -30,7 +30,7 @@ public sealed class PostgresReadRoundTripTests
         const int READS = 1000;
         var commands = new List<string>();
         var memory = new CommandMemory(new PostgresServer(), commands);
-        // The memory's first answer is about another entity, so it reads no post ahead of the counted ones.
+        // The first read is about another entity, so no post is read before the test starts to count.
         await memory.Entities<User>()
             .Entity(Guid.NewGuid());
         var commandCounts = new List<int>();

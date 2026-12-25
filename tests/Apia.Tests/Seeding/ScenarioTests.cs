@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>A scenario planted into a memory of every backend.</summary>
+/// <summary>Tests of planting a scenario into the memory of every backend.</summary>
 public sealed class ScenarioTests
 {
     [SkippableTheory]

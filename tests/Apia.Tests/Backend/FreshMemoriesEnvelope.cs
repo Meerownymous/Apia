@@ -6,7 +6,7 @@ using Apia.Query;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Fresh memories that answer as the ones given.</summary>
+/// <summary>Fresh memories that behave as the given ones.</summary>
 public abstract class FreshMemoriesEnvelope(IFreshMemories inner) : IFreshMemories
 {
     public IMemory Memory(IWarps warps) => inner.Memory(warps);

@@ -2,7 +2,8 @@ using Apia.Memory;
 
 namespace Apia.Test.Shared.Backends;
 
-/// <summary>Fresh memories in files, each under a directory of its own, which ask each query twice.</summary>
+/// <summary>Empty memories in files, each in a new directory.</summary>
+// Each memory asks every query twice, to find answers that change by themselves.
 public sealed class FreshFileMemories(Func<string, IMemory> directoryAsMemory)
     : FreshMemoriesEnvelope(() =>
         new DeterminismVerifyingMemory(

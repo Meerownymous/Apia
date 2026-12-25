@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>A commit goes stale when a warp would now answer its branch differently, on every backend.</summary>
+/// <summary>Tests that a commit is Stale if the answer of a warp to its branch has changed, on every backend.</summary>
 public sealed class WarpedAnswerComparisonTests
 {
     [SkippableTheory]

@@ -3,9 +3,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Apia.Rules.Tests;
 
-/// <summary>
-/// The ids a snippet compiles with under one rule: the rule's diagnostics and any error of the compiler.
-/// </summary>
+/// <summary>The ids of what one rule and the compiler report about a snippet.</summary>
+// From the compiler, these are only errors.
 public sealed class ReportedIds(DiagnosticAnalyzer rule, ISnippet snippet) : IEnumerable<string>
 {
     public IEnumerator<string> GetEnumerator() =>

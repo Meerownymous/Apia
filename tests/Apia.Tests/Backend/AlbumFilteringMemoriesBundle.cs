@@ -7,7 +7,7 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Fresh memories of albums over every backend, which allow unwarped filtering.</summary>
+/// <summary>Empty memories of albums, one for each backend, which allow unwarped filtering.</summary>
 public sealed class AlbumFilteringMemoriesBundle()
     : EnumerableEnvelope<object[]>(
         new FreshMemoriesPerBackend(

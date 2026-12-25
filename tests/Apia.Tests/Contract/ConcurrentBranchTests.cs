@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a branch of every backend promises to several tasks at once.</summary>
+/// <summary>Tests of one branch that several tasks use at the same time, on every backend.</summary>
 public sealed class ConcurrentBranchTests
 {
     [SkippableTheory]

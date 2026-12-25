@@ -3,7 +3,7 @@ using Apia.Tests.Identity;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The picture of number one, viewed once.</summary>
+/// <summary>A query for the picture with number one, viewed once.</summary>
 public sealed class ViewedPictureQuery() : ProjectionQueryEnvelope<ViewedPicture>(
     new TermedProjectionQuery<ViewedPictureQuery.Terms, ViewedPicture>(
         new Terms(),

@@ -3,9 +3,10 @@ using Apia.Memory;
 
 namespace Apia.Test.Shared.Theories;
 
-/// <summary>Memories at one location, which holds what they commit.</summary>
+/// <summary>Memories at one place, where a later memory finds what an earlier one committed.</summary>
+// Only the Ram memories always start empty.
 public interface ITheoryMemory
 {
-    /// <summary>A memory of the blueprint at this location.</summary>
+    /// <summary>A new memory of the blueprints at this place.</summary>
     IMemory Memory(params IBlueprint[] blueprints);
 }

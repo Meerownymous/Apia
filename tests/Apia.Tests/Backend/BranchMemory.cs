@@ -3,7 +3,8 @@ using Apia.Memory.Branch;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>A memory built from a running branch of the given memory, which recalls through that memory.</summary>
+/// <summary>A memory whose writes go through one branch of the given memory.</summary>
+// Its recall is that of the given memory itself.
 public sealed class BranchMemory(IMemory memory)
     : MemoryEnvelope(() =>
         new AsMemory(

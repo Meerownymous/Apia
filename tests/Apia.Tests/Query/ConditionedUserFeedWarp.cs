@@ -4,7 +4,9 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A warp of <see cref="UserFeedQuery"/> picking the user's posts by a condition, through its recall.</summary>
+/// <summary>
+/// A warp of <see cref="UserFeedQuery"/> that reads the user's posts through its recall, with a condition.
+/// </summary>
 public sealed class ConditionedUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
     (terms, recall, _) => Feed(terms, recall)
 )

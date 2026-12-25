@@ -3,7 +3,8 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The likes of one author's posts, held in a member that JSON leaves out.</summary>
+/// <summary>A query for the likes of an author's posts.</summary>
+// JSON leaves out the likes in its answer.
 public sealed class AuthorPopularityQuery(Guid authorId) : ProjectionQueryEnvelope<AuthorPopularity>(
     new TermedProjectionQuery<AuthorPopularityQuery.Terms, AuthorPopularity>(
         new Terms(authorId),
@@ -19,6 +20,6 @@ public sealed class AuthorPopularityQuery(Guid authorId) : ProjectionQueryEnvelo
     )
 )
 {
-    /// <summary>The author whose posts are liked.</summary>
+    /// <summary>The author of the posts.</summary>
     public sealed record Terms(Guid AuthorId);
 }

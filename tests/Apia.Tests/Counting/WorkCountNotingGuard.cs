@@ -4,7 +4,8 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.Counting;
 
-/// <summary>The given guard, noting how many pieces of work are inside as each one starts, among all guards of one count.</summary>
+/// <summary>The given guard, which notes how many pieces of work run when a new one starts.</summary>
+// Guards with the same count add up their work.
 public sealed class WorkCountNotingGuard(IGuard inner, List<int> notedCounts, StrongBox<int> insideCount)
     : GuardEnvelope(
         new JoinedGuard(
@@ -26,7 +27,7 @@ public sealed class WorkCountNotingGuard(IGuard inner, List<int> notedCounts, St
         )
     )
 {
-    /// <summary>The given guard, noting how many pieces of work are inside as each one starts.</summary>
+    /// <summary>The given guard, with a count of its own.</summary>
     public WorkCountNotingGuard(IGuard inner, List<int> notedCounts)
         : this(
             inner,

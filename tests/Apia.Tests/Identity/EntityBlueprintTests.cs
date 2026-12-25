@@ -12,7 +12,7 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>What a blueprint says about its entities.</summary>
+/// <summary>Tests of what a blueprint says about its entities.</summary>
 public sealed class EntityBlueprintTests
 {
     [Fact]

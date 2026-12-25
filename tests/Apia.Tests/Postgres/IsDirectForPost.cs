@@ -4,11 +4,11 @@ using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Whether an upsert writes a post directly, under these Marten options.</summary>
+/// <summary>The fact that a post is upserted directly, with these Marten options.</summary>
 public sealed class IsDirectForPost(Action<StoreOptions> configured)
     : FactEnvelope(() =>
         new IsUpsertedDirectly(
-            // The session is never used, so no database is asked.
+            // The session is never used, so it needs no database.
             new ExampleDocumentStore("Host=localhost", "public", configured)
                 .LightweightSession()
                 .DocumentStore

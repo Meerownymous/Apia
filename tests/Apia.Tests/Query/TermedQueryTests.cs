@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>A query with terms gives them to a warp made for the same terms alone.</summary>
+/// <summary>Tests that a query passes its terms only to a warp for the same terms.</summary>
 public sealed class TermedQueryTests
 {
     [Fact]

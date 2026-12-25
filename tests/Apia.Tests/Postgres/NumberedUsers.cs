@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>As many fresh users as the count says, named by their numbers.</summary>
+/// <summary>New users in the given number, named user-0, user-1 and so on.</summary>
 public sealed class NumberedUsers(int count)
     : ReadOnlyCollectionEnvelope<User>(() =>
         Enumerable.Range(0, count)

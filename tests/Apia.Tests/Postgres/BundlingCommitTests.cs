@@ -12,7 +12,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Commits that wait at the same time, written as one bundle on a real database.</summary>
+/// <summary>Tests of commits that wait at the same time and are written as one bundle, in a real database.</summary>
 public sealed class BundlingCommitTests
 {
     [SkippableFact]
@@ -36,7 +36,7 @@ public sealed class BundlingCommitTests
             .Outcome();
         await using var session = documents.LightweightSession();
 
-        // One write of two posts and their two revisions shows that both members went as one bundle.
+        // One write with two posts and their two revisions shows that both members were in one bundle.
         Assert.Equal(
             ("4", 2L),
             (
@@ -148,7 +148,7 @@ public sealed class BundlingCommitTests
     [SkippableFact]
     public async Task Commit_WritesAVeryLargeMemberAlone_AndTheOthersAsOne()
     {
-        // More than a bundle takes of one member.
+        // A bundle does not take a member with this many posts.
         const int LARGE_MEMBER_POSTS = 1000;
 
         Assert.Equal(

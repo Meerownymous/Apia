@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-/// <summary>Identities that answer again what they answered first.</summary>
+/// <summary>Tests of identities that remember their first answer and give it again.</summary>
 public sealed class RememberingIdentitiesTests
 {
     [Fact]

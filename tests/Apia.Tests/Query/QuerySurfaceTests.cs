@@ -5,7 +5,10 @@ using Xunit;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The library asks queries typed, through a recall or a warp, and a query wraps one.</summary>
+/// <summary>
+/// Tests that no public member of Apia takes an untyped object, and that queries are used only in few places.
+/// </summary>
+// These are recalls, warps and other queries.
 public sealed class QuerySurfaceTests
 {
     [Theory]
@@ -13,7 +16,7 @@ public sealed class QuerySurfaceTests
     public void Member_TakesNoUntypedParameter(Assembly assembly) =>
         Assert.Empty(
             assembly.GetTypes()
-                // A delegate's BeginInvoke and constructor take an object because the compiler writes them so.
+                // The compiler itself gives a delegate a constructor and a BeginInvoke that take an object.
                 .Where(declared => !declared.IsSubclassOf(typeof(Delegate)))
                 .SelectMany(declared =>
                     declared
@@ -23,8 +26,8 @@ public sealed class QuerySurfaceTests
                                 BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static |
                                 BindingFlags.DeclaredOnly
                             )
-                                // An override of a member System.Object declares takes an object because
-                                // System.Object says so, which is not this library asking for one.
+                                // An override of a method of System.Object takes an object because System.Object says
+                                // so, not because of this library.
                                 .Where(member => member.GetBaseDefinition() == member)
                         ).Where(member =>
                             member.GetParameters()

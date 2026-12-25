@@ -2,7 +2,8 @@ using Apia.Memory;
 
 namespace Apia.Test.Shared.Backends;
 
-/// <summary>Fresh memories in the process, which ask each query twice.</summary>
+/// <summary>Empty memories in this process.</summary>
+// Each memory asks every query twice, to find answers that change by themselves.
 public sealed class FreshRamMemories(Func<IMemory> ramMemory)
     : FreshMemoriesEnvelope(() =>
         new DeterminismVerifyingMemory(

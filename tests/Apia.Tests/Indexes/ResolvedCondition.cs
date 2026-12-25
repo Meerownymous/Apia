@@ -5,7 +5,9 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Indexes;
 
-/// <summary>The one condition with every piece free of the entity replaced by its value.</summary>
+/// <summary>
+/// A list with one condition, in which every part that does not use the entity is replaced by its value.
+/// </summary>
 public sealed class ResolvedCondition(Expression<Func<Post, bool>> condition)
     : ReadOnlyCollectionEnvelope<Expression<Func<Post, bool>>>(() =>
         [

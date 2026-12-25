@@ -3,7 +3,8 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Apia.Test.Shared.Databases;
 
-/// <summary>The variables of the environment of the process, each read by its name when asked for.</summary>
+/// <summary>The environment variables of this process.</summary>
+// Each is read again every time.
 public sealed class EnvironmentVariables : IReadOnlyDictionary<string, string>
 {
     public string this[string key] =>
@@ -37,10 +38,10 @@ public sealed class EnvironmentVariables : IReadOnlyDictionary<string, string>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Whether the variable is set, its text handed out where it is.</summary>
+    /// <summary>Whether the variable is set, and its text if it is.</summary>
     private static bool Found(string? text, out string value)
     {
-        // Environment answers null for a variable that is not set.
+        // .NET gives null for an environment variable that is not set.
 #pragma warning disable STRICT1016
         value = text == null ? string.Empty : text;
         return text != null;

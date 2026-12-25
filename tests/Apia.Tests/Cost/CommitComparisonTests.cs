@@ -12,7 +12,8 @@ using Xunit;
 
 namespace Apia.Tests.Cost;
 
-/// <summary>What a commit's comparison costs, counted in ids asked of the store and queries asked again.</summary>
+/// <summary>Tests of how much a commit reads to check its branch.</summary>
+// They count the ids read from the store and the queries asked again.
 public sealed class CommitComparisonTests
 {
     [Theory]
@@ -155,7 +156,7 @@ public sealed class CommitComparisonTests
         askings.Clear();
         await askingBranch.Commit();
 
-        // The verifying memory asked twice, so the branch noted two questions and asks both again.
+        // The verifying memory asked the query twice, so the branch has two questions and asks both again.
         Assert.Equal(2, askings.Count);
     }
 }

@@ -8,14 +8,15 @@ using Xunit;
 
 namespace Apia.Tests.Contract;
 
-/// <summary>What a memory of every backend promises when its blueprint names indexes.</summary>
+/// <summary>Tests of memories whose blueprint names indexes, on every backend.</summary>
 public sealed class IndexedMemoryTests
 {
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Matching_AnswersAsAScanDoes_ThroughAnIndexOfOneMemberAndOfTwo(ITheoryMemory memories)
     {
-        // More saves than File's log holds, so its index of ids keeps the first commit and its log the later ones.
+        // These are more saves than the log of File may have. So its index has the first commit and its log the later
+        // ones.
         const int SEEDED_POSTS = 300;
         const int AUTHORS = 7;
         var memory = memories.Memory(
@@ -42,11 +43,11 @@ public sealed class IndexedMemoryTests
             ).ToArray();
         await new Seeds<Post>(posts)
             .Plant(memory);
-        // A read before the later commits lets an index that keeps what it has found keep it.
+        // This read comes before the later commits, so an index that remembers what it found does so now.
         await memory.Entities<Post>()
             .Matching(post => post.AuthorId == authors[0])
             .ToListAsync();
-        // Some posts move to another author and content, and some go.
+        // Some posts change their author and content, and some are removed.
         await new Seeds<Post>(
             [
                 .. posts.Take(20)

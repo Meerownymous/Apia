@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The ids of one author's posts, sorted, held in a list inside the answer.</summary>
+/// <summary>A query for the ids of an author's posts, whose answer has a list inside.</summary>
 public sealed class AuthoredPostIdsQuery(Guid authorId) : ProjectionQueryEnvelope<AuthoredPostIds>(
     async recall =>
         new AuthoredPostIds(

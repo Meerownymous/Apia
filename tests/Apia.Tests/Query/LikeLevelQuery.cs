@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>The level that the likes of all posts reach together.</summary>
+/// <summary>A query for the level that the likes of all posts reach together.</summary>
 public sealed class LikeLevelQuery() : ProjectionQueryEnvelope<LikeLevel>(
     new TermedProjectionQuery<LikeLevelQuery.Terms, LikeLevel>(
         new Terms(),
@@ -17,6 +17,6 @@ public sealed class LikeLevelQuery() : ProjectionQueryEnvelope<LikeLevel>(
     )
 )
 {
-    /// <summary>No values, for the level is that of all posts.</summary>
+    /// <summary>No values, for the query always reads all posts.</summary>
     public sealed record Terms;
 }

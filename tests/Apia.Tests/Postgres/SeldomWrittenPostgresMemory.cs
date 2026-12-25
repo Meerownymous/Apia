@@ -6,7 +6,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>A memory in the given schema, whose posts are seldom written.</summary>
+/// <summary>A memory in a schema, whose posts are seldom written.</summary>
 public sealed class SeldomWrittenPostgresMemory(string connection, string schema)
     : MemoryEnvelope(
         new PostgresMemory(
