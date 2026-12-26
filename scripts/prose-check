@@ -13,10 +13,9 @@ import sys
 SENTENCE_WORDS = 25
 FORMS = {
     "adr": (["Decision", "Why", "Consequences"], 250, ["Format", "Measured"]),
-    "issue": (["Why", "Today", "Done when"], 150, []),
+    "issue": (["Goal", "Why", "Today", "Done when"], 150, []),
     "pr": (["Goal", "What", "Why", "Verified"], 120, []),
 }
-OPENINGS = {"issue": "**Goal:**"}
 README_SENTENCES = 4
 TITLE_WORDS = 15
 COMMIT_WORDS = 20
@@ -66,10 +65,6 @@ def form_faults(kind, text):
     blocks, limit, free = FORMS[kind]
     found = sections(prose(text))
     faults = [f"the block '## {block}' is missing" for block in blocks if block not in found]
-    opening = OPENINGS.get(kind)
-    first = re.split(r"\n\s*\n", found[""].strip())[0]
-    if opening and (not first.startswith(opening) or "\n" in first):
-        faults.append(f"the body does not open with '{opening}' on a line of its own")
     counted = sum(words(body) for name, body in found.items() if name not in free)
     if counted > limit:
         faults.append(f"{counted} words, the limit is {limit}")
