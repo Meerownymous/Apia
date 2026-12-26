@@ -3,6 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared.Seeding;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -156,5 +157,34 @@ public sealed class CommitComparisonTests
 
         // The verifying memory asked the query twice, so the branch has two questions and asks both again.
         Assert.Equal(2, askings.Count);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Commit_LeavesAQuestionUnaskedAgain_WhenOnlyTheEntityOfAnotherQuestionWasWritten(
+        IFreshMemories memories
+    )
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var askings = new List<Guid>();
+        var askingBranch = memory.NewBranch();
+        await askingBranch.Recall()
+            .Projection(
+                new AuthorNotingCountQuery(Guid.NewGuid(), askings)
+            );
+        await askingBranch.Recall()
+            .Projection(
+                new CountQuery<User>(user => user.Username == "Ada")
+            );
+        await new Seed<User>(
+            new User(Guid.NewGuid(), "Ralph")
+        ).Plant(memory);
+        await askingBranch.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+        askings.Clear();
+        await askingBranch.Commit();
+
+        Assert.Empty(askings);
     }
 }

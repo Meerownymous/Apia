@@ -7,6 +7,7 @@ status: accepted
 Amended by [ADR-0066](0066-the-branches-of-a-memory-renew-the-revisions-in-turn.md): the branches of a memory renew the revisions in turn.
 
 Amended by [ADR-0084](0084-an-answer-compares-by-all-a-caller-reads.md): an answer compares by every value a caller can read.
+Amended by [ADR-0085](0085-a-commit-asks-only-affected-questions-again.md): only the questions that read a written entity are asked again.
 
 ## Decision
 

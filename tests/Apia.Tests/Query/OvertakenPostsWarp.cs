@@ -1,0 +1,42 @@
+using System.Collections.Concurrent;
+using Apia.Memory;
+using Apia.Memory.Scope;
+using Apia.Query;
+using Apia.Test.Shared.Seeding;
+using Apia.Tests.Entities;
+
+namespace Apia.Tests.Query;
+
+/// <summary>Warp of <see cref="AllPostsQuery"/> that stores the next of the given posts after each read.</summary>
+public sealed class OvertakenPostsWarp(
+    IAggregateWarp<AllPostsQuery.Terms, Post> inner,
+    IMemory memory,
+    ConcurrentQueue<Post> overtakingPosts
+)
+    : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
+        (terms, recall, scopes) =>
+            Overtaken(
+                inner.Results(terms, recall, scopes),
+                memory,
+                overtakingPosts
+            )
+    )
+{
+    public OvertakenPostsWarp(IMemory memory, ConcurrentQueue<Post> overtakingPosts)
+        : this(new MemoryWidePostsWarp(memory), memory, overtakingPosts)
+    {
+    }
+
+    private static async IAsyncEnumerable<Post> Overtaken(
+        IAsyncEnumerable<Post> posts,
+        IMemory memory,
+        ConcurrentQueue<Post> overtakingPosts
+    )
+    {
+        await foreach (var post in posts)
+            yield return post;
+        if (overtakingPosts.TryDequeue(out var overtakingPost))
+            await new Seed<Post>(overtakingPost)
+                .Plant(memory);
+    }
+}

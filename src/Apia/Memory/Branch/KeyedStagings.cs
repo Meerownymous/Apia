@@ -9,24 +9,24 @@ namespace Apia.Memory.Branch;
 public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
     private readonly KeptKindValues stagings = new();
-    // How to get the changes and the copy of each staging, for these two are asked of all stagings together.
-    private readonly Dictionary<Type, (StagingChanges Changes, StagingCopy Copy)> changesAndCopies = new();
+    // How to get the changes of each staging, copy it and share it, for these are asked of several stagings together.
+    private readonly Dictionary<Type, (StagingChanges Changes, StagingTransfer Copy, StagingTransfer Share)> stagingFunctions = new();
 
     /// <summary>Gives the changes of one staging.</summary>
     private delegate IStagedChanges StagingChanges(IStores stores);
 
-    /// <summary>Copies one staging into other stagings.</summary>
-    private delegate void StagingCopy(KeyedStagings copy);
+    /// <summary>Adds one staging to other stagings.</summary>
+    private delegate void StagingTransfer(KeyedStagings target);
 
     public IStaging<T> Staging<T>()
     {
         // Every call holds this lock, so each staging is made once and noted once.
-        lock (changesAndCopies)
+        lock (stagingFunctions)
             return stagings.Value(
-                (identities, changesAndCopies),
+                (identities, stagingFunctions),
                 static parts =>
                     Noted(
-                        parts.changesAndCopies,
+                        parts.stagingFunctions,
                         new KeyedStaging<T>(
                             new IdVerifyingIdentity<T>(parts.identities)
                         )
@@ -36,7 +36,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
 
     public IStagedChanges Changes(IStores stores) =>
         new JoinedStagedChanges(
-            changesAndCopies.OrderBy(staged => staged.Key.FullName, StringComparer.Ordinal)
+            stagingFunctions.OrderBy(staged => staged.Key.FullName, StringComparer.Ordinal)
                 .Select(staged => staged.Value.Changes(stores))
                 .ToList()
         );
@@ -44,32 +44,42 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     public IStagings Snapshot()
     {
         var copy = new KeyedStagings(identities);
-        lock (changesAndCopies)
-            foreach (var staging in changesAndCopies.Values)
+        lock (stagingFunctions)
+            foreach (var staging in stagingFunctions.Values)
                 staging.Copy(copy);
         return copy;
+    }
+
+    public IStagings SharedStagings(IReadOnlyCollection<Type> kinds)
+    {
+        var shared = new KeyedStagings(identities);
+        lock (stagingFunctions)
+            foreach (var (_, staging) in stagingFunctions.Where(staged => kinds.Contains(staged.Key)))
+                staging.Share(shared);
+        return shared;
     }
 
     /// <summary>Staging, now kept here.</summary>
     private IStaging<T> Kept<T>(IStaging<T> staging)
     {
-        lock (changesAndCopies)
+        lock (stagingFunctions)
             return stagings.Value(
-                (changesAndCopies, staging),
-                static kept => Noted(kept.changesAndCopies, kept.staging)
+                (stagingFunctions, staging),
+                static kept => Noted(kept.stagingFunctions, kept.staging)
             );
     }
 
-    /// <summary>Staging, once its changes and copy are noted.</summary>
+    /// <summary>Staging, now noted.</summary>
     private static IStaging<T> Noted<T>(
-        Dictionary<Type, (StagingChanges Changes, StagingCopy Copy)> noted,
+        Dictionary<Type, (StagingChanges Changes, StagingTransfer Copy, StagingTransfer Share)> noted,
         IStaging<T> staging
     )
     {
         noted[typeof(T)] =
         (
             stores => staging.Changes(stores.Store<T>()),
-            copy => copy.Kept(staging.Snapshot())
+            copy => copy.Kept(staging.Snapshot()),
+            shared => shared.Kept(staging)
         );
         return staging;
     }

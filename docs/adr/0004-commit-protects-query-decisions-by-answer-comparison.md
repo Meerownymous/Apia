@@ -9,6 +9,7 @@ Amended by [ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md)
 Amended by [ADR-0039](0039-a-query-its-warp-answers-is-a-question-too.md): a Postgres warp is asked again ahead of the commit's transaction.
 Amended by [ADR-0071](0071-a-commit-counts-the-commits-of-each-entity.md): a commit counts the commits of each seldom written entity.
 Amended by [ADR-0084](0084-an-answer-compares-by-all-a-caller-reads.md): answers compare by every value a caller can read.
+Amended by [ADR-0085](0085-a-commit-asks-only-affected-questions-again.md): each question knows the entities it read, as guardrail 4 asks.
 
 ## Decision
 

@@ -1,10 +1,14 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Branch.Revisions;
 using Apia.Memory.Scope;
 using Apia.Memory.Store;
 using Apia.Query;
+using Apia.Ram;
+using Apia.Test.Shared.Seeding;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
+using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Apia.Tests.Scoping;
 using OneOf;
@@ -749,6 +753,145 @@ public sealed class AnswerComparisonTests
         }
 
         Assert.All(outcomes, outcome => Assert.IsType<Stale>(outcome));
+    }
+
+    [Fact]
+    public async Task Commit_ReportsStale_WhenAnUnaffectedAnswerChangedWhileAnotherQuestionWasAskedAgain()
+    {
+        // The query counts how often it is asked, so the memory must not ask it twice to verify it.
+        var memory = new RamMemory(new ExampleBlueprint());
+        var author = Guid.NewGuid();
+        var answerCount = 0;
+        var askingBranch = memory.NewBranch();
+        await askingBranch.Recall()
+            .Projection(
+                new PostCountQuery(author)
+            );
+        await askingBranch.Recall()
+            .Projection(
+                new AsProjectionQuery<int>(async recall =>
+                {
+                    // The second time, another branch stores a post first, and this query then reads the posts too.
+                    if (++answerCount == 2)
+                    {
+                        await new Seed<Post>(
+                            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+                        ).Plant(memory);
+                        await recall.Entities<Post>()
+                            .Entity(author);
+                    }
+                    return await new CountQuery<User>(user => user.Username == "Ada")
+                        .Result(recall);
+                })
+            );
+        await askingBranch.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+        await new Seed<User>(
+            new User(Guid.NewGuid(), "Ralph")
+        ).Plant(memory);
+
+        Assert.Equal(
+            new[] { new ChangedAnswer($"{new PostCountQuery(author)}") },
+            await askingBranch.Commit()
+                .Match(
+                    _ => throw new InvalidOperationException("Committed"),
+                    stale => stale.Answers
+                )
+        );
+    }
+
+    [Fact]
+    public async Task Commit_ReportsStale_WhenAQuestionAskedAgainReadAnotherEntityThatThenChanged()
+    {
+        // The query counts how often it is asked, so the memory must not ask it twice to verify it.
+        var memory = new RamMemory(new ExampleBlueprint());
+        var author = Guid.NewGuid();
+        var answerCount = 0;
+        var askingBranch = memory.NewBranch();
+        await askingBranch.Recall()
+            .Projection(
+                new AsProjectionQuery<int>(async recall =>
+                {
+                    var userCount = await new CountQuery<User>(user => user.Username == "Ada")
+                        .Result(recall);
+                    var postCount = ++answerCount == 1
+                        ? 0
+                        : await new PostCountQuery(author)
+                            .Result(recall);
+                    // The post of another branch, which is stored after this query read the posts for the first time.
+                    if (answerCount == 2)
+                        await new Seed<Post>(
+                            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+                        ).Plant(memory);
+                    return userCount + postCount;
+                })
+            );
+        await askingBranch.Save(
+            new Measurement(Guid.NewGuid(), 1)
+        );
+        await new Seed<User>(
+            new User(Guid.NewGuid(), "Ralph")
+        ).Plant(memory);
+
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit()).Value
+        );
+    }
+
+    [Fact]
+    public async Task Commit_ReportsStale_WhenAnEntityFirstReadAtTheCommitChangedUnderTheRevisionTheBranchRenews()
+    {
+        // The query counts how often it is asked, so the memory must not ask it twice to verify it.
+        var memory = new RamMemory(new ExampleBlueprint());
+        var author = Guid.NewGuid();
+        var answerCount = 0;
+        var revisionCount = new RevisionIds().Count;
+        var askingBranch = memory.NewBranch();
+        // Asks for a stream of posts that it never reads.
+        await askingBranch.Recall()
+            .Projection(
+                new AsProjectionQuery<bool>(recall =>
+                {
+                    recall.Entities<Post>()
+                        .All();
+                    return Task.FromResult(true);
+                })
+            );
+        await askingBranch.Recall()
+            .Projection(
+                new AsProjectionQuery<int>(async recall =>
+                {
+                    var userCount = await new CountQuery<User>(user => user.Username == "Ada")
+                        .Result(recall);
+                    var postCount = ++answerCount == 1
+                        ? 0
+                        : await new PostCountQuery(author)
+                            .Result(recall);
+                    // The branches take the revisions in turn, so the last one here renews that of the asking branch.
+                    foreach (var turn in Enumerable.Range(1, answerCount == 2 ? revisionCount : 0))
+                        await (
+                            turn == revisionCount
+                                ? new Seed<Post>(
+                                    new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
+                                ).Plant(memory)
+                                : new Seed<Measurement>(
+                                    new Measurement(Guid.NewGuid(), turn)
+                                ).Plant(memory)
+                        );
+                    return userCount + postCount;
+                })
+            );
+        await askingBranch.Save(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "another thought", 0, DateTime.UtcNow)
+        );
+        await new Seed<User>(
+            new User(Guid.NewGuid(), "Ralph")
+        ).Plant(memory);
+
+        Assert.IsType<Stale>(
+            (await askingBranch.Commit()).Value
+        );
     }
 
     [SkippableTheory]

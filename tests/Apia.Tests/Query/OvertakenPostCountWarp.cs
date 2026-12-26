@@ -1,0 +1,30 @@
+using System.Collections.Concurrent;
+using Apia.Memory;
+using Apia.Query;
+using Apia.Test.Shared.Seeding;
+using Apia.Tests.Entities;
+
+namespace Apia.Tests.Query;
+
+/// <summary>Warp of <see cref="PostCountQuery"/> that stores the next of the given posts after each count.</summary>
+public sealed class OvertakenPostCountWarp(
+    IProjectionWarp<PostCountQuery.Terms, int> inner,
+    IMemory memory,
+    ConcurrentQueue<Post> overtakingPosts
+)
+    : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
+        async (terms, recall, scopes) =>
+        {
+            var count = await inner.Result(terms, recall, scopes);
+            if (overtakingPosts.TryDequeue(out var post))
+                await new Seed<Post>(post)
+                    .Plant(memory);
+            return count;
+        }
+    )
+{
+    public OvertakenPostCountWarp(IMemory memory, ConcurrentQueue<Post> overtakingPosts)
+        : this(new MemoryWideCountWarp(memory), memory, overtakingPosts)
+    {
+    }
+}
