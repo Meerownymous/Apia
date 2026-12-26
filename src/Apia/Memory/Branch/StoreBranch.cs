@@ -6,11 +6,11 @@ using Apia.Memory.Branch.Revisions;
 using Apia.Memory.Store;
 using Apia.Query;
 using OneOf;
-// Only the keys of the kinds count.
+// Only the keys of the read revisions count.
 using AskedQuestion = (
     Apia.Query.IProjectionQuery<bool> Query,
     Apia.Memory.Branch.IStagings Snapshot,
-    System.Collections.Generic.IReadOnlyDictionary<System.Type, bool> ReadKinds
+    System.Collections.Generic.IReadOnlyDictionary<System.Type, bool> ReadRevisions
 );
 
 namespace Apia.Memory.Branch;
@@ -95,7 +95,7 @@ public sealed class StoreBranch(
             revisionNotingStores,
             staged,
             shownValues,
-            (query, snapshot, readKinds) => questions.Push((query, snapshot, readKinds))
+            (query, snapshot, readRevisions) => questions.Push((query, snapshot, readRevisions))
         );
 
     public Task Save<T>(T entity)
@@ -187,7 +187,7 @@ public sealed class StoreBranch(
         IReadOnlyCollection<AskedQuestion> askedQuestions
     )
     {
-        var movedKinds = (
+        var movedRevisions = (
             await revisionReads.Changes(stores)
                 .StaleReads()
         ).Select(read => read.Entity)
@@ -195,11 +195,11 @@ public sealed class StoreBranch(
         // A question that is not asked again still depends on the revisions it was last answered with. They stay noted,
         // even if a question asked again reads the same entities.
         var nextReads = revisionReads.SharedStagings(
-            askedQuestions.Where(question => !IsAffected(question, movedKinds))
-                .SelectMany(question => question.ReadKinds.Keys)
+            askedQuestions.Where(question => !IsAffected(question, movedRevisions))
+                .SelectMany(question => question.ReadRevisions.Keys)
                 .ToHashSet()
         );
-        var comparedQuestions = await ComparedQuestions(askedQuestions, movedKinds, nextReads);
+        var comparedQuestions = await ComparedQuestions(askedQuestions, movedRevisions, nextReads);
         var changedAnswers = comparedQuestions.Where(compared => !compared.Same)
             .Select(compared => new ChangedAnswer($"{compared.Question.Query}"))
             .ToList();
@@ -228,7 +228,7 @@ public sealed class StoreBranch(
     // Asks only questions whose entities were written.
     private async Task<IReadOnlyCollection<(AskedQuestion Question, bool Same)>> ComparedQuestions(
         IReadOnlyCollection<AskedQuestion> askedQuestions,
-        IReadOnlySet<Type> movedKinds,
+        IReadOnlySet<Type> movedRevisions,
         IStagings revisionReads
     )
     {
@@ -236,7 +236,7 @@ public sealed class StoreBranch(
         var currentStores = new RevisionNotingStores(stores, identities, revisionReads);
         foreach (var question in askedQuestions)
             comparedQuestions.Add(
-                IsAffected(question, movedKinds)
+                IsAffected(question, movedRevisions)
                     ? await RepeatedQuestion(question, currentStores)
                     : (question, true)
             );
@@ -250,13 +250,13 @@ public sealed class StoreBranch(
     )
     {
         // Asked again, a query may read other entities than before.
-        var readKinds = new ConcurrentDictionary<Type, bool>(1, 2);
+        var readRevisions = new ConcurrentDictionary<Type, bool>(1, 2);
         return (
-            (question.Query, question.Snapshot, readKinds),
+            (question.Query, question.Snapshot, readRevisions),
             await question.Query.Result(
                 new AsRecall(
                     new AllStoredStagedEntities(
-                        new KindNotingStores(currentStores, kind => readKinds.TryAdd(kind, true)),
+                        new ReadRevisionNotingStores(currentStores, revision => readRevisions.TryAdd(revision, true)),
                         question.Snapshot
                     )
                 )
@@ -264,9 +264,9 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>Whether the question read one of these kinds of entities.</summary>
-    private static bool IsAffected(AskedQuestion question, IReadOnlySet<Type> movedKinds) =>
-        question.ReadKinds.Keys.Any(movedKinds.Contains);
+    /// <summary>Whether the question read one of these revisions.</summary>
+    private static bool IsAffected(AskedQuestion question, IReadOnlySet<Type> movedRevisions) =>
+        question.ReadRevisions.Keys.Any(movedRevisions.Contains);
 
     private static IReadOnlyCollection<Changed> WithoutRevisions(IReadOnlyCollection<Changed> changes) =>
         changes

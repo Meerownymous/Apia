@@ -12,8 +12,8 @@ Each file declares the namespace its folder spells. So the namespace of a class 
 Apia                      (with None and the smarts)
 Apia.Identity
 Apia.Indexes
-Apia.Kinds
 Apia.Query
+Apia.Sources
 Apia.Memory
 Apia.Memory.Blobs
 Apia.Memory.Blueprint

@@ -1,5 +1,5 @@
 using Apia.Identity;
-using Apia.Kinds;
+using Apia.Sources;
 
 namespace Apia.Memory.Store;
 
@@ -8,10 +8,10 @@ namespace Apia.Memory.Store;
 public sealed class IdentityVerifyingStores(IIdentities identities, IStores inner) : IStores
 {
     // A store is kept for each entity, so its identity is looked up once.
-    private readonly KeptKindValues verifyingStores = new();
+    private readonly StickyObjectSource verifyingStores = new();
 
     public IStore<T> Store<T>() =>
-        verifyingStores.Value(
+        verifyingStores.Object(
             (identities, inner),
             static parts =>
                 new IdentityVerifyingStore<T>(

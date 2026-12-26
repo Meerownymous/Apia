@@ -1,5 +1,5 @@
 using Apia.Identity;
-using Apia.Kinds;
+using Apia.Sources;
 using Apia.Memory;
 using Apia.Memory.Entities;
 
@@ -11,7 +11,7 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
 {
     public BlobMemory(IContents contents, IIdentity<TDetails> identity, IMemory inner)
         : this(
-            new PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>>(recall =>
+            new PresetObjectSource<Func<IRecall, IEntities<IBlob<TDetails>>>>(recall =>
                 new ConditionResolvingEntities<IBlob<TDetails>>(
                     new BlobEntities<TDetails>(
                         identity,
@@ -29,7 +29,7 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
     }
 
     private BlobMemory(
-        PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities,
+        PresetObjectSource<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities,
         IContents contents,
         IIdentity<TDetails> identity,
         IMemory inner

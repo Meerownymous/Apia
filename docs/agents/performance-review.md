@@ -124,9 +124,9 @@ Report these as confirmations, or as regressions against their bound.
   a copy of a large stored one.
 - **[ADR-0084](../adr/0084-an-answer-compares-by-all-a-caller-reads.md), Measured** bound: a fingerprint of 1 000
   results takes 0.55 ms and 2.5 MB with an ignored member, 0.61 ms and 1.9 MB with an `Equals` of their own.
-- **[KeptKindValues](../../src/Apia/Kinds/KeptKindValues.cs)** finds a kind by its hash beyond four kinds —
-  bound: the last of 64 kinds is found within three times the first; each counts the fastest of 1 000 rounds of
-  1 000 asks. An ask took 4,9 / 6,5 / 6,5 / 7,0 ns at 1 / 8 / 32 / 64 kinds. A `ConcurrentDictionary` took 7,4 /
+- **[StickyObjectSource](../../src/Apia/Sources/StickyObjectSource.cs)** finds a type by its hash beyond four types —
+  bound: the last of 64 types is found within three times the first; each counts the fastest of 1 000 rounds of
+  1 000 asks. An ask took 4,9 / 6,5 / 6,5 / 7,0 ns at 1 / 8 / 32 / 64 types. A `ConcurrentDictionary` took 7,4 /
   7,9 / 7,5 / 8,0.
 
 ## Harness home
@@ -142,7 +142,7 @@ Report these as confirmations, or as regressions against their bound.
   throws `No identity was given for Note`.
 - Reusable: `Apia.Tests.Counting` (`IdNotingStore`, `StatementNotingLogger` and others count calls and
   statements); `Apia.Tests.Cost` holds the existing cost tests as a pattern;
-  `Apia.Tests.Kinds.KindAsks` asks values of as many kinds as given.
+  `Apia.Tests.Sources.ObjectAsks` asks a source for as many types as given.
 - Build in the Bash tool: `dotnet build Apia.sln --no-restore /nodeReuse:false /m:1`. A fresh worktree
   needs one `dotnet restore` with `api.nuget.org` allowed first.
 - Run from the Terminal panel, since the sandbox refuses VSTest's port bind:

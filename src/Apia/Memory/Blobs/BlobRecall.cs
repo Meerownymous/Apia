@@ -1,4 +1,4 @@
-using Apia.Kinds;
+using Apia.Sources;
 using Apia.Memory;
 using Apia.Memory.Entities;
 using Apia.Query;
@@ -6,7 +6,7 @@ using Apia.Query;
 namespace Apia.Memory.Blobs;
 
 /// <summary>Recall that reads blobs too.</summary>
-public sealed class BlobRecall<TDetails>(PresetKindValues<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities, IRecall inner) : IRecall
+public sealed class BlobRecall<TDetails>(PresetObjectSource<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities, IRecall inner) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
         inner.Aggregate(
@@ -19,6 +19,6 @@ public sealed class BlobRecall<TDetails>(PresetKindValues<Func<IRecall, IEntitie
         );
 
     public IEntities<T> Entities<T>() =>
-        blobEntities.KeptValue<Func<IRecall, IEntities<T>>>()
+        blobEntities.Object<Func<IRecall, IEntities<T>>>()
             .Match(recallAsEntities => recallAsEntities(inner), _ => inner.Entities<T>());
 }

@@ -1,5 +1,5 @@
 using Apia.Identity;
-using Apia.Kinds;
+using Apia.Sources;
 using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Revisions;
@@ -9,10 +9,10 @@ namespace Apia.Memory.Branch.Revisions;
 public sealed class RevisionNotingStores(IStores inner, IIdentities identities, IStagings stagings) : IStores
 {
     // They are made for each branch, and a branch reads few kinds of entities.
-    private readonly KeptKindValues notingStores = new();
+    private readonly StickyObjectSource notingStores = new();
 
     public IStore<T> Store<T>() =>
-        notingStores.Value(
+        notingStores.Object(
             (identities, inner, stagings),
             static parts =>
                 parts.identities.Identity<Revision<T>>()
