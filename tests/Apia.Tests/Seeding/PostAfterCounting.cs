@@ -9,10 +9,6 @@ public sealed class PostAfterCounting(Guid authorId)
     : PlantableEnvelope(async branch =>
     {
         await branch.Recall()
-            .Projection(
-                new PostCountQuery(authorId)
-            );
-        await branch.Save(
-            new Post(Guid.NewGuid(), authorId, "post", 0, DateTime.UnixEpoch)
-        );
+            .Projection(new PostCountQuery(authorId));
+        await branch.Save(new Post(Guid.NewGuid(), authorId, "post", 0, DateTime.UnixEpoch));
     });

@@ -957,9 +957,8 @@ public sealed class AllocationCreationTests
                             new CommitDelayingMemorizing(
                                 scopedMemory.Memorizing(),
                                 () =>
-                                    new Seed<Team>(
-                                        new Team(teamId, managerId, "Development", [])
-                                    ).Plant(memory)
+                                    new Seed<Team>(new Team(teamId, managerId, "Development", []))
+                                        .Plant(memory)
                             ),
                             scopes
                         )
@@ -1004,9 +1003,8 @@ public sealed class AllocationCreationTests
                             new CommitDelayingMemorizing(
                                 scopedMemory.Memorizing(),
                                 () =>
-                                    new Seed<Team>(
-                                        new Team(teamId, Guid.NewGuid(), "Development", [ada.EmployeeId])
-                                    ).Plant(memory)
+                                    new Seed<Team>(new Team(teamId, Guid.NewGuid(), "Development", [ada.EmployeeId]))
+                                        .Plant(memory)
                             ),
                             scopes
                         )
@@ -1071,9 +1069,7 @@ public sealed class AllocationCreationTests
         await new Scenario(
             new Seed<Project>(relaunch),
             new Seed<Employee>(ada),
-            new Seed<Team>(
-                new Team(teamId, managerId, "Development", [])
-            )
+            new Seed<Team>(new Team(teamId, managerId, "Development", []))
         ).Plant(memory);
 
         Assert.IsType<NotInTeam>(
@@ -1083,9 +1079,8 @@ public sealed class AllocationCreationTests
                     (scopedMemory, scopes) =>
                         new AsUseCase<AllocationCreation.Wish, OneOf<Allocation, NoSuchProject, NotInTeam, Unacceptable, Overbooked, StalePlan>>(async wish =>
                         {
-                            await new Seed<Team>(
-                                new Team(teamId, managerId, "Development", [ada.EmployeeId])
-                            ).Plant(memory);
+                            await new Seed<Team>(new Team(teamId, managerId, "Development", [ada.EmployeeId]))
+                                .Plant(memory);
                             return await new AllocationCreation(scopedMemory.Memorizing(), scopes)
                                 .Run(wish);
                         })

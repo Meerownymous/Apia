@@ -86,9 +86,7 @@ public sealed class CommitCountTests
             .Plant(memory);
         await memory.Commit(
             branch =>
-                branch.Save(
-                    new User(Guid.NewGuid(), "Ralph")
-                )
+                branch.Save(new User(Guid.NewGuid(), "Ralph"))
         );
 
         Assert.Equal(
@@ -108,9 +106,7 @@ public sealed class CommitCountTests
             new CountedReadsNotingFeature(notedReads)
         ).Commit(
             branch =>
-                branch.Save(
-                    new User(Guid.NewGuid(), "Ralph")
-                )
+                branch.Save(new User(Guid.NewGuid(), "Ralph"))
         );
 
         Assert.Equal(

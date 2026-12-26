@@ -119,9 +119,7 @@ commit and the contents of its blobs:
 
 ```csharp
 new AsMemory(
-    new AsRecall(
-        new AllStoredEntities(stores)
-    ),
+    new AsRecall(new AllStoredEntities(stores)),
     new StoreMemorizing(
         stores,
         identities,
@@ -282,6 +280,7 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the code in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn tells symbols and operations apart by their class alone. |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
 | [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names in `src/Apia.Modelling` | APIA7001 is about the types of members. |
+| [STRICT4003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4003.md), [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names and comments of `Apia.Sources` and its tests | An object source is asked for an object by its type. |
 
 A single place passes behind a pragma, and a comment above it gives the reason:
 
@@ -291,7 +290,7 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md), [STRICT1009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1009.md), [STRICT1010](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1010.md) | a result in the tests that stands for one of an app, such as one with an equality of its own | An app may write its results in another way than we do. |
 | [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |
 | [STRICT1018](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1018.md) | the member of an entity that `DirectUpsertOperation` reads | .NET reads a member known at run time through reflection alone. |
-| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the value that `KeptKindValues` keeps under its kind, and the own scope that `EntityScopes` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one. Scopes are made for each request, and a map in each made an ask 28 % slower. |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the object that `StickyObjectSource` keeps under its type, and the own scope that `EntityScopes` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one. Scopes are made for each request, and a map in each made an ask 28 % slower. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a node of an expression, a failure, an operation of Marten, a member, a value handed over as an object | Its class alone tells what it is. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a query, its terms and its warp, and that of a feature | Neither has another name, and a query meets every warp. |

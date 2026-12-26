@@ -1,6 +1,6 @@
 using Apia.Identity;
 using Apia.Indexes;
-using Apia.Kinds;
+using Apia.Sources;
 using Apia.Memory.Store;
 
 namespace Apia.File;
@@ -15,10 +15,10 @@ public sealed class FileStores(
 )
     : IStores
 {
-    private readonly KeptKindValues stores = new();
+    private readonly StickyObjectSource stores = new();
 
     public IStore<T> Store<T>() =>
-        stores.Value(
+        stores.Object(
             (directory, identities, indexes, changeSet, guard),
             static parts =>
                 new FileStore<T>(

@@ -10,9 +10,7 @@ namespace Apia.Memory.Branch;
 /// <summary>Memorizing whose branches read by id only.</summary>
 // A query or a stream of entities throws UnauthorizedAccessException.
 public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : MemorizingEnvelope(() =>
-    new QuestionForbiddingBranch(
-        inner.NewBranch()
-    )
+    new QuestionForbiddingBranch(inner.NewBranch())
 )
 {
     /// <summary>Branch whose recall reads by id only.</summary>
@@ -20,9 +18,7 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
         : BranchEnvelope(
             inner,
             () =>
-                new QuestionForbiddingRecall(
-                    inner.Recall()
-                ),
+                new QuestionForbiddingRecall(inner.Recall()),
             inner.Commit
         );
 
@@ -34,9 +30,7 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
         public Task<T> Projection<T>(IProjectionQuery<T> query) => throw new UnauthorizedAccessException();
 
         public IEntities<T> Entities<T>() =>
-            new QuestionForbiddingEntities<T>(
-                inner.Entities<T>()
-            );
+            new QuestionForbiddingEntities<T>(inner.Entities<T>());
     }
 
     /// <summary>Entities read by id only.</summary>

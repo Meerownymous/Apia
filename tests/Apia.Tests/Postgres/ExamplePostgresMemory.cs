@@ -17,9 +17,7 @@ public sealed class ExamplePostgresMemory(
             recallDocuments,
             memorizingDocuments,
             new EmptyWarps(),
-            new ProcessGuard(
-                new SemaphoreSlim(4, 4)
-            ),
+            new ProcessGuard(new SemaphoreSlim(4, 4)),
             blueprint
         )
     )

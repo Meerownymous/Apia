@@ -137,9 +137,7 @@ public sealed class PostgresCommit(
             .Holds();
         // After a deadlock, Marten sends the batch again in the same transaction. That one is aborted, so the second
         // failure would hide the deadlock.
-        session.QueueOperation(
-            commitsInBatch ? new BatchCommittingTransformOperation() : new DeadlockTransformOperation()
-        );
+        session.QueueOperation(commitsInBatch ? new BatchCommittingTransformOperation() : new DeadlockTransformOperation());
         try
         {
             await session.SaveChangesAsync();

@@ -18,9 +18,7 @@ public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
             scope.Condition()
                 .Match(
                     condition =>
-                        inner.Matching(
-                            condition.Statement()
-                        ),
+                        inner.Matching(condition.Statement()),
                     _ => inner.All(),
                     _ => AsyncEnumerable.Empty<T>(),
                     _ => IncludedEntities(scope, inner.All())
@@ -30,9 +28,8 @@ public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
                 .Match(
                     condition =>
                         inner.Matching(
-                            conditions.Append(
-                                condition.Statement()
-                            ).ToArray()
+                            conditions.Append(condition.Statement())
+                                .ToArray()
                         ),
                     _ => inner.Matching(conditions),
                     _ => AsyncEnumerable.Empty<T>(),

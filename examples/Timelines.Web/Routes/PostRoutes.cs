@@ -134,9 +134,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
 
     private static Guid Id(string person) =>
         new VisitorIdentity()
-            .Of(
-                new Visitor(person)
-            );
+            .Of(new Visitor(person));
 
     /// <summary>Raw data of the blob as a response, or only the range the request asks for.</summary>
     private static async Task<IResult> Streamed<TDetails>(IBlob<TDetails> blob, string mediaType) =>

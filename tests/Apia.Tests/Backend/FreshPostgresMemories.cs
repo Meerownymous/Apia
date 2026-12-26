@@ -97,9 +97,7 @@ public sealed class FreshPostgresMemories(
                 documentsAsRecallDocuments(documents),
                 documents,
                 warps,
-                new ProcessGuard(
-                    new SemaphoreSlim(pool, pool)
-                ),
+                new ProcessGuard(new SemaphoreSlim(pool, pool)),
                 changeStagingStores,
                 new ExampleBlueprint(blobs, postFeatures)
             )

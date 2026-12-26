@@ -22,14 +22,10 @@ public sealed class ImprintedMemoryTests
             [answer],
             await new ImprintedMemory(
                 new EmptyWarps()
-                    .With(
-                        new GivenAllPostsWarp(answer)
-                    ),
+                    .With(new GivenAllPostsWarp(answer)),
                 new RamContents(),
                 (_, _) =>
-                    new DeterminismVerifyingMemory(
-                        new RamMemory(new ExampleBlueprint())
-                    ),
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint())),
                 new EntityBlueprint<Poster>(
                     poster => poster.PosterId,
                     new BlobFeature()
@@ -49,9 +45,7 @@ public sealed class ImprintedMemoryTests
             (identities, _) =>
             {
                 statedIdentities.Add(identities);
-                return new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                );
+                return new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
             },
             new EntityBlueprint<User>(user => user.UserId),
             new EntityBlueprint<Post>(post => post.PostId)
@@ -77,9 +71,7 @@ public sealed class ImprintedMemoryTests
             (_, indexes) =>
             {
                 statedIndexes.Add(indexes);
-                return new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                );
+                return new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
             },
             new EntityBlueprint<User>(
                 user => user.UserId,
@@ -114,9 +106,7 @@ public sealed class ImprintedMemoryTests
             (identities, _) =>
             {
                 statedIdentities.Add(identities);
-                return new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                );
+                return new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
             },
             new EntityBlueprint<User>(user => user.UserId)
         );
@@ -136,9 +126,7 @@ public sealed class ImprintedMemoryTests
             (identities, _) =>
             {
                 statedIdentities.Add(identities);
-                return new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                );
+                return new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
             },
             new EntityBlueprint<User>(user => user.UserId)
         );

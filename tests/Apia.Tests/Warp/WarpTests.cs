@@ -20,16 +20,12 @@ public sealed class WarpTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(
                 new EmptyWarps()
-                    .With(
-                        new GivenAllPostsWarp(answer)
-                    ),
+                    .With(new GivenAllPostsWarp(answer)),
                 new ExampleBlueprint()
             )
         );
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow));
         await branch.Commit();
 
         Assert.Equal(
@@ -44,9 +40,7 @@ public sealed class WarpTests
     [Fact]
     public async Task Aggregate_Results_ComeFromTheQuery_WhenNoWarpWasGiven()
     {
-        var memory = new DeterminismVerifyingMemory(
-            new RamMemory(new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(stored);
@@ -75,9 +69,8 @@ public sealed class WarpTests
                             .With(new BlankUserFeedWarp()),
                         new ExampleBlueprint()
                     )
-                ).Aggregate(
-                    new UserFeedQuery(user, 3)
-                ).ToListAsync()
+                ).Aggregate(new UserFeedQuery(user, 3))
+                    .ToListAsync()
             ).Select(summary => summary.AuthorName)
         );
     }
@@ -89,15 +82,11 @@ public sealed class WarpTests
             await new DeterminismVerifyingMemory(
                 new RamMemory(
                     new EmptyWarps()
-                        .With(
-                            new GivenPostCountWarp(41)
-                        ),
+                        .With(new GivenPostCountWarp(41)),
                     new ExampleBlueprint()
                 )
             ).Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
+                .Projection(new PostCountQuery(Guid.NewGuid()))
         );
 
     [Fact]
@@ -105,13 +94,9 @@ public sealed class WarpTests
         Assert.Equal(
             41,
             await new ScopedMemory(
-                new DeterminismVerifyingMemory(
-                    new RamMemory(new ExampleBlueprint())
-                ),
+                new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint())),
                 new EmptyWarps()
-                    .With(
-                        new GivenMeasurementCountWarp(41)
-                    ),
+                    .With(new GivenMeasurementCountWarp(41)),
                 new AuthorScopes(Guid.NewGuid())
             ).Recall()
                 .Projection(new MeasurementCountQuery())
@@ -124,17 +109,12 @@ public sealed class WarpTests
             await new DeterminismVerifyingMemory(
                 new RamMemory(
                     new EmptyWarps()
-                        .With(
-                            new GivenPostCountWarp(41)
-                        ),
+                        .With(new GivenPostCountWarp(41)),
                     new ExampleBlueprint()
                 )
-            ).Scoped(
-                new AuthorScopes(Guid.NewGuid())
-            ).Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
+            ).Scoped(new AuthorScopes(Guid.NewGuid()))
+                .Recall()
+                .Projection(new PostCountQuery(Guid.NewGuid()))
         );
 
     [SkippableTheory]
@@ -146,15 +126,11 @@ public sealed class WarpTests
             ["the inner warp's"],
             await new WarpedMemory(
                 new EmptyWarps()
-                    .With(
-                        new GivenPostCountWarp(41)
-                    ),
+                    .With(new GivenPostCountWarp(41)),
                 memories.Memory(
                     new EmptyWarps()
                         .With(
-                            new GivenAllPostsWarp(
-                                new Post(Guid.NewGuid(), Guid.NewGuid(), "the inner warp's", 0, DateTime.UnixEpoch)
-                            )
+                            new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "the inner warp's", 0, DateTime.UnixEpoch))
                         )
                 )
             ).Aggregate(new AllPostsQuery())
@@ -182,9 +158,7 @@ public sealed class WarpTests
                         )
                 ),
                 new EmptyWarps()
-                    .With(
-                        new GivenPostCountWarp(41)
-                    ),
+                    .With(new GivenPostCountWarp(41)),
                 new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Aggregate(new AllPostsQuery())
                 .Select(post => post.Content)

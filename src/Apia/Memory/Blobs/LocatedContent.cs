@@ -58,7 +58,5 @@ public sealed class LocatedContent<TDetails>(
 
     /// <summary>Exception for a blob replaced or deleted since it was read.</summary>
     private static InvalidOperationException Outdated(Guid id) =>
-        new(
-            $"The blob {id} was replaced or deleted by a commit since it was read. Read the blob again."
-        );
+        new($"The blob {id} was replaced or deleted by a commit since it was read. Read the blob again.");
 }

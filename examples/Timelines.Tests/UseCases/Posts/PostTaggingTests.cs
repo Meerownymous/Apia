@@ -35,9 +35,7 @@ public sealed class PostTaggingTests
             ["coffee"],
             (
                 await memory.Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(travel.TimelineId)
-                    )
+                    new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
                 ).SingleAsync()
             ).Labels
         );
@@ -63,9 +61,7 @@ public sealed class PostTaggingTests
             ["coffee", "vienna"],
             (
                 await memory.Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(travel.TimelineId)
-                    )
+                    new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
                 ).SingleAsync()
             ).Labels
         );
@@ -91,9 +87,7 @@ public sealed class PostTaggingTests
             ["coffee"],
             (
                 await memory.Aggregate(
-                    new PostsAndLabelsQuery(
-                        new PostsByTimelineQuery(travel.TimelineId)
-                    )
+                    new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
                 ).SingleAsync()
             ).Labels
         );

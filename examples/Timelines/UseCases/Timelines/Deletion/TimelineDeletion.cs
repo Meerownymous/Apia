@@ -47,9 +47,8 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
     }
 
     private static async Task<IReadOnlyCollection<Post>> Posts(IRecall recall, Guid timelineId) => await
-        recall.Aggregate(
-            new PostsByTimelineQuery(timelineId)
-        ).ToListAsync();
+        recall.Aggregate(new PostsByTimelineQuery(timelineId))
+            .ToListAsync();
 
     private static async Task DeleteTags(IBranch branch, IReadOnlyCollection<Post> posts)
     {
@@ -69,9 +68,7 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
     {
         // The posts are already deleted in the branch, so the query sees only the remaining ones.
         await foreach (var content in
-            branch.Aggregate(
-                new UnshownContentsQuery(posts)
-            )
+            branch.Aggregate(new UnshownContentsQuery(posts))
         )
             await (
                 content.Kind == ContentKind.Image

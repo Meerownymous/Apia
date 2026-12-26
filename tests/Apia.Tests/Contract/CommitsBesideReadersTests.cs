@@ -33,9 +33,7 @@ public sealed class CommitsBesideReadersTests
         while (!readingTime.IsCancellationRequested)
         {
             var branch = memory.NewBranch();
-            await branch.Save(
-                new Post(Guid.NewGuid(), post.AuthorId, "written beside the readers", 0, DateTime.UnixEpoch)
-            );
+            await branch.Save(new Post(Guid.NewGuid(), post.AuthorId, "written beside the readers", 0, DateTime.UnixEpoch));
             await branch.Commit();
             commits++;
         }

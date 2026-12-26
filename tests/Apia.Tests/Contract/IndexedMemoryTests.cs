@@ -82,9 +82,8 @@ public sealed class IndexedMemoryTests
             scannedIds.Add(
                 await memory.Entities<Post>()
                     .All()
-                    .Where(
-                        condition.Compile()
-                    ).Select(post => post.PostId)
+                    .Where(condition.Compile())
+                    .Select(post => post.PostId)
                     .OrderBy(id => id)
                     .ToListAsync()
             );

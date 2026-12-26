@@ -21,9 +21,7 @@ public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner)
     {
         foreach (var entity in
             await guard.Run(() =>
-                Settled(
-                    entities()
-                )
+                Settled(entities())
             )
         )
             yield return entity;

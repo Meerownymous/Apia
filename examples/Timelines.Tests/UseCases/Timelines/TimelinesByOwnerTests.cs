@@ -16,15 +16,9 @@ public sealed class TimelinesByOwnerTests
         var memory = memories.Memory();
         var person = Guid.NewGuid();
         await new Scenario(
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), person, "Travel")
-            ),
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), person, "Reading")
-            ),
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), person, "Recipes")
-            )
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Travel")),
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Reading")),
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Recipes"))
         ).Plant(memory);
 
         Assert.Equal(
@@ -41,9 +35,8 @@ public sealed class TimelinesByOwnerTests
     public async Task Run_LeavesOutTheTimelinesOfOtherPeople(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        await new Seed<Timeline>(
-            new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
-        ).Plant(memory);
+        await new Seed<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"))
+            .Plant(memory);
 
         Assert.Empty(
             await new TimelinesByOwner(memory.Recall())

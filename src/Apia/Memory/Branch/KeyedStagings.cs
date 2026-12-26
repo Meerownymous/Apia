@@ -1,5 +1,5 @@
 using Apia.Identity;
-using Apia.Kinds;
+using Apia.Sources;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 
@@ -8,7 +8,7 @@ namespace Apia.Memory.Branch;
 /// <summary>One staging for each kind of entity.</summary>
 public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
-    private readonly KeptKindValues stagings = new();
+    private readonly StickyObjectSource stagings = new();
     // How to get the changes of each staging, copy it and share it, for these are asked of several stagings together.
     private readonly Dictionary<Type, (StagingChanges Changes, StagingTransfer Copy, StagingTransfer Share)> stagingFunctions = new();
 
@@ -22,14 +22,12 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     {
         // Every call holds this lock, so each staging is made once and noted once.
         lock (stagingFunctions)
-            return stagings.Value(
+            return stagings.Object(
                 (identities, stagingFunctions),
                 static parts =>
                     Noted(
                         parts.stagingFunctions,
-                        new KeyedStaging<T>(
-                            new IdVerifyingIdentity<T>(parts.identities)
-                        )
+                        new KeyedStaging<T>(new IdVerifyingIdentity<T>(parts.identities))
                     )
             );
     }
@@ -63,7 +61,7 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
     private IStaging<T> Kept<T>(IStaging<T> staging)
     {
         lock (stagingFunctions)
-            return stagings.Value(
+            return stagings.Object(
                 (stagingFunctions, staging),
                 static kept => Noted(kept.stagingFunctions, kept.staging)
             );

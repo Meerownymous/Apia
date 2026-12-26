@@ -80,9 +80,7 @@ public sealed class OwnedUseCaseTests
                                 .Save(timeline);
                             return true;
                         })
-                ).Run(
-                    new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel")
-                )
+                ).Run(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"))
         );
     }
 

@@ -22,10 +22,10 @@ public sealed class QuestionNotingRecall(
     public async IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
     {
         var snapshot = staged.Snapshot();
-        var readKinds = NoKinds();
+        var readRevisions = NoRevisions();
         var results = await query
             .Results(
-                Recall(snapshot, readKinds)
+                Recall(snapshot, readRevisions)
             ).ToListAsync();
         var identity = new ShownValuesIdentity<T>(shownValues);
         await Note(
@@ -35,7 +35,7 @@ public sealed class QuestionNotingRecall(
                 identity
             ),
             snapshot,
-            readKinds
+            readRevisions
         );
         foreach (var result in results)
             yield return result;
@@ -44,9 +44,9 @@ public sealed class QuestionNotingRecall(
     public async Task<T> Projection<T>(IProjectionQuery<T> query)
     {
         var snapshot = staged.Snapshot();
-        var readKinds = NoKinds();
+        var readRevisions = NoRevisions();
         var result = await query.Result(
-            Recall(snapshot, readKinds)
+            Recall(snapshot, readRevisions)
         );
         var identity = new ShownValuesIdentity<T>(shownValues);
         await Note(
@@ -56,7 +56,7 @@ public sealed class QuestionNotingRecall(
                 identity
             ),
             snapshot,
-            readKinds
+            readRevisions
         );
         return result;
     }
@@ -74,28 +74,28 @@ public sealed class QuestionNotingRecall(
         IProjectionQuery<UInt128> query,
         IProjectionQuery<UInt128> answeredQuery,
         IStagings snapshot,
-        ConcurrentDictionary<Type, bool> readKinds
+        ConcurrentDictionary<Type, bool> readRevisions
     ) =>
         note(
             new IsAnswerSameQuery<UInt128>(
                 query,
                 await answeredQuery.Result(
-                    Recall(snapshot, readKinds)
+                    Recall(snapshot, readRevisions)
                 )
             ),
             snapshot,
-            readKinds
+            readRevisions
         );
 
-    /// <summary>Kinds of entities read, none yet.</summary>
-    // Only the keys count. A query reads few kinds, so there is room for two at first.
-    private static ConcurrentDictionary<Type, bool> NoKinds() => new(1, 2);
+    /// <summary>Read revisions, none yet.</summary>
+    // Only the keys count. A query reads few revisions, so there is room for two at first.
+    private static ConcurrentDictionary<Type, bool> NoRevisions() => new(1, 2);
 
-    /// <summary>Recall of the stores with staged changes applied, which notes the kinds of entities read.</summary>
-    private IRecall Recall(IStagings snapshot, ConcurrentDictionary<Type, bool> readKinds) =>
+    /// <summary>Recall of the stores with staged changes applied, which notes the revisions read.</summary>
+    private IRecall Recall(IStagings snapshot, ConcurrentDictionary<Type, bool> readRevisions) =>
         new AsRecall(
             new AllStoredStagedEntities(
-                new KindNotingStores(stores, kind => readKinds.TryAdd(kind, true)),
+                new ReadRevisionNotingStores(stores, revision => readRevisions.TryAdd(revision, true)),
                 snapshot
             )
         );
@@ -106,8 +106,6 @@ public sealed class QuestionNotingRecall(
             inner.Entity,
             () => recall.Aggregate(new AllEntitiesQuery<T>()),
             conditions =>
-                recall.Aggregate(
-                    new MatchingEntitiesQuery<T>(conditions)
-                )
+                recall.Aggregate(new MatchingEntitiesQuery<T>(conditions))
         );
 }

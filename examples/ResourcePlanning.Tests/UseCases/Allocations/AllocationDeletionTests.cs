@@ -267,9 +267,8 @@ public sealed class AllocationDeletionTests
                             new CommitDelayingMemorizing(
                                 scopedMemory.Memorizing(),
                                 () =>
-                                    new Seed<Team>(
-                                        new Team(teamId, managerId, "Development", [])
-                                    ).Plant(memory)
+                                    new Seed<Team>(new Team(teamId, managerId, "Development", []))
+                                        .Plant(memory)
                             ),
                             scopes
                         )

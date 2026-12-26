@@ -60,9 +60,7 @@ public sealed class ConcurrentBranchTests
         foreach (var post in posts)
             await overtakingBranch.Save(post with { Content = "overtaken" });
         await overtakingBranch.Commit();
-        await lateBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "late", 0, DateTime.UnixEpoch)
-        );
+        await lateBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "late", 0, DateTime.UnixEpoch));
 
         Assert.Equal(
             posts.Select(post => post.PostId)
@@ -116,9 +114,7 @@ public sealed class ConcurrentBranchTests
             .NewBranch();
         var count = 0;
         foreach (var index in Enumerable.Range(1, 50))
-            await branch.Save(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
-            );
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         await foreach (var post in
             branch.Entities<Post>()
                 .All()
@@ -171,9 +167,7 @@ public sealed class ConcurrentBranchTests
                         branch.Save<IBlob<Poster>>(
                             new AsBlob<Poster>(
                                 new Poster(Guid.NewGuid(), $"poster-{index}"),
-                                new GivenContent(
-                                    new MemoryStream([1, 2, 3])
-                                )
+                                new GivenContent(new MemoryStream([1, 2, 3]))
                             )
                         )
                     )

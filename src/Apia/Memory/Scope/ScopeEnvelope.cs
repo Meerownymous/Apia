@@ -76,9 +76,7 @@ public abstract class ScopeEnvelope<T>(
         statement.Match(
             // C# does not convert an interface to a union by itself, so FromT0 does it.
             stated =>
-                OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(
-                    new AsCondition<T>(stated)
-                ),
+                OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(new AsCondition<T>(stated)),
             none => none
         );
 }

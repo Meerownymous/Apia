@@ -33,9 +33,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             changeSet,
             new KeptEntities(
                 new ConcurrentDictionary<Guid, Versioned<T>>(),
-                new StrongBox<ChangeLog>(
-                    new ChangeLog(0, [], 0, 0, MIN_LOG_ENTITIES)
-                ),
+                new StrongBox<ChangeLog>(new ChangeLog(0, [], 0, 0, MIN_LOG_ENTITIES)),
                 new StrongBox<StoredState>(NothingStored()),
                 new Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object?>>>(() => IndexedMembers(indexes))
             ),
@@ -141,9 +139,9 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     new ReadIds(reads)
                 )
             ).Any()
-            ? Task.FromException(
-                new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.")
-            )
+            ? Task.FromException(new DBConcurrencyException(
+                $"A read of {typeof(T).Name} has moved since the branch made it."
+            ))
             : Staged(
                 changeSet,
                 kept,
@@ -281,9 +279,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
 
     private static Task Staged(IWritingChangeSet changeSet, KeptEntities kept, IReadOnlyCollection<KeyValuePair<Guid, T>> saved, IReadOnlyCollection<Guid> removed)
     {
-        changeSet.Stage(
-            new LoggedWriting(kept.Latest, kept.Log, kept.Sorted, saved, removed)
-        );
+        changeSet.Stage(new LoggedWriting(kept.Latest, kept.Log, kept.Sorted, saved, removed));
         return Task.CompletedTask;
     }
 

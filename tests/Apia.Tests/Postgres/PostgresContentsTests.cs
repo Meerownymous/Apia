@@ -39,7 +39,8 @@ public sealed class PostgresContentsTests
         // A stream that is longer than its pipe keeps its connection until it is read.
         var location = Guid.NewGuid();
         var contents = new PostgresContents(
-            $"{new PostgresServer().ConnectionString()};{poolSetting}Timeout=5;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{new PostgresServer().ConnectionString()};{poolSetting}Timeout=5;"
+            + "Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             poolSize
         );

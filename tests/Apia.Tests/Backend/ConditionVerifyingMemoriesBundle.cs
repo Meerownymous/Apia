@@ -14,21 +14,11 @@ public sealed class ConditionVerifyingMemoriesBundle : TheoryData<IFreshMemories
         Add(new PostStoreRamMemories());
         Add(new FreshFileMemories());
         Add(new PostStoreFileMemories());
-        Add(
-            new FreshRamMemories([new SeldomWrittenFeature()])
-        );
-        Add(
-            new FreshFileMemories([new SeldomWrittenFeature()])
-        );
-        Add(
-            new FreshPostgresMemories(new PostgresServer())
-        );
-        Add(
-            new PostStorePostgresMemories(new PostgresServer())
-        );
-        Add(
-            new ReadOnlyRecallMemories(new PostgresServer())
-        );
+        Add(new FreshRamMemories([new SeldomWrittenFeature()]));
+        Add(new FreshFileMemories([new SeldomWrittenFeature()]));
+        Add(new FreshPostgresMemories(new PostgresServer()));
+        Add(new PostStorePostgresMemories(new PostgresServer()));
+        Add(new ReadOnlyRecallMemories(new PostgresServer()));
         Add(
             new FreshPostgresMemories(
                 new PostgresServer(),

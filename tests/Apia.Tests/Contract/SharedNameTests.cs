@@ -79,13 +79,9 @@ public sealed class SharedNameTests
             .All()
             .CountAsync();
         await memory.CommitOrThrow(overtakingBranch =>
-            overtakingBranch.Save(
-                new Entities.Shipping.Customer(Guid.NewGuid(), "1 Main Street")
-            )
+            overtakingBranch.Save(new Entities.Shipping.Customer(Guid.NewGuid(), "1 Main Street"))
         );
-        await branch.Save(
-            new Entities.Sales.Customer(Guid.NewGuid(), "Ada")
-        );
+        await branch.Save(new Entities.Sales.Customer(Guid.NewGuid(), "Ada"));
 
         Assert.True(
             await branch.Commit()

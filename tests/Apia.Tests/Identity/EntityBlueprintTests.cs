@@ -36,9 +36,7 @@ public sealed class EntityBlueprintTests
         var branch = new JoinedBlueprint(
             new EntityBlueprint<Poster>(
                 poster => poster.PosterId,
-                new BlobFeature(
-                    new RWChangeNotingContents(new RamContents(), posters, [])
-                )
+                new BlobFeature(new RWChangeNotingContents(new RamContents(), posters, []))
             ),
             new EntityBlueprint<Scan>(
                 scan => scan.ScanId,
@@ -49,17 +47,13 @@ public sealed class EntityBlueprintTests
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(
-                    new MemoryStream([1])
-                )
+                new GivenContent(new MemoryStream([1]))
             )
         );
         await branch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 new Scan(Guid.NewGuid(), Guid.NewGuid()),
-                new GivenContent(
-                    new MemoryStream([2])
-                )
+                new GivenContent(new MemoryStream([2]))
             )
         );
         await branch.Commit();
@@ -73,16 +67,13 @@ public sealed class EntityBlueprintTests
     {
         var posters = new List<Guid>();
         var branch = new EntityBlueprint<Poster>(poster => poster.PosterId)
-            .WithBlobs(
-                new RWChangeNotingContents(new RamContents(), posters, [])
-            ).In(backend)
+            .WithBlobs(new RWChangeNotingContents(new RamContents(), posters, []))
+            .In(backend)
             .NewBranch();
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(
-                    new MemoryStream([1])
-                )
+                new GivenContent(new MemoryStream([1]))
             )
         );
         await branch.Commit();
@@ -102,9 +93,7 @@ public sealed class EntityBlueprintTests
             .In(backend);
         await memory.Commit(
             branch =>
-                branch.Save(
-                    new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch)
-                )
+                branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch))
         );
         allReads.Clear();
         foreach (var _ in Enumerable.Range(0, 3))
@@ -185,9 +174,7 @@ public sealed class EntityBlueprintTests
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 night,
-                new GivenContent(
-                    new MemoryStream([1])
-                )
+                new GivenContent(new MemoryStream([1]))
             )
         );
         await branch.Commit();

@@ -44,7 +44,5 @@ public sealed class PostLiking(IMemorizing memorizing)
     /// <summary>Same id for each wish of one reader for one post.</summary>
     private static Guid LikeId(Wish wish) =>
         new BytesIdentity()
-            .Of(
-                [..wish.PostId.ToByteArray(), ..wish.ReaderId.ToByteArray()]
-            );
+            .Of([..wish.PostId.ToByteArray(), ..wish.ReaderId.ToByteArray()]);
 }

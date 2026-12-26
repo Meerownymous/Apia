@@ -38,9 +38,7 @@ public sealed class EntityScopesTests
                 .Scope<IBlob<Scan>>()
                 .Match(
                     scope =>
-                        scope.CanRead(
-                            new ScanBlob(owner)
-                        ),
+                        scope.CanRead(new ScanBlob(owner)),
                     _ => false
                 )
         );
@@ -53,9 +51,7 @@ public sealed class EntityScopesTests
                 .Scope<IBlob<Scan>>()
                 .Match(
                     scope =>
-                        scope.CanRead(
-                            new ScanBlob(Guid.NewGuid())
-                        ),
+                        scope.CanRead(new ScanBlob(Guid.NewGuid())),
                     _ => true
                 )
         );

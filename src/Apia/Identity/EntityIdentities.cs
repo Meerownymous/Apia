@@ -1,5 +1,5 @@
 using System.Linq.Expressions;
-using Apia.Kinds;
+using Apia.Sources;
 using OneOf;
 
 namespace Apia.Identity;
@@ -7,7 +7,7 @@ namespace Apia.Identity;
 /// <summary>Identities of one entity: <c>new EntityIdentities&lt;Post&gt;(post => post.PostId)</c>.</summary>
 public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIdentities
 {
-    private readonly PresetKindValues<Lazy<EntityId<TEntity>>> ids = new(new Lazy<EntityId<TEntity>>(id));
+    private readonly PresetObjectSource<Lazy<EntityId<TEntity>>> ids = new(new Lazy<EntityId<TEntity>>(id));
 
     /// <summary>Identities of one entity, its id read from a member.</summary>
     public EntityIdentities(Expression<Func<TEntity, Guid>> member)
@@ -26,7 +26,7 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
     }
 
     public OneOf<EntityId<T>, None> Identity<T>() =>
-        ids.KeptValue<Lazy<EntityId<T>>>()
+        ids.Object<Lazy<EntityId<T>>>()
             .Match<OneOf<EntityId<T>, None>>(id => id.Value, _ => new None(typeof(T)));
 
     private static EntityId<TEntity> CompiledId(Expression<Func<TEntity, Guid>> member) => new(member, member.Compile());

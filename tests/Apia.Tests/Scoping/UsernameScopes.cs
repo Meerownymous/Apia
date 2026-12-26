@@ -5,6 +5,4 @@ namespace Apia.Tests.Scoping;
 
 /// <summary>Scopes in which a user sees, changes and removes only their own entry.</summary>
 // The user is known by the username.
-public sealed class UsernameScopes(string username) : ScopesEnvelope(
-    new EntityScopes<User>(user => user.Username == username)
-);
+public sealed class UsernameScopes(string username) : ScopesEnvelope(new EntityScopes<User>(user => user.Username == username));

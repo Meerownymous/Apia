@@ -8,9 +8,7 @@ public sealed class MarkGuard(string markPath, List<FileStream> marks)
         new LambdaPairGuard(
             () =>
             {
-                marks.Add(
-                    new FileStream(markPath, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)
-                );
+                marks.Add(new FileStream(markPath, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
                 return Task.CompletedTask;
             },
             () => { }

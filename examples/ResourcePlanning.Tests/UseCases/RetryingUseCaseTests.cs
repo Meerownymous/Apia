@@ -110,9 +110,8 @@ public sealed class RetryingUseCaseTests
         ).Plant(memory);
         // Lazy, so the employee leaves only before the first commit.
         var leaving = new Lazy<Task>(() =>
-            new Seed<Team>(
-                new Team(teamId, managerId, "Development", [])
-            ).Plant(memory)
+            new Seed<Team>(new Team(teamId, managerId, "Development", []))
+                .Plant(memory)
         );
 
         Assert.IsType<NotInTeam>(
@@ -234,9 +233,8 @@ public sealed class RetryingUseCaseTests
         ).Plant(memory);
         // Lazy, so the employee leaves only before the first commit.
         var leaving = new Lazy<Task>(() =>
-            new Seed<Team>(
-                new Team(teamId, managerId, "Development", [])
-            ).Plant(memory)
+            new Seed<Team>(new Team(teamId, managerId, "Development", []))
+                .Plant(memory)
         );
 
         Assert.IsType<NotInTeam>(

@@ -38,9 +38,7 @@ public sealed class StoreMemorizing(
         : this(
             stores,
             identities,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             commit
         )
     {

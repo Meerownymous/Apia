@@ -6,9 +6,7 @@ namespace Apia.Query;
 public sealed class MatchingEntitiesQuery<T>(IReadOnlyList<Expression<Func<T, bool>>> conditions)
     : AggregateQueryEnvelope<T>(recall =>
         recall.Entities<T>()
-            .Matching(
-                conditions.ToArray()
-            )
+            .Matching(conditions.ToArray())
     )
 {
     public override string ToString() =>

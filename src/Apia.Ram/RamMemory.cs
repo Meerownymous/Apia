@@ -58,9 +58,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         var ownStores = new RamStores(identities, indexes, changeSet);
         var addedStores = new RememberingChangeStagingStores<IWritingChangeSet>(changeStagingStores);
         var commitStores = new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet);
-        var commits = new ProcessGuard(
-            new SemaphoreSlim(1, 1)
-        );
+        var commits = new ProcessGuard(new SemaphoreSlim(1, 1));
         var countStore = new RamStore<CommitCount>(
             new AsIdentity<CommitCount>(count => count.Id),
             changeSet
@@ -92,9 +90,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
             readCounts
         );
         return new AsMemory(
-            new AsRecall(
-                new AllStoredEntities(verifyingStores)
-            ),
+            new AsRecall(new AllStoredEntities(verifyingStores)),
             new StoreMemorizing(
                 verifyingStores,
                 identities,

@@ -18,8 +18,8 @@ IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts count
 `EntityBlueprint` finds its imprint by the kind of the entity asked. `ImprintedStores` imprints a store on its first
 ask and keeps it.
 
-`PresetKindValues` holds one value under its kind from the start. Identities, indexes, blobs and added stores find
-their own value in it.
+`PresetObjectSource` has one object from the start. Identities, indexes, blobs and added stores find
+their own object in it.
 
 ## Why
 
@@ -29,9 +29,9 @@ learn an interface that only holds a cast.
 ## Consequences
 
 - A feature meets its own entity alone. Before, its stores met every entity of the memory.
-- An `IFeature`, `IBlueprint` or `ICountedReads` of an application takes the new signature. An `IKindValues` gains
-  `KeptValue`.
-- `KeptKindValues` holds the cast that ties a value to its kind.
+- An `IFeature`, `IBlueprint` or `ICountedReads` of an application takes the new signature. An `IObjectSource` also
+  answers without a state.
+- `StickyObjectSource` holds the cast that ties an object to its type.
 - A feature imprints a store when it is first asked for, so a commit makes only the stores it needs.
   A feature that throws there throws at the first read or commit of its entity.
 - First asks that race may each imprint a store, and one of these stores is kept.

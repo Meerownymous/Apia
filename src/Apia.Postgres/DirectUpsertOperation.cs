@@ -110,9 +110,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
     /// <summary>Name of the entity's class in its hierarchy, or empty if the table has only one class.</summary>
     private string Alias(object entity) =>
         mapping.IsHierarchy()
-            ? mapping.AliasFor(
-                entity.GetType()
-            )
+            ? mapping.AliasFor(entity.GetType())
             : string.Empty;
 #pragma warning restore STRICT1022
 

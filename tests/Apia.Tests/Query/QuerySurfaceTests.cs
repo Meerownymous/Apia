@@ -49,9 +49,8 @@ public sealed class QuerySurfaceTests
                         .Any(answered => answered == typeof(IAggregateQuery<>) || answered == typeof(IProjectionQuery<>))
                 ).Where(declared =>
                     declared
-                        .GetMethods(
-                            BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly
-                        ).SelectMany(member =>
+                        .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                        .SelectMany(member =>
                             member
                                 .GetParameters()
                                 .Select(parameter => parameter.ParameterType)

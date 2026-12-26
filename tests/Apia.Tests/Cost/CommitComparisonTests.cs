@@ -28,9 +28,7 @@ public sealed class CommitComparisonTests
             new RamStores(identities, changeSet),
             askedIds
         );
-        var guard = new ProcessGuard(
-            new SemaphoreSlim(1, 1)
-        );
+        var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var memorizing = new StoreMemorizing(
             new TurnTakingStores(guard, stores),
             identities,
@@ -73,9 +71,7 @@ public sealed class CommitComparisonTests
             new RamStores(identities, changeSet),
             askedIds
         );
-        var guard = new ProcessGuard(
-            new SemaphoreSlim(1, 1)
-        );
+        var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         var memorizing = new StoreMemorizing(
             new TurnTakingStores(guard, stores),
             identities,
@@ -116,17 +112,11 @@ public sealed class CommitComparisonTests
         var askings = new List<Guid>();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
-            .Projection(
-                new AuthorNotingCountQuery(Guid.NewGuid(), askings)
-            );
+            .Projection(new AuthorNotingCountQuery(Guid.NewGuid(), askings));
         var elsewhere = memory.NewBranch();
-        await elsewhere.Save(
-            new User(Guid.NewGuid(), "Ralph")
-        );
+        await elsewhere.Save(new User(Guid.NewGuid(), "Ralph"));
         await elsewhere.Commit();
-        await askingBranch.Save(
-            new Measurement(Guid.NewGuid(), 1)
-        );
+        await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();
         await askingBranch.Commit();
 
@@ -141,17 +131,11 @@ public sealed class CommitComparisonTests
         var askings = new List<Guid>();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
-            .Projection(
-                new AuthorNotingCountQuery(Guid.NewGuid(), askings)
-            );
+            .Projection(new AuthorNotingCountQuery(Guid.NewGuid(), askings));
         var elsewhere = memory.NewBranch();
-        await elsewhere.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-        );
+        await elsewhere.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await elsewhere.Commit();
-        await askingBranch.Save(
-            new Measurement(Guid.NewGuid(), 1)
-        );
+        await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();
         await askingBranch.Commit();
 
@@ -169,19 +153,12 @@ public sealed class CommitComparisonTests
         var askings = new List<Guid>();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
-            .Projection(
-                new AuthorNotingCountQuery(Guid.NewGuid(), askings)
-            );
+            .Projection(new AuthorNotingCountQuery(Guid.NewGuid(), askings));
         await askingBranch.Recall()
-            .Projection(
-                new CountQuery<User>(user => user.Username == "Ada")
-            );
-        await new Seed<User>(
-            new User(Guid.NewGuid(), "Ralph")
-        ).Plant(memory);
-        await askingBranch.Save(
-            new Measurement(Guid.NewGuid(), 1)
-        );
+            .Projection(new CountQuery<User>(user => user.Username == "Ada"));
+        await new Seed<User>(new User(Guid.NewGuid(), "Ralph"))
+            .Plant(memory);
+        await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();
         await askingBranch.Commit();
 

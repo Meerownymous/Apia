@@ -51,9 +51,7 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
-                new Employee(Guid.NewGuid(), "Ada")
-            ),
+            new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada")),
             new Seed<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),

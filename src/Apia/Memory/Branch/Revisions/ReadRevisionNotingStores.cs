@@ -2,18 +2,18 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>Stores that note each kind of entity they read, as its revision.</summary>
+/// <summary>Stores that note the revision of each kind of entity they read.</summary>
 // A read of posts notes Revision<Post>.
-public sealed class KindNotingStores(IStores inner, Action<Type> note) : IStores
+public sealed class ReadRevisionNotingStores(IStores inner, Action<Type> note) : IStores
 {
     public IStore<T> Store<T>() =>
-        new KindNotingStore<T>(
+        new ReadRevisionNotingStore<T>(
             inner.Store<T>(),
             () => note(typeof(Revision<T>))
         );
 
     /// <summary>Store that notes the revision of its kind at each read.</summary>
-    private sealed class KindNotingStore<T>(IStore<T> inner, Action note)
+    private sealed class ReadRevisionNotingStore<T>(IStore<T> inner, Action note)
         : StoreEnvelope<T>(
             id =>
             {

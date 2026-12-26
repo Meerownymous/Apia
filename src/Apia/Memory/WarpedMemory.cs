@@ -49,14 +49,10 @@ public sealed class WarpedMemory : MemoryEnvelope
     private sealed class WarpedRecall(IWarps warps, IRecall inner) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-            inner.Aggregate(
-                new WarpedAggregateQuery<T>(warps, query)
-            );
+            inner.Aggregate(new WarpedAggregateQuery<T>(warps, query));
 
         public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-            inner.Projection(
-                new WarpedProjectionQuery<T>(warps, query)
-            );
+            inner.Projection(new WarpedProjectionQuery<T>(warps, query));
 
         public IEntities<T> Entities<T>() => inner.Entities<T>();
     }
@@ -267,9 +263,7 @@ public sealed class WarpedMemory : MemoryEnvelope
             do
             {
                 notedCount = await NoteReads(reads, recall);
-                answer = scopesAsAnswer(
-                    new ReadNotingScopes(scopes, reads)
-                );
+                answer = scopesAsAnswer(new ReadNotingScopes(scopes, reads));
                 // Waits without throwing, for a failure depends on what the warp read too.
                 await Task.WhenAny(answer);
             } while (reads.Count > notedCount);

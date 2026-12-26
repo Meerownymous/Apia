@@ -16,13 +16,9 @@ public sealed class ScenarioTests
             .In(backend);
         await new Scenario(
             new Scenario(
-                new Seed<User>(
-                    new User(Guid.NewGuid(), "Ada")
-                )
+                new Seed<User>(new User(Guid.NewGuid(), "Ada"))
             ),
-            new Seed<User>(
-                new User(Guid.NewGuid(), "Bob")
-            )
+            new Seed<User>(new User(Guid.NewGuid(), "Bob"))
         ).Plant(memory);
 
         Assert.Equal(
@@ -67,9 +63,7 @@ public sealed class ScenarioTests
             () =>
                 new Scenario(
                     new Seed<User>(ada),
-                    new Seed<Note>(
-                        new Note(Guid.NewGuid(), "unidentified")
-                    )
+                    new Seed<Note>(new Note(Guid.NewGuid(), "unidentified"))
                 ).Plant(memory)
         );
 
@@ -85,9 +79,7 @@ public sealed class ScenarioTests
     public async Task Plant_AnswersCommitted(ITheoryMemory backend) =>
         Assert.True(
             await new Scenario(
-                new Seed<User>(
-                    new User(Guid.NewGuid(), "Ada")
-                )
+                new Seed<User>(new User(Guid.NewGuid(), "Ada"))
             ).Plant(
                 new EntityBlueprint<User>(user => user.UserId)
                     .In(backend)

@@ -6,9 +6,7 @@ namespace Timelines.UseCases.Posts.SharedQueries;
 
 /// <summary>Images and videos of the given posts that no stored post shows.</summary>
 // Each blob comes once.
-public sealed class UnshownContentsQuery(IReadOnlyCollection<Post> posts) : AggregateQueryEnvelope<PostContent>(
-    recall => UnshownContents(recall, posts)
-)
+public sealed class UnshownContentsQuery(IReadOnlyCollection<Post> posts) : AggregateQueryEnvelope<PostContent>(recall => UnshownContents(recall, posts))
 {
     private static async IAsyncEnumerable<PostContent> UnshownContents(IRecall recall, IReadOnlyCollection<Post> posts)
     {

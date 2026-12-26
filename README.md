@@ -179,9 +179,7 @@ public sealed class ShopBlueprint() : BlueprintEnvelope(
 );
 
 // We set up a memory in RAM.
-var prototype = new RamMemory(
-    new ShopBlueprint()
-);
+var prototype = new RamMemory(new ShopBlueprint());
 
 // We set up a memory in files, in this folder.
 var onDisk = new FileMemory(
@@ -222,9 +220,7 @@ public sealed class UserFeedQuery(Guid userId, int limit)
 
 // We ask it, and get one summary after the other.
 await foreach (var summary in
-    memory.Aggregate(
-        new UserFeedQuery(userId, 20)
-    )
+    memory.Aggregate(new UserFeedQuery(userId, 20))
 )
     Console.WriteLine(summary.Content);
 ```
@@ -305,9 +301,7 @@ var memory = new PostgresMemory(
     "shop",
     documents =>
         new EmptyWarps()
-            .With(
-                new PostgresUserFeedWarp(documents)
-            ),
+            .With(new PostgresUserFeedWarp(documents)),
     new ShopBlueprint()
 );
 ```
@@ -344,9 +338,7 @@ With `Scoped` we put the scopes around the memory we have:
 
 ```csharp
 // We put Ada's scope around the memory.
-var scoped = memory.Scoped(
-    new AuthorScopes(ada)
-);
+var scoped = memory.Scoped(new AuthorScopes(ada));
 ```
 
 We get a memory again. So we give it to the same use cases, in the same place:
@@ -830,9 +822,7 @@ var inPostgres = new PostgresMemory(
     // The warps that answer our queries.
     documents =>
         new EmptyWarps()
-            .With(
-                new PostgresUserFeedWarp(documents)
-            ),
+            .With(new PostgresUserFeedWarp(documents)),
     // A store of our own, for one entity.
     new EmptyChangeStagingStores<IDocumentSession>()
         .With(session => new AuditStore(session)),
@@ -857,9 +847,7 @@ var inPostgres = new PostgresMemory(
     documentStore,
     new EmptyWarps(),
     // Twenty commits at most run at once.
-    new ProcessGuard(
-        new SemaphoreSlim(20, 20)
-    ),
+    new ProcessGuard(new SemaphoreSlim(20, 20)),
     new ShopBlueprint()
 );
 ```
@@ -876,9 +864,7 @@ var inPostgres = new PostgresMemory(
     // The primary: our branches read and commit here.
     primaryStore,
     new EmptyWarps(),
-    new ProcessGuard(
-        new SemaphoreSlim(20, 20)
-    ),
+    new ProcessGuard(new SemaphoreSlim(20, 20)),
     new ShopBlueprint()
 );
 ```
@@ -950,16 +936,12 @@ answers differently the second time.
 ```csharp
 // We set up a memory that asks each query twice.
 var memory = new DeterminismVerifyingMemory(
-    new RamMemory(
-        new EntityBlueprint<User>(user => user.UserId)
-    )
+    new RamMemory(new EntityBlueprint<User>(user => user.UserId))
 );
 
 // We save a user to it.
 await memory.CommitOrThrow(branch =>
-    branch.Save(
-        new User(userId, "alice")
-    )
+    branch.Save(new User(userId, "alice"))
 );
 ```
 

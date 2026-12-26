@@ -88,9 +88,7 @@ public sealed class GatheredBundle(
         return new StoreMemorizing(
             stores,
             new ExampleIdentities(),
-            new ProcessGuard(
-                new SemaphoreSlim(members.Length + 1, members.Length + 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(members.Length + 1, members.Length + 1)),
             new RetryingCommit(
                 stores,
                 new EntryNotingCommit(

@@ -11,8 +11,6 @@ public sealed class GivenLikeLevelWarp(int likes) : ProjectionWarpEnvelope<LikeL
         // It stands for a statement that reads posts, so it asks for their scope.
         new IsInScope<Post>(scopes)
             .Statement();
-        return Task.FromResult(
-            new LikeLevel(likes)
-        );
+        return Task.FromResult(new LikeLevel(likes));
     }
 );

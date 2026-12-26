@@ -34,9 +34,7 @@ public sealed class TimelineImagePostingTests
         var postId = await new TimelineImagePosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-            new GivenContent(
-                new MemoryStream(raw)
-            )
+            new GivenContent(new MemoryStream(raw))
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"))
             .Match(
                 post => post.PostId,
@@ -65,9 +63,7 @@ public sealed class TimelineImagePostingTests
         var postId = await new TimelineImagePosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-            new GivenContent(
-                new MemoryStream([1, 2, 3])
-            )
+            new GivenContent(new MemoryStream([1, 2, 3]))
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/png"))
             .Match(
                 post => post.PostId,
@@ -95,17 +91,13 @@ public sealed class TimelineImagePostingTests
         await new TimelineImagePosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-            new GivenContent(
-                new MemoryStream([1, 2, 3])
-            )
+            new GivenContent(new MemoryStream([1, 2, 3]))
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"));
 
         Assert.Equal(
             (ContentKind.Image, "Vienna at night"),
             await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(travel.TimelineId)
-                )
+                new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
             ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
                 .SingleAsync()
         );
@@ -127,9 +119,7 @@ public sealed class TimelineImagePostingTests
                     new TimelineImagePosting(
                         owned.Memorizing(),
                         () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-                        new GivenContent(
-                            new MemoryStream([1, 2, 3])
-                        )
+                        new GivenContent(new MemoryStream([1, 2, 3]))
                     )
             ).Run(new(Guid.NewGuid(), travel.TimelineId, "Vienna at night", "image/jpeg"))
                 .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
@@ -149,9 +139,7 @@ public sealed class TimelineImagePostingTests
             await new TimelineImagePosting(
                 memory.Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-                new GivenContent(
-                    new MemoryStream([1, 2, 3])
-                )
+                new GivenContent(new MemoryStream([1, 2, 3]))
             ).Run(new(travel.OwnerId, travel.TimelineId, "Ticket", "application/pdf"))
                 .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
@@ -169,9 +157,7 @@ public sealed class TimelineImagePostingTests
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new StreamDelayingContent(
-                new GivenContent(
-                    new MemoryStream([1, 2, 3])
-                ),
+                new GivenContent(new MemoryStream([1, 2, 3])),
                 () =>
                     new TimelineDeletion(memory.Memorizing())
                         .Run(new(travel.OwnerId, travel.TimelineId))
@@ -198,9 +184,7 @@ public sealed class TimelineImagePostingTests
             await new TimelineImagePosting(
                 memory.Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-                new GivenContent(
-                    new MemoryStream([1, 2, 3])
-                )
+                new GivenContent(new MemoryStream([1, 2, 3]))
             ).Run(new(travel.OwnerId, travel.TimelineId, "Sketch", "image/svg+xml"))
                 .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );

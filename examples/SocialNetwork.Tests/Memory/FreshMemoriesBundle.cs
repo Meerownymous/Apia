@@ -25,9 +25,7 @@ public sealed class FreshMemoriesBundle()
                     connection,
                     schema,
                     documents =>
-                        new AnswerVerifyingWarps(
-                            new PostgresWarps(documents)
-                        ),
+                        new AnswerVerifyingWarps(new PostgresWarps(documents)),
                     new SocialNetworkBlueprint()
                 )
         )

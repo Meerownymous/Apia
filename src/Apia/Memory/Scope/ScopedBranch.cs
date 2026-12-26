@@ -72,5 +72,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 
     /// <summary>Exception for a change to an entity no scope covers.</summary>
     private static UnauthorizedAccessException Uncovered<T>(string change) =>
-        new($"Cannot {change} {typeof(T).Name}: no scope covers it, and a scoped branch changes only what a scope permits.");
+        new(
+            $"Cannot {change} {typeof(T).Name}: no scope covers it, and a scoped branch changes only what a scope permits."
+        );
 }

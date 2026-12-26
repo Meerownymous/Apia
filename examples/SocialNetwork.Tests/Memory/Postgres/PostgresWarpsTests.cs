@@ -70,14 +70,11 @@ public sealed class PostgresWarpsTests
 
         Assert.Equal(
             [visiblePostId],
-            await memory.Scoped(
-                new EntityScopes<Follow>(follow => follow.FollowedId == graceId)
-            ).Scoped(
-                new EntityScopes<Post>(post => post.Audience == Audience.Everyone)
-            ).Recall()
-                .Aggregate(
-                    new FeedQuery(adaId)
-                ).Select(post => post.PostId)
+            await memory.Scoped(new EntityScopes<Follow>(follow => follow.FollowedId == graceId))
+                .Scoped(new EntityScopes<Post>(post => post.Audience == Audience.Everyone))
+                .Recall()
+                .Aggregate(new FeedQuery(adaId))
+                .Select(post => post.PostId)
                 .ToListAsync()
         );
     }
@@ -102,9 +99,8 @@ public sealed class PostgresWarpsTests
 
         Assert.Single(
             await memory.Recall()
-                .Aggregate(
-                    new FeedQuery(adaId)
-                ).ToListAsync()
+                .Aggregate(new FeedQuery(adaId))
+                .ToListAsync()
         );
     }
 }

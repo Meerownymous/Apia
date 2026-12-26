@@ -10,18 +10,14 @@ public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
     public StagedErasureChangeSet(string directory)
         : this(
             directory,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            )
+            new ProcessGuard(new SemaphoreSlim(1, 1))
         )
     {
     }
 
     /// <summary>Change set that publishes in a turn of the given guard.</summary>
     public StagedErasureChangeSet(string directory, IGuard visibilityGuard)
-        : this(
-            new Lazy<IFileChangeSet>(() => Staged(directory, visibilityGuard))
-        )
+        : this(new Lazy<IFileChangeSet>(() => Staged(directory, visibilityGuard)))
     {
     }
 

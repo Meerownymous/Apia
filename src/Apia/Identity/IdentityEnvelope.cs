@@ -23,9 +23,7 @@ public abstract class IdentityEnvelope<TEntity>(Func<EntityId<TEntity>> id) : II
 
     /// <summary>Identity, made by the function on first use.</summary>
     public IdentityEnvelope(Func<IIdentity<TEntity>> inner)
-        : this(
-            new Lazy<IIdentity<TEntity>>(inner)
-        )
+        : this(new Lazy<IIdentity<TEntity>>(inner))
     {
     }
 

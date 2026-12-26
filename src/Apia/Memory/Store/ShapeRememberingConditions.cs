@@ -52,7 +52,10 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             lifted.Select(each => each.Constant.Value)
                 .ToArray()
         );
-        return entity => shape.Current.Value(values, entity);
+        // StrongBox declares its value as maybe missing, and this one always has one.
+#pragma warning disable STRICT1024
+        return entity => shape.Current.Value!(values, entity);
+#pragma warning restore STRICT1024
     }
 
     /// <summary>Shape of the condition, kept if there is room.</summary>
@@ -275,9 +278,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         protected override Expression VisitMethodCall(MethodCallExpression node)
         {
             var searches = SearchesValues(node);
-            key.Append(
-                searches ? "S(" : "K("
-            );
+            key.Append(searches ? "S(" : "K(");
             NoteMember(node.Method);
             foreach (var argument in node.Method.GetGenericArguments())
                 NoteKind(argument);
@@ -354,9 +355,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         private void Lift(ConstantExpression constant, bool searched)
         {
             refusal.Value = refusal.Value || lifted.Any(each => each.Constant == constant);
-            lifted.Add(
-                new Lifted(constant, searched)
-            );
+            lifted.Add(new Lifted(constant, searched));
         }
 
         /// <summary>Adds the class to the key.</summary>

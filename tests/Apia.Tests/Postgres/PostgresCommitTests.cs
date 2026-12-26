@@ -123,16 +123,12 @@ public sealed class PostgresCommitTests
             $"apia_{Guid.NewGuid():N}",
             documents =>
                 new EmptyWarps()
-                    .With(
-                        new SessionTimeoutWarp(documents, timeouts)
-                    ),
+                    .With(new SessionTimeoutWarp(documents, timeouts)),
             new EntityBlueprint<Post>(post => post.PostId)
         );
         foreach (var _ in Enumerable.Range(0, TURNS))
             await memory.Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                );
+                .Projection(new PostCountQuery(Guid.NewGuid()));
 
         Assert.Equal(
             Enumerable.Repeat("0", TURNS),

@@ -46,9 +46,7 @@ public sealed class TemporaryPostgresDatabase : TemporaryDatabaseEnvelope
     {
         if (server.Length > 0)
         {
-            using var source = NpgsqlDataSource.Create(
-                new NpgsqlConnectionStringBuilder(server) { Pooling = false }
-            );
+            using var source = NpgsqlDataSource.Create(new NpgsqlConnectionStringBuilder(server) { Pooling = false });
             using var command = source.CreateCommand(statement);
             command.ExecuteNonQuery();
         }

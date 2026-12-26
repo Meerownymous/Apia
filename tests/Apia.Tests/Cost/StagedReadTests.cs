@@ -18,9 +18,7 @@ public sealed class StagedReadTests
         var resolvedIds = new List<Guid>();
         var branch = new DeterminismVerifyingMemory(
             new RamMemory(
-                new EntityBlueprint<Post>(
-                    new IdNotingIdentity<Post>(new PostIdentity(), resolvedIds)
-                )
+                new EntityBlueprint<Post>(new IdNotingIdentity<Post>(new PostIdentity(), resolvedIds))
             )
         ).NewBranch();
         var staged = Enumerable.Range(0, 50)

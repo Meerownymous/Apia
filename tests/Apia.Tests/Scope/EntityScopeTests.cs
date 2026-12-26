@@ -10,20 +10,15 @@ public sealed class EntityScopeTests
     [Fact]
     public void CanWrite_IsFalse_WhereTheScopeForbidsIt() =>
         Assert.False(
-            new EntityScope<Post>(
-                new AuthorScopes(Guid.NewGuid())
-            ).CanWrite(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch)
-            )
+            new EntityScope<Post>(new AuthorScopes(Guid.NewGuid()))
+                .CanWrite(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch))
         );
 
     [Fact]
     public void CanWrite_IsFalse_WhereNoScopeCoversTheEntity() =>
         Assert.False(
             new EntityScope<Post>(new EmptyScopes())
-                .CanWrite(
-                    new Post(Guid.NewGuid(), Guid.NewGuid(), "anyone's", 0, DateTime.UnixEpoch)
-                )
+                .CanWrite(new Post(Guid.NewGuid(), Guid.NewGuid(), "anyone's", 0, DateTime.UnixEpoch))
         );
 
     [Fact]
@@ -32,11 +27,8 @@ public sealed class EntityScopeTests
         var author = Guid.NewGuid();
 
         Assert.False(
-            new EntityScope<Post>(
-                new DeletionForbiddingAuthorScopes(author)
-            ).CanDelete(
-                new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch)
-            )
+            new EntityScope<Post>(new DeletionForbiddingAuthorScopes(author))
+                .CanDelete(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch))
         );
     }
 
@@ -44,17 +36,13 @@ public sealed class EntityScopeTests
     public void CanDelete_IsFalse_WhereNoScopeCoversTheEntity() =>
         Assert.False(
             new EntityScope<Post>(new EmptyScopes())
-                .CanDelete(
-                    new Post(Guid.NewGuid(), Guid.NewGuid(), "anyone's", 0, DateTime.UnixEpoch)
-                )
+                .CanDelete(new Post(Guid.NewGuid(), Guid.NewGuid(), "anyone's", 0, DateTime.UnixEpoch))
         );
 
     [Fact]
     public void CanRead_IsTrue_WhereNoScopeCoversTheEntity() =>
         Assert.True(
             new EntityScope<Post>(new EmptyScopes())
-                .CanRead(
-                    new Post(Guid.NewGuid(), Guid.NewGuid(), "anyone's", 0, DateTime.UnixEpoch)
-                )
+                .CanRead(new Post(Guid.NewGuid(), Guid.NewGuid(), "anyone's", 0, DateTime.UnixEpoch))
         );
 }

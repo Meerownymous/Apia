@@ -25,9 +25,7 @@ public abstract class MemoryEnvelope(
 
     /// <summary>Memory, composed by the function on first use.</summary>
     public MemoryEnvelope(Func<IMemory> inner)
-        : this(
-            new Lazy<IMemory>(inner)
-        )
+        : this(new Lazy<IMemory>(inner))
     {
     }
 

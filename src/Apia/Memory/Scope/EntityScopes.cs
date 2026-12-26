@@ -11,17 +11,13 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 {
     /// <summary>Reading, saving and removing are allowed if the statement holds.</summary>
     public EntityScopes(Expression<Func<TEntity, bool>> statement)
-        : this(
-            new GivenScope(statement)
-        )
+        : this(new GivenScope(statement))
     {
     }
 
     /// <summary>One rule for reading, saving and removing.</summary>
     public EntityScopes(Func<TEntity, bool> holds, Func<OneOf<Expression<Func<TEntity, bool>>, None>> condition)
-        : this(
-            new GivenScope(holds, condition)
-        )
+        : this(new GivenScope(holds, condition))
     {
     }
 
@@ -32,9 +28,7 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
         Func<TEntity, bool> canDelete,
         Func<OneOf<ICondition<TEntity>, AllIncluded, NoneIncluded, None>> condition
     )
-        : this(
-            new GivenScope(canRead, canWrite, canDelete, condition)
-        )
+        : this(new GivenScope(canRead, canWrite, canDelete, condition))
     {
     }
 
@@ -47,9 +41,7 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
         Func<TEntity, bool> canDelete,
         Func<OneOf<Expression<Func<TEntity, bool>>, None>> condition
     )
-        : this(
-            new GivenScope(canRead, canWrite, canDelete, condition)
-        )
+        : this(new GivenScope(canRead, canWrite, canDelete, condition))
     {
     }
 
@@ -57,9 +49,7 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
         // Scopes are made for each request, so a map for this one value would cost more than it saves.
         typeof(T) == typeof(TEntity)
             // C# does not convert an interface to a union by itself, so FromT0 does it.
-            ? OneOf<IScope<T>, None>.FromT0(
-                OwnScope<T>()
-            )
+            ? OneOf<IScope<T>, None>.FromT0(OwnScope<T>())
             : BlobsScope<T>();
 
     /// <summary>Scope of the entity, typed as the caller asks.</summary>

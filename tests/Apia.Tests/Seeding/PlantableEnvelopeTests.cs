@@ -36,11 +36,8 @@ public sealed class PlantableEnvelopeTests
             new EntityBlueprint<Post>(post => post.PostId)
         ).In(backend);
         var userId = Guid.NewGuid();
-        await new GreetingUser(
-            new User(userId, "Ada")
-        ).Stage(
-            memory.NewBranch()
-        );
+        await new GreetingUser(new User(userId, "Ada"))
+            .Stage(memory.NewBranch());
 
         Assert.True(
             await memory.Entities<User>()

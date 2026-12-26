@@ -38,9 +38,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
             builder.AppendParameter(session.TenantId);
         }
         builder.Append(
-            string.Concat(
-                new MartenFilterClauses(mapping, entity)
-            )
+            string.Concat(new MartenFilterClauses(mapping, entity))
         );
         // The result is always one row. If a batch fails between two rows, Npgsql gets its prepared statements wrong.
         builder.Append(

@@ -16,15 +16,11 @@ public sealed class PointReadTests
     public async Task Entities_Entity_Answers_WhenAnotherEntitysStoredFormCannotBeParsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var memory = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var sought = new User(Guid.NewGuid(), "sought");
         var branch = memory.NewBranch();
         await branch.Save(sought);
-        await branch.Save(
-            new User(Guid.NewGuid(), "spoiled")
-        );
+        await branch.Save(new User(Guid.NewGuid(), "spoiled"));
         await branch.Commit();
         // The bytes of one entity are damaged in place, so it cannot be parsed and all others stay as they are. If the
         // read of another id succeeds, it did not parse the damaged one.
@@ -53,9 +49,8 @@ public sealed class PointReadTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var bodySizes = new List<int>();
-        var seedingBranch = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        ).NewBranch();
+        var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
+            .NewBranch();
         // The numbers start at one, for no backend stores an id of only zeroes, as
         // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md says.
         foreach (var index in Enumerable.Range(1, stored))

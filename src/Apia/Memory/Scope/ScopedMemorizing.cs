@@ -6,9 +6,7 @@ namespace Apia.Memory.Scope;
 public sealed class ScopedMemorizing(IMemorizing inner, IScopes scopes)
     : MemorizingEnvelope(() =>
         new ScopedBranch(
-            new RememberingBranch(
-                inner.NewBranch()
-            ),
+            new RememberingBranch(inner.NewBranch()),
             scopes
         )
     );

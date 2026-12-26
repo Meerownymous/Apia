@@ -11,8 +11,6 @@ public sealed class DurableTheoryMemoryBundle : TheoryData<ITheoryMemory>
     public DurableTheoryMemoryBundle()
     {
         Add(new FileTheoryMemory());
-        Add(
-            new PostgresTheoryMemory(new PostgresServer())
-        );
+        Add(new PostgresTheoryMemory(new PostgresServer()));
     }
 }

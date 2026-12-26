@@ -11,9 +11,7 @@ public sealed class QuestionForbiddingMemorizingTests
     [Fact]
     public async Task Entity_ReadsTheEntityById()
     {
-        var memory = new RamMemory(
-            new ExampleBlueprint()
-        );
+        var memory = new RamMemory(new ExampleBlueprint());
         var ada = new User(Guid.NewGuid(), "ada");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(ada);
@@ -33,9 +31,8 @@ public sealed class QuestionForbiddingMemorizingTests
     public async Task All_Throws() => await
         Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await new QuestionForbiddingMemorizing(
-                new RamMemory(
-                    new ExampleBlueprint()
-                ).Memorizing()
+                new RamMemory(new ExampleBlueprint())
+                    .Memorizing()
             ).NewBranch()
                 .Entities<User>()
                 .All()

@@ -42,9 +42,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
             directory,
             new KnownLog(
                 new SemaphoreSlim(1, 1),
-                new StrongBox<OneOf<LogState, None>>(
-                    new None(typeof(LogState))
-                ),
+                new StrongBox<OneOf<LogState, None>>(new None(typeof(LogState))),
                 new StrongBox<(string, long)>((string.Empty, 0))
             )
         )
@@ -394,9 +392,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 length.Match(
                     bytes =>
                         bytes <= int.MaxValue
-                            ? OneOf<FrameSpan, None>.FromT0(
-                                new FrameSpan(at, sequence, (int)bytes)
-                            )
+                            ? OneOf<FrameSpan, None>.FromT0(new FrameSpan(at, sequence, (int)bytes))
                             : new None(typeof(FrameSpan)),
                     none => none
                 ),
@@ -608,9 +604,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 removed =>
                     body.Write(
                         WithLineBreak(
-                            format.Line(
-                                ["R", removed.Directory, removed.Name, $"{removed.Id:N}"]
-                            )
+                            format.Line(["R", removed.Directory, removed.Name, $"{removed.Id:N}"])
                         )
                     )
             );

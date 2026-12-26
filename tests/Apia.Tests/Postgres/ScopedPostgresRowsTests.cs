@@ -71,9 +71,7 @@ public sealed class ScopedPostgresRowsTests
                 documents,
                 new ScopedPostgresRows<Post>(
                     documents,
-                    new EntityScopes<Post>(
-                        new ForbiddingScope<Post>()
-                    )
+                    new EntityScopes<Post>(new ForbiddingScope<Post>())
                 ),
                 posts => $"select count(*)::int from {posts} p"
             ).Value()

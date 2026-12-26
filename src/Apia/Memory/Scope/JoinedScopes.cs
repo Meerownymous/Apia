@@ -10,9 +10,7 @@ public sealed class JoinedScopes(params IScopes[] given) : IScopes
 {
     public OneOf<IScope<T>, None> Scope<T>()
     {
-        var chosen = OneOf<IScope<T>, None>.FromT1(
-            new None(typeof(T))
-        );
+        var chosen = OneOf<IScope<T>, None>.FromT1(new None(typeof(T)));
         foreach (var scopes in given)
         {
             var answer = scopes.Scope<T>();

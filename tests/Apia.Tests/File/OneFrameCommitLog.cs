@@ -8,9 +8,7 @@ namespace Apia.Tests.File;
 public sealed class OneFrameCommitLog : CommitLogEnvelope
 {
     public OneFrameCommitLog(string directory, string line)
-        : this(
-            new Lazy<ICommitLog>(() => Written(directory, line))
-        )
+        : this(new Lazy<ICommitLog>(() => Written(directory, line)))
     {
     }
 

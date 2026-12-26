@@ -166,9 +166,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
 
     private static Guid Id(string person) =>
         new VisitorIdentity()
-            .Of(
-                new Visitor(person)
-            );
+            .Of(new Visitor(person));
 
     private sealed record NewTimeline(string Title);
 

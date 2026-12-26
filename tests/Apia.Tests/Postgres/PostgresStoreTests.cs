@@ -26,15 +26,11 @@ public sealed class PostgresStoreTests
         using var documents = new ExampleDocumentStore(
             new PostgresServer(),
             options =>
-                options.Logger(
-                    new StatementNotingLogger(statements)
-                )
+                options.Logger(new StatementNotingLogger(statements))
         );
         await new ExamplePostgresMemory(documents)
             .CommitOrThrow(branch =>
-                branch.Save(
-                    new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch)
-                )
+                branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
             );
 
         Assert.DoesNotContain(statements, statement => statement.StartsWith("select") && statement.Contains("mt_upsert_post("));
@@ -52,9 +48,7 @@ public sealed class PostgresStoreTests
             {
                 options.Schema.For<Post>()
                     .MultiTenanted();
-                options.Listeners.Add(
-                    new SaveNotingListener(noted)
-                );
+                options.Listeners.Add(new SaveNotingListener(noted));
             }
         );
         await using var session = documents.LightweightSession("tenant");
@@ -86,27 +80,19 @@ public sealed class PostgresStoreTests
                     options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
                     options.Schema.For<Post>()
                         .Identity(post => post.PostId);
-                    options.Logger(
-                        new StatementNotingLogger(statements)
-                    );
+                    options.Logger(new StatementNotingLogger(statements));
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
         var warmingBranch = memory.NewBranch();
-        await warmingBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch)
-        );
+        await warmingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
         await warmingBranch.Commit();
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 1000))
-            await branch.Save(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
-            );
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         statements.Clear();
         await branch.Commit();
 
@@ -129,27 +115,19 @@ public sealed class PostgresStoreTests
                     options.Schema.For<Post>()
                         .Identity(post => post.PostId)
                         .Duplicate(post => post.AuthorId);
-                    options.Logger(
-                        new StatementNotingLogger(statements)
-                    );
+                    options.Logger(new StatementNotingLogger(statements));
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
         var warmingBranch = memory.NewBranch();
-        await warmingBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch)
-        );
+        await warmingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
         await warmingBranch.Commit();
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 1000))
-            await branch.Save(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
-            );
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         statements.Clear();
         await branch.Commit();
 
@@ -331,16 +309,12 @@ public sealed class PostgresStoreTests
                         .Identity(post => post.PostId);
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
         var warmingBranch = memory.NewBranch();
-        await warmingBranch.Save(
-            new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch)
-        );
+        await warmingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
         await warmingBranch.Commit();
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
@@ -352,9 +326,7 @@ public sealed class PostgresStoreTests
             await command.ExecuteNonQueryAsync();
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 1500))
-            await branch.Save(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
-            );
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
 
         await Assert.ThrowsAnyAsync<Exception>(() => branch.Commit());
     }
@@ -376,16 +348,12 @@ public sealed class PostgresStoreTests
                         .Identity(post => post.PostId);
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         ).NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
-            await branch.Save(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
-            );
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         await branch.Commit();
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
@@ -417,22 +385,16 @@ public sealed class PostgresStoreTests
                     options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
                     options.Schema.For<Post>()
                         .Identity(post => post.PostId);
-                    options.Serializer(
-                        new ReadNotingSerializer(options.Serializer(), readEntities)
-                    );
+                    options.Serializer(new ReadNotingSerializer(options.Serializer(), readEntities));
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 200))
-            await branch.Save(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
-            );
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         await branch.Commit();
         readEntities.Clear();
         await using var posts = memory.Entities<Post>()
@@ -458,22 +420,16 @@ public sealed class PostgresStoreTests
                     options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
                     options.Schema.For<Post>()
                         .Identity(post => post.PostId);
-                    options.Serializer(
-                        new ReadNotingSerializer(options.Serializer(), readEntities)
-                    );
+                    options.Serializer(new ReadNotingSerializer(options.Serializer(), readEntities));
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 200))
-            await branch.Save(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
-            );
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         await branch.Commit();
         readEntities.Clear();
         await using var posts = memory.Entities<Post>()
@@ -499,14 +455,10 @@ public sealed class PostgresStoreTests
                     options.DatabaseSchemaName = $"apia_{Guid.NewGuid():N}";
                     options.Schema.For<Post>()
                         .Identity(post => post.PostId);
-                    options.Logger(
-                        new StatementNotingLogger(statements)
-                    );
+                    options.Logger(new StatementNotingLogger(statements));
                 }),
                 new EmptyWarps(),
-                new ProcessGuard(
-                    new SemaphoreSlim(4, 4)
-                ),
+                new ProcessGuard(new SemaphoreSlim(4, 4)),
                 new ExampleBlueprint()
             )
         );
@@ -656,9 +608,7 @@ public sealed class PostgresStoreTests
             .Plant(memory);
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
-            await branch.Save(
-                new Comment(Guid.NewGuid(), post.PostId, Guid.NewGuid(), $"comment-{index}", DateTime.UnixEpoch)
-            );
+            await branch.Save(new Comment(Guid.NewGuid(), post.PostId, Guid.NewGuid(), $"comment-{index}", DateTime.UnixEpoch));
         await branch.Entities<Post>()
             .Entity(post.PostId);
         await new Seed<Post>(post with { Content = "rewritten" })

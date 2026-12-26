@@ -20,7 +20,5 @@ public sealed class RecallEntityCounts(IRecall recall) : IEntityCounts
         // Blobs can only be read by id or all together, so a count without a condition asks for all.
         conditions.Count == 0
             ? entities.All()
-            : entities.Matching(
-                conditions.ToArray()
-            );
+            : entities.Matching(conditions.ToArray());
 }

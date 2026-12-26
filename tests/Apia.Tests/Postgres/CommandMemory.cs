@@ -13,9 +13,7 @@ public sealed class CommandMemory(IServer server, List<string> commands)
                     server.ConnectionString(),
                     $"apia_{Guid.NewGuid():N}",
                     options =>
-                        options.Logger(
-                            new RoundTripNotingLogger(commands)
-                        )
+                        options.Logger(new RoundTripNotingLogger(commands))
                 )
             )
         )

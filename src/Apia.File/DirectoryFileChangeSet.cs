@@ -27,9 +27,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             new StagedSteps(
                 new List<OneOf<EntitySave, EntityRemoval>>(),
                 new List<OneOf<PendingMove, Erasure, Leftover>>(),
-                new StrongBox<SettledSteps>(
-                    new SettledSteps(-1, 0, ImmutableHashSet<string>.Empty)
-                )
+                new StrongBox<SettledSteps>(new SettledSteps(-1, 0, ImmutableHashSet<string>.Empty))
             )
         )
     {
@@ -233,7 +231,9 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 body.AsSpan(readBytes),
                 place.Offset + readBytes
             );
-            readBytes += broughtBytes > 0 ? broughtBytes : throw new EndOfStreamException($"{place.File} ends before the bytes its log names.");
+            readBytes += broughtBytes > 0
+                ? broughtBytes
+                : throw new EndOfStreamException($"{place.File} ends before the bytes its log names.");
         }
         return body;
     }

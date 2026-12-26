@@ -43,9 +43,7 @@ public sealed class IsDecidedByDatabaseTests
     public void Fails_WhereAListenerMayQueueMore() =>
         Assert.False(
             new IsDecidedForPost(options =>
-                options.Listeners.Add(
-                    new IdleSessionListener()
-                )
+                options.Listeners.Add(new IdleSessionListener())
             ).Holds()
         );
 }

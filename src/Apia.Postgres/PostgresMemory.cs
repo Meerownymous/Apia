@@ -228,9 +228,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                             new PostgresCountWarp(
                                 documents.Value,
                                 documents.Value,
-                                new MemberVerifyingIdentities(
-                                    blueprint.Identities()
-                                ),
+                                new MemberVerifyingIdentities(blueprint.Identities()),
                                 changeStagingStores
                             )
                         )
@@ -367,9 +365,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             documents,
             documents,
             new MemberVerifyingIdentities(identities),
-            new ProcessGuard(
-                new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)
-            ),
+            new ProcessGuard(new SemaphoreSlim(settings.MaxPoolSize, settings.MaxPoolSize)),
             new MemberNotingStagingStores(
                 identities,
                 members,

@@ -10,9 +10,7 @@ public sealed class Mp4Video(Guid videoId, Guid ownerId, params byte[] raw)
         new Seed<IBlob<Video>>(
             new AsBlob<Video>(
                 new Video(videoId, ownerId, "video/mp4"),
-                new GivenContent(
-                    new MemoryStream(raw)
-                )
+                new GivenContent(new MemoryStream(raw))
             )
         )
     );

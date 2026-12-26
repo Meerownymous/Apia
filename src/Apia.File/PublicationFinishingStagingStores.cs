@@ -7,13 +7,10 @@ namespace Apia.File;
 public sealed class PublicationFinishingStagingStores(IChangeStagingStores<IFileChangeSet> inner, IGuard guard) : IChangeStagingStores<IFileChangeSet>
 {
     public OneOf<IStore<T>, None> Store<T>(IFileChangeSet changeSet) =>
-        inner.Store<T>(
-            new ResumedFileChangeSet(changeSet)
-        ).Match(
-            store =>
-                OneOf<IStore<T>, None>.FromT0(
-                    new PublicationFinishingStore<T>(changeSet, guard, store)
-                ),
-            none => none
-        );
+        inner.Store<T>(new ResumedFileChangeSet(changeSet))
+            .Match(
+                store =>
+                    OneOf<IStore<T>, None>.FromT0(new PublicationFinishingStore<T>(changeSet, guard, store)),
+                none => none
+            );
 }

@@ -3,9 +3,7 @@ namespace Apia.Identity;
 /// <summary>Identity that throws InvalidOperationException if it is unknown or gives an id of all zeroes.</summary>
 public sealed class IdVerifyingIdentity<T>(IIdentities identities)
     : IdentityEnvelope<T>(() =>
-        VerifyingIdentity(
-            new KnownIdentity<T>(identities)
-        )
+        VerifyingIdentity(new KnownIdentity<T>(identities))
     )
 {
     /// <summary>Identity that checks each id it gives.</summary>

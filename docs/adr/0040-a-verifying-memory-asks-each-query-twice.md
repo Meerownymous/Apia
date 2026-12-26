@@ -11,11 +11,7 @@ does ([ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md)). Wh
 `InvalidOperationException` naming the query. The fixtures of the tests put it around the memories of every backend.
 
 ```csharp
-new DeterminismVerifyingMemory(
-    new RamMemory(
-        new ShopBlueprint()
-    )
-);
+new DeterminismVerifyingMemory(new RamMemory(new ShopBlueprint()));
 ```
 
 ## Why

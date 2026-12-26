@@ -10,9 +10,7 @@ public sealed class StreamDelayingContentTests
     {
         var worked = false;
         await new StreamDelayingContent(
-            new GivenContent(
-                new MemoryStream([1, 2, 3])
-            ),
+            new GivenContent(new MemoryStream([1, 2, 3])),
             () =>
             {
                 worked = true;

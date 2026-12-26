@@ -1,4 +1,4 @@
-using Apia.Kinds;
+using Apia.Sources;
 
 namespace Apia.Memory.Store;
 
@@ -10,10 +10,10 @@ public sealed class OwnAndAddedStores<TChangeSet>(
 )
     : IStores
 {
-    private readonly KeptKindValues madeStores = new();
+    private readonly StickyObjectSource madeStores = new();
 
     public IStore<T> Store<T>() =>
-        madeStores.Value(
+        madeStores.Object(
             (ownStores, addedStores, changeSet),
             // The added store of an entity where there is one, its own otherwise.
             static parts =>

@@ -26,9 +26,7 @@ public sealed class StoreMemorizingTests
         var memorizing = new StoreMemorizing(
             stores,
             identities,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new StoreCommit(stores),
             new RevisionIds(),
             new ResultNotingShownValues(new ReadableValues(), askedResults)
@@ -36,9 +34,7 @@ public sealed class StoreMemorizingTests
         foreach (var _ in Enumerable.Range(0, 2))
             await memorizing.NewBranch()
                 .Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                );
+                .Projection(new PostCountQuery(Guid.NewGuid()));
 
         Assert.Equal([0, 0], askedResults);
     }

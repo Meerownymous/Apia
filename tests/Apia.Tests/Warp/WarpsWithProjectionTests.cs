@@ -14,13 +14,11 @@ public sealed class WarpsWithProjectionTests
     public void Result_IsNone_ForAnotherProjection() =>
         Assert.True(
             new EmptyWarps()
-                .With(
-                    new GivenPostCountWarp(41)
-                ).Result(
+                .With(new GivenPostCountWarp(41))
+                .Result(
                     new MeasurementCountQuery(),
-                    new DeterminismVerifyingMemory(
-                        new RamMemory(new ExampleBlueprint())
-                    ).Recall(),
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                        .Recall(),
                     new EmptyScopes()
                 ).Match(_ => false, none => true)
         );
@@ -30,13 +28,11 @@ public sealed class WarpsWithProjectionTests
         Assert.Equal(
             41,
             await new EmptyWarps()
-                .With(
-                    new GivenPostCountWarp(41)
-                ).Result(
+                .With(new GivenPostCountWarp(41))
+                .Result(
                     new PostCountQuery(Guid.NewGuid()),
-                    new DeterminismVerifyingMemory(
-                        new RamMemory(new ExampleBlueprint())
-                    ).Recall(),
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                        .Recall(),
                     new EmptyScopes()
                 ).Match(result => result, _ => Task.FromResult(-1))
         );
@@ -47,13 +43,11 @@ public sealed class WarpsWithProjectionTests
             3,
             await new EmptyWarps()
                 .With(new BlankUserFeedWarp())
-                .With(
-                    new GivenPostCountWarp(41)
-                ).Results(
+                .With(new GivenPostCountWarp(41))
+                .Results(
                     new UserFeedQuery(Guid.NewGuid(), 3),
-                    new DeterminismVerifyingMemory(
-                        new RamMemory(new ExampleBlueprint())
-                    ).Recall(),
+                    new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                        .Recall(),
                     new EmptyScopes()
                 ).Match(results => results, _ => AsyncEnumerable.Empty<UserPostSummary>())
                 .CountAsync()

@@ -38,9 +38,7 @@ public sealed class ScopedUseCaseTests
                                 .Save(given);
                             return true;
                         })
-                ).Run(
-                    new Allocation(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), monday, monday, 100)
-                )
+                ).Run(new Allocation(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), monday, monday, 100))
         );
     }
 
@@ -67,9 +65,7 @@ public sealed class ScopedUseCaseTests
                                 .Save(given);
                             return true;
                         })
-                ).Run(
-                    new Allocation(Guid.NewGuid(), ada.EmployeeId, Guid.NewGuid(), monday, monday, 100)
-                )
+                ).Run(new Allocation(Guid.NewGuid(), ada.EmployeeId, Guid.NewGuid(), monday, monday, 100))
         );
     }
 
@@ -95,9 +91,7 @@ public sealed class ScopedUseCaseTests
                                 .Save(given);
                             return true;
                         })
-                ).Run(
-                    new Team(Guid.NewGuid(), managerId, "Development", [Guid.NewGuid()])
-                )
+                ).Run(new Team(Guid.NewGuid(), managerId, "Development", [Guid.NewGuid()]))
         );
     }
 
@@ -123,9 +117,7 @@ public sealed class ScopedUseCaseTests
                                 .Save(given);
                             return true;
                         })
-                ).Run(
-                    new Team(Guid.NewGuid(), ada.EmployeeId, "Development", [ada.EmployeeId])
-                )
+                ).Run(new Team(Guid.NewGuid(), ada.EmployeeId, "Development", [ada.EmployeeId]))
         );
     }
 
@@ -297,9 +289,8 @@ public sealed class ScopedUseCaseTests
                 scopedMemory =>
                     new AsUseCase<Guid, IReadOnlyList<int>>(async _ =>
                         await scopedMemory.NewBranch()
-                            .Aggregate(
-                                new PeakLoadsQuery([ada.EmployeeId, grace.EmployeeId], monday, monday)
-                            ).Select(peakLoad => peakLoad.CapacityPercent)
+                            .Aggregate(new PeakLoadsQuery([ada.EmployeeId, grace.EmployeeId], monday, monday))
+                            .Select(peakLoad => peakLoad.CapacityPercent)
                             .ToListAsync()
                     )
             ).Run(Guid.Empty)

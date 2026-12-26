@@ -9,15 +9,11 @@ namespace Apia.Tests.Counting;
 public sealed class AnswerLosingMemory(IMemory inner) : MemoryEnvelope(
     inner.Recall,
     () =>
-        new AnswerLosingMemorizing(
-            inner.Memorizing()
-        )
+        new AnswerLosingMemorizing(inner.Memorizing())
 )
 {
     private sealed class AnswerLosingMemorizing(IMemorizing inner) : MemorizingEnvelope(() =>
-        new AnswerLosingBranch(
-            inner.NewBranch()
-        )
+        new AnswerLosingBranch(inner.NewBranch())
     );
 
     private sealed class AnswerLosingBranch(IBranch inner)

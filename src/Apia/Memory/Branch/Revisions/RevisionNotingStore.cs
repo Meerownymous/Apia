@@ -44,9 +44,7 @@ public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
     /// <summary>Notes every revision as read, stored or not.</summary>
     private static async Task RevisionNoting(IStore<Revision<T>> revisions, IStaging<Revision<T>> staging)
     {
-        var entities = staging.Entities(
-            new RevisionStore<T>(revisions)
-        );
+        var entities = staging.Entities(new RevisionStore<T>(revisions));
         foreach (var id in new RevisionIds())
             await entities.Entity(id);
     }

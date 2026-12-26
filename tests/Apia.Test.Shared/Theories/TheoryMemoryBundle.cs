@@ -13,12 +13,8 @@ public sealed class TheoryMemoryBundle : TheoryData<ITheoryMemory>
 
     public TheoryMemoryBundle(IWarps warps)
     {
-        Add(
-            new RamTheoryMemory(warps)
-        );
-        Add(
-            new FileTheoryMemory(warps)
-        );
+        Add(new RamTheoryMemory(warps));
+        Add(new FileTheoryMemory(warps));
         Add(
             new PostgresTheoryMemory(
                 new PostgresServer(),

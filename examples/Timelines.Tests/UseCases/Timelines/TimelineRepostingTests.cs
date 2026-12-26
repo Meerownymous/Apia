@@ -131,9 +131,7 @@ public sealed class TimelineRepostingTests
         Assert.Equal(
             ["Again"],
             await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(reading.TimelineId)
-                )
+                new PostsAndLabelsQuery(new PostsByTimelineQuery(reading.TimelineId))
             ).Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
@@ -154,9 +152,7 @@ public sealed class TimelineRepostingTests
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(
-                new Timeline(Guid.NewGuid(), stranger, "Reading")
-            )
+            new Seed<Timeline>(new Timeline(Guid.NewGuid(), stranger, "Reading"))
         ).Plant(memory);
         var strangerTimeline = await memory.Entities<Timeline>()
             .All()

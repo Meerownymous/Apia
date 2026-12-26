@@ -22,9 +22,7 @@ public abstract class BranchEnvelope(
 
     /// <summary>Branch, made by the function on first use.</summary>
     public BranchEnvelope(Func<IBranch> inner)
-        : this(
-            new Lazy<IBranch>(inner)
-        )
+        : this(new Lazy<IBranch>(inner))
     {
     }
 

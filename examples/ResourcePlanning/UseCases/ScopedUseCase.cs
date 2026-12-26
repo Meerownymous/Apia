@@ -26,9 +26,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             new AsMemory(
                 memory.Recall(),
                 new AsMemorizing(branch)
-            ).Scoped(
-                scopes
-            ),
+            ).Scoped(scopes),
             scopes
         ).Run(wish);
     })
@@ -37,9 +35,8 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
     private static async Task<IScopes> EmployeeScopes(IBranch branch, Guid employeeId)
     {
         // The same branch reads the teams and commits the use case, so a change of the teams makes the commit Stale.
-        var teams = await branch.Aggregate(
-            new TeamsByManagerQuery(employeeId)
-        ).ToListAsync();
+        var teams = await branch.Aggregate(new TeamsByManagerQuery(employeeId))
+            .ToListAsync();
         return teams.Count > 0
             ? new ManagerScopes(teams)
             : OwnAllocationScopes(employeeId);
@@ -50,11 +47,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
     /// </summary>
     private static IScopes OwnAllocationScopes(Guid employeeId) =>
         new JoinedScopes(
-            new ChangeForbiddingScopes(
-                new OwnerScopes<Employee>(employee => employee.EmployeeId, employeeId)
-            ),
-            new ChangeForbiddingScopes(
-                new OwnerScopes<Allocation>(allocation => allocation.EmployeeId, employeeId)
-            )
+            new ChangeForbiddingScopes(new OwnerScopes<Employee>(employee => employee.EmployeeId, employeeId)),
+            new ChangeForbiddingScopes(new OwnerScopes<Allocation>(allocation => allocation.EmployeeId, employeeId))
         );
 }

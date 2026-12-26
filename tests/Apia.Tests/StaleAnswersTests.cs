@@ -22,9 +22,7 @@ public sealed class StaleAnswersTests
             new ChangedAnswer($"{new AllPostsQuery()}"),
             await new OutrunReading(memory)
                 .Plant(
-                    memory.Scoped(
-                        new UsernameScopes("Ada")
-                    )
+                    memory.Scoped(new UsernameScopes("Ada"))
                 ).Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
         );
     }
@@ -38,9 +36,7 @@ public sealed class StaleAnswersTests
             new ChangedAnswer($"{new AllEntitiesQuery<User>()}"),
             await new OutrunReading(memory)
                 .Plant(
-                    memory.Scoped(
-                        new UsernameScopes("Ada")
-                    )
+                    memory.Scoped(new UsernameScopes("Ada"))
                 ).Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
         );
     }

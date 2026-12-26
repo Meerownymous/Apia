@@ -16,7 +16,5 @@ public sealed class OutrunReading(IMemory memory)
             .ToListAsync();
         await new AnyPost()
             .Plant(memory);
-        await branch.Save(
-            new User(Guid.NewGuid(), "Ada")
-        );
+        await branch.Save(new User(Guid.NewGuid(), "Ada"));
     });

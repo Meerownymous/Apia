@@ -29,9 +29,7 @@ public sealed class PostgresContents : ContentsEnvelope
     }
 
     public PostgresContents(IDocumentStore store)
-        : this(
-            new Lazy<IDocumentStore>(() => store)
-        )
+        : this(new Lazy<IDocumentStore>(() => store))
     {
     }
 
@@ -163,9 +161,7 @@ public sealed class PostgresContents : ContentsEnvelope
             await rows.DisposeAsync();
             throw MissingRawData(location);
         }
-        var pipe = new Pipe(
-            new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES)
-        );
+        var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES));
         // The columns can only be read in their order, so the length comes before the bytes.
         var length = rows.GetInt64(0);
         _ = Pump(connection, rows, pipe.Writer);
@@ -240,9 +236,7 @@ public sealed class PostgresContents : ContentsEnvelope
     {
         var insertion = new NpgsqlCommand($"insert into {Table(table)} (id, part, data) values (@id, 0, @data)", connection);
         insertion.Parameters.AddWithValue("id", location);
-        insertion.Parameters.Add(
-            new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data }
-        );
+        insertion.Parameters.Add(new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data });
         await insertion.ExecuteNonQueryAsync();
     }
 

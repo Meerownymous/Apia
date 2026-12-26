@@ -19,9 +19,8 @@ public sealed class IndexedEntityFilesTests
             .ToList();
         // These are more changes than the log may have, so the commit is merged and the entities are next to each other
         // in one file.
-        var seedingBranch = new DeterminismVerifyingMemory(
-            new FileMemory(directory, new ExampleBlueprint())
-        ).NewBranch();
+        var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
+            .NewBranch();
         foreach (var user in users)
             await seedingBranch.Save(user);
         await seedingBranch.Commit();

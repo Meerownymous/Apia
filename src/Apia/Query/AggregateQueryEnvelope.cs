@@ -9,9 +9,7 @@ public abstract class AggregateQueryEnvelope<T>(IAggregateQuery<T> inner) : IAgg
 {
     /// <summary>Query made of a function, without a warp.</summary>
     public AggregateQueryEnvelope(Func<IRecall, IAsyncEnumerable<T>> recallAsResults)
-        : this(
-            new WarplessQuery(recallAsResults)
-        ) { }
+        : this(new WarplessQuery(recallAsResults)) { }
 
     public IAsyncEnumerable<T> Results(IRecall recall) => inner.Results(recall);
 

@@ -10,9 +10,7 @@ public sealed class BelongingTags(params string[] labels)
         new Scenario(
             labels
                 .Select(label =>
-                    new Seed<Tag>(
-                        new Tag(Guid.NewGuid(), post.PostId, post.OwnerId, label)
-                    )
+                    new Seed<Tag>(new Tag(Guid.NewGuid(), post.PostId, post.OwnerId, label))
                 ).ToArray<IPlantable>()
         )
     );

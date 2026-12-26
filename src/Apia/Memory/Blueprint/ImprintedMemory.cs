@@ -21,9 +21,7 @@ public sealed class ImprintedMemory(
             blueprint.Imprinted(
                 new TextVerifyingMemory(
                     memory(
-                        new RememberingIdentities(
-                            blueprint.Identities()
-                        ),
+                        new RememberingIdentities(blueprint.Identities()),
                         blueprint.Indexes()
                     )
                 ),

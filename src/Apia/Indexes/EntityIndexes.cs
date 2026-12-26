@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using System.Reflection;
-using Apia.Kinds;
+using Apia.Sources;
 
 namespace Apia.Indexes;
 
@@ -10,7 +10,7 @@ namespace Apia.Indexes;
 /// </summary>
 public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, object>>[] indexes) : IIndexes
 {
-    private readonly PresetKindValues<Lazy<IReadOnlyList<EntityIndex<TEntity>>>> ownIndexes = new(
+    private readonly PresetObjectSource<Lazy<IReadOnlyList<EntityIndex<TEntity>>>> ownIndexes = new(
         new Lazy<IReadOnlyList<EntityIndex<TEntity>>>(() =>
             indexes.Select(index =>
                 new EntityIndex<TEntity>(
@@ -21,7 +21,7 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
     );
 
     public IReadOnlyList<EntityIndex<T>> Of<T>() =>
-        ownIndexes.KeptValue<Lazy<IReadOnlyList<EntityIndex<T>>>>()
+        ownIndexes.Object<Lazy<IReadOnlyList<EntityIndex<T>>>>()
             .Match(entityIndexes => entityIndexes.Value, _ => []);
 
     /// <summary>Members of the index, in the order it names them.</summary>

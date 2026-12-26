@@ -90,9 +90,7 @@ public sealed class FileMemory(
             new SharedProcessGuard(arrivals, room),
             new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME)
         );
-        var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(
-            new PublicationFinishingStagingStores(changeStagingStores, readers)
-        );
+        var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(new PublicationFinishingStagingStores(changeStagingStores, readers));
         var readStores = new IdentityVerifyingStores(
             identities,
             new OwnAndAddedStores<IFileChangeSet>(
@@ -109,9 +107,7 @@ public sealed class FileMemory(
                 identities,
                 indexes,
                 changeSet,
-                new ProcessGuard(
-                    new SemaphoreSlim(1, 1)
-                )
+                new ProcessGuard(new SemaphoreSlim(1, 1))
             ),
             addedStores,
             changeSet
@@ -123,9 +119,7 @@ public sealed class FileMemory(
             CountStore(
                 directory,
                 changeSet,
-                new ProcessGuard(
-                    new SemaphoreSlim(1, 1)
-                )
+                new ProcessGuard(new SemaphoreSlim(1, 1))
             )
         );
         // A read writes nothing, so its counts are never raised.
@@ -135,9 +129,7 @@ public sealed class FileMemory(
             readCounts
         );
         return new AsMemory(
-            new AsRecall(
-                new AllStoredEntities(verifyingStores)
-            ),
+            new AsRecall(new AllStoredEntities(verifyingStores)),
             new StoreMemorizing(
                 verifyingStores,
                 identities,

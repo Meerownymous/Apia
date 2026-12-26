@@ -15,7 +15,8 @@ public sealed class TermsRule : DiagnosticAnalyzer
     private readonly DiagnosticDescriptor foreignTerms = new(
         "APIA6001",
         "A query hands its own terms",
-        "'{0}' is handed '{1}' as its terms. A query hands its values as a record named Terms, nested in the query itself: declare 'public sealed record Terms(...)' in '{0}'.",
+        "'{0}' is handed '{1}' as its terms. A query hands its values as a record named Terms, nested in the query "
+        + "itself: declare 'public sealed record Terms(...)' in '{0}'.",
         "Queries",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
@@ -24,7 +25,8 @@ public sealed class TermsRule : DiagnosticAnalyzer
     private readonly DiagnosticDescriptor unhandedTerms = new(
         "APIA6003",
         "A query hands the terms it declares",
-        "'{0}' declares Terms and is made of no query of them, so no warp made for them ever answers. Make '{0}' of a TermedAggregateQuery or TermedProjectionQuery of its Terms.",
+        "'{0}' declares Terms and is made of no query of them, so no warp made for them ever answers. Make '{0}' of "
+        + "a TermedAggregateQuery or TermedProjectionQuery of its Terms.",
         "Queries",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true

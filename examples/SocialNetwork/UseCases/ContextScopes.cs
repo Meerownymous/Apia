@@ -11,7 +11,5 @@ public sealed class ContextScopes(params Type[] own) : IScopes
     public OneOf<IScope<T>, None> Scope<T>() =>
         own.Contains(typeof(T))
             ? new UnrestrictedScope<T>()
-            : new ChangeForbiddingScope<T>(
-                new UnrestrictedScope<T>()
-            );
+            : new ChangeForbiddingScope<T>(new UnrestrictedScope<T>());
 }

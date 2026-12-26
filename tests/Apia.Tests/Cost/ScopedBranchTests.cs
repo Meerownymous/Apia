@@ -52,17 +52,14 @@ public sealed class ScopedBranchTests
     [Fact]
     public async Task Delete_Throws_WhenTheBranchReadAnEntityOutsideTheScope()
     {
-        var memory = new DeterminismVerifyingMemory(
-            new RamMemory(new ExampleBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Commit();
         var branch =
-            memory.Scoped(
-                new AuthorScopes(Guid.NewGuid())
-            ).NewBranch();
+            memory.Scoped(new AuthorScopes(Guid.NewGuid()))
+                .NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
 

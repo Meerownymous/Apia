@@ -92,9 +92,7 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task Entities_All_ReturnsTheSavedText_AfterSeveralStreamsOfTheStateBefore()
     {
-        var memory = new RamMemory(
-            new EntityBlueprint<User>(user => user.UserId)
-        );
+        var memory = new RamMemory(new EntityBlueprint<User>(user => user.UserId));
         var user = new User(Guid.NewGuid(), "Ada");
         await new Seed<User>(user)
             .Plant(memory);
@@ -117,13 +115,10 @@ public sealed class RamMemoryTests
     [Fact]
     public async Task Entities_All_ReturnsEveryEntity_WhereManyCommitsWentByUnread()
     {
-        var memory = new RamMemory(
-            new EntityBlueprint<Post>(post => post.PostId)
-        );
+        var memory = new RamMemory(new EntityBlueprint<Post>(post => post.PostId));
         foreach (var _ in Enumerable.Range(0, 3_000))
-            await new PostPair(
-                Guid.NewGuid()
-            ).Plant(memory);
+            await new PostPair(Guid.NewGuid())
+                .Plant(memory);
 
         Assert.Equal(
             6_000,

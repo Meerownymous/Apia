@@ -9,9 +9,7 @@ public abstract class ScopesEnvelope(IScopes inner) : IScopes
     // The first that covers an entity decides.
     // A scope for blobs themselves goes ahead of one taken from their details.
     public ScopesEnvelope(params IScopes[] scopes)
-        : this(
-            new JoinedScopes(scopes)
-        )
+        : this(new JoinedScopes(scopes))
     {
     }
 

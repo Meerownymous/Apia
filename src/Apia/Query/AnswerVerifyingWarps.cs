@@ -60,9 +60,8 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             query.GetType(),
 #pragma warning restore STRICT1022
             answer,
-            await query.Results(
-                new EntityNotingRecall(recall, openedEntities)
-            ).ToListAsync(),
+            await query.Results(new EntityNotingRecall(recall, openedEntities))
+                .ToListAsync(),
             AsSortedJson,
             recall,
             UnreachedEntities(openedEntities, reachedEntities)
@@ -88,9 +87,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 #pragma warning restore STRICT1022
             [answer],
             [
-                await query.Result(
-                    new EntityNotingRecall(recall, openedEntities)
-                )
+                await query.Result(new EntityNotingRecall(recall, openedEntities))
             ],
             AsJson,
             recall,

@@ -17,9 +17,7 @@ public sealed class RevisionTurnTests
         foreach (var index in Enumerable.Range(0, revisionIds.Count))
         {
             var branch = memory.NewBranch();
-            await branch.Save(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch)
-            );
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
             await branch.Commit();
         }
 

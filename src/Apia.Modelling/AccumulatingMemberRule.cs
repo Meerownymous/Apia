@@ -18,7 +18,9 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
     private readonly DiagnosticDescriptor descriptor = new(
         "APIA7001",
         "An entity that many change at once is many entities",
-        "'{0}.{1}' is made from its own old value, so of two branches that change it at once one is Stale. Where many may change it at once, save one entity for each event and count them with a query. A limited supply is one entity for each unit. Where one writer owns it, suppress this warning and say why.",
+        "'{0}.{1}' is made from its own old value, so of two branches that change it at once one is Stale. Where "
+        + "many may change it at once, save one entity for each event and count them with a query. A limited supply "
+        + "is one entity for each unit. Where one writer owns it, suppress this warning and say why.",
         "Modelling",
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,

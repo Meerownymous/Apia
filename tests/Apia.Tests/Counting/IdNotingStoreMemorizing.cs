@@ -11,9 +11,7 @@ public sealed class IdNotingStoreMemorizing : MemorizingEnvelope
 {
     /// <summary>Memorizing of the example entities, which adds one entry to the list for each read.</summary>
     public IdNotingStoreMemorizing(List<IReadOnlyCollection<Guid>> askedIds)
-        : this(
-            new Lazy<IMemorizing>(() => Memorizing(askedIds))
-        )
+        : this(new Lazy<IMemorizing>(() => Memorizing(askedIds)))
     {
     }
 
@@ -28,9 +26,7 @@ public sealed class IdNotingStoreMemorizing : MemorizingEnvelope
             new RamStores(identities, changeSet),
             askedIds
         );
-        var guard = new ProcessGuard(
-            new SemaphoreSlim(1, 1)
-        );
+        var guard = new ProcessGuard(new SemaphoreSlim(1, 1));
         return new StoreMemorizing(
             new TurnTakingStores(guard, stores),
             identities,

@@ -209,9 +209,7 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
         private static async Task<IReadOnlyCollection<Changed>> StaleReads(Reads reads, IStore<T> store) =>
             new StaleIds(
                 reads,
-                await store.Versions(
-                    new ReadIds(reads)
-                )
+                await store.Versions(new ReadIds(reads))
             ).Select(id => new Changed(typeof(T), id))
                 .ToList();
     }

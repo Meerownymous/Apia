@@ -175,9 +175,7 @@ public sealed class BundlingCommitTests
             ("failed failed failed", "6"),
             await new GatheredBundle(
                 documents,
-                new ConnectionLosingCommit(
-                    new SeldomWrittenPostCommit(documents)
-                ),
+                new ConnectionLosingCommit(new SeldomWrittenPostCommit(documents)),
                 new AnyPost(),
                 new AnyPost(),
                 new AnyPost()
@@ -238,9 +236,7 @@ public sealed class BundlingCommitTests
                 new SeldomWrittenPostCommit(documents, addedStores),
                 addedStores,
                 new AnyPost(),
-                new Seed<User>(
-                    new User(Guid.NewGuid(), "Ada")
-                ),
+                new Seed<User>(new User(Guid.NewGuid(), "Ada")),
                 new AnyPost()
             ).Outcome()
         );

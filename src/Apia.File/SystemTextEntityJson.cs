@@ -7,9 +7,7 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
 {
     /// <summary>JSON whose property names are read in any mix of capitals and small letters.</summary>
     public SystemTextEntityJson()
-        : this(
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        )
+        : this(new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
     {
     }
 

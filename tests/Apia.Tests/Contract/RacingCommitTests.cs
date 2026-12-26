@@ -100,9 +100,7 @@ public sealed class RacingCommitTests
                     memory.NewBranch()
                 ).ToList();
             foreach (var branch in racingMemorizing)
-                await branch.Save(
-                    new User(Guid.NewGuid(), $"round-{round}")
-                );
+                await branch.Save(new User(Guid.NewGuid(), $"round-{round}"));
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
             // before the gate opens, or they start one after another and never race at all.
@@ -309,12 +307,8 @@ public sealed class RacingCommitTests
         {
             var venue = Guid.NewGuid();
             var seedingBranch = memory.NewBranch();
-            await seedingBranch.Save(
-                new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow)
-            );
-            await seedingBranch.Save(
-                new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow)
-            );
+            await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
+            await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
             await seedingBranch.Commit();
             var racingMemorizing = Enumerable
                 .Range(0, 8)
@@ -324,13 +318,9 @@ public sealed class RacingCommitTests
             foreach (var branch in racingMemorizing)
             {
                 var postCount = await branch.Recall()
-                    .Projection(
-                        new PostCountQuery(venue)
-                    );
+                    .Projection(new PostCountQuery(venue));
                 if (postCount < 3)
-                    await branch.Save(
-                        new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow)
-                    );
+                    await branch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow));
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting
@@ -358,9 +348,7 @@ public sealed class RacingCommitTests
         var memory = memories.Memory(new EmptyWarps());
         var warpedMemory = new WarpedMemory(
             new EmptyWarps()
-                .With(
-                    new MemoryWideCountWarp(memory)
-                ),
+                .With(new MemoryWideCountWarp(memory)),
             memory
         );
         var commitCounts = new List<int>();
@@ -368,12 +356,8 @@ public sealed class RacingCommitTests
         {
             var venue = Guid.NewGuid();
             var seedingBranch = memory.NewBranch();
-            await seedingBranch.Save(
-                new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow)
-            );
-            await seedingBranch.Save(
-                new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow)
-            );
+            await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
+            await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
             await seedingBranch.Commit();
             var racingMemorizing = Enumerable
                 .Range(0, 8)
@@ -383,13 +367,9 @@ public sealed class RacingCommitTests
             foreach (var branch in racingMemorizing)
             {
                 var postCount = await branch.Recall()
-                    .Projection(
-                        new PostCountQuery(venue)
-                    );
+                    .Projection(new PostCountQuery(venue));
                 if (postCount < 3)
-                    await branch.Save(
-                        new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow)
-                    );
+                    await branch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow));
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Held in a variable: the commits have to be scheduled and waiting

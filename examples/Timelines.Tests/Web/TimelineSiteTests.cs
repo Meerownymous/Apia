@@ -23,9 +23,7 @@ public sealed class TimelineSiteTests
     public async Task Open_ServesThePage()
     {
         var site = new TimelineSite(
-            new DeterminismVerifyingMemory(
-                new RamMemory(new TimelineBlueprint())
-            ),
+            new DeterminismVerifyingMemory(new RamMemory(new TimelineBlueprint())),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             "http://127.0.0.1:0"
         );
@@ -203,9 +201,7 @@ public sealed class TimelineSiteTests
             new ByteArrayContent(raw) { Headers = { ContentType = new("image/png") } }
         );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var picture = await client.GetByteArrayAsync(
-            $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/image"
-        );
+        var picture = await client.GetByteArrayAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/image");
         await site.Close();
 
         Assert.Equal(raw, picture);
@@ -229,9 +225,7 @@ public sealed class TimelineSiteTests
             new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } }
         );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var response = await client.GetAsync(
-            $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/image"
-        );
+        var response = await client.GetAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/image");
         await site.Close();
 
         Assert.Equal("image/png", response.Content.Headers.ContentType?.MediaType);
@@ -312,9 +306,7 @@ public sealed class TimelineSiteTests
             new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } }
         );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var footage = await client.GetByteArrayAsync(
-            $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video"
-        );
+        var footage = await client.GetByteArrayAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video");
         await site.Close();
 
         Assert.Equal(raw, footage);
@@ -374,9 +366,7 @@ public sealed class TimelineSiteTests
             new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("video/webm") } }
         );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var response = await client.GetAsync(
-            $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video"
-        );
+        var response = await client.GetAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video");
         await site.Close();
 
         Assert.Equal("video/webm", response.Content.Headers.ContentType?.MediaType);
@@ -404,9 +394,7 @@ public sealed class TimelineSiteTests
             new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } }
         );
         var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var footage = await client.GetByteArrayAsync(
-            $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video"
-        );
+        var footage = await client.GetByteArrayAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video");
         await site.Close();
 
         Assert.Equal(raw, footage);
@@ -498,9 +486,7 @@ public sealed class TimelineSiteTests
         var reposting = await client.PostAsJsonAsync($"/people/ada/posts/{postId}/reposts", new { timelineId = readingId, caption = "Again" });
         var repost = await reposting.Content.ReadFromJsonAsync<JsonElement>();
         await client.DeleteAsync($"/people/ada/timelines/{travelId}");
-        var kept = await client.GetByteArrayAsync(
-            $"/people/ada/posts/{repost.GetProperty("postId").GetGuid()}/image"
-        );
+        var kept = await client.GetByteArrayAsync($"/people/ada/posts/{repost.GetProperty("postId").GetGuid()}/image");
         await site.Close();
 
         Assert.Equal(new byte[] { 1, 2, 3 }, kept);
@@ -681,9 +667,7 @@ public sealed class TimelineSiteTests
                     Guid.NewGuid(),
                     postId,
                     new VisitorIdentity()
-                        .Of(
-                            new Visitor("bob")
-                        ),
+                        .Of(new Visitor("bob")),
                     "mine"
                 )
             )
@@ -721,9 +705,7 @@ public sealed class TimelineSiteTests
     public async Task Open_SaysWhyARequestIsUnacceptable()
     {
         var site = new TimelineSite(
-            new DeterminismVerifyingMemory(
-                new RamMemory(new TimelineBlueprint())
-            ),
+            new DeterminismVerifyingMemory(new RamMemory(new TimelineBlueprint())),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             "http://127.0.0.1:0"
         );
@@ -747,9 +729,7 @@ public sealed class TimelineSiteTests
     public async Task Open_RefusesATimelineWithoutATitle(string body)
     {
         var site = new TimelineSite(
-            new DeterminismVerifyingMemory(
-                new RamMemory(new TimelineBlueprint())
-            ),
+            new DeterminismVerifyingMemory(new RamMemory(new TimelineBlueprint())),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             "http://127.0.0.1:0"
         );
@@ -769,9 +749,7 @@ public sealed class TimelineSiteTests
     [InlineData("\"Song\"")]
     public async Task Open_RefusesAnUnknownKindOfPost(string kind)
     {
-        var memory = new DeterminismVerifyingMemory(
-            new RamMemory(new TimelineBlueprint())
-        );
+        var memory = new DeterminismVerifyingMemory(new RamMemory(new TimelineBlueprint()));
         var timelineId = Guid.NewGuid();
         await new TravelTimeline(
             new Visitor("ada"),

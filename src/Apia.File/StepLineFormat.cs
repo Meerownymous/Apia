@@ -29,9 +29,7 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
         fields switch
         {
             ["M", var pending, var target] =>
-                OneOf<OneOf<PendingMove, Erasure, Leftover>, None>.FromT0(
-                    new PendingMove(pending, target)
-                ),
+                OneOf<OneOf<PendingMove, Erasure, Leftover>, None>.FromT0(new PendingMove(pending, target)),
             ["E", var file, var offset, var length, var directory, var name, var generation]
                 when long.TryParse(offset, out var start) && int.TryParse(length, out var byteCount) && long.TryParse(generation, out var lastGeneration) =>
                 OneOf<OneOf<PendingMove, Erasure, Leftover>, None>.FromT0(

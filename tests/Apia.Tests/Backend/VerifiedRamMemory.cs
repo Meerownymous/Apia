@@ -8,7 +8,5 @@ namespace Apia.Tests.Backend;
 // So it finds answers that change by themselves.
 public sealed class VerifiedRamMemory()
     : MemoryEnvelope(
-        new DeterminismVerifyingMemory(
-            new RamMemory(new ExampleBlueprint())
-        )
+        new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
     );

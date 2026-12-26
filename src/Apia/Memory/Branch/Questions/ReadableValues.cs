@@ -216,9 +216,7 @@ public sealed class ReadableValues : IShownValues
     /// <summary>How a value that equals no other is written: by a new id.</summary>
     private static Action<ResultJson, object> FreshWriting() =>
         (target, _) =>
-            target.Writer.WriteStringValue(
-                Guid.NewGuid()
-            );
+            target.Writer.WriteStringValue(Guid.NewGuid());
 
     private static void WriteUnion(KnownWritings known, ResultJson target, IOneOf union) =>
         WriteElements(known, target, new[] { union.Index, union.Value });

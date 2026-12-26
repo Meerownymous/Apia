@@ -31,9 +31,7 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
         builder.StartNewCommand();
         // SQL can refuse inside an expression only by an error such as a division by zero. Postgres then skips the
         // commit after it.
-        builder.Append(
-            $"select 1 / case current_setting('{MOVED_READ_SETTING}', true) when 'yes' then 0 else 1 end"
-        );
+        builder.Append($"select 1 / case current_setting('{MOVED_READ_SETTING}', true) when 'yes' then 0 else 1 end");
         builder.StartNewCommand();
         builder.Append("commit");
     }

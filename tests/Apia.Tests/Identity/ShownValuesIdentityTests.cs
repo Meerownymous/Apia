@@ -52,14 +52,10 @@ public sealed class ShownValuesIdentityTests
 
         Assert.NotEqual(
             identity.Of(
-                new FramedPicture(
-                    new LabelledPicture(1, "sunrise")
-                )
+                new FramedPicture(new LabelledPicture(1, "sunrise"))
             ),
             identity.Of(
-                new FramedPicture(
-                    new LabelledPicture(1, "sunset")
-                )
+                new FramedPicture(new LabelledPicture(1, "sunset"))
             )
         );
     }
@@ -175,12 +171,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<RatedPicture>();
 
         Assert.NotEqual(
-            identity.Of(
-                new RatedPicture(1, 4)
-            ),
-            identity.Of(
-                new RatedPicture(1, 5)
-            )
+            identity.Of(new RatedPicture(1, 4)),
+            identity.Of(new RatedPicture(1, 5))
         );
     }
 
@@ -190,12 +182,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<RatedPicture>();
 
         Assert.Equal(
-            identity.Of(
-                new RatedPicture(1, 4)
-            ),
-            identity.Of(
-                new RatedPicture(1, 4)
-            )
+            identity.Of(new RatedPicture(1, 4)),
+            identity.Of(new RatedPicture(1, 4))
         );
     }
 
@@ -205,12 +193,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<RatedPictures>();
 
         Assert.NotEqual(
-            identity.Of(
-                new RatedPictures([1], [4])
-            ),
-            identity.Of(
-                new RatedPictures([1], [5])
-            )
+            identity.Of(new RatedPictures([1], [4])),
+            identity.Of(new RatedPictures([1], [5]))
         );
     }
 
@@ -220,12 +204,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<RatedPictures>();
 
         Assert.Equal(
-            identity.Of(
-                new RatedPictures([1], [4])
-            ),
-            identity.Of(
-                new RatedPictures([1], [4])
-            )
+            identity.Of(new RatedPictures([1], [4])),
+            identity.Of(new RatedPictures([1], [4]))
         );
     }
 
@@ -250,12 +230,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<RoundedPicture>();
 
         Assert.NotEqual(
-            identity.Of(
-                new RoundedPicture(1, 610)
-            ),
-            identity.Of(
-                new RoundedPicture(1, 620)
-            )
+            identity.Of(new RoundedPicture(1, 610)),
+            identity.Of(new RoundedPicture(1, 620))
         );
     }
 
@@ -265,12 +241,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<RoundedPicture>();
 
         Assert.Equal(
-            identity.Of(
-                new RoundedPicture(1, 610)
-            ),
-            identity.Of(
-                new RoundedPicture(1, 610)
-            )
+            identity.Of(new RoundedPicture(1, 610)),
+            identity.Of(new RoundedPicture(1, 610))
         );
     }
 
@@ -280,12 +252,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<ViewedPicture>();
 
         Assert.NotEqual(
-            identity.Of(
-                new ViewedPicture(1, 0)
-            ),
-            identity.Of(
-                new ViewedPicture(1, 7)
-            )
+            identity.Of(new ViewedPicture(1, 0)),
+            identity.Of(new ViewedPicture(1, 7))
         );
     }
 
@@ -295,12 +263,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<IEnumerable<int>>();
 
         Assert.NotEqual(
-            identity.Of(
-                new PictureNumbers([1], 2)
-            ),
-            identity.Of(
-                new PictureNumbers([1], 3)
-            )
+            identity.Of(new PictureNumbers([1], 2)),
+            identity.Of(new PictureNumbers([1], 3))
         );
     }
 
@@ -324,12 +288,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<CaselessTitle>();
 
         Assert.Equal(
-            identity.Of(
-                new CaselessTitle("Dawn")
-            ),
-            identity.Of(
-                new CaselessTitle("DAWN")
-            )
+            identity.Of(new CaselessTitle("Dawn")),
+            identity.Of(new CaselessTitle("DAWN"))
         );
     }
 
@@ -339,12 +299,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<CaselessTitle>();
 
         Assert.NotEqual(
-            identity.Of(
-                new CaselessTitle("Dawn")
-            ),
-            identity.Of(
-                new CaselessTitle("Dusk")
-            )
+            identity.Of(new CaselessTitle("Dawn")),
+            identity.Of(new CaselessTitle("Dusk"))
         );
     }
 
@@ -354,12 +310,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<IReadOnlyList<CaselessTitle>>();
 
         Assert.Equal(
-            identity.Of(
-                [new CaselessTitle("Dawn")]
-            ),
-            identity.Of(
-                [new CaselessTitle("DAWN")]
-            )
+            identity.Of([new CaselessTitle("Dawn")]),
+            identity.Of([new CaselessTitle("DAWN")])
         );
     }
 
@@ -369,12 +321,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<CaselessTitle>();
 
         Assert.NotEqual(
-            identity.Of(
-                new NumberedTitle("Dawn", 1)
-            ),
-            identity.Of(
-                new NumberedTitle("Dawn", 2)
-            )
+            identity.Of(new NumberedTitle("Dawn", 1)),
+            identity.Of(new NumberedTitle("Dawn", 2))
         );
     }
 
@@ -384,12 +332,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<Picture>();
 
         Assert.NotEqual(
-            identity.Of(
-                new DrawnPicture(1)
-            ),
-            identity.Of(
-                new PaintedPicture(1)
-            )
+            identity.Of(new DrawnPicture(1)),
+            identity.Of(new PaintedPicture(1))
         );
     }
 
@@ -414,12 +358,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<IOneOf>();
 
         Assert.NotEqual(
-            identity.Of(
-                new NumberOrTitle(1, 2)
-            ),
-            identity.Of(
-                new NumberOrTitle(1, 3)
-            )
+            identity.Of(new NumberOrTitle(1, 2)),
+            identity.Of(new NumberOrTitle(1, 3))
         );
     }
 
@@ -429,12 +369,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<BigInteger>();
 
         Assert.NotEqual(
-            identity.Of(
-                new BigInteger(3)
-            ),
-            identity.Of(
-                new BigInteger(5)
-            )
+            identity.Of(new BigInteger(3)),
+            identity.Of(new BigInteger(5))
         );
     }
 
@@ -444,12 +380,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<BigInteger>();
 
         Assert.Equal(
-            identity.Of(
-                new BigInteger(3)
-            ),
-            identity.Of(
-                new BigInteger(3)
-            )
+            identity.Of(new BigInteger(3)),
+            identity.Of(new BigInteger(3))
         );
     }
 
@@ -459,12 +391,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<StringBuilder>();
 
         Assert.NotEqual(
-            identity.Of(
-                new StringBuilder("Dawn")
-            ),
-            identity.Of(
-                new StringBuilder("Dusk")
-            )
+            identity.Of(new StringBuilder("Dawn")),
+            identity.Of(new StringBuilder("Dusk"))
         );
     }
 
@@ -474,12 +402,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<NameValueCollection>();
 
         Assert.NotEqual(
-            identity.Of(
-                new NameValueCollection { { "title", "Dawn" } }
-            ),
-            identity.Of(
-                new NameValueCollection { { "title", "Dusk" } }
-            )
+            identity.Of(new NameValueCollection { { "title", "Dawn" } }),
+            identity.Of(new NameValueCollection { { "title", "Dusk" } })
         );
     }
 
@@ -489,12 +413,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<Tuple<int, IReadOnlyList<int>>>();
 
         Assert.Equal(
-            identity.Of(
-                new Tuple<int, IReadOnlyList<int>>(1, [2])
-            ),
-            identity.Of(
-                new Tuple<int, IReadOnlyList<int>>(1, [2])
-            )
+            identity.Of(new Tuple<int, IReadOnlyList<int>>(1, [2])),
+            identity.Of(new Tuple<int, IReadOnlyList<int>>(1, [2]))
         );
     }
 
@@ -504,12 +424,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<IReadOnlyList<CaselessTitle>>();
 
         Assert.NotEqual(
-            identity.Of(
-                [new CaselessTitle("Dawn"), new DatedTitle("Dawn", 1)]
-            ),
-            identity.Of(
-                [new CaselessTitle("Dawn"), new DatedTitle("Dawn", 2)]
-            )
+            identity.Of([new CaselessTitle("Dawn"), new DatedTitle("Dawn", 1)]),
+            identity.Of([new CaselessTitle("Dawn"), new DatedTitle("Dawn", 2)])
         );
     }
 
@@ -519,12 +435,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<XmlNode>();
 
         Assert.NotEqual(
-            identity.Of(
-                new XmlDocument { InnerXml = "<title year='1'/>" }
-            ),
-            identity.Of(
-                new XmlDocument { InnerXml = "<title year='2'/>" }
-            )
+            identity.Of(new XmlDocument { InnerXml = "<title year='1'/>" }),
+            identity.Of(new XmlDocument { InnerXml = "<title year='2'/>" })
         );
     }
 
@@ -534,12 +446,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<HttpContent>();
 
         Assert.NotEqual(
-            identity.Of(
-                new TitleContent("Dawn")
-            ),
-            identity.Of(
-                new TitleContent("Dusk")
-            )
+            identity.Of(new TitleContent("Dawn")),
+            identity.Of(new TitleContent("Dusk"))
         );
     }
 
@@ -549,12 +457,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<IReadOnlyList<int>>();
 
         Assert.NotEqual(
-            identity.Of(
-                new FramedNumbers([1])
-            ),
-            identity.Of(
-                new SoldNumbers([1])
-            )
+            identity.Of(new FramedNumbers([1])),
+            identity.Of(new SoldNumbers([1]))
         );
     }
 
@@ -564,12 +468,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<GradedPicture>();
 
         Assert.Equal(
-            identity.Of(
-                new GradedPicture(1) { Grade = 2 }
-            ),
-            identity.Of(
-                new GradedPicture(1) { Grade = 2 }
-            )
+            identity.Of(new GradedPicture(1) { Grade = 2 }),
+            identity.Of(new GradedPicture(1) { Grade = 2 })
         );
     }
 
@@ -579,12 +479,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<MailAddress>();
 
         Assert.NotEqual(
-            identity.Of(
-                new LabelledAddress("ada@example.com", "home")
-            ),
-            identity.Of(
-                new LabelledAddress("ada@example.com", "work")
-            )
+            identity.Of(new LabelledAddress("ada@example.com", "home")),
+            identity.Of(new LabelledAddress("ada@example.com", "work"))
         );
     }
 }

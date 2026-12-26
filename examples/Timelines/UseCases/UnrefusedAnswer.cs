@@ -6,8 +6,6 @@ public sealed class UnrefusedAnswer<TOutcome>()
         (holds, refusal) =>
             holds
                 ? new UnrefusedAnswer<TOutcome>()
-                : new RefusedAnswer<TOutcome>(
-                    refusal()
-                ),
+                : new RefusedAnswer<TOutcome>(refusal()),
         action => action()
     );

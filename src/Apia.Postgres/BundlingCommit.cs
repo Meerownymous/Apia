@@ -180,9 +180,7 @@ public sealed class BundlingCommit : CommitEnvelope
                 _ =>
                 {
                     foreach (var each in accepted)
-                        each.Member.Answer.TrySetResult(
-                            new Committed(each.Writes)
-                        );
+                        each.Member.Answer.TrySetResult(new Committed(each.Writes));
                 },
                 _ => { }
             );
@@ -219,9 +217,7 @@ public sealed class BundlingCommit : CommitEnvelope
         {
             var reads = new List<Changed>();
             var added = new List<Type>();
-            var changes = member.Staged.Changes(
-                new ReadNotingStores(changeStagingStores, asking, reads, added)
-            );
+            var changes = member.Staged.Changes(new ReadNotingStores(changeStagingStores, asking, reads, added));
             var writes = changes.Writes();
             await changes.StaleReads();
             // In one transaction, a member would read what an earlier one wrote. Alone, it would read what was stored
@@ -260,15 +256,11 @@ public sealed class BundlingCommit : CommitEnvelope
     private sealed class ReadNotingStore<T>(ICollection<Changed> reads)
         : StoreEnvelope<T>(
             id =>
-                Task.FromResult<OneOf<Versioned<T>, NotFound>>(
-                    new NotFound(id)
-                ),
+                Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound(id)),
             ids =>
             {
                 foreach (var id in ids)
-                    reads.Add(
-                        new Changed(typeof(T), id)
-                    );
+                    reads.Add(new Changed(typeof(T), id));
                 return Task.FromResult<IReadOnlyDictionary<Guid, Guid>>(new Dictionary<Guid, Guid>());
             },
             AsyncEnumerable.Empty<T>,

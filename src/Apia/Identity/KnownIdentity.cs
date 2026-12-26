@@ -7,7 +7,8 @@ public sealed class KnownIdentity<T>(IIdentities identities)
             .Match(
                 id => id,
                 _ => throw new InvalidOperationException(
-                    $"No identity was given for {typeof(T).Name}. Compose the memory with an EntityBlueprint<{typeof(T).Name}>."
+                    $"No identity was given for {typeof(T).Name}. Compose the memory with an "
+                    + $"EntityBlueprint<{typeof(T).Name}>."
                 )
             )
     );

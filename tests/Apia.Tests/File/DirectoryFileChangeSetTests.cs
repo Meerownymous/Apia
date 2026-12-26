@@ -224,9 +224,7 @@ public sealed class DirectoryFileChangeSetTests
         await Assert.ThrowsAsync<InvalidOperationException>(
             new DirectoryFileChangeSet(
                 directory,
-                new ProcessGuard(
-                    new SemaphoreSlim(1, 1)
-                ),
+                new ProcessGuard(new SemaphoreSlim(1, 1)),
                 new FileCommitLog(directory)
             ).Resume
         );
@@ -247,9 +245,7 @@ public sealed class DirectoryFileChangeSetTests
         await Record.ExceptionAsync(
             new DirectoryFileChangeSet(
                 directory,
-                new ProcessGuard(
-                    new SemaphoreSlim(1, 1)
-                ),
+                new ProcessGuard(new SemaphoreSlim(1, 1)),
                 new FileCommitLog(directory)
             ).Resume
         );
@@ -276,9 +272,7 @@ public sealed class DirectoryFileChangeSetTests
         );
         await new DirectoryFileChangeSet(
             directory,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         ).Resume();
 
@@ -301,9 +295,7 @@ public sealed class DirectoryFileChangeSetTests
         );
         var changeSet = new DirectoryFileChangeSet(
             directory,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         );
         // One change goes into the log. More changes than the log may have are merged into the index.
@@ -342,9 +334,7 @@ public sealed class DirectoryFileChangeSetTests
         );
         var changeSet = new DirectoryFileChangeSet(
             directory,
-            new ProcessGuard(
-                new SemaphoreSlim(1, 1)
-            ),
+            new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         );
         // One change goes into the log. More changes than the log may have are merged into the index.

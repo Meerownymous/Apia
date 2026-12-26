@@ -8,9 +8,7 @@ public sealed class TaggedPostsByOwner(IRecall recall) : UseCaseEnvelope<TaggedP
     async wish =>
         await recall
             .Aggregate(
-                new PostsAndLabelsQuery(
-                    new TaggedPostsQuery(wish.OwnerId, wish.Label)
-                )
+                new PostsAndLabelsQuery(new TaggedPostsQuery(wish.OwnerId, wish.Label))
             ).ToListAsync()
 )
 {

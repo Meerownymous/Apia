@@ -137,9 +137,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             );
         else
             // The check is queued before the writes, so it reads the versions that they replace, in the same batch.
-            session.QueueOperation(
-                new ReadVerifyingOperation(mapping, typeof(T), reads)
-            );
+            session.QueueOperation(new ReadVerifyingOperation(mapping, typeof(T), reads));
     }
 
     /// <summary>Throws if the stored versions differ from what was read.</summary>
@@ -202,9 +200,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         session.QueueSqlCommand("set local enable_seqscan = off");
         // The lock gives a row. If it were queued as plain SQL, the next operation would read that row as its own
         // result.
-        session.QueueOperation(
-            new RowLockingOperation(mapping, ids)
-        );
+        session.QueueOperation(new RowLockingOperation(mapping, ids));
     }
 
     /// <summary>Id as hexadecimal text, which sorts as in Postgres.</summary>
@@ -331,9 +327,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     /// <summary>Clauses that leave out the same rows as Marten's own queries, except for tenants.</summary>
     private static string FilterClauses(IDocumentType mapping) =>
-        string.Concat(
-            new MartenFilterClauses(mapping, typeof(T))
-        );
+        string.Concat(new MartenFilterClauses(mapping, typeof(T)));
 
     /// <summary>Command for this statement and id, with the tenant of the session if there are tenants.</summary>
     private static NpgsqlCommand Asked(IDocumentSession session, string statement, IDocumentType mapping, Guid id)

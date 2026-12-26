@@ -1,4 +1,4 @@
-using Apia.Kinds;
+using Apia.Sources;
 using Apia.Memory.Entities;
 using Apia.Query;
 
@@ -8,14 +8,14 @@ namespace Apia.Memory;
 public sealed class AsRecall(IAllEntities all) : IRecall
 {
     // Every read passes here, so the wrapper around the entities is made once. Most recalls read few kinds of entities.
-    private readonly KeptKindValues resolvingEntities = new();
+    private readonly StickyObjectSource resolvingEntities = new();
 
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);
 
     public Task<T> Projection<T>(IProjectionQuery<T> query) => query.Result(this);
 
     public IEntities<T> Entities<T>() =>
-        resolvingEntities.Value<IEntities<T>, IAllEntities>(
+        resolvingEntities.Object<IEntities<T>, IAllEntities>(
             all,
             static entities => new ConditionResolvingEntities<T>(entities.Entities<T>())
         );

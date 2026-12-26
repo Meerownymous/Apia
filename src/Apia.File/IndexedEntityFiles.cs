@@ -342,9 +342,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             if (erasures.Count > 0 && Adjoins(erasures[^1], place))
                 erasures[^1] = erasures[^1] with { Length = (int)(place.Offset - erasures[^1].Offset) + place.Length };
             else
-                erasures.Add(
-                    new Erasure(place.File, place.Offset, place.Length, waitingReaders)
-                );
+                erasures.Add(new Erasure(place.File, place.Offset, place.Length, waitingReaders));
         return erasures;
     }
 
@@ -476,7 +474,9 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         var readBytes = RandomAccess.Read(file, into, offset);
         return readBytes > 0
             ? readBytes
-            : throw new EndOfStreamException($"The files of {typeof(T)} end before the bytes their index or log names.");
+            : throw new EndOfStreamException(
+                $"The files of {typeof(T)} end before the bytes their index or log names."
+            );
     }
 
     /// <summary>Places of the entities by the value of their member, for one generation of the index.</summary>

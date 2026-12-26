@@ -96,9 +96,7 @@ public sealed class RememberingStoreTests
             .ToListAsync();
         await memory.Commit(
             branch =>
-                branch.Save(
-                    new User(Guid.NewGuid(), "Ralph")
-                )
+                branch.Save(new User(Guid.NewGuid(), "Ralph"))
         );
         await memory.Entities<Post>()
             .All()

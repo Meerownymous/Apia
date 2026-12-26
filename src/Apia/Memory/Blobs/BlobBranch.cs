@@ -28,14 +28,10 @@ public sealed class BlobBranch<TDetails>(
             ? Keep(
                 blob,
                 new BlobLocation<TDetails>(
-                    identity.Of(
-                        blob.Details()
-                    ),
+                    identity.Of(blob.Details()),
                     Guid.NewGuid(),
                     new JsonIdentity<TDetails>()
-                        .Of(
-                            blob.Details()
-                        )
+                        .Of(blob.Details())
                 )
             )
             : entity is TDetails details
@@ -52,9 +48,7 @@ public sealed class BlobBranch<TDetails>(
         // The method takes any entity and this class handles one, so only the type tells whether it fits.
 #pragma warning disable STRICT1022
         entity is IBlob<TDetails> blob
-            ? identity.Of(
-                blob.Details()
-            )
+            ? identity.Of(blob.Details())
             : inner.Id(entity);
 #pragma warning restore STRICT1022
 

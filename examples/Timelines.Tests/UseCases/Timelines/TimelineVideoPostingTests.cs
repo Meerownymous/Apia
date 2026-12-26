@@ -34,9 +34,7 @@ public sealed class TimelineVideoPostingTests
         var postId = await new TimelineVideoPosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-            new GivenContent(
-                new MemoryStream(raw)
-            )
+            new GivenContent(new MemoryStream(raw))
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"))
             .Match(
                 post => post.PostId,
@@ -65,9 +63,7 @@ public sealed class TimelineVideoPostingTests
         var postId = await new TimelineVideoPosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-            new GivenContent(
-                new MemoryStream([1, 2, 3])
-            )
+            new GivenContent(new MemoryStream([1, 2, 3]))
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/webm"))
             .Match(
                 post => post.PostId,
@@ -95,17 +91,13 @@ public sealed class TimelineVideoPostingTests
         await new TimelineVideoPosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-            new GivenContent(
-                new MemoryStream([1, 2, 3])
-            )
+            new GivenContent(new MemoryStream([1, 2, 3]))
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));
 
         Assert.Equal(
             (ContentKind.Video, "Vienna at night, filmed"),
             await memory.Aggregate(
-                new PostsAndLabelsQuery(
-                    new PostsByTimelineQuery(travel.TimelineId)
-                )
+                new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
             ).Select(listed => (listed.Post.Contents.Single().Kind, listed.Post.Text))
                 .SingleAsync()
         );
@@ -127,9 +119,7 @@ public sealed class TimelineVideoPostingTests
                     new TimelineVideoPosting(
                         owned.Memorizing(),
                         () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-                        new GivenContent(
-                            new MemoryStream([1, 2, 3])
-                        )
+                        new GivenContent(new MemoryStream([1, 2, 3]))
                     )
             ).Run(new(Guid.NewGuid(), travel.TimelineId, "Vienna at night, filmed", "video/mp4"))
                 .Match(_ => false, noSuchTimeline => true, _ => false, _ => false)
@@ -149,9 +139,7 @@ public sealed class TimelineVideoPostingTests
             await new TimelineVideoPosting(
                 memory.Memorizing(),
                 () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
-                new GivenContent(
-                    new MemoryStream([1, 2, 3])
-                )
+                new GivenContent(new MemoryStream([1, 2, 3]))
             ).Run(new(travel.OwnerId, travel.TimelineId, "Ticket", "application/pdf"))
                 .Match(_ => false, _ => false, unacceptable => true, _ => false)
         );
@@ -169,9 +157,7 @@ public sealed class TimelineVideoPostingTests
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new StreamDelayingContent(
-                new GivenContent(
-                    new MemoryStream([1, 2, 3])
-                ),
+                new GivenContent(new MemoryStream([1, 2, 3])),
                 () =>
                     new TimelineDeletion(memory.Memorizing())
                         .Run(new(travel.OwnerId, travel.TimelineId))

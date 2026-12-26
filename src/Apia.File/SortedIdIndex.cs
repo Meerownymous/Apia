@@ -410,9 +410,7 @@ public sealed class SortedIdIndex(string directory, string entity)
             if (runs.Count > 0 && Adjoins(runs[^1], place.Offset, place.Length + 1))
                 runs[^1] = Extended(runs[^1], place.Length + 1);
             else
-                runs.Add(
-                    new StoredRun(place.Offset, place.Length + 1, at, 1)
-                );
+                runs.Add(new StoredRun(place.Offset, place.Length + 1, at, 1));
         return runs;
     }
 

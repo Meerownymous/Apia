@@ -74,7 +74,5 @@ public sealed class EntityIndexesTests
 
     [Fact]
     public void CreatesWithoutReadingTheExpressions() =>
-        Assert.NotNull(
-            new EntityIndexes<Post>(post => post.Content.Length)
-        );
+        Assert.NotNull(new EntityIndexes<Post>(post => post.Content.Length));
 }

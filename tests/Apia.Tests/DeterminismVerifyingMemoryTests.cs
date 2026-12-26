@@ -22,9 +22,7 @@ public sealed class DeterminismVerifyingMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
                     new VerifiedRamMemory()
                         .Recall()
-                        .Projection(
-                            new TimesAskedQuery([])
-                        )
+                        .Projection(new TimesAskedQuery([]))
                 )
             ).Message
         );
@@ -38,9 +36,8 @@ public sealed class DeterminismVerifyingMemoryTests
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                     await new VerifiedRamMemory()
-                        .Aggregate(
-                            new TimesAskedResultsQuery([])
-                        ).ToListAsync()
+                        .Aggregate(new TimesAskedResultsQuery([]))
+                        .ToListAsync()
                 )
             ).Message
         );
@@ -56,9 +53,7 @@ public sealed class DeterminismVerifyingMemoryTests
                     new VerifiedRamMemory()
                         .NewBranch()
                         .Recall()
-                        .Projection(
-                            new TimesAskedQuery([])
-                        )
+                        .Projection(new TimesAskedQuery([]))
                 )
             ).Message
         );
@@ -73,9 +68,8 @@ public sealed class DeterminismVerifyingMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                     await new VerifiedRamMemory()
                         .NewBranch()
-                        .Aggregate(
-                            new TimesAskedResultsQuery([])
-                        ).ToListAsync()
+                        .Aggregate(new TimesAskedResultsQuery([]))
+                        .ToListAsync()
                 )
             ).Message
         );
@@ -91,15 +85,11 @@ public sealed class DeterminismVerifyingMemoryTests
                     new DeterminismVerifyingMemory(
                         new RamMemory(
                             new EmptyWarps()
-                                .With(
-                                    new AskCountWarp([])
-                                ),
+                                .With(new AskCountWarp([])),
                             new ExampleBlueprint()
                         )
                     ).Recall()
-                        .Projection(
-                            new PostCountQuery(Guid.Empty)
-                        )
+                        .Projection(new PostCountQuery(Guid.Empty))
                 )
             ).Message
         );
@@ -112,17 +102,12 @@ public sealed class DeterminismVerifyingMemoryTests
             await new DeterminismVerifyingMemory(
                 new RamMemory(
                     new EmptyWarps()
-                        .With(
-                            new GivenPostCountWarp(41)
-                        ),
+                        .With(new GivenPostCountWarp(41)),
                     new ExampleBlueprint()
                 )
-            ).Scoped(
-                new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
-            ).Recall()
-                .Projection(
-                    new PostCountQuery(Guid.NewGuid())
-                )
+            ).Scoped(new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid()))
+                .Recall()
+                .Projection(new PostCountQuery(Guid.NewGuid()))
         );
 
     [Fact]
@@ -138,9 +123,7 @@ public sealed class DeterminismVerifyingMemoryTests
                         .Recall()
                         .Projection(
                             new AsProjectionQuery<int>(recall =>
-                                recall.Projection(
-                                    new TimesAskedQuery(askings)
-                                )
+                                recall.Projection(new TimesAskedQuery(askings))
                             )
                         )
                 )
@@ -157,9 +140,7 @@ public sealed class DeterminismVerifyingMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
                     new VerifiedRamMemory()
                         .Recall()
-                        .Projection(
-                            new AskedAgainFailingQuery([])
-                        )
+                        .Projection(new AskedAgainFailingQuery([]))
                 )
             ).Message
         );
@@ -233,17 +214,13 @@ public sealed class DeterminismVerifyingMemoryTests
         var author = Guid.NewGuid();
         var memory = new VerifiedRamMemory();
         var branch = memory.NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
         await branch.Commit();
 
         Assert.Equal(
             1,
             await memory.Recall()
-                .Projection(
-                    new PostCountQuery(author)
-                )
+                .Projection(new PostCountQuery(author))
         );
     }
 
@@ -309,16 +286,12 @@ public sealed class DeterminismVerifyingMemoryTests
         var author = Guid.NewGuid();
         var branch = new VerifiedRamMemory()
             .NewBranch();
-        await branch.Save(
-            new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)
-        );
+        await branch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
 
         Assert.Equal(
             1,
             await branch.Recall()
-                .Projection(
-                    new PostCountQuery(author)
-                )
+                .Projection(new PostCountQuery(author))
         );
     }
 
@@ -330,9 +303,7 @@ public sealed class DeterminismVerifyingMemoryTests
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(
-                    new MemoryStream([1])
-                )
+                new GivenContent(new MemoryStream([1]))
             )
         );
         await branch.Commit();
@@ -397,9 +368,7 @@ public sealed class DeterminismVerifyingMemoryTests
 
         await new VerifiedRamMemory()
             .Recall()
-            .Projection(
-                new NestedAskingQuery(depth, askings)
-            );
+            .Projection(new NestedAskingQuery(depth, askings));
 
         Assert.Equal([1, 2], askings);
     }
@@ -411,13 +380,9 @@ public sealed class DeterminismVerifyingMemoryTests
         var memory = new VerifiedRamMemory();
         var branch = memory.NewBranch();
         await branch.Recall()
-            .Projection(
-                new PostCountQuery(author)
-            );
+            .Projection(new PostCountQuery(author));
         var overtaking = memory.NewBranch();
-        await overtaking.Save(
-            new Post(Guid.NewGuid(), author, "overtaking", 0, DateTime.UtcNow)
-        );
+        await overtaking.Save(new Post(Guid.NewGuid(), author, "overtaking", 0, DateTime.UtcNow));
         await overtaking.Commit();
 
         Assert.Single(
@@ -444,9 +409,7 @@ public sealed class DeterminismVerifyingMemoryTests
                             if (asked == 1)
                             {
                                 var meddlingBranch = memory.NewBranch();
-                                await meddlingBranch.Save(
-                                    new Post(Guid.NewGuid(), author, "meddling", 0, DateTime.UtcNow)
-                                );
+                                await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "meddling", 0, DateTime.UtcNow));
                                 await meddlingBranch.Commit();
                             }
                         }
@@ -472,9 +435,7 @@ public sealed class DeterminismVerifyingMemoryTests
                         async asked =>
                         {
                             if (asked == 1)
-                                await branch.Save(
-                                    new Post(Guid.NewGuid(), author, "staged meanwhile", 0, DateTime.UtcNow)
-                                );
+                                await branch.Save(new Post(Guid.NewGuid(), author, "staged meanwhile", 0, DateTime.UtcNow));
                         }
                     )
                 )
@@ -539,9 +500,7 @@ public sealed class DeterminismVerifyingMemoryTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             memory.Recall()
-                .Projection(
-                    new TimesAskedQuery([])
-                )
+                .Projection(new TimesAskedQuery([]))
         );
     }
 
@@ -557,11 +516,7 @@ public sealed class DeterminismVerifyingMemoryTests
                     .Recall()
                     .Projection(
                         new AsProjectionQuery<CaselessTitle>(_ =>
-                            Task.FromResult(
-                                new CaselessTitle(
-                                    titles.Dequeue()
-                                )
-                            )
+                            Task.FromResult(new CaselessTitle(titles.Dequeue()))
                         )
                     )
             ).Title

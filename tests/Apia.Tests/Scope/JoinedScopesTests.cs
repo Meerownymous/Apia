@@ -21,9 +21,8 @@ public sealed class JoinedScopesTests
     [Fact]
     public void Scope_IsNone_ForAnEntityNoScopesCover() =>
         Assert.False(
-            new JoinedScopes(
-                new AuthorScopes(Guid.NewGuid())
-            ).Scope<User>()
+            new JoinedScopes(new AuthorScopes(Guid.NewGuid()))
+                .Scope<User>()
                 .Match(scope => true, _ => false)
         );
 

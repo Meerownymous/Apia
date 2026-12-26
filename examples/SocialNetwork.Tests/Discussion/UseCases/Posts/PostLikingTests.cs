@@ -90,9 +90,7 @@ public sealed class PostLikingTests
             .Plant(memory);
         var liking = new AsMemory(
             memory.Recall(),
-            new QuestionForbiddingMemorizing(
-                memory.Memorizing()
-            )
+            new QuestionForbiddingMemorizing(memory.Memorizing())
         ).ScopedUseCase(
             wish => wish.MemberId,
             discussion => new PostLiking(discussion.Memorizing())
