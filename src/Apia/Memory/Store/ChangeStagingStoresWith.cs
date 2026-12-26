@@ -1,4 +1,4 @@
-using Apia.Kinds;
+using Apia.Sources;
 using OneOf;
 
 namespace Apia.Memory.Store;
@@ -10,10 +10,10 @@ public sealed class ChangeStagingStoresWith<TChangeSet, TEntity>(
 )
     : IChangeStagingStores<TChangeSet>
 {
-    private readonly PresetKindValues<Func<TChangeSet, IStore<TEntity>>> stores = new(changeSetAsStore);
+    private readonly PresetObjectSource<Func<TChangeSet, IStore<TEntity>>> stores = new(changeSetAsStore);
 
     public OneOf<IStore<T>, None> Store<T>(TChangeSet changeSet) =>
-        stores.KeptValue<Func<TChangeSet, IStore<T>>>()
+        stores.Object<Func<TChangeSet, IStore<T>>>()
             .Match(
                 setAsOwnStore =>
                     OneOf<IStore<T>, None>.FromT0(

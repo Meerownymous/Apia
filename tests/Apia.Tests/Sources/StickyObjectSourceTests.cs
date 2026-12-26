@@ -1,25 +1,25 @@
-using Apia.Kinds;
+using Apia.Sources;
 using Xunit;
 
-namespace Apia.Tests.Kinds;
+namespace Apia.Tests.Sources;
 
-public sealed class KeptKindValuesTests
+public sealed class StickyObjectSourceTests
 {
     [Fact]
-    public void Value_MakesTheValueOnce_ForAKindAskedAgain()
+    public void Object_MakesTheObjectOnce_ForATypeAskedAgain()
     {
-        var madeValues = new List<Uri>();
-        var values = new KeptKindValues();
-        values.Value(
-            madeValues,
+        var madeObjects = new List<Uri>();
+        var source = new StickyObjectSource();
+        source.Object(
+            madeObjects,
             static made =>
             {
                 made.Add(new Uri("https://apia.example/"));
                 return made[^1];
             }
         );
-        values.Value(
-            madeValues,
+        source.Object(
+            madeObjects,
             static made =>
             {
                 made.Add(new Uri("https://apia.example/"));
@@ -27,80 +27,80 @@ public sealed class KeptKindValuesTests
             }
         );
 
-        Assert.Single(madeValues);
+        Assert.Single(madeObjects);
     }
 
     [Fact]
-    public void Value_AnswersTheFirstValue_ForAKindAskedAgain()
+    public void Object_AnswersTheFirstObject_ForATypeAskedAgain()
     {
-        var values = new KeptKindValues();
-        values.Value("first", static text => new Uri($"https://apia.example/{text}"));
+        var source = new StickyObjectSource();
+        source.Object("first", static text => new Uri($"https://apia.example/{text}"));
 
         Assert.Equal(
             new Uri("https://apia.example/first"),
-            values.Value("second", static text => new Uri($"https://apia.example/{text}"))
+            source.Object("second", static text => new Uri($"https://apia.example/{text}"))
         );
     }
 
     [Fact]
-    public void KeptValue_KeepsNothing_ForAKindNotMadeYet()
+    public void Object_KeepsNothing_ForATypeNotMadeYet()
     {
-        var values = new KeptKindValues();
-        values.KeptValue<string>();
+        var source = new StickyObjectSource();
+        source.Object<string>();
 
         Assert.Equal(
             "made",
-            values.Value("made", static text => text)
+            source.Object("made", static text => text)
         );
     }
 
     [Fact]
-    public void KeptValue_AnswersTheValue_ForAKindMadeBefore()
+    public void Object_AnswersTheObject_ForATypeMadeBefore()
     {
-        var values = new KeptKindValues();
-        values.Value("made", static text => text);
+        var source = new StickyObjectSource();
+        source.Object("made", static text => text);
 
         Assert.Equal(
             "made",
-            values.KeptValue<string>()
+            source.Object<string>()
                 .Match(kept => kept, _ => string.Empty)
         );
     }
 
     [Fact]
-    public void Value_TellsKindsApart()
+    public void Object_TellsTypesApart()
     {
-        var values = new KeptKindValues();
-        values.Value("uri", static text => new Uri($"https://apia.example/{text}"));
+        var source = new StickyObjectSource();
+        source.Object("uri", static text => new Uri($"https://apia.example/{text}"));
 
         Assert.Equal(
             "text",
-            values.Value("text", static text => text)
+            source.Object("text", static text => text)
         );
     }
 
     [Fact]
-    public void Value_KeepsAFirstKind_InFewerBytesThanAConcurrentDictionaryTakes()
+    public void Object_KeepsAFirstObject_InFewerBytesThanAConcurrentDictionaryTakes()
     {
         var uri = new Uri("https://apia.example/");
         // One lambda serves both, for .NET makes its delegate on the first use, which would count.
         Func<Uri, Uri> kept = static uri => uri;
-        new KeptKindValues()
-            .Value(uri, kept);
+        new StickyObjectSource()
+            .Object(uri, kept);
         var before = GC.GetAllocatedBytesForCurrentThread();
-        new KeptKindValues()
-            .Value(uri, kept);
+        new StickyObjectSource()
+            .Object(uri, kept);
 
         Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 128);
     }
 
     [Fact]
-    public async Task Value_AnswersEveryAskerOneValueOfEachKind_WhereAsksRace()
+    public async Task Object_AnswersEveryAskerOneObjectOfEachType_WhereAsksRace()
     {
         var keptCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
         {
-            var asks = new KindAsks<Uri>(new KeptKindValues(), 32)
+            var asks = new ObjectAsks<Uri>(new StickyObjectSource(), 32)
                 .ToArray();
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             // Each caller waits in a thread of its own, so all of them start when the gate opens.
@@ -118,10 +118,10 @@ public sealed class KeptKindValuesTests
                 ).ToArray();
             gate.SetResult();
             var answers = await Task.WhenAll(racers);
-            // The values are read once more after the race, so a value that was lost in it shows up.
+            // The objects are read once more after the race, so an object that was lost in it shows up.
             keptCounts.AddRange(
-                asks.Select((ask, kind) =>
-                    answers.Select(answer => answer[kind])
+                asks.Select((ask, type) =>
+                    answers.Select(answer => answer[type])
                         .Append(ask())
                         .Distinct(ReferenceEqualityComparer.Instance)
                         .Count()

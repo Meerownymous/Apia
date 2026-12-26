@@ -1,6 +1,6 @@
 using Apia.Identity;
 using Apia.Indexes;
-using Apia.Kinds;
+using Apia.Sources;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 
@@ -9,7 +9,7 @@ namespace Apia.Ram;
 /// <summary>Stores in this process that stage their writes in a change set.</summary>
 public sealed class RamStores(IIdentities identities, IIndexes indexes, IWritingChangeSet changeSet) : IStores
 {
-    private readonly KeptKindValues stores = new();
+    private readonly StickyObjectSource stores = new();
 
     /// <summary>Stores without indexes.</summary>
     public RamStores(IIdentities identities, IWritingChangeSet changeSet)
@@ -18,7 +18,7 @@ public sealed class RamStores(IIdentities identities, IIndexes indexes, IWriting
     }
 
     public IStore<T> Store<T>() =>
-        stores.Value(
+        stores.Object(
             (identities, indexes, changeSet),
             static parts =>
                 new RamStore<T>(

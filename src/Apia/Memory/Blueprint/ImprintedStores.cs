@@ -1,4 +1,4 @@
-using Apia.Kinds;
+using Apia.Sources;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
 
@@ -7,7 +7,7 @@ namespace Apia.Memory.Blueprint;
 /// <summary>Stores with the features the blueprint gives each entity.</summary>
 public sealed class ImprintedStores(IBlueprint blueprint, IStores inner, ICountedReads reads, ICommitCounts counts) : IStores
 {
-    private readonly KeptKindValues imprintedStores = new();
+    private readonly StickyObjectSource imprintedStores = new();
 
     /// <summary>Stores with the given commit counts.</summary>
     public ImprintedStores(IBlueprint blueprint, IStores inner, ICommitCounts counts)
@@ -21,7 +21,7 @@ public sealed class ImprintedStores(IBlueprint blueprint, IStores inner, ICounte
     }
 
     public IStore<T> Store<T>() =>
-        imprintedStores.Value(
+        imprintedStores.Object(
             (blueprint, inner, reads, counts),
             static parts =>
                 parts.blueprint.Imprinted(

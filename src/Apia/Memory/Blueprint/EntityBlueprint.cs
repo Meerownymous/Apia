@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Indexes;
-using Apia.Kinds;
+using Apia.Sources;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Branch.Revisions;
@@ -18,7 +18,7 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
     private readonly IIdentities identities;
     private readonly IIndexes indexes;
     private readonly IFeature feature;
-    private readonly PresetKindValues<Func<IStore<TEntity>, ICountedReads, ICommitCounts, IStore<TEntity>>> imprints;
+    private readonly PresetObjectSource<Func<IStore<TEntity>, ICountedReads, ICommitCounts, IStore<TEntity>>> imprints;
 
     /// <summary>Id is the given member.</summary>
     public EntityBlueprint(Expression<Func<TEntity, Guid>> id, params IFeature[] features)
@@ -67,7 +67,7 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
         this.identities = identities;
         this.indexes = indexes;
         this.feature = feature;
-        imprints = new PresetKindValues<Func<IStore<TEntity>, ICountedReads, ICommitCounts, IStore<TEntity>>>(feature.Imprinted);
+        imprints = new PresetObjectSource<Func<IStore<TEntity>, ICountedReads, ICommitCounts, IStore<TEntity>>>(feature.Imprinted);
     }
 
     public IIdentities Identities() =>
@@ -82,6 +82,6 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
         feature.Imprinted<TEntity>(identities, memory, contents);
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
-        imprints.KeptValue<Func<IStore<T>, ICountedReads, ICommitCounts, IStore<T>>>()
+        imprints.Object<Func<IStore<T>, ICountedReads, ICommitCounts, IStore<T>>>()
             .Match(imprint => imprint(store, reads, counts), _ => store);
 }

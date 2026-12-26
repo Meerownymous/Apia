@@ -1,4 +1,4 @@
-using Apia.Kinds;
+using Apia.Sources;
 using OneOf;
 
 namespace Apia.Identity;
@@ -6,7 +6,7 @@ namespace Apia.Identity;
 /// <summary>Identities that remember their first answer for each entity.</summary>
 public sealed class RememberingIdentities(IIdentities inner) : IIdentities
 {
-    private readonly KeptKindValues answers = new();
+    private readonly StickyObjectSource answers = new();
 
-    public OneOf<EntityId<T>, None> Identity<T>() => answers.Value(inner, static identities => identities.Identity<T>());
+    public OneOf<EntityId<T>, None> Identity<T>() => answers.Object(inner, static identities => identities.Identity<T>());
 }

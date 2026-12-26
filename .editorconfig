@@ -14,3 +14,8 @@ dotnet_diagnostic.STRICT1022.severity = none
 [src/Apia.Modelling/**.cs]
 # APIA7001 is about the types of members, and its names speak of them.
 dotnet_diagnostic.STRICT4004.severity = none
+
+[{src/Apia,tests/Apia.Tests}/Sources/**.cs]
+# An object source is asked for an object by its type, so its names and comments speak of types.
+dotnet_diagnostic.STRICT4003.severity = none
+dotnet_diagnostic.STRICT4004.severity = none
