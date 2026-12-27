@@ -6,7 +6,6 @@ strictify.interfaces_without_noun = ICondition, IFact, IUseCase
 
 [src/{Apia.Rules,Apia.Modelling}/**.cs]
 # Roslyn hands over symbols and operations, and tells what they are by their class alone.
-dotnet_diagnostic.STRICT1021.severity = none
 dotnet_diagnostic.STRICT1022.severity = none
 
 [src/Apia.Modelling/**.cs]

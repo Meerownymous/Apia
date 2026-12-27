@@ -54,7 +54,10 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                         )
                     );
                 started.RegisterSymbolAction(
-                    symbol => Analyze(symbol, queryInterfacesByWarp),
+                    // Roslyn hands over each symbol as its base interface.
+#pragma warning disable STRICT1021
+                    symbol => Analyze(symbol, (INamedTypeSymbol)symbol.Symbol, queryInterfacesByWarp),
+#pragma warning restore STRICT1021
                     SymbolKind.NamedType
                 );
             }
@@ -64,10 +67,10 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     /// <summary>Reports each warp interface of the class whose terms do not fit.</summary>
     private void Analyze(
         SymbolAnalysisContext context,
+        INamedTypeSymbol warp,
         ImmutableDictionary<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>> queryInterfacesByWarp
     )
     {
-        var warp = (INamedTypeSymbol)context.Symbol;
         foreach (var worn in warp.AllInterfaces.Where(_ => warp.TypeKind != TypeKind.Interface))
             if (
                 queryInterfacesByWarp.TryGetValue(worn.OriginalDefinition, out var queryInterfaces) &&

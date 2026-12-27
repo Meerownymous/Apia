@@ -194,13 +194,15 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 
     private static ConstantExpression SearchedValues(MethodCallExpression call) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1021, STRICT1022
-        call.Object is ConstantExpression list
-            ? list
-            : call.Arguments[0] is MethodCallExpression spanning
-                ? (ConstantExpression)spanning.Arguments[0]
-                : (ConstantExpression)call.Arguments[0];
-#pragma warning restore STRICT1021, STRICT1022
+#pragma warning disable STRICT1022
+        call switch
+        {
+            { Object: ConstantExpression list } => list,
+            { Arguments: [MethodCallExpression { Arguments: [ConstantExpression spanned, ..] }, ..] } => spanned,
+            { Arguments: [ConstantExpression values, ..] } => values,
+            _ => throw new InvalidOperationException($"{call} searches no values of its own.")
+        };
+#pragma warning restore STRICT1022
 
     private static Expression SoughtItem(MethodCallExpression call) => call.Arguments[^1];
 

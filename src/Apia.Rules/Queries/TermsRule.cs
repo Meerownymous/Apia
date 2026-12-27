@@ -54,7 +54,10 @@ public sealed class TermsRule : DiagnosticAnalyzer
                     .SelectMany(name => started.Compilation.GetTypesByMetadataName(name))
                     .ToImmutableHashSet<ISymbol>(SymbolEqualityComparer.Default);
                 started.RegisterSymbolStartAction(
-                    symbol => Analyze(symbol, termedQueries),
+                    // Roslyn hands over each symbol as its base interface.
+#pragma warning disable STRICT1021
+                    symbol => Analyze(symbol, (INamedTypeSymbol)symbol.Symbol, termedQueries),
+#pragma warning restore STRICT1021
                     SymbolKind.NamedType
                 );
             }
@@ -62,14 +65,16 @@ public sealed class TermsRule : DiagnosticAnalyzer
     }
 
     /// <summary>Reports terms of another class, and own Terms passed to no query.</summary>
-    private void Analyze(SymbolStartAnalysisContext context, ImmutableHashSet<ISymbol> termedQueries)
+    private void Analyze(SymbolStartAnalysisContext context, INamedTypeSymbol declared, ImmutableHashSet<ISymbol> termedQueries)
     {
-        var declared = (INamedTypeSymbol)context.Symbol;
         var handed = 0;
         context.RegisterOperationAction(
             operation =>
             {
-                foreach (var terms in TermsOfMade(operation.Operation, termedQueries))
+                // Roslyn hands over each operation as its base interface.
+#pragma warning disable STRICT1021
+                foreach (var terms in TermsOfMade((IObjectCreationOperation)operation.Operation, termedQueries))
+#pragma warning restore STRICT1021
                     if (
                         new IsNestedTerms(terms)
                             .Holds()
@@ -116,10 +121,10 @@ public sealed class TermsRule : DiagnosticAnalyzer
 
     /// <summary>Terms or the name of the created query, or nothing if something else is created.</summary>
     private static IEnumerable<ITypeSymbol> TermsOfMade(
-        IOperation operation,
+        IObjectCreationOperation creation,
         ImmutableHashSet<ISymbol> termedQueries
     ) =>
-        ((IObjectCreationOperation)operation).Type is INamedTypeSymbol made &&
+        creation.Type is INamedTypeSymbol made &&
         termedQueries.Contains(made.OriginalDefinition)
             ? [made.TypeArguments[0]]
             : [];

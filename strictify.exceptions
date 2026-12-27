@@ -15,6 +15,12 @@ STRICT1009  tests/Apia.Tests/Foreign/LikeLevel.cs  stands for a result of an app
 STRICT1009  tests/Apia.Tests/Foreign/ViewedPicture.cs  stands for a result of an app without Strictify
 STRICT1010  tests/Apia.Tests/Foreign/LabelledAddress.cs  stands for a result of an app without Strictify
 STRICT1016  src/Apia/Null/NullFallback.cs  a third-party API answers null, and this class alone takes it
+STRICT1021  src/Apia/Sources/StickyObjectSource.cs  a source of objects of any type by design, which keeps each under its type
+STRICT1021  src/Apia/Memory/Scope/EntityScopes.cs  a source of scopes for any entity by design, which holds the one of its own
+STRICT1021  src/Apia.Postgres/PostgresStore.cs  Marten reads a document as an object if its class is known only at run time
+STRICT1021  src/Apia.Rules/Queries/TermsRule.cs  Roslyn hands over symbols and operations as their base interface
+STRICT1021  src/Apia.Rules/Queries/WarpTermsRule.cs  Roslyn hands over symbols as their base interface
+STRICT1021  src/Apia.Modelling/AccumulatingMemberRule.cs  Roslyn hands over operations as their base interface
 STRICT1026  src/Apia/Null/NullFallback.cs  a third-party API answers null, and this class takes it
 STRICT1026  src/Apia/Null/NoNull.cs  a third-party API answers null, and this class takes it
 STRICT1026  tests/Apia.Tests/Entities/Booking.cs  an app may store an entity with a ?

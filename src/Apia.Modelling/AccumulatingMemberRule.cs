@@ -49,7 +49,10 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
                 OperationKind.Invocation
             );
             context.RegisterOperationAction(
-                changeContext => NoteAccumulations(changeContext, accumulations),
+                // Roslyn hands over each operation as its base interface.
+#pragma warning disable STRICT1021
+                changeContext => NoteAccumulations((IWithOperation)changeContext.Operation, accumulations),
+#pragma warning restore STRICT1021
                 OperationKind.With
             );
             context.RegisterCompilationEndAction(endContext => ReportAccumulations(endContext, savedEntities, accumulations));
@@ -64,9 +67,8 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
     }
 
     /// <summary>Notes members of the changed record made from their own old value.</summary>
-    private static void NoteAccumulations(OperationAnalysisContext context, ConcurrentQueue<ISimpleAssignmentOperation> accumulations)
+    private static void NoteAccumulations(IWithOperation change, ConcurrentQueue<ISimpleAssignmentOperation> accumulations)
     {
-        var change = (IWithOperation)context.Operation;
         foreach (var assignment in change.Initializer.Initializers.OfType<ISimpleAssignmentOperation>())
             if (Accumulates(assignment, change.Operand))
                 accumulations.Enqueue(assignment);
