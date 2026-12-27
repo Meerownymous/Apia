@@ -125,4 +125,34 @@ public sealed class TermsRuleTests
                 )
             )
         );
+
+    [Theory]
+    [InlineData("public sealed class AllQuery() : Apia.Query.AggregateQueryEnvelope<string>(new Apia.Query.UntermedAggregateQuery<AllQuery, string>());")]
+    [InlineData("public sealed class CountQuery() : Apia.Query.ProjectionQueryEnvelope<int>(new Apia.Query.UntermedProjectionQuery<CountQuery, int>());")]
+    [InlineData("public sealed class EntitiesQuery<T>() : Apia.Query.AggregateQueryEnvelope<T>(new Apia.Query.UntermedAggregateQuery<EntitiesQuery<T>, T>());")]
+    [InlineData("public sealed class NamedQuery<TQuery>() : Apia.Query.AggregateQueryEnvelope<string>(new Apia.Query.TermedAggregateQuery<Apia.Query.NoTerms<TQuery>, string>(new()));")]
+    public void Rule_PassesAQueryThatNamesItself(string query) =>
+        Assert.Empty(
+            new ReportedIds(
+                new TermsRule(),
+                new QuerySnippet(query)
+            )
+        );
+
+    [Theory]
+    [InlineData("new Apia.Query.UntermedAggregateQuery<OtherQuery, string>()")]
+    [InlineData("new Apia.Query.TermedAggregateQuery<Apia.Query.NoTerms<OtherQuery>, string>(new())")]
+    public void Rule_ReportsAQueryThatNamesAnother(string made) =>
+        Assert.Contains(
+            "APIA6001",
+            new ReportedIds(
+                new TermsRule(),
+                new QuerySnippet(
+                    $"""
+                    public sealed class OtherQuery;
+                    public sealed class AllQuery() : Apia.Query.AggregateQueryEnvelope<string>({made});
+                    """
+                )
+            )
+        );
 }

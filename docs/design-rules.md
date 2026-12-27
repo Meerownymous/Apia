@@ -140,7 +140,9 @@ new AsMemory(
 - A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`,
   nested in the query. It hands them to the `TermedAggregateQuery` or `TermedProjectionQuery` it is made of:
   `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
-- A query that a warp answers and that asks with no values hands an empty `Terms`: `AllPostsQuery`.
+- A query that a warp answers and that asks with no values names itself:
+  `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>`
+  ([ADR-0087](adr/0087-a-query-without-values-names-itself.md)).
 - A warp wears `AggregateWarpEnvelope` or `ProjectionWarpEnvelope`, made for the `Terms` of its query:
   `NarrowFirstPostsWarp`, `GivenAllPostsWarp`. It names those `Terms`; only an abstract warp leaves them open as a
   type parameter.
@@ -258,8 +260,8 @@ rule has a page with its reason, an example and its severity:
 
 | ID | Build | Rule |
 | --- | --- | --- |
-| APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query. |
-| APIA6002 | fails | A warp is made for the `Terms` of a query of its own kind and result; only an abstract warp leaves them open as a type parameter. |
+| APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query, or it names itself. |
+| APIA6002 | fails | A warp is made for the `Terms` of a query of its own kind and result, or for its `NoTerms`; only an abstract warp leaves them open as a type parameter. |
 | APIA6003 | fails | A query that declares `Terms` is made of a termed query of them. |
 
 `Apia.Modelling` goes out with the package of Apia. It runs on every project here, the analyzers and their tests
@@ -276,7 +278,6 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 
 | Rule | What passes | Why |
 | --- | --- | --- |
-| [STRICT1008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1008.md) | an empty `Terms` | A query without values still needs them, for its warp is made for them. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the code in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn tells symbols and operations apart by their class alone. |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
 | [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names in `src/Apia.Modelling` | APIA7001 is about the types of members. |
@@ -286,6 +287,7 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 
 | Rule | What passes | Why |
 | --- | --- | --- |
+| [STRICT1008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1008.md) | `NoTerms` | The query it names tells its terms from those of every other query. |
 | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operation itself, and offers no other way. The class stays at that border and does nothing else. |
 | [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md), [STRICT1009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1009.md), [STRICT1010](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1010.md) | the results in `tests/Apia.Tests/Foreign` | Each stands for a result of an app without Strictify, and is no model for our code. |
 | [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |

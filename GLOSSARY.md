@@ -176,8 +176,9 @@ and narrows every entity it reads by the **Scopes** it is handed. A **Query** it
 _Avoid_: Override, Boost, Speedup
 
 **Terms**:
-The values a **Query** asks with, as a record nested in it, handed to the **Warp** made for them; empty where the
-**Query** asks with no values. A **Query** that no **Warp** answers has none
+The values a **Query** asks with, as a record nested in it, handed to the **Warp** made for them. A **Query** that asks
+with no values has the `NoTerms` of its name ([ADR-0087](docs/adr/0087-a-query-without-values-names-itself.md)). A
+**Query** that no **Warp** answers has none
 ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)), and those of `CountQuery` stand outside it, for
 one **Warp** counts every **Entity** ([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md)).
 _Avoid_: Parameters, Arguments, Wish (the request of a use case)

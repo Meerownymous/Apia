@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Apia.Rules.Queries;
 
-/// <summary>Rule that a query passes on its own nested Terms, and no others.</summary>
+/// <summary>Rule that a query passes on its own nested Terms or names itself, and no other query.</summary>
 // A class whose Terms go to no query breaks it too.
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TermsRule : DiagnosticAnalyzer
@@ -16,7 +16,8 @@ public sealed class TermsRule : DiagnosticAnalyzer
         "APIA6001",
         "A query hands its own terms",
         "'{0}' is handed '{1}' as its terms. A query hands its values as a record named Terms, nested in the query "
-        + "itself: declare 'public sealed record Terms(...)' in '{0}'.",
+        + "itself: declare 'public sealed record Terms(...)' in '{0}'. A query without values names itself, as "
+        + "UntermedAggregateQuery<{0}, ...> does.",
         "Queries",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
@@ -34,7 +35,9 @@ public sealed class TermsRule : DiagnosticAnalyzer
 
     private readonly ImmutableHashSet<string> termedQueryNames = ImmutableHashSet.Create(
         "Apia.Query.TermedAggregateQuery`2",
-        "Apia.Query.TermedProjectionQuery`2"
+        "Apia.Query.TermedProjectionQuery`2",
+        "Apia.Query.UntermedAggregateQuery`2",
+        "Apia.Query.UntermedProjectionQuery`2"
     );
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
@@ -73,7 +76,7 @@ public sealed class TermsRule : DiagnosticAnalyzer
                         && SymbolEqualityComparer.Default.Equals(terms.ContainingType, declared)
                     )
                         System.Threading.Interlocked.Increment(ref handed);
-                    else
+                    else if (!Names(terms, declared))
                         operation.ReportDiagnostic(
                             Diagnostic.Create(
                                 foreignTerms,
@@ -102,7 +105,16 @@ public sealed class TermsRule : DiagnosticAnalyzer
         );
     }
 
-    /// <summary>Terms of the created query, or nothing if something else is created.</summary>
+    /// <summary>Whether the terms name the class itself or a parameter that it leaves open.</summary>
+    private static bool Names(ITypeSymbol terms, INamedTypeSymbol declared) =>
+        SymbolEqualityComparer.Default.Equals(terms, declared) ||
+        declared.TypeParameters.Contains(terms, SymbolEqualityComparer.Default) ||
+        terms is INamedTypeSymbol { TypeArguments: { Length: 1 } queries } &&
+        new IsNoTerms(terms)
+            .Holds() &&
+        Names(queries[0], declared);
+
+    /// <summary>Terms or the name of the created query, or nothing if something else is created.</summary>
     private static IEnumerable<ITypeSymbol> TermsOfMade(
         IOperation operation,
         ImmutableHashSet<ISymbol> termedQueries

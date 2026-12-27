@@ -56,14 +56,8 @@ public sealed class ApiaPosts(string connection) : IPosts
     }
 
     private sealed class PostCountQuery() : ProjectionQueryEnvelope<int>(
-        new TermedProjectionQuery<PostCountQuery.Terms, int>(
-            new Terms(),
-            async (_, recall) => await recall.Entities<Post>().All().CountAsync()
-        )
-    )
-    {
-        public sealed record Terms;
-    }
+        new UntermedProjectionQuery<PostCountQuery, int>(async recall => await recall.Entities<Post>().All().CountAsync())
+    );
 
     private sealed class AuthorPostCountQuery(Guid authorId) : ProjectionQueryEnvelope<int>(
         new TermedProjectionQuery<AuthorPostCountQuery.Terms, int>(
@@ -76,7 +70,7 @@ public sealed class ApiaPosts(string connection) : IPosts
         public sealed record Terms(Guid AuthorId);
     }
 
-    private sealed class PostCountWarp(IDocumentStore documents) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
+    private sealed class PostCountWarp(IDocumentStore documents) : ProjectionWarpEnvelope<NoTerms<PostCountQuery>, int>(
         async (_, _, scopes) =>
         {
             await using var session = documents.QuerySession();

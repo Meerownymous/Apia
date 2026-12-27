@@ -139,4 +139,29 @@ public sealed class WarpTermsRuleTests
                 )
             )
         );
+
+    [Fact]
+    public void Rule_PassesAWarpMadeForAQueryWithoutValues() =>
+        Assert.Empty(
+            new ReportedIds(
+                new WarpTermsRule(),
+                new WarpSnippet(
+                    "public sealed class AllWarp() : Apia.Query.AggregateWarpEnvelope<Apia.Query.NoTerms<AllQuery>, string>();"
+                )
+            )
+        );
+
+    [Theory]
+    [InlineData("AggregateWarpEnvelope<Apia.Query.NoTerms<AllQuery>, int>")]
+    [InlineData("ProjectionWarpEnvelope<Apia.Query.NoTerms<AllQuery>, string>")]
+    [InlineData("AggregateWarpEnvelope<Apia.Query.NoTerms<FeedQuery>, string>")]
+    [InlineData("AggregateWarpEnvelope<Apia.Query.NoTerms<string>, string>")]
+    public void Rule_ReportsNoTermsThatNoQueryOfTheWarpHas(string envelope) =>
+        Assert.Contains(
+            "APIA6002",
+            new ReportedIds(
+                new WarpTermsRule(),
+                new WarpSnippet($"public sealed class AllWarp() : Apia.Query.{envelope}();")
+            )
+        );
 }
