@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Runtime.CompilerServices;
 using Apia.Memory.Store;
 using Microsoft.Win32.SafeHandles;
 using OneOf;
@@ -27,7 +26,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             new StagedSteps(
                 new List<OneOf<EntitySave, EntityRemoval>>(),
                 new List<OneOf<PendingMove, Erasure, Leftover>>(),
-                new StrongBox<SettledSteps>(new SettledSteps(-1, 0, ImmutableHashSet<string>.Empty))
+                [new SettledSteps(-1, 0, ImmutableHashSet<string>.Empty)]
             )
         )
     {
@@ -365,7 +364,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         if (settled.Generation != state.Generation)
         {
             settled = new SettledSteps(state.Generation, 0, ImmutableHashSet<string>.Empty);
-            staged.SettledSteps.Value = settled;
+            staged.SettledSteps[0] = settled;
         }
         return state.WaitingSteps
             .Skip(settled.FirstCount)
@@ -375,10 +374,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     /// <summary>Steps of the log noted as carried out.</summary>
     private static SettledSteps Settled(StagedSteps staged) =>
-        // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-        staged.SettledSteps.Value!;
-#pragma warning restore STRICT1024
+        staged.SettledSteps[0];
 
     /// <summary>Notes steps of the log as carried out.</summary>
     private static void Note(StagedSteps staged, LogState state, IEnumerable<string> lines)
@@ -392,7 +388,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             .Skip(settled.FirstCount)
             .TakeWhile(settledLines.Contains)
             .Count();
-        staged.SettledSteps.Value = new SettledSteps(
+        staged.SettledSteps[0] = new SettledSteps(
             state.Generation,
             firstCount,
             firstCount == state.WaitingSteps.Count ? ImmutableHashSet<string>.Empty : settledLines
@@ -674,7 +670,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private sealed record StagedSteps(
         List<OneOf<EntitySave, EntityRemoval>> Changes,
         List<OneOf<PendingMove, Erasure, Leftover>> KeptSteps,
-        StrongBox<SettledSteps> SettledSteps
+        SettledSteps[] SettledSteps
     );
 
     /// <summary>Steps of one log already carried out, the first ones as a count, later ones as lines.</summary>

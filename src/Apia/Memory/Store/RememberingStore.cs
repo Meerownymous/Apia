@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Apia.Memory.Branch.Counts;
 using OneOf;
 
@@ -15,7 +14,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             inner,
             reads,
             counts,
-            new StrongBox<RememberedEntities>(
+            new VolatileValue<RememberedEntities>(
                 UnreadEntities(NO_COUNT)
             )
         )
@@ -23,7 +22,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     }
 
     private RememberingStore(
-        IStore<T> inner, ICountedReads reads, ICommitCounts counts, StrongBox<RememberedEntities> rememberedEntities
+        IStore<T> inner, ICountedReads reads, ICommitCounts counts, IReplaceableValue<RememberedEntities> rememberedEntities
     )
         : base(
             inner.Entity,
@@ -51,7 +50,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
 
     /// <summary>All entities, remembered or else from the store.</summary>
     private static IAsyncEnumerable<T> All(
-        RememberedEntities remembered, IStore<T> store, StrongBox<RememberedEntities> rememberedEntities
+        RememberedEntities remembered, IStore<T> store, IReplaceableValue<RememberedEntities> rememberedEntities
     ) =>
         remembered.All.Match(
             entities => entities.ToAsyncEnumerable(),
@@ -60,7 +59,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
 
     /// <summary>Entities, remembered once read to the end.</summary>
     private static async IAsyncEnumerable<T> Remembered(
-        IAsyncEnumerable<T> entities, StrongBox<RememberedEntities> rememberedEntities, RememberedEntities remembered
+        IAsyncEnumerable<T> entities, IReplaceableValue<RememberedEntities> rememberedEntities, RememberedEntities remembered
     )
     {
         var readEntities = new List<T>();
@@ -72,24 +71,23 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         lock (rememberedEntities)
         {
             // If the count has moved meanwhile, these entities belong to the old count and are not remembered.
-            if (ReferenceEquals(rememberedEntities.Value, remembered))
-                rememberedEntities.Value = remembered with { All = readEntities };
+            if (ReferenceEquals(rememberedEntities.Value(), remembered))
+                rememberedEntities.Replace(remembered with { All = readEntities });
         }
     }
 
     /// <summary>What is remembered for this count, nothing if the count has moved.</summary>
     // A lower count comes from older data and leaves what is remembered in place.
-    private static RememberedEntities Renewed(StrongBox<RememberedEntities> rememberedEntities, long count)
+    private static RememberedEntities Renewed(IReplaceableValue<RememberedEntities> rememberedEntities, long count)
     {
         RememberedEntities remembered;
         lock (rememberedEntities)
         {
-            // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-            if (count > rememberedEntities.Value!.Count)
-#pragma warning restore STRICT1024
-                rememberedEntities.Value = UnreadEntities(count);
-            remembered = count == rememberedEntities.Value.Count ? rememberedEntities.Value : UnreadEntities(count);
+            if (count > rememberedEntities.Value().Count)
+                rememberedEntities.Replace(
+                    UnreadEntities(count)
+                );
+            remembered = count == rememberedEntities.Value().Count ? rememberedEntities.Value() : UnreadEntities(count);
         }
         return remembered;
     }

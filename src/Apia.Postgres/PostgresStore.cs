@@ -90,7 +90,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         if (savesInBulk)
             QueueMany(session, identity, columnValues, mapping, saved, savesDirectly);
         if (removesInBulk)
-            QueueRemoval(session, removed.ToArray());
+            QueueRemoval<T>(session, removed.ToArray());
         QueueEach(
             session,
             identity,
@@ -218,11 +218,10 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     /// <summary>Queues one deletion for all these ids.</summary>
     // Marten's own rules for tenants, soft deletes and subclasses apply.
-    private static void QueueRemoval(IDocumentSession session, Guid[] removed) =>
-        // Marten expects an object here and Apia allows any entity, so the compiler thinks that it may be null.
-#pragma warning disable STRICT1024
-        session.DeleteWhere<T>(entity => entity!.MatchesSql("id = any(?)", removed));
-#pragma warning restore STRICT1024
+    private static void QueueRemoval<TDocument>(IDocumentSession session, Guid[] removed)
+        // Marten's MatchesSql takes no entity that may be null.
+        where TDocument : notnull =>
+        session.DeleteWhere<TDocument>(entity => entity.MatchesSql("id = any(?)", removed));
 
     /// <summary>Queues the saves, with many entities in one statement.</summary>
     private static void QueueUpserts(IDocumentSession session, IIdentity<T> identity, IColumnValues columnValues, IDocumentType mapping, IReadOnlyCollection<T> saved)

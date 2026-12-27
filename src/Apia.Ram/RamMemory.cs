@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Apia.Identity;
 using Apia.Indexes;
 using Apia.Memory.Blobs;
@@ -50,7 +49,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         IBlueprint blueprint
     )
     {
-        var publication = new StrongBox<Task>(Task.CompletedTask);
+        var publication = new VolatileValue<Task>(Task.CompletedTask);
         var changeSet = new PublicationNotingChangeSet(
             publication,
             new RamWritingChangeSet()

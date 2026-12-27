@@ -24,7 +24,7 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
   over. A source for anything by design may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
 - Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner
   exceptions of a failure. `PostgresCommit` alone walks an `AggregateException` itself.
-- STRICT1022 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map
+- STRICT1022 gives way where a platform tells things apart by class alone, or where an interface or a map
   serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself:
   `is { Value: Stale stale }`.
 
@@ -310,5 +310,4 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the terms of a query and its warp, and the class of a query in `WarpedMemory` | A query meets every warp by design, and the warp of a class of queries reads the same entities. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `DirectUpsertOperation` | Marten records it beside each document, and a store is open to any entity. |
-| [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | a value that a library or an open type parameter declares as maybe missing | The value is always there. |
 | [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | `CommitOrThrow` in `BranchSmarts`, `EntityOrThrow` in `EntitySmarts` | They answer a `Task`, and no class of ours is one. |
