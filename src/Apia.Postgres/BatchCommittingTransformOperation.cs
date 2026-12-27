@@ -66,13 +66,8 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
 
     /// <summary>Whether a moved read, serialization failure or deadlock caused the failure.</summary>
     private bool Refuses(Exception failure) =>
-        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
-#pragma warning disable STRICT1022
         refusals.Count > 0
-            || failure is PostgresException
-            {
-                SqlState: PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected
-            }
-            || (failure.InnerException is { } inner && Refuses(inner));
-#pragma warning restore STRICT1022
+            || new ExceptionChain(failure)
+                .OfType<PostgresException>()
+                .Any(reported => reported.SqlState is PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected);
 }

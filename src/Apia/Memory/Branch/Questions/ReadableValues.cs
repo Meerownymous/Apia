@@ -125,7 +125,7 @@ public sealed class ReadableValues : IShownValues
                 ? FreshWriting()
                 : NamedWriting(
                     given,
-                    // The class of the value is one of the unions.
+                    // One map writes values of any class, and this class is one of the unions.
 #pragma warning disable STRICT1021
                     (target, value) => WriteUnion(known, target, (IOneOf)value)
 #pragma warning restore STRICT1021
@@ -158,7 +158,7 @@ public sealed class ReadableValues : IShownValues
                             shape.Type,
                             (target, value) => WriteMembers(target, value, members)
                         )
-                        // A value that streams its elements refuses the cast, and so gets a fresh id.
+                        // One map writes values of any class. One that streams its elements refuses the cast, and so gets a fresh id.
 #pragma warning disable STRICT1021
                         : ElementsWriting(
                             shape.Type,

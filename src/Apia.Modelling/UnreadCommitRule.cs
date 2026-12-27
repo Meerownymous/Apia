@@ -43,7 +43,10 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
     /// <summary>Reports the statement if it awaits a commit and ignores its outcome.</summary>
     private void ReportUnreadCommit(OperationAnalysisContext context, INamedTypeSymbol stale)
     {
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         if (context.Operation is IExpressionStatementOperation { Operation: IAwaitOperation { Type: INamedTypeSymbol outcome } unread } &&
+#pragma warning restore STRICT1022
             outcome is { Name: "OneOf", ContainingNamespace.Name: "OneOf" } &&
             outcome.TypeArguments.Contains(stale, SymbolEqualityComparer.Default) &&
             Commits(unread)
@@ -55,6 +58,9 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
 
     /// <summary>Whether the operation calls Commit, or passes it on as a method.</summary>
     private static bool Commits(IOperation operation) =>
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         operation is IInvocationOperation { TargetMethod.Name: "Commit" } or IMethodReferenceOperation { Method.Name: "Commit" } ||
         operation is not IAnonymousFunctionOperation && operation.ChildOperations.Any(Commits);
+#pragma warning restore STRICT1022
 }

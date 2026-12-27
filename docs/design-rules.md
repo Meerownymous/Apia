@@ -21,7 +21,9 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 ### Types are settled at compile time
 
 - A cast stands only where a third-party API hands over an object or a base interface, in the statement that takes it
-  over. A source for anything by design may cast too: `StickyObjectSource`, `EntityScopes`.
+  over. A source for anything by design may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
+- Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner
+  exceptions of a failure. `PostgresCommit` alone walks an `AggregateException` itself.
 - STRICT1022 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map
   serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself:
   `is { Value: Stale stale }`.
@@ -284,7 +286,6 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 
 | Rule | What passes | Why |
 | --- | --- | --- |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the code in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn tells symbols and operations apart by their class alone. |
 | [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods of `OutcomeSmarts` and `CommitSmarts` | They answer a `Task`, and no class of ours is one. |
 | [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods that add a feature to a blueprint, such as `.SeldomWritten()` | They answer an `EntityBlueprint`, so that the next one can follow. |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
@@ -304,10 +305,11 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the object that `StickyObjectSource` keeps under its type, and the own scope that `EntityScopes` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one, and both are sources for anything by design. Scopes are made for each request, and a map in each made an ask 28 % slower. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the statement that takes over a value of Marten or Roslyn | The API hands it over as an object or as a base interface. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a node of an expression, a failure, an operation of Marten, a member, a value handed over as an object | Its class alone tells what it is. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a node of an expression, a failure, a mapping or an operation of Marten, a symbol or an operation of Roslyn, a value that .NET hands over as an object | Its class alone tells what it is. |
+| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the values that `ReadableValues` writes | It writes values of any class by design. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a query, its terms and its warp, and that of a feature | Neither has another name, and a query meets every warp. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the case of an outcome open to any union: `StalePlan` in `RetryingOnStale` | `IOneOf` hands its value over as an object. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `PostgresStore` | Marten records it beside each document, and a store is open to any entity. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `DirectUpsertOperation` | Marten records it beside each document, and a store is open to any entity. |
 | [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | a value that a library or an open type parameter declares as maybe missing | The value is always there. |
 | [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | `CommitOrThrow` in `BranchSmarts`, `EntityOrThrow` in `EntitySmarts` | They answer a `Task`, and no class of ours is one. |

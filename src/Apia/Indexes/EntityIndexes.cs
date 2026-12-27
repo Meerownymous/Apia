@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using Apia.Memory.Entities;
 using Apia.Sources;
 
 namespace Apia.Indexes;
@@ -25,35 +26,12 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
             .Match(entityIndexes => entityIndexes.Value, _ => []);
 
     /// <summary>Members of the index, in the order it names them.</summary>
-    private static IReadOnlyList<MemberInfo> Members(Expression<Func<TEntity, object>> index) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
-        Unboxed(index.Body) switch
-        {
-            MemberExpression { Expression: ParameterExpression } member => [member.Member],
-            NewExpression { Members.Count: > 0 } anonymous => anonymous.Arguments.Select(argument => OwnMember(argument, index))
-                .ToList(),
-            _ => throw Refusal(index)
-        };
-#pragma warning restore STRICT1022
-
-    /// <summary>Member of the entity that the argument reads.</summary>
-    private static MemberInfo OwnMember(Expression argument, Expression<Func<TEntity, object>> index) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
-        argument is MemberExpression { Expression: ParameterExpression } member
-            ? member.Member
-            : throw Refusal(index);
-#pragma warning restore STRICT1022
-
-    /// <summary>Expression without the conversion to object that C# adds.</summary>
-    private static Expression Unboxed(Expression body) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
-        body is UnaryExpression { NodeType: ExpressionType.Convert } conversion
-            ? conversion.Operand
-            : body;
-#pragma warning restore STRICT1022
+    private static IReadOnlyList<MemberInfo> Members(Expression<Func<TEntity, object>> index)
+    {
+        var members = new EntityMembers(index.Body)
+            .ToList();
+        return members.Count > 0 ? members : throw Refusal(index);
+    }
 
     /// <summary>Exception for an index that is neither a member nor an anonymous object of members.</summary>
     private static ArgumentException Refusal(Expression<Func<TEntity, object>> index) =>

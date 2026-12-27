@@ -62,7 +62,10 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
     /// <summary>Notes the entity if the call saves it in a branch.</summary>
     private static void NoteSavedEntity(OperationAnalysisContext context, INamedTypeSymbol branch, ConcurrentDictionary<ITypeSymbol, bool> savedEntities)
     {
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         if (context.Operation is IInvocationOperation { TargetMethod: var method } && Saves(method, branch))
+#pragma warning restore STRICT1022
             savedEntities.TryAdd(method.TypeArguments[0], true);
     }
 
@@ -80,7 +83,10 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
         foreach (var accumulation in accumulations)
             if (ChangedRecords(accumulation) is { Count: > 0 } changedRecords &&
                 changedRecords.Any(savedEntities.ContainsKey) &&
+                // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
                 accumulation.Target is IPropertyReferenceOperation { Property: var member }
+#pragma warning restore STRICT1022
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(descriptor, accumulation.Syntax.GetLocation(), changedRecords[0].Name, member.Name)
@@ -104,7 +110,10 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
 
     /// <summary>Whether the member gets a value made from its own old value.</summary>
     private static bool Accumulates(ISimpleAssignmentOperation assignment, IOperation changedRecord) =>
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         assignment.Target is IPropertyReferenceOperation { Property: var member } &&
+#pragma warning restore STRICT1022
         Values(assignment)
             .Any(value =>
                 value.DescendantsAndSelf()
@@ -146,7 +155,10 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
     private static bool Reads(IPropertyReferenceOperation read, IPropertySymbol member, IOperation changedRecord) =>
         SymbolEqualityComparer.Default.Equals(read.Property, member) &&
         read.Instance is { } owner &&
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         (owner is IInstanceReferenceOperation && changedRecord is IInstanceReferenceOperation ||
+#pragma warning restore STRICT1022
          SyntaxFactory.AreEquivalent(owner.Syntax, changedRecord.Syntax)
         );
 
@@ -162,15 +174,24 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
     }
 
     private static bool AddsOrSubtracts(IOperation operation) =>
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         operation is IBinaryOperation { OperatorKind: BinaryOperatorKind.Add or BinaryOperatorKind.Subtract };
+#pragma warning restore STRICT1022
 
     private static bool MakesCollection(IOperation operation) =>
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         operation is ISpreadOperation ||
         operation is IInvocationOperation or IObjectCreationOperation && operation.Type is { } madeType && IsCollection(madeType);
+#pragma warning restore STRICT1022
 
     /// <summary>Whether the value is a number, nullable or not.</summary>
     private static bool IsNumber(ITypeSymbol valueType) =>
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         (valueType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } optionalType
+#pragma warning restore STRICT1022
             ? optionalType.TypeArguments[0]
             : valueType
         ).SpecialType is >= SpecialType.System_SByte and <= SpecialType.System_Double;

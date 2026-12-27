@@ -1,6 +1,6 @@
-using System.Linq.Expressions;
 using System.Reflection;
 using Apia.Identity;
+using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using Marten;
 using OneOf;
@@ -24,10 +24,8 @@ public sealed class MemberNotingStagingStores(
     private void Note<T>(EntityId<T> id)
     {
         // Reading first avoids the lock that each write takes. Writing twice does no harm, for the member is the same.
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
-        if (id.Expression.Body is MemberExpression { Expression: ParameterExpression } named && !members.ContainsKey(typeof(T)))
-#pragma warning restore STRICT1022
-            members[typeof(T)] = named.Member;
+        if (!members.ContainsKey(typeof(T)))
+            foreach (var member in new EntityMembers(id.Expression.Body))
+                members[typeof(T)] = member;
     }
 }

@@ -26,7 +26,8 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ### Types are settled at compile time
 
-- A cast stands only where a third-party API hands over an object or a base interface, in the statement that takes it over. A source for anything by design may cast too: `StickyObjectSource`, `EntityScopes`.
+- A cast stands only where a third-party API hands over an object or a base interface, in the statement that takes it over. A source for anything by design may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
+- Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner exceptions of a failure. `PostgresCommit` alone walks an `AggregateException` itself.
 - STRICT1022 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself: `is { Value: Stale stale }`.
 
 ### Interfaces

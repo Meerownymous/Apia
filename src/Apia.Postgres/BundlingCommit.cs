@@ -196,11 +196,13 @@ public sealed class BundlingCommit : CommitEnvelope
 
     /// <summary>Whether the connection was lost, so nobody knows if the commit succeeded.</summary>
     private static bool LosesTheDatabase(Exception exception) =>
-        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
-#pragma warning disable STRICT1022
-        exception is NpgsqlException and not PostgresException
-            || (exception.InnerException is { } innerException && LosesTheDatabase(innerException));
-#pragma warning restore STRICT1022
+        // An answer of Postgres shows that the connection still stands.
+        new ExceptionChain(exception)
+            .OfType<NpgsqlException>()
+            .Except(
+                new ExceptionChain(exception)
+                    .OfType<PostgresException>()
+            ).Any();
 
     /// <summary>Members that can be written together, each with its writes, in their order.</summary>
     // Leaves out a member with an entity of an added store, with too many writes, or that touches what an earlier one

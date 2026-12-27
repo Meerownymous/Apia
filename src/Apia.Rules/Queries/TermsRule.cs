@@ -114,7 +114,10 @@ public sealed class TermsRule : DiagnosticAnalyzer
     private static bool Names(ITypeSymbol terms, INamedTypeSymbol declared) =>
         SymbolEqualityComparer.Default.Equals(terms, declared) ||
         declared.TypeParameters.Contains(terms, SymbolEqualityComparer.Default) ||
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         terms is INamedTypeSymbol { TypeArguments: { Length: 1 } queries } &&
+#pragma warning restore STRICT1022
         new IsNoTerms(terms)
             .Holds() &&
         Names(queries[0], declared);
@@ -124,7 +127,10 @@ public sealed class TermsRule : DiagnosticAnalyzer
         IObjectCreationOperation creation,
         ImmutableHashSet<ISymbol> termedQueries
     ) =>
+        // Roslyn tells symbols and operations apart by their class alone.
+#pragma warning disable STRICT1022
         creation.Type is INamedTypeSymbol made &&
+#pragma warning restore STRICT1022
         termedQueries.Contains(made.OriginalDefinition)
             ? [made.TypeArguments[0]]
             : [];

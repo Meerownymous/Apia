@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Apia.Memory.Entities;
 using Apia.Sources;
 using OneOf;
 
@@ -33,14 +34,12 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
 
     /// <summary>Expression, refused if it reads no member of the entity itself.</summary>
     private static Expression<Func<TEntity, Guid>> OwnMember(Expression<Func<TEntity, Guid>> member) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
-        member.Body is MemberExpression { Expression: ParameterExpression }
-#pragma warning restore STRICT1022
-            ? member
-            : throw new ArgumentException(
-                $"The id of {typeof(TEntity).Name} is given by {member}, which reads no member of the entity itself. "
-                + $"Name the member that holds the id, or implement IIdentity<{typeof(TEntity).Name}>.",
-                nameof(member)
-            );
+        new IsEntityMember(member.Body)
+            .Holds()
+                ? member
+                : throw new ArgumentException(
+                    $"The id of {typeof(TEntity).Name} is given by {member}, which reads no member of the entity itself. "
+                    + $"Name the member that holds the id, or implement IIdentity<{typeof(TEntity).Name}>.",
+                    nameof(member)
+                );
 }
