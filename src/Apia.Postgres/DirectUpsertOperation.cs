@@ -1,10 +1,6 @@
 using System.Data.Common;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using JasperFx.Core.Reflection;
 using Marten.Internal;
 using Marten.Internal.Operations;
-using Marten.Linq.Members;
 using Marten.Schema;
 using Marten.Storage;
 using NpgsqlTypes;
@@ -14,21 +10,21 @@ namespace Apia.Postgres;
 
 /// <summary>Operation that inserts or updates many entities of one table in one statement.</summary>
 // Soft deleted entities among them become visible again.
-public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entities, Guid[] ids) : IStorageOperation
+public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues columnValues, object[] entities, Guid[] ids) : IStorageOperation
 {
     // Marten's interface asks for the document type whose table is written.
     public Type DocumentType => mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
-        var columns = Columns(mapping);
+        var writtenColumns = Columns(mapping);
         var keys = Keys(mapping);
         // Marten's own upsert function does not restore soft deleted documents. It also reads each row back, for which
         // Postgres refuses commits that run at the same time.
         builder.Append(
             $"insert into {mapping.TableName.QualifiedName} "
-            + $"({string.Join(", ", columns.Select(column => column.Name))}{TenantColumn(mapping)}) "
-            + $"select {string.Join(", ", columns.Select(column => column.Value))}"
+            + $"({string.Join(", ", writtenColumns.Select(column => column.Name))}{TenantColumn(mapping)}) "
+            + $"select {string.Join(", ", writtenColumns.Select(column => column.Value))}"
         );
         if (mapping.TenancyStyle == TenancyStyle.Conjoined)
         {
@@ -40,7 +36,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
             $" on conflict ({string.Join(", ", keys)}) do update set "
             + string.Join(
                 ", ",
-                columns.Where(column => !keys.Contains(column.Name))
+                writtenColumns.Where(column => !keys.Contains(column.Name))
                     .Select(column => $"{column.Name} = excluded.{column.Name}")
             )
             // Marten expects one result from each of its operations, so the statement gives one.
@@ -89,7 +85,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
         {
             builder.Append(", ");
             builder.AppendParameter<object>(
-                Values(field, entities),
+                columnValues.Values(field, entities),
                 NpgsqlDbType.Array | field.DbType
             );
         }
@@ -113,48 +109,6 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
             ? mapping.AliasFor(entity.GetType())
             : string.Empty;
 #pragma warning restore STRICT1022
-
-    /// <summary>Column value of each entity, read from the entity itself.</summary>
-    private static Array Values(DuplicatedField field, object[] entities)
-    {
-        // Marten gives the type of the member without its question mark, but one of these entities may have no value.
-        var values = Array.CreateInstance(
-            field.MemberType.IsValueType ? typeof(Nullable<>).MakeGenericType(field.MemberType) : field.MemberType,
-            entities.Length
-        );
-        foreach (var (index, entity) in entities.Index())
-            foreach (var value in Values(field, entity))
-                values.SetValue(value, index);
-        return values;
-    }
-
-    /// <summary>Value of the entity for the column, or none for an empty one.</summary>
-    private static object[] Values(DuplicatedField field, object entity) =>
-        field.Members.Aggregate(
-            new[] { entity },
-            (holders, member) => holders is [var holder] ? Read(holder, member) : []
-        ) is [var value]
-            ? [value]
-            : Missing(field);
-
-    /// <summary>Value of the member, or none if it is missing or the object's class does not have it.</summary>
-    // Only reflection reads a member known at run time, and its class tells a property from a field.
-#pragma warning disable STRICT1018, STRICT1021, STRICT1022
-    private static object[] Read(object holder, MemberInfo member) =>
-        member.DeclaringType is { } declaring
-            && declaring.IsInstanceOfType(holder)
-            && (member is PropertyInfo property ? property.GetValue(holder) : ((FieldInfo)member).GetValue(holder)) is { } value
-            ? [value]
-            : [];
-
-    /// <summary>Value Marten writes for an entity without the member, or none for an empty column.</summary>
-    private static object[] Missing(DuplicatedField field) =>
-        field.Members.Length == 1 && field.Members[0].GetRawMemberType() is { IsValueType: true } kind && !kind.IsNullable()
-            ? [
-                RuntimeHelpers.GetUninitializedObject(kind)
-            ]
-            : [];
-#pragma warning restore STRICT1018, STRICT1021, STRICT1022
 
     /// <summary>Tenant column, or empty if the documents belong to no tenant.</summary>
     private static string TenantColumn(IDocumentType mapping) =>

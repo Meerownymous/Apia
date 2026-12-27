@@ -18,7 +18,7 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>Store of entities in Marten's table, which queues its writes in the session.</summary>
-public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> identity)
+public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> identity, IColumnValues columnValues)
     : StoreEnvelope<T>(
         // An id of only zeroes belongs to no entity.
         async id => id == Guid.Empty ? new NotFound(id) : await StoredEntity(session, id),
@@ -36,7 +36,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             Narrowed(session.Query<T>(), conditions)
                 .OrderBySql("id")
                 .ToAsyncEnumerable(),
-        (saved, removed, reads) => Write(session, identity, saved, removed, reads)
+        (saved, removed, reads) => Write(session, identity, columnValues, saved, removed, reads)
     )
 {
     /// <summary>Number of saves from which on they are written in bulk.</summary>
@@ -52,10 +52,15 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     /// <summary>Setting that makes the rest of a transaction read by key.</summary>
     private const string KEY_READS = "set local enable_seqscan = off; ";
 
+    /// <summary>Store with column values of its own.</summary>
+    // They are slow the first time. Stores of many sessions save faster if they share one CompiledColumnValues.
+    public PostgresStore(IDocumentSession session, IIdentity<T> identity) : this(session, identity, new CompiledColumnValues()) { }
+
     /// <summary>Queues the saves, the removals and the check of the reads they depend on.</summary>
     private static async Task Write(
         IDocumentSession session,
         IIdentity<T> identity,
+        IColumnValues columnValues,
         IReadOnlyCollection<T> saved,
         IReadOnlyCollection<Guid> removed,
         Reads reads
@@ -83,7 +88,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     .ToArray()
             );
         if (savesInBulk)
-            QueueMany(session, identity, mapping, saved, savesDirectly);
+            QueueMany(session, identity, columnValues, mapping, saved, savesDirectly);
         if (removesInBulk)
             QueueRemoval(session, removed.ToArray());
         QueueEach(
@@ -94,7 +99,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             savesDirectly
                 ? entity =>
                     session.QueueOperation(
-                        Upsert(identity, mapping, [entity])
+                        Upsert(identity, columnValues, mapping, [entity])
                     )
                 : entity => session.Store(entity)
         );
@@ -165,7 +170,12 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         mapping.TenancyStyle != TenancyStyle.Conjoined && !mapping.IsHierarchy();
 
     private static void QueueMany(
-        IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, IReadOnlyCollection<T> saved, bool savesDirectly
+        IDocumentSession session,
+        IIdentity<T> identity,
+        IColumnValues columnValues,
+        IDocumentType mapping,
+        IReadOnlyCollection<T> saved,
+        bool savesDirectly
     )
     {
         // To check rows, Marten's upsert function and Postgres's foreign keys use a plan that the connection keeps. If
@@ -174,7 +184,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         if (!savesDirectly || mapping.ForeignKeys.Count > 0)
             session.QueueSqlCommand("discard plans");
         if (savesDirectly)
-            QueueUpserts(session, identity, mapping, saved);
+            QueueUpserts(session, identity, columnValues, mapping, saved);
         else
             QueueEach(session, identity, saved, [], entity => session.Store(entity));
     }
@@ -215,7 +225,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 #pragma warning restore STRICT1024
 
     /// <summary>Queues the saves, with many entities in one statement.</summary>
-    private static void QueueUpserts(IDocumentSession session, IIdentity<T> identity, IDocumentType mapping, IReadOnlyCollection<T> saved)
+    private static void QueueUpserts(IDocumentSession session, IIdentity<T> identity, IColumnValues columnValues, IDocumentType mapping, IReadOnlyCollection<T> saved)
     {
         foreach (var chunk in
             saved.OrderBy(
@@ -227,14 +237,15 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             ).Chunk(MAX_SAVES_PER_STATEMENT)
         )
             session.QueueOperation(
-                Upsert(identity, mapping, chunk)
+                Upsert(identity, columnValues, mapping, chunk)
             );
     }
 
     /// <summary>Operation that saves these entities in one statement.</summary>
-    private static DirectUpsertOperation Upsert(IIdentity<T> identity, IDocumentType mapping, T[] saved) =>
+    private static DirectUpsertOperation Upsert(IIdentity<T> identity, IColumnValues columnValues, IDocumentType mapping, T[] saved) =>
         new(
             mapping,
+            columnValues,
             saved.Cast<object>()
                 .ToArray(),
             saved.Select(identity.Of)
