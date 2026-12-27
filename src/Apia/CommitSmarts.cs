@@ -8,6 +8,9 @@ namespace Apia;
 /// <summary>Runs changes on a new branch and commits it: <c>memory.Commit(async branch => …)</c>.</summary>
 public static class CommitSmarts
 {
+    // They answer a Task, which no class of ours is.
+#pragma warning disable STRICT1025
+
     /// <summary>Commits all changes of the work, or none if the work throws.</summary>
     public static Task<OneOf<Committed, Stale>> Commit(this IMemory memory, Func<IBranch, Task> work) =>
         memory.Memorizing()
@@ -59,6 +62,8 @@ public static class CommitSmarts
             memorizing.NewBranch(),
             branchAsResult
         );
+
+#pragma warning restore STRICT1025
 
     private static Task<OneOf<Committed, Stale>> CommittedChanges(IBranch branch, Func<IBranch, Task> work) =>
         work(branch)

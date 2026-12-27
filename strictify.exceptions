@@ -51,6 +51,10 @@ STRICT1022  src/Apia/Query/WarpsOfAggregate.cs  made for any entity or query by 
 STRICT1022  src/Apia/Query/WarpsOfProjection.cs  made for any entity or query by design, and only the type tells whether one fits
 STRICT1022  src/Apia/Memory/WarpedMemory.cs  keeps what the warp of each class of queries reads, for queries of any class by design
 STRICT1022  src/Apia/Memory/Scope/JoinedScopes.cs  a scope given for a blob goes ahead of one from its details, and both answer as the same interface
+STRICT1025  src/Apia/OutcomeSmarts.cs  answers a Task, which no class of ours is
+STRICT1025  src/Apia/CommitSmarts.cs  answers a Task, which no class of ours is
+STRICT1025  src/Apia/BranchSmarts.cs  answers a Task, which no class of ours is
+STRICT1025  src/Apia/EntitySmarts.cs  answers a Task, which no class of ours is
 STRICT1025  src/Apia/Memory/Blobs/BlobFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow
 STRICT1025  src/Apia/Memory/Store/SeldomWrittenFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow
 STRICT1025  src/Apia/Memory/Store/UnwarpedFilteringFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow
