@@ -1,4 +1,5 @@
 using Apia.Query;
+using Apia.Tests.Foreign;
 using Apia.Tests.Identity;
 
 namespace Apia.Tests.Query;

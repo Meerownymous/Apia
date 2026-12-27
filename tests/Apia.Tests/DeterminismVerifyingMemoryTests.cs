@@ -5,6 +5,7 @@ using Apia.Query;
 using Apia.Ram;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
+using Apia.Tests.Foreign;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Xunit;

@@ -1,5 +1,6 @@
 using Apia.Query;
 using Apia.Tests.Entities;
+using Apia.Tests.Foreign;
 
 namespace Apia.Tests.Query;
 

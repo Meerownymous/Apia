@@ -11,7 +11,7 @@ namespace Apia.Postgres;
 
 /// <summary>Operation that turns a deadlock of its batch into a <see cref="DBConcurrencyException"/>.</summary>
 // It reads and writes nothing.
-// Marten asks operations to translate a failure, so one class has both interfaces.
+// Marten asks the operation itself to translate its failure, and offers no other way.
 #pragma warning disable STRICT1002
 public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTransform
 #pragma warning restore STRICT1002

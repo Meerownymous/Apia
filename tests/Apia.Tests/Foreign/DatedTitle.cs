@@ -1,8 +1,8 @@
-namespace Apia.Tests.Identity;
+namespace Apia.Tests.Foreign;
 
 /// <summary>Title with a year.</summary>
 // Two are equal if the years are the same and only capital and small letters differ.
-// Stands for a result whose own Equals adds something to the inherited one.
+// Breaks the rules on purpose: stands for a result of an app without Strictify. No model for our code.
 #pragma warning disable STRICT1003, STRICT1009
 public sealed record DatedTitle(string Title, int Year) : CaselessTitle(Title)
 #pragma warning restore STRICT1003, STRICT1009

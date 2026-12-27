@@ -6,6 +6,7 @@ using System.Xml;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Questions;
 using Apia.Tests.Entities;
+using Apia.Tests.Foreign;
 using OneOf;
 using Xunit;
 

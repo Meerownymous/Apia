@@ -1,0 +1,10 @@
+# The maintainer alone approves a line: rule, file, reason.
+STRICT1002  src/Apia.Postgres/BatchCommittingTransformOperation.cs  Marten asks the operation itself and offers no other way
+STRICT1002  src/Apia.Postgres/DeadlockTransformOperation.cs         Marten asks the operation itself and offers no other way
+STRICT1003  tests/Apia.Tests/Foreign/CaselessTitle.cs    stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/DatedTitle.cs       stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/LabelledAddress.cs  stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/LikeLevel.cs        stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/NumberOrTitle.cs    stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/TitleContent.cs     stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/ViewedPicture.cs    stands for a result of an app without Strictify
