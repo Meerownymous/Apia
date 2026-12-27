@@ -21,7 +21,7 @@ public sealed class PointReadTests
         var branch = memory.NewBranch();
         await branch.Save(sought);
         await branch.Save(new User(Guid.NewGuid(), "spoiled"));
-        await branch.Commit();
+        await branch.CommitOrThrow();
         // The bytes of one entity are damaged in place, so it cannot be parsed and all others stay as they are. If the
         // read of another id succeeds, it did not parse the damaged one.
         foreach (var stored in Directory.EnumerateFiles(directory))
@@ -60,7 +60,7 @@ public sealed class PointReadTests
                     $"user-{index}"
                 )
             );
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         // The store is made by hand here, so the test can count what File gives to the parser.
         await new FileStore<User>(
             new IdVerifyingIdentity<User>(new ExampleIdentities()),

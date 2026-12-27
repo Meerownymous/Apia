@@ -36,7 +36,7 @@ public sealed class ScopeTests
                 .Scoped(new AuthorScopes(author))
                 .NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Single(
             await branch.Entities<Post>()
@@ -53,7 +53,7 @@ public sealed class ScopeTests
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(
                 new ChangeForbiddingScopes(new AuthorScopes(author))
@@ -69,7 +69,7 @@ public sealed class ScopeTests
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(new AuthorScopes(Guid.NewGuid()))
                 .NewBranch();
@@ -86,7 +86,7 @@ public sealed class ScopeTests
                 .Scoped(new DeletionForbiddingAuthorScopes(author))
                 .NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Single(
             await branch.Entities<Post>()
@@ -105,7 +105,7 @@ public sealed class ScopeTests
         await seedingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await seedingBranch.Save(new User(Guid.NewGuid(), "Ralph"));
         await seedingBranch.Save(new User(Guid.NewGuid(), "Ada"));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var recall =
             memory.Scoped(
                 new JoinedScopes(
@@ -135,7 +135,7 @@ public sealed class ScopeTests
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(new DeletionForbiddingAuthorScopes(author))
                 .NewBranch();

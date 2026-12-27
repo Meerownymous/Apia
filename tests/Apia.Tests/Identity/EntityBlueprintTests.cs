@@ -56,7 +56,7 @@ public sealed class EntityBlueprintTests
                 new GivenContent(new MemoryStream([2]))
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Single(posters);
     }
@@ -76,7 +76,7 @@ public sealed class EntityBlueprintTests
                 new GivenContent(new MemoryStream([1]))
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Single(posters);
     }
@@ -91,7 +91,7 @@ public sealed class EntityBlueprintTests
             new AllReadNotingFeature(allReads)
         ).SeldomWritten()
             .In(backend);
-        await memory.Commit(
+        await memory.CommitOrThrow(
             branch =>
                 branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch))
         );
@@ -177,7 +177,7 @@ public sealed class EntityBlueprintTests
                 new GivenContent(new MemoryStream([1]))
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             night,

@@ -23,7 +23,7 @@ public sealed class ScopedReadTests
         await seedingBranch.Save(new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch));
         await seedingBranch.Save(new Post(Guid.NewGuid(), author, "mine, unliked", 1, DateTime.UnixEpoch));
         await seedingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's, liked", 9, DateTime.UnixEpoch));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "mine, liked" },

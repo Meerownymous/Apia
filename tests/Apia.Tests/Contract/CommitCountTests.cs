@@ -21,9 +21,9 @@ public sealed class CommitCountTests
             new CountedReadsNotingFeature(notedReads)
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
-        await memory.Commit(branch => branch.Save(post));
-        await memory.Commit(branch => branch.Save(post with { Content = "rewritten" }));
-        await memory.Commit(branch => branch.Delete<Post>(post.PostId));
+        await memory.CommitOrThrow(branch => branch.Save(post));
+        await memory.CommitOrThrow(branch => branch.Save(post with { Content = "rewritten" }));
+        await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
 
         Assert.Equal(
             3,
@@ -62,8 +62,8 @@ public sealed class CommitCountTests
             new CountedReadsNotingFeature(notedReads)
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
-        await memory.Commit(branch => branch.Save(post));
-        await memory.Commit(
+        await memory.CommitOrThrow(branch => branch.Save(post));
+        await memory.CommitOrThrow(
             branch =>
                 branch.Entities<Post>()
                     .Entity(post.PostId)
@@ -88,7 +88,7 @@ public sealed class CommitCountTests
         );
         await new AnyPost()
             .Plant(memory);
-        await memory.Commit(
+        await memory.CommitOrThrow(
             branch =>
                 branch.Save(new User(Guid.NewGuid(), "Ralph"))
         );
@@ -109,7 +109,7 @@ public sealed class CommitCountTests
         await new SeldomWrittenPostMemory(
             memories,
             new CountedReadsNotingFeature(notedReads)
-        ).Commit(
+        ).CommitOrThrow(
             branch =>
                 branch.Save(new User(Guid.NewGuid(), "Ralph"))
         );
@@ -132,13 +132,13 @@ public sealed class CommitCountTests
             new CountedReadsNotingFeature(notedReads)
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
-        await memory.Commit(branch => branch.Save(post));
+        await memory.CommitOrThrow(branch => branch.Save(post));
         var staleBranch = memory.NewBranch();
         await staleBranch.Entities<Post>()
             .Entity(post.PostId);
-        await memory.Commit(branch => branch.Save(post with { Content = "overtaken" }));
+        await memory.CommitOrThrow(branch => branch.Save(post with { Content = "overtaken" }));
         await staleBranch.Save(post with { Content = "stale" });
-        await staleBranch.Commit();
+        await Record.ExceptionAsync(staleBranch.CommitOrThrow);
 
         Assert.Equal(
             2,

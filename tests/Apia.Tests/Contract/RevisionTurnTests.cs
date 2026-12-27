@@ -18,7 +18,7 @@ public sealed class RevisionTurnTests
         {
             var branch = memory.NewBranch();
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
-            await branch.Commit();
+            await branch.CommitOrThrow();
         }
 
         Assert.Equal(

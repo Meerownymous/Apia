@@ -98,7 +98,7 @@ public sealed class RememberingStoreTests
         await memory.Entities<Post>()
             .All()
             .ToListAsync();
-        await memory.Commit(
+        await memory.CommitOrThrow(
             branch =>
                 branch.Save(new User(Guid.NewGuid(), "Ralph"))
         );
@@ -119,11 +119,11 @@ public sealed class RememberingStoreTests
             new AllReadNotingFeature([])
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
-        await memory.Commit(branch => branch.Save(post));
+        await memory.CommitOrThrow(branch => branch.Save(post));
         await memory.Entities<Post>()
             .All()
             .ToListAsync();
-        await memory.Commit(branch => branch.Save(post with { Content = "rewritten" }));
+        await memory.CommitOrThrow(branch => branch.Save(post with { Content = "rewritten" }));
 
         Assert.Equal(
             "rewritten",
@@ -147,7 +147,7 @@ public sealed class RememberingStoreTests
             new IdNotingFeature(askedIds)
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
-        await memory.Commit(branch => branch.Save(post));
+        await memory.CommitOrThrow(branch => branch.Save(post));
         askedIds.Clear();
         foreach (var _ in Enumerable.Range(0, 3))
             await memory.Entities<Post>()
@@ -174,7 +174,7 @@ public sealed class RememberingStoreTests
             .All()
             .ToListAsync();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch);
-        await memory.Commit(branch => branch.Save(post));
+        await memory.CommitOrThrow(branch => branch.Save(post));
 
         Assert.Contains(
             await memory.Entities<Post>()

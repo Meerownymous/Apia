@@ -28,7 +28,7 @@ public sealed class RefusedWriteTests
         var branch = memory.NewBranch();
         await branch.Save(post);
         await branch.Save(new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch));
-        try { await branch.Commit(); } catch (IOException) { }
+        try { await branch.CommitOrThrow(); } catch (IOException) { }
 
         Assert.True(
             await memory.Entities<Post>()
@@ -46,7 +46,7 @@ public sealed class RefusedWriteTests
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "written second", 0, DateTime.UnixEpoch));
         await branch.Save(new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch));
-        try { await branch.Commit(); } catch (IOException) { }
+        try { await branch.CommitOrThrow(); } catch (IOException) { }
 
         Assert.Empty(
             await memory.Entities<User>()

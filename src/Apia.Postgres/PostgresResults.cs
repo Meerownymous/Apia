@@ -1,9 +1,6 @@
 using Marten;
 using Npgsql;
 
-// Marten accepts only notnull types. The warning is turned off here, so the library above does not need this
-// constraint.
-#pragma warning disable CS8714
 namespace Apia.Postgres;
 
 /// <summary>Results an SQL statement selects from rows, read again each time.</summary>

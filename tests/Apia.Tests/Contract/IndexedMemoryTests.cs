@@ -53,7 +53,7 @@ public sealed class IndexedMemoryTests
                     .Select(post => post with { AuthorId = authors[AUTHORS - 1], Content = "moved" })
             ]
         ).Plant(memory);
-        await memory.Commit(async branch =>
+        await memory.CommitOrThrow(async branch =>
         {
             foreach (var post in
                 posts.Skip(10)

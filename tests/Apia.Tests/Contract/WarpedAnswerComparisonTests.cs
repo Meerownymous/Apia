@@ -31,7 +31,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.Commit();
+        await meddlingBranch.CommitOrThrow();
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.Equal(
@@ -58,7 +58,7 @@ public sealed class WarpedAnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.Commit();
+        await meddlingBranch.CommitOrThrow();
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.Equal(
@@ -85,7 +85,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.Commit();
+        await meddlingBranch.CommitOrThrow();
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.Equal(
@@ -118,7 +118,7 @@ public sealed class WarpedAnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.Commit();
+        await meddlingBranch.CommitOrThrow();
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.IsType<Stale>(
@@ -147,7 +147,7 @@ public sealed class WarpedAnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await meddlingBranch.Commit();
+        await meddlingBranch.CommitOrThrow();
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.IsType<Committed>(
@@ -171,7 +171,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await otherBranch.Commit();
+        await otherBranch.CommitOrThrow();
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.IsType<Committed>(
@@ -195,7 +195,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await otherBranch.Commit();
+        await otherBranch.CommitOrThrow();
         await askingBranch.Save(new Post(Guid.NewGuid(), author, "counted from now on", 0, DateTime.UtcNow));
 
         Assert.IsType<Committed>(
@@ -239,7 +239,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.Commit();
+        await meddlingBranch.CommitOrThrow();
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.IsType<Stale>(

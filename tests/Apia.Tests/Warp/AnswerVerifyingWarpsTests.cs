@@ -31,7 +31,7 @@ public sealed class AnswerVerifyingWarpsTests
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", createdAt));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, createdAt),
@@ -57,7 +57,7 @@ public sealed class AnswerVerifyingWarpsTests
         await branch.Save(new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "counted too", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             2,
@@ -81,7 +81,7 @@ public sealed class AnswerVerifyingWarpsTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             2,
@@ -272,7 +272,7 @@ public sealed class AnswerVerifyingWarpsTests
                 DateTime.UnixEpoch.AddDays(2)
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "mine" },
@@ -314,7 +314,7 @@ public sealed class AnswerVerifyingWarpsTests
                 DateTime.UnixEpoch.AddDays(2)
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await new ScopedMemory(

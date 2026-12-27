@@ -21,13 +21,13 @@ public sealed class FileCommitLogTests
         var seedingBranch = memory.NewBranch();
         foreach (var user in users)
             await seedingBranch.Save(user);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var indexedBytes = await System.IO.File.ReadAllBytesAsync(
             Path.Combine(directory, "Apia.Tests.Entities.User.ids")
         );
         var changingBranch = memory.NewBranch();
         await changingBranch.Save(users[500] with { Username = "changed" });
-        await changingBranch.Commit();
+        await changingBranch.CommitOrThrow();
 
         Assert.Equal(
             indexedBytes,
@@ -45,14 +45,14 @@ public sealed class FileCommitLogTests
         var committingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await committingBranch.Save(user);
-        await committingBranch.Commit();
+        await committingBranch.CommitOrThrow();
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var cut = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await cut.Save(user with { Username = "cut short" });
-        await cut.Commit();
+        await cut.CommitOrThrow();
         // The system stopped while the frame was written. Only the first half is on the disk, and the commit did
         // nothing after it.
         var writtenBytes = await System.IO.File.ReadAllBytesAsync(log);
@@ -75,14 +75,14 @@ public sealed class FileCommitLogTests
         var committingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await committingBranch.Save(user);
-        await committingBranch.Commit();
+        await committingBranch.CommitOrThrow();
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var spoiledBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await spoiledBranch.Save(user with { Username = "spoiled" });
-        await spoiledBranch.Commit();
+        await spoiledBranch.CommitOrThrow();
         // The frame has its full length on the disk, but with wrong bytes, and the commit did nothing after it.
         var writtenBytes = await System.IO.File.ReadAllBytesAsync(log);
         await System.IO.File.WriteAllBytesAsync(
@@ -112,21 +112,21 @@ public sealed class FileCommitLogTests
         var before = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await before.Save(new User(Guid.NewGuid(), "before"));
-        await before.Commit();
+        await before.CommitOrThrow();
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var cut = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await cut.Save(new User(Guid.NewGuid(), "cut short"));
-        await cut.Commit();
+        await cut.CommitOrThrow();
         var writtenBytes = await System.IO.File.ReadAllBytesAsync(log);
         await System.IO.File.WriteAllBytesAsync(log, [.. wholeBytes, .. writtenBytes[wholeBytes.Length..(wholeBytes.Length + (writtenBytes.Length - wholeBytes.Length) / 2)]]);
         // The next commit continues after the last complete frame.
         var after = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await after.Save(new User(Guid.NewGuid(), "after"));
-        await after.Commit();
+        await after.CommitOrThrow();
 
         Assert.Equal(
             new[] { "after", "before" },
@@ -149,7 +149,7 @@ public sealed class FileCommitLogTests
         var user = new User(Guid.NewGuid(), "first");
         var seedingBranch = writingMemory.NewBranch();
         await seedingBranch.Save(user);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         await readingMemory.Entities<User>()
             .Entity(user.UserId);
         // These are more changes than the log may have, so the other memory merges the log into the index and starts a
@@ -158,10 +158,10 @@ public sealed class FileCommitLogTests
         await mergingBranch.Save(user with { Username = "merged" });
         foreach (var index in Enumerable.Range(0, 1100))
             await mergingBranch.Save(new User(Guid.NewGuid(), $"beside {index}"));
-        await mergingBranch.Commit();
+        await mergingBranch.CommitOrThrow();
         var laterBranch = writingMemory.NewBranch();
         await laterBranch.Save(user with { Username = "latest" });
-        await laterBranch.Commit();
+        await laterBranch.CommitOrThrow();
 
         Assert.Equal(
             user with { Username = "latest" },
@@ -258,7 +258,7 @@ public sealed class FileCommitLogTests
         {
             var branch = memory.NewBranch();
             await branch.Save(user with { Username = username });
-            await branch.Commit();
+            await branch.CommitOrThrow();
         }
 
         Assert.Equal(

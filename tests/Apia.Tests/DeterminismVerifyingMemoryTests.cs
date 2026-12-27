@@ -216,7 +216,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var memory = new VerifiedRamMemory();
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             1,
@@ -232,7 +232,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             [post],
@@ -248,7 +248,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             [post],
@@ -307,7 +307,7 @@ public sealed class DeterminismVerifyingMemoryTests
                 new GivenContent(new MemoryStream([1]))
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Single(
             await memory.Aggregate(
@@ -384,7 +384,7 @@ public sealed class DeterminismVerifyingMemoryTests
             .Projection(new PostCountQuery(author));
         var overtaking = memory.NewBranch();
         await overtaking.Save(new Post(Guid.NewGuid(), author, "overtaking", 0, DateTime.UtcNow));
-        await overtaking.Commit();
+        await overtaking.CommitOrThrow();
 
         Assert.Single(
             await branch.Commit()
@@ -411,7 +411,7 @@ public sealed class DeterminismVerifyingMemoryTests
                             {
                                 var meddlingBranch = memory.NewBranch();
                                 await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "meddling", 0, DateTime.UtcNow));
-                                await meddlingBranch.Commit();
+                                await meddlingBranch.CommitOrThrow();
                             }
                         }
                     )
@@ -450,7 +450,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var memory = new VerifiedRamMemory();
         var planting = memory.NewBranch();
         await planting.Save(post);
-        await planting.Commit();
+        await planting.CommitOrThrow();
         var branch = memory.NewBranch();
 
         Assert.Equal(
@@ -485,7 +485,7 @@ public sealed class DeterminismVerifyingMemoryTests
                         if (++askings == 2)
                             throw new InvalidOperationException("gone");
                         await memory.NewBranch()
-                            .Commit();
+                            .CommitOrThrow();
                         return askings;
                     })
                 )
@@ -497,7 +497,7 @@ public sealed class DeterminismVerifyingMemoryTests
     {
         var memory = new VerifiedRamMemory();
         await memory.NewBranch()
-            .Commit();
+            .CommitOrThrow();
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             memory.Recall()

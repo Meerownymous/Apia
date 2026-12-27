@@ -23,7 +23,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 7, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "mine" },
@@ -44,7 +44,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "liked" },
@@ -65,7 +65,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "unliked" },
@@ -88,7 +88,7 @@ public sealed class ConditionLanguageTests
         await branch.Save(new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), author, "mine, unliked", 1, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs, liked", 9, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "mine, liked" },
@@ -110,7 +110,7 @@ public sealed class ConditionLanguageTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "named", 0, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "neither", 0, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             2,
@@ -132,7 +132,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "unliked" },
@@ -153,7 +153,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "liked" },
@@ -174,7 +174,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "liked" },
@@ -195,7 +195,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "wanted", 1, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "liked" },
@@ -217,7 +217,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), wantedId, "wanted", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unwanted", 7, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "wanted" },
@@ -347,7 +347,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "liked" },
@@ -369,7 +369,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(sharedId, sharedId, "its own author", 0, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone's", 0, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "its own author" },
@@ -419,7 +419,7 @@ public sealed class ConditionLanguageTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "wanted", 0, DateTime.UnixEpoch));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unwanted", 0, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "wanted" },
@@ -485,7 +485,7 @@ public sealed class ConditionLanguageTests
                 DayOfWeek.Friday
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             ["wanted"],
@@ -523,7 +523,7 @@ public sealed class ConditionLanguageTests
                 DayOfWeek.Friday
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             ["empty"],
@@ -591,7 +591,7 @@ public sealed class ConditionLanguageTests
                 DayOfWeek.Monday
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             ["friday"],
@@ -627,7 +627,7 @@ public sealed class ConditionLanguageTests
                 DayOfWeek.Monday
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             ["friday"],
@@ -658,7 +658,7 @@ public sealed class ConditionLanguageTests
                 instant.AddDays(1)
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             ["then"],
@@ -684,7 +684,7 @@ public sealed class ConditionLanguageTests
                 DayOfWeek.Friday
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Empty(
             await memory.Entities<Album>()
@@ -980,7 +980,7 @@ public sealed class ConditionLanguageTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a long thought", 0, DateTime.UnixEpoch));
-        await meddlingBranch.Commit();
+        await meddlingBranch.CommitOrThrow();
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.Equal(

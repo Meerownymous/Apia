@@ -52,7 +52,7 @@ public sealed class PublicationFinishingStoreTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read beside a publication", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var reading = memory.Entities<Post>()
             .Entity(post.PostId);
         // These are more users than the log may have, so the commit merges them into the index and records its moves.
@@ -104,7 +104,7 @@ public sealed class PublicationFinishingStoreTests
         var seedingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 2))
             await seedingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"seeded {number}", 0, DateTime.UnixEpoch));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         // The read stops at its first post and continues only after the commit is published.
         var reading = memory.Entities<Post>()
             .All()

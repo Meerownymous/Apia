@@ -89,12 +89,12 @@ public sealed class PostgresStoreTests
         );
         var warmingBranch = memory.NewBranch();
         await warmingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
-        await warmingBranch.Commit();
+        await warmingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 1000))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         statements.Clear();
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Single(statements, statement => statement.Contains("mt_doc_post (") && statement.Contains("insert into"));
     }
@@ -124,12 +124,12 @@ public sealed class PostgresStoreTests
         );
         var warmingBranch = memory.NewBranch();
         await warmingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
-        await warmingBranch.Commit();
+        await warmingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 1000))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         statements.Clear();
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Single(statements, statement => statement.Contains("mt_doc_post (") && statement.Contains("insert into"));
     }
@@ -315,7 +315,7 @@ public sealed class PostgresStoreTests
         );
         var warmingBranch = memory.NewBranch();
         await warmingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
-        await warmingBranch.Commit();
+        await warmingBranch.CommitOrThrow();
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
         await using (var command = new NpgsqlCommand(
@@ -354,7 +354,7 @@ public sealed class PostgresStoreTests
         ).NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
         await using var query = new NpgsqlCommand(
@@ -395,7 +395,7 @@ public sealed class PostgresStoreTests
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 200))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
         readEntities.Clear();
         await using var posts = memory.Entities<Post>()
             .All()
@@ -430,7 +430,7 @@ public sealed class PostgresStoreTests
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 200))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
-        await branch.Commit();
+        await branch.CommitOrThrow();
         readEntities.Clear();
         await using var posts = memory.Entities<Post>()
             .Matching(post => post.LikeCount >= 0)
@@ -468,12 +468,12 @@ public sealed class PostgresStoreTests
         var seedingBranch = memory.NewBranch();
         foreach (var post in posts)
             await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var removingBranch = memory.NewBranch();
         foreach (var post in posts)
             await removingBranch.Delete<Post>(post.PostId);
         statements.Clear();
-        await removingBranch.Commit();
+        await removingBranch.CommitOrThrow();
 
         Assert.Single(statements, statement => statement.StartsWith("delete from"));
     }

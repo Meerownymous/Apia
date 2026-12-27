@@ -18,7 +18,7 @@ public sealed class CommitsBesideReadersTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read all the time", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         using var readingTime = new CancellationTokenSource(
             TimeSpan.FromSeconds(SECONDS)
         );
@@ -34,7 +34,7 @@ public sealed class CommitsBesideReadersTests
         {
             var branch = memory.NewBranch();
             await branch.Save(new Post(Guid.NewGuid(), post.AuthorId, "written beside the readers", 0, DateTime.UnixEpoch));
-            await branch.Commit();
+            await branch.CommitOrThrow();
             commits++;
         }
         await Task.WhenAll(readers);

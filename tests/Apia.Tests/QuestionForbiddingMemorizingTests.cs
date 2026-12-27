@@ -15,7 +15,7 @@ public sealed class QuestionForbiddingMemorizingTests
         var ada = new User(Guid.NewGuid(), "ada");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(ada);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
 
         Assert.Equal(
             "ada",

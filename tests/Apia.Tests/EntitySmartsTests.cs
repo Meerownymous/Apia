@@ -92,7 +92,7 @@ public sealed class EntitySmartsTests
         var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
         await branch.Save(post);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             "committed",
@@ -110,7 +110,7 @@ public sealed class EntitySmartsTests
         var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
         await branch.Save(post);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             [post],
@@ -129,7 +129,7 @@ public sealed class EntitySmartsTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 3, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Save(post with { PostId = Guid.NewGuid(), LikeCount = 0 });
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             [post],

@@ -48,7 +48,7 @@ public sealed class MemoryScopedTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.Commit();
+        await branch.CommitOrThrow();
         Assert.True(
             await memory.Scoped(new OwnerScopes<Post>(each => each.AuthorId, Guid.NewGuid()))
                 .Entities<Post>()
@@ -73,7 +73,7 @@ public sealed class MemoryScopedTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hers", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.Commit();
+        await branch.CommitOrThrow();
         Assert.True(
             await memory.Scoped(new OwnerScopes<Post>(each => each.AuthorId, post.AuthorId))
                 .Scoped(new OwnerScopes<Post>(each => each.AuthorId, Guid.NewGuid()))

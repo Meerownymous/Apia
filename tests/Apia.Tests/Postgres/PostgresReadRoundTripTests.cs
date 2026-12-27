@@ -14,7 +14,7 @@ public sealed class PostgresReadRoundTripTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         commands.Clear();
         await branch.Entities<Post>()

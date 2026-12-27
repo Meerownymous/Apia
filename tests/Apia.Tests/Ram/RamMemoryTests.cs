@@ -34,7 +34,7 @@ public sealed class RamMemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(user);
-        await branch.Commit();
+        await branch.CommitOrThrow();
         var postReading = memory.Entities<Post>()
             .Entity(Guid.NewGuid());
         try
