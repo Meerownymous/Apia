@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using Apia.Null;
 
 namespace Apia.Test.Shared.Databases;
 
@@ -42,9 +43,9 @@ public sealed class EnvironmentVariables : IReadOnlyDictionary<string, string>
     private static bool Found(string? text, out string value)
     {
         // .NET gives null for an environment variable that is not set.
-#pragma warning disable STRICT1016
-        value = text == null ? string.Empty : text;
-        return text != null;
-#pragma warning restore STRICT1016
+        value = new NullFallback<string>(text, () => string.Empty)
+            .Value();
+        return new NullFallback<string, bool>(text, _ => true, () => false)
+            .Value();
     }
 }

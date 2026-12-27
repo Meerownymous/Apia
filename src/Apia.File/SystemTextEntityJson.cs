@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Apia.Null;
 
 namespace Apia.File;
 
@@ -25,11 +26,10 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
     /// <summary>Entity, refused if the line has none.</summary>
     private static T Entity(T? entity) =>
         // System.Text.Json answers null for the JSON literal null.
-#pragma warning disable STRICT1016
-        entity == null
-            ? throw new InvalidOperationException(
+        new NoNull<T>(
+            entity,
+            () => new InvalidOperationException(
                 $"A line of the file holding {typeof(T).Name} entities held no entity at all."
             )
-            : entity;
-#pragma warning restore STRICT1016
+        ).Value();
 }

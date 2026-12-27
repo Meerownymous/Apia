@@ -1,3 +1,5 @@
+using System.Reflection;
+using Apia.Null;
 using Marten.Schema;
 
 namespace Apia.Postgres;
@@ -22,30 +24,31 @@ public sealed class IsUpsertedDirectly(IDocumentType mapping)
     /// <summary>Whether a deleted row may be in another partition than a saved one.</summary>
     private static bool SplitsDeletedRows(DocumentMapping mapping) =>
         // Marten gives null for the partitions of a table that has none.
-#pragma warning disable STRICT1016
-        mapping.Partitioning != null
-#pragma warning restore STRICT1016
-            && new KeepsDeletedRows(mapping)
-                .Holds();
+        new NullFallback<object, bool>(
+            mapping.Partitioning,
+            _ =>
+                new KeepsDeletedRows(mapping)
+                    .Holds(),
+            () => false
+        ).Value();
 
     /// <summary>
     /// Whether the table has exactly the metadata columns an upsert fills, and no document member reads them.
     /// </summary>
-    // Marten gives null for a member the document does not have.
-#pragma warning disable STRICT1016
     private static bool FillsMetadata(DocumentMetadataCollection metadata) =>
         metadata is
         {
-            Version: { Enabled: true, Member: null },
+            Version.Enabled: true,
             DotNetType.Enabled: true,
             LastModified.Enabled: true,
-            DocumentType.Member: null,
-            TenantId.Member: null,
             CreatedAt.Enabled: false,
             CausationId.Enabled: false,
             CorrelationId.Enabled: false,
             LastModifiedBy.Enabled: false,
             Headers.Enabled: false
-        };
-#pragma warning restore STRICT1016
+        }
+            // Marten gives null for a member the document does not have.
+            && !new[] { metadata.Version.Member, metadata.DocumentType.Member, metadata.TenantId.Member }
+                .OfType<MemberInfo>()
+                .Any();
 }

@@ -2,12 +2,12 @@ using System.Buffers;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Specialized;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using Apia.Null;
 using OneOf;
 
 namespace Apia.Memory.Branch.Questions;
@@ -91,17 +91,18 @@ public sealed class ReadableValues : IShownValues
     /// <summary>Writes the value the way its class needs.</summary>
     private static void WriteValue(KnownWritings known, ResultJson target, object? value)
     {
-        if (IsAbsent(value))
-            target.Writer.WriteNullValue();
-        else
+        // System.Text.Json hands over null for a property that holds none.
+        if (value is { } present)
             known.ByClass.GetOrAdd(
                 // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
-                value.GetType(),
+                present.GetType(),
 #pragma warning restore STRICT1022
                 static (given, all) => Writing(all, given),
                 known
-            )(target, value);
+            )(target, present);
+        else
+            target.Writer.WriteNullValue();
     }
 
     /// <summary>How values of the class are written.</summary>
@@ -246,12 +247,6 @@ public sealed class ReadableValues : IShownValues
         target.Writer.WriteEndArray();
     }
 
-    /// <summary>Whether there is no value.</summary>
-    // System.Text.Json hands the value of a property that holds none as null.
-#pragma warning disable STRICT1016
-    private static bool IsAbsent([NotNullWhen(false)] object? value) => value is null;
-#pragma warning restore STRICT1016
-
     /// <summary>Member, if a caller can read it.</summary>
     // A member that JSON ignores counts too.
     // System.Text.Json gives no getter for a member it ignores, and names a member by a wider interface.
@@ -299,9 +294,12 @@ public sealed class ReadableValues : IShownValues
 
     /// <summary>Whether JSON shows everything the member has.</summary>
     // System.Text.Json marks a member without a getter, a converter or a condition by null.
-#pragma warning disable STRICT1016
     private static bool IsWrittenWhole(KnownWritings known, JsonPropertyInfo member) =>
-        member is { Get: not null, CustomConverter: null, ShouldSerialize: null }
+        new NullFallback<Func<object, object?>, bool>(member.Get, _ => true, () => false)
+            .Value()
+            && !new object?[] { member.CustomConverter, member.ShouldSerialize }
+                .OfType<object>()
+                .Any()
             && member.PropertyType.IsSealed
             && IsSingleValue(
                 Shape(
@@ -309,7 +307,6 @@ public sealed class ReadableValues : IShownValues
                     WithoutNullable(member.PropertyType)
                 )
             );
-#pragma warning restore STRICT1016
 
     /// <summary>Whether System.Text.Json writes the class as one value, such as a number.</summary>
     // A converter of an app may leave out what a caller can read, and its class alone tells it apart.

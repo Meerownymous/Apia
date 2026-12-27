@@ -14,3 +14,4 @@ STRICT1009  tests/Apia.Tests/Foreign/DatedTitle.cs  stands for a result of an ap
 STRICT1009  tests/Apia.Tests/Foreign/LikeLevel.cs  stands for a result of an app without Strictify
 STRICT1009  tests/Apia.Tests/Foreign/ViewedPicture.cs  stands for a result of an app without Strictify
 STRICT1010  tests/Apia.Tests/Foreign/LabelledAddress.cs  stands for a result of an app without Strictify
+STRICT1016  src/Apia/Null/NullFallback.cs  a third-party API answers null, and this class alone takes it

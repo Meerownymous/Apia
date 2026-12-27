@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Apia.Null;
 
 namespace Apia.Memory.Store;
 
@@ -166,13 +167,10 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     /// <summary>Class of the items in an array or a list.</summary>
     private static Type Element(Type collection) =>
         // System.Type answers null for the element of what is no array.
-#pragma warning disable STRICT1016
-        collection.GetElementType() switch
-        {
-            null => collection.GetGenericArguments()[0],
-            var element => element
-        };
-#pragma warning restore STRICT1016
+        new NullFallback<Type>(
+            collection.GetElementType(),
+            () => collection.GetGenericArguments()[0]
+        ).Value();
 
     /// <summary>Whether this searches an array or a list, where a hash set gives the same answer.</summary>
     // C# 14 turns the Contains of an array into MemoryExtensions.Contains on a span.

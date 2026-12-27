@@ -34,7 +34,7 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ### Null
 
-- The statement at the border stands behind `#pragma warning disable STRICT1016`, and a comment above names the API.
+- What a third-party API answers goes through `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which works on the value or throws. `NullFallback` alone compares with null. A comment names the API.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns of a commit whose outcome nothing reads.
 

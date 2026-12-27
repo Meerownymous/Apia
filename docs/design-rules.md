@@ -30,9 +30,9 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 
 ### Null
 
-- Null stays at the border of a third-party API, and is replaced there at once. The border is marked by
-  `#pragma warning disable STRICT1016` around the one statement that touches it, and a comment above names the API:
-  `ReadableValues.IsAbsent`.
+- Null stays at the border of a third-party API, and is replaced there at once. What the API answers goes through
+  `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which throws where it is missing.
+  `NullFallback` alone compares with null. A comment names the API: `IndexedValues.Underlying`.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it.
   APIA7002 warns of a commit whose outcome nothing reads.
@@ -290,7 +290,7 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | [STRICT1008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1008.md) | `NoTerms` | The query it names tells its terms from those of every other query. |
 | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operation itself, and offers no other way. The class stays at that border and does nothing else. |
 | [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md), [STRICT1009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1009.md), [STRICT1010](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1010.md) | the results in `tests/Apia.Tests/Foreign` | Each stands for a result of an app without Strictify, and is no model for our code. |
-| [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |
+| [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | `NullFallback` | A third-party API answers null, and this class alone takes it: [Null](#null). |
 | [STRICT1018](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1018.md) | the member of an entity that `DirectUpsertOperation` reads | .NET reads a member known at run time through reflection alone. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the object that `StickyObjectSource` keeps under its type, and the own scope that `EntityScopes` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one. Scopes are made for each request, and a map in each made an ask 28 % slower. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |

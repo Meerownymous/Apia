@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using Apia.Identity;
+using Apia.Null;
 using Marten;
 using Marten.Exceptions;
 using OneOf;
@@ -37,13 +38,11 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
         try
         {
             // Marten gives null if its mapping names no id member.
-#pragma warning disable STRICT1016
-            name = store.Options.FindOrResolveDocumentType(typeof(T)).IdMember switch
-            {
-                null => NO_MEMBER,
-                var member => member.Name
-            };
-#pragma warning restore STRICT1016
+            name = new NullFallback<MemberInfo, string>(
+                store.Options.FindOrResolveDocumentType(typeof(T)).IdMember,
+                member => member.Name,
+                () => NO_MEMBER
+            ).Value();
         }
         catch (InvalidDocumentException)
         {
