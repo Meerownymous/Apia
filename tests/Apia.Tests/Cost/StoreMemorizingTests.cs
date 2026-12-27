@@ -16,7 +16,7 @@ public sealed class StoreMemorizingTests
     [Fact]
     public async Task NewBranch_ComparesByTheSameShownValues_AsTheBranchBefore()
     {
-        var askedResults = new List<object?>();
+        var askedResults = new List<object>();
         var identities = new ExampleBlueprint()
             .Identities();
         var stores = new RamStores(

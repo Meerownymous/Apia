@@ -1,3 +1,4 @@
+using OneOf;
 using Apia.Memory.Store;
 
 namespace Apia.File;
@@ -32,7 +33,7 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
         var waitedTime = TimeSpan.Zero;
         while (true)
         {
-            if (Opened(path) is { } held)
+            if (Opened(path) is { Value: FileStream held })
                 return held;
             if (waitedTime.TotalSeconds >= LONGEST_WAIT_SECONDS)
                 throw new TimeoutException(
@@ -44,21 +45,21 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
         }
     }
 
-    /// <summary>Lock file, opened for this caller only, or null while another has it.</summary>
-    private static FileStream? Opened(string path)
+    /// <summary>Lock file, opened for this caller only, or None while another has it.</summary>
+    private static OneOf<FileStream, None> Opened(string path)
     {
-        FileStream? stream;
+        OneOf<FileStream, None> stream;
         try
         {
             stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         }
         catch (IOException)
         {
-            stream = default;
+            stream = new None(typeof(FileStream));
         }
         catch (UnauthorizedAccessException)
         {
-            stream = default;
+            stream = new None(typeof(FileStream));
         }
         return stream;
     }

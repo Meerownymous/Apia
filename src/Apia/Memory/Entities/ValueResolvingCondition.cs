@@ -115,30 +115,42 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
     // Interpreting takes 1.4 µs, compiling 28 µs.
     private static Piece Value(Piece piece) =>
         new(
-            Expression.Constant(
-                Clocked(
+            Clocked(
+                Expression.Constant(
                     Expression
                         .Lambda<Func<object?>>(
                             Expression.Convert(piece.Expression, typeof(object))
-                        ).Compile(preferInterpretation: true)()
-                ),
-                piece.Expression.Type
+                        ).Compile(preferInterpretation: true)(),
+                    piece.Expression.Type
+                )
             ),
             false
         );
 
-    /// <summary>Value, with every DateTime in it freed of its time zone.</summary>
-    private static object? Clocked(object? evaluated) =>
+    /// <summary>Constant, with every DateTime in it freed of its time zone.</summary>
+    private static ConstantExpression Clocked(ConstantExpression evaluated) =>
         // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
-        evaluated switch
+        evaluated.Value switch
         {
-            DateTime instant => Unzoned(instant),
-            DateTime[] instants => instants.Select(Unzoned)
-                .ToArray(),
-            List<DateTime> instants => instants.ConvertAll(Unzoned),
-            HashSet<DateTime> instants => instants.Select(Unzoned)
-                .ToHashSet(),
+            DateTime instant => Expression.Constant(
+                Unzoned(instant),
+                evaluated.Type
+            ),
+            DateTime[] instants => Expression.Constant(
+                instants.Select(Unzoned)
+                    .ToArray(),
+                evaluated.Type
+            ),
+            List<DateTime> instants => Expression.Constant(
+                instants.ConvertAll(Unzoned),
+                evaluated.Type
+            ),
+            HashSet<DateTime> instants => Expression.Constant(
+                instants.Select(Unzoned)
+                    .ToHashSet(),
+                evaluated.Type
+            ),
             _ => evaluated
         };
 #pragma warning restore STRICT1022

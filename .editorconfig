@@ -27,3 +27,7 @@ dotnet_diagnostic.STRICT1025.severity = none
 [src/Apia/Memory/{Blobs/BlobFeatureSmarts,Store/SeldomWrittenFeatureSmarts,Store/UnwarpedFilteringFeatureSmarts}.cs]
 # These extensions answer an EntityBlueprint, so that the next one can follow.
 dotnet_diagnostic.STRICT1025.severity = none
+
+[tests/Apia.Tests/{Entities/Booking,Identity/MeasuredPicture}.cs]
+# An app may store an entity with a ?, and these hold Apia to it.
+dotnet_diagnostic.STRICT1026.severity = none

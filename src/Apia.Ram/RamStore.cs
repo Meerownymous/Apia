@@ -35,7 +35,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 new ConcurrentDictionary<Guid, Versioned<T>>(),
                 new StrongBox<ChangeLog>(new ChangeLog(0, [], 0, 0, MIN_LOG_ENTITIES)),
                 new StrongBox<StoredState>(NothingStored()),
-                new Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object?>>>(() => IndexedMembers(indexes))
+                new Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object[]>>>(() => IndexedMembers(indexes))
             ),
             new ShapeRememberingConditions<T>()
         )
@@ -228,16 +228,15 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             : State(kept);
     }
 
-    /// <summary>Ids of the entities, by the value the function reads.</summary>
+    /// <summary>Ids of the entities, by each value the function reads.</summary>
     private static ImmutableDictionary<object, ImmutableSortedSet<Guid>> IdsByValue(
         IReadOnlyDictionary<Guid, Versioned<T>> entities,
-        Func<T, object?> entityAsValue
+        Func<T, object[]> entityAsValues
     ) =>
         entities
             .SelectMany(entity =>
-                entityAsValue(entity.Value.Entity) is { } value
-                    ? new[] { KeyValuePair.Create(value, entity.Key) }
-                    : []
+                entityAsValues(entity.Value.Entity)
+                    .Select(value => KeyValuePair.Create(value, entity.Key))
             ).GroupBy(id => id.Key, id => id.Value)
             .ToImmutableDictionary(
                 ids => ids.Key,
@@ -316,7 +315,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             : [];
 
     /// <summary>First member of each index, with a function that reads it.</summary>
-    private static IReadOnlyDictionary<MemberInfo, Func<T, object?>> IndexedMembers(IReadOnlyList<EntityIndex<T>> indexes)
+    // The function answers an empty array for an entity whose member is missing.
+    private static IReadOnlyDictionary<MemberInfo, Func<T, object[]>> IndexedMembers(IReadOnlyList<EntityIndex<T>> indexes)
     {
         var entity = Expression.Parameter(typeof(T), "entity");
         return indexes.Select(index => index.Members[0])
@@ -325,12 +325,18 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             .ToDictionary(
                 read => read.Member,
                 read =>
-                    Expression.Lambda<Func<T, object?>>(
-                        Expression.Convert(read, typeof(object)),
-                        entity
-                    ).Compile()
+                    Values(
+                        Expression.Lambda<Func<T, object?>>(
+                            Expression.Convert(read, typeof(object)),
+                            entity
+                        ).Compile()
+                    )
             );
     }
+
+    /// <summary>Function whose array is empty where the given one reads no value.</summary>
+    private static Func<T, object[]> Values<TValue>(Func<T, TValue> entityAsValue) =>
+        entity => entityAsValue(entity) is { } value ? [value] : [];
 
     private static StoredState NothingStored() =>
         new(
@@ -364,7 +370,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         StoredState state,
         long sequence,
         IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> changes,
-        IReadOnlyDictionary<MemberInfo, Func<T, object?>> indexedMembers
+        IReadOnlyDictionary<MemberInfo, Func<T, object[]>> indexedMembers
     ) =>
         new(
             sequence,
@@ -408,20 +414,21 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     private static ImmutableDictionary<object, ImmutableSortedSet<Guid>> ChangedIds(
         ImmutableDictionary<object, ImmutableSortedSet<Guid>> ids,
         ImmutableSortedDictionary<Guid, Versioned<T>> entities,
-        Func<T, object?> entityAsValue,
+        Func<T, object[]> entityAsValues,
         IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> changes
     )
     {
         var changedIds = new Dictionary<object, ImmutableSortedSet<Guid>.Builder>();
         foreach (var change in changes)
         {
-            if (entities.TryGetValue(change.Key, out var stored) && entityAsValue(stored.Entity) is { } storedValue)
-                OpenedIds(changedIds, ids, storedValue)
-                    .Remove(change.Key);
+            if (entities.TryGetValue(change.Key, out var stored))
+                foreach (var value in entityAsValues(stored.Entity))
+                    OpenedIds(changedIds, ids, value)
+                        .Remove(change.Key);
             change.Value.Switch(
                 entity =>
                 {
-                    if (entityAsValue(entity.Entity) is { } value)
+                    foreach (var value in entityAsValues(entity.Entity))
                         OpenedIds(changedIds, ids, value)
                             .Add(change.Key);
                 },
@@ -464,7 +471,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         ConcurrentDictionary<Guid, Versioned<T>> Latest,
         StrongBox<ChangeLog> Log,
         StrongBox<StoredState> Sorted,
-        Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object?>>> IndexedMembers
+        Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object[]>>> IndexedMembers
     );
 
     /// <summary>Sorted entities after one commit, with their ids by indexed member.</summary>

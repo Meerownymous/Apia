@@ -20,7 +20,7 @@ public sealed class LanguageHeldCondition<T>(
 #pragma warning disable STRICT1022
         piece switch
         {
-            ConstantExpression constant when !HoldsStorableTexts(constant.Value) => "a text with a NUL or half of a surrogate pair",
+            ConstantExpression constant when !HoldsStorableTexts(constant) => "a text with a NUL or half of a surrogate pair",
             ConstantExpression => new None(typeof(string)),
             MemberExpression { Expression: ParameterExpression } => new None(typeof(string)),
             UnaryExpression unary when Holds(unary) => Refused(unary.Operand),
@@ -36,14 +36,18 @@ public sealed class LanguageHeldCondition<T>(
 
     /// <summary>Whether every text in the value can be stored.</summary>
     // True without texts.
-    private static bool HoldsStorableTexts(object? value) =>
+    private static bool HoldsStorableTexts(ConstantExpression constant) =>
         // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
-        value switch
+        constant.Value switch
         {
             string text => new IsStorable(text)
                 .Holds(),
-            IEnumerable<string> texts => texts.All(HoldsStorableTexts),
+            IEnumerable<string> texts => texts.OfType<string>()
+                .All(text =>
+                    new IsStorable(text)
+                        .Holds()
+                ),
             _ => true
         };
 #pragma warning restore STRICT1022

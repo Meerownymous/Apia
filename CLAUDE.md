@@ -34,7 +34,9 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ### Null
 
-- The statement at the border stands behind `#pragma warning disable STRICT1016`, and a comment above names the API.
+- Null of a third-party API is replaced in the expression that calls it. A pragma for STRICT1016 stands only where the API leaves the null out of its signature, and a comment above names the API.
+- What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle it. A signature carries no `?` (STRICT1026).
+- Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns of a commit whose outcome nothing reads.
 

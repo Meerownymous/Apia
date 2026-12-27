@@ -84,11 +84,9 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
     /// <summary>Kind without its Nullable, such as Guid for <c>Guid?</c>.</summary>
     private static Type Underlying(Type given) =>
         // Nullable.GetUnderlyingType answers null for a kind that is no nullable.
-#pragma warning disable STRICT1016
         Nullable.GetUnderlyingType(given) switch
         {
             null => given,
             var held => held
         };
-#pragma warning restore STRICT1016
 }
