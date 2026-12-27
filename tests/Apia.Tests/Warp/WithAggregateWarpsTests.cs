@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-public sealed class WarpsWithAggregateTests
+public sealed class WithAggregateWarpsTests
 {
     [Fact]
     public void Results_AreNone_ForAnotherAggregate() =>

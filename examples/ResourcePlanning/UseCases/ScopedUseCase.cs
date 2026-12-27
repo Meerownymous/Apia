@@ -31,6 +31,16 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         ).Run(wish);
     })
 {
+    /// <summary>Use case made of the scoped memory alone.</summary>
+    public ScopedUseCase(
+        IMemory memory,
+        Func<TWish, Guid> wishAsEmployeeId,
+        Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
+    )
+        : this(memory, wishAsEmployeeId, (scopedMemory, _) => memoryAsUseCase(scopedMemory))
+    {
+    }
+
     /// <summary>Scopes of a manager if the employee has a team, otherwise those of an employee.</summary>
     private static async Task<IScopes> EmployeeScopes(IBranch branch, Guid employeeId)
     {

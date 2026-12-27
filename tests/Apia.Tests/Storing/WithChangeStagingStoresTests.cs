@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Storing;
 
-public sealed class ChangeStagingStoresWithTests
+public sealed class WithChangeStagingStoresTests
 {
     [Fact]
     public void Store_IsMadeForEachChangeSet()

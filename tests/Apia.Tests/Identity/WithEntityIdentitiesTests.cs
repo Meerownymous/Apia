@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-public sealed class IdentitiesWithTests
+public sealed class WithEntityIdentitiesTests
 {
     [Fact]
     public void Identity_StatesNoMember_WhenAComputingIdentityTakesItsPlace() =>

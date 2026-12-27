@@ -14,10 +14,7 @@ public static class UseCaseSmarts
         Func<TWish, Guid> wishAsEmployeeId,
         Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
     ) =>
-        memory.ScopedUseCase(
-            wishAsEmployeeId,
-            (scopedMemory, _) => memoryAsUseCase(scopedMemory)
-        );
+        new ScopedUseCase<TWish, TOutcome>(memory, wishAsEmployeeId, memoryAsUseCase);
 
     /// <summary>Use case, run in this memory with the scopes of the employee the wish names.</summary>
     // The function gets these scopes too.
@@ -31,5 +28,5 @@ public static class UseCaseSmarts
     /// <summary>Use case, run a second time if its outcome is StalePlan.</summary>
     public static IUseCase<TWish, TOutcome> RetryingOnStale<TWish, TOutcome>(this IUseCase<TWish, TOutcome> useCase)
         where TOutcome : IOneOf =>
-        new RetryingUseCase<TWish, TOutcome>(useCase);
+        new RetryingOnStale<TWish, TOutcome>(useCase);
 }

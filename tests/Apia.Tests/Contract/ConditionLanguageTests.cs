@@ -943,7 +943,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task BranchEntities_Matching_FiltersTheStoredAndTheStagedEntities(IFreshMemories memories)
+    public async Task EntitiesOfBranch_Matching_FiltersTheStoredAndTheStagedEntities(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "a stored long one", 0, DateTime.UnixEpoch);
@@ -1039,7 +1039,7 @@ public sealed class ConditionLanguageTests
 
     [SkippableTheory]
     [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
-    public async Task BranchEntities_Matching_NamesTheConstruct_WhenTheConditionComparesAMemberOfAMember(
+    public async Task EntitiesOfBranch_Matching_NamesTheConstruct_WhenTheConditionComparesAMemberOfAMember(
         IFreshMemories memories
     ) =>
         Assert.StartsWith(

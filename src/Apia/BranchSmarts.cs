@@ -9,11 +9,13 @@ namespace Apia;
 public static class BranchSmarts
 {
     /// <summary>New branch of this memory.</summary>
-    public static IBranch NewBranch(this IMemory memory) => new MemoryBranch(memory);
+    public static IBranch NewBranch(this IMemory memory) => new NewBranch(memory);
 
     /// <summary>
     /// Writes all staged changes, or throws <see cref="DBConcurrencyException"/> if <see cref="Stale"/>.
     /// </summary>
+    // It answers a Task, which no class of ours is.
+#pragma warning disable STRICT1025
     public static Task<Committed> CommitOrThrow(this IBranch branch) =>
         branch.Commit()
             .Match(
@@ -22,6 +24,7 @@ public static class BranchSmarts
                     $"Nothing was written, for this changed since the branch read it: {Moved(stale)}."
                 )
             );
+#pragma warning restore STRICT1025
 
     /// <summary>Names of the changed entities and answers, separated by commas.</summary>
     private static string Moved(Stale stale) =>

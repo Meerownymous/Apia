@@ -19,3 +19,7 @@ dotnet_diagnostic.STRICT4004.severity = none
 # An object source is asked for an object by its type, so its names and comments speak of types.
 dotnet_diagnostic.STRICT4003.severity = none
 dotnet_diagnostic.STRICT4004.severity = none
+
+[src/Apia/{OutcomeSmarts,CommitSmarts}.cs]
+# These extensions answer a Task, which no class of ours is.
+dotnet_diagnostic.STRICT1025.severity = none

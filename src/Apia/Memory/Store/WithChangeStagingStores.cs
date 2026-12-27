@@ -4,7 +4,7 @@ using OneOf;
 namespace Apia.Memory.Store;
 
 /// <summary>Change staging stores with a store for one more entity.</summary>
-public sealed class ChangeStagingStoresWith<TChangeSet, TEntity>(
+public sealed class WithChangeStagingStores<TChangeSet, TEntity>(
     IChangeStagingStores<TChangeSet> inner,
     Func<TChangeSet, IStore<TEntity>> changeSetAsStore
 )

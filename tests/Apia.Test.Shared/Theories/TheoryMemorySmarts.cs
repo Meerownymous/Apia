@@ -7,5 +7,6 @@ namespace Apia.Test.Shared.Theories;
 public static class TheoryMemorySmarts
 {
     /// <summary>New memory of the blueprint in this theory memory.</summary>
-    public static IMemory In(this IBlueprint blueprint, ITheoryMemory memory) => memory.Memory(blueprint);
+    public static IMemory In(this IBlueprint blueprint, ITheoryMemory backend) =>
+        new InBackendMemory(blueprint, backend);
 }

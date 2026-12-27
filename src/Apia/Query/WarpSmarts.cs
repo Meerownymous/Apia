@@ -5,9 +5,9 @@ public static class WarpSmarts
 {
     /// <summary>These warps and one more aggregate warp.</summary>
     public static IWarps With<TTerms, T>(this IWarps warps, IAggregateWarp<TTerms, T> given) =>
-        new WarpsWithAggregate<TTerms, T>(warps, given);
+        new WithAggregateWarps<TTerms, T>(warps, given);
 
     /// <summary>These warps and one more projection warp.</summary>
     public static IWarps With<TTerms, T>(this IWarps warps, IProjectionWarp<TTerms, T> given) =>
-        new WarpsWithProjection<TTerms, T>(warps, given);
+        new WithProjectionWarps<TTerms, T>(warps, given);
 }

@@ -3,7 +3,7 @@ using Apia.Memory.Branch;
 namespace Apia.Memory.Entities;
 
 /// <summary>Entities a branch reads.</summary>
-public sealed class BranchEntities<T>(IBranch branch)
+public sealed class EntitiesOfBranch<T>(IBranch branch)
     : EntitiesEnvelope<T>(
         id =>
             branch.Recall()

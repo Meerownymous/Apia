@@ -1,7 +1,7 @@
 namespace Apia.Memory.Entities;
 
 /// <summary>Entities a memory reads.</summary>
-public sealed class MemoryEntities<T>(IMemory memory)
+public sealed class EntitiesOfMemory<T>(IMemory memory)
     : EntitiesEnvelope<T>(
         id =>
             memory.Recall()

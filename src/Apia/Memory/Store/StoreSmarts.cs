@@ -9,5 +9,5 @@ public static class StoreSmarts
         this IChangeStagingStores<TChangeSet> stores,
         Func<TChangeSet, IStore<T>> changeSetAsStore
     ) =>
-        new ChangeStagingStoresWith<TChangeSet, T>(stores, changeSetAsStore);
+        new WithChangeStagingStores<TChangeSet, T>(stores, changeSetAsStore);
 }

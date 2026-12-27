@@ -5,8 +5,8 @@ Amended by [ADR-0033](0033-a-memory-is-composed-of-blueprints.md): a memory take
 ## Decision
 
 A constructor builds a memory in one step. It takes two immutable collections: the identities of the stored entities
-and the warps, a backend's own answers to queries. The collections grow through the decorators `IdentitiesWith`,
-`WarpsWithAggregate` and `WarpsWithProjection`. Each has a `With` extension on `IdentitySmarts` or
+and the warps, a backend's own answers to queries. The collections grow through the decorators `WithEntityIdentities`,
+`WithAggregateWarps` and `WithProjectionWarps`. Each has a `With` extension on `IdentitySmarts` or
 `WarpSmarts`. Scopes are listed flat
 ([ADR-0070](0070-a-bundle-lists-its-scopes-flat.md)).
 

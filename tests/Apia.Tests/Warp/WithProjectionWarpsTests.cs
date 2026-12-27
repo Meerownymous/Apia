@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-public sealed class WarpsWithProjectionTests
+public sealed class WithProjectionWarpsTests
 {
     [Fact]
     public void Result_IsNone_ForAnotherProjection() =>

@@ -5,7 +5,7 @@ using OneOf;
 namespace Apia.Query;
 
 /// <summary>Warps with one more projection warp, asked first.</summary>
-public sealed class WarpsWithProjection<TTerms, TResult>(
+public sealed class WithProjectionWarps<TTerms, TResult>(
     IWarps inner,
     IProjectionWarp<TTerms, TResult> warp
 )
