@@ -287,8 +287,6 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | Rule | What passes | Why |
 | --- | --- | --- |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
-| [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names in `src/Apia.Modelling` | APIA7001 is about the types of members. |
-| [STRICT4003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4003.md), [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names and comments of `Apia.Sources` and its tests | An object source is asked for an object by its type. |
 
 A single place passes behind a pragma, and a comment above it gives the reason:
 

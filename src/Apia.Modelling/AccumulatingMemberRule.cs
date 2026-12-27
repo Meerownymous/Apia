@@ -125,7 +125,7 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
     /// <summary>
     /// Whether the value adds to or subtracts from the number read, or makes a collection from the one read.
     /// </summary>
-    private static bool Accumulates(IOperation read, IOperation value, ITypeSymbol memberType)
+    private static bool Accumulates(IOperation read, IOperation value, ITypeSymbol member)
     {
         var enclosingOperations = EnclosingOperations(read)
             .TakeWhile(operation => operation != value.Parent)
@@ -133,8 +133,8 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
         // A comparison only checks the old value, which then is no part of the new one.
         return enclosingOperations.All(operation => operation.Type?.SpecialType != SpecialType.System_Boolean) &&
             enclosingOperations.Any(operation =>
-                IsNumber(memberType) && AddsOrSubtracts(operation) ||
-                IsCollection(memberType) && MakesCollection(operation)
+                IsNumber(member) && AddsOrSubtracts(operation) ||
+                IsCollection(member) && MakesCollection(operation)
             );
     }
 
@@ -183,22 +183,22 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
         // Roslyn tells symbols and operations apart by their class alone.
 #pragma warning disable STRICT1022
         operation is ISpreadOperation ||
-        operation is IInvocationOperation or IObjectCreationOperation && operation.Type is { } madeType && IsCollection(madeType);
+        operation is IInvocationOperation or IObjectCreationOperation && operation.Type is { } made && IsCollection(made);
 #pragma warning restore STRICT1022
 
     /// <summary>Whether the value is a number, nullable or not.</summary>
-    private static bool IsNumber(ITypeSymbol valueType) =>
+    private static bool IsNumber(ITypeSymbol value) =>
         // Roslyn tells symbols and operations apart by their class alone.
 #pragma warning disable STRICT1022
-        (valueType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } optionalType
+        (value is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } optional
 #pragma warning restore STRICT1022
-            ? optionalType.TypeArguments[0]
-            : valueType
+            ? optional.TypeArguments[0]
+            : value
         ).SpecialType is >= SpecialType.System_SByte and <= SpecialType.System_Double;
 
     /// <summary>Whether the value is a collection.</summary>
     // A text is none here.
-    private static bool IsCollection(ITypeSymbol valueType) =>
-        valueType.SpecialType != SpecialType.System_String &&
-        valueType.AllInterfaces.Any(worn => worn.SpecialType == SpecialType.System_Collections_IEnumerable);
+    private static bool IsCollection(ITypeSymbol value) =>
+        value.SpecialType != SpecialType.System_String &&
+        value.AllInterfaces.Any(worn => worn.SpecialType == SpecialType.System_Collections_IEnumerable);
 }

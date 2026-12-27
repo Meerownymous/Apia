@@ -7,7 +7,7 @@ namespace Apia.Sources;
 public sealed class StickyObjectSource : IObjectSource
 {
     // Up to four types, a search through a list is as fast as one in a hash table, and a list has no unused places.
-    private const int LISTED_TYPES = 4;
+    private const int LISTED_OBJECTS = 4;
     // A hash table keeps at least half of its places free, so a search ends after a step or two.
     private const int FEWEST_PLACES = 16;
     // Spreads the handles over the table, for without it they would fill neighbouring places.
@@ -21,7 +21,7 @@ public sealed class StickyObjectSource : IObjectSource
     {
     }
 
-    /// <summary>One object from the start, for its type.</summary>
+    /// <summary>One object from the start, for its class.</summary>
     // The handle must be the one of the type of the object.
     public StickyObjectSource((nint Handle, object Object) given) : this([given])
     {
@@ -46,7 +46,7 @@ public sealed class StickyObjectSource : IObjectSource
             Volatile.Read(ref kept[0].Entries)
         );
 
-    /// <summary>Object of the type, or None.</summary>
+    /// <summary>Object of the class, or None.</summary>
     private static OneOf<TObject, None> Object<TObject>((nint Handle, object Object)[] entries)
         where TObject : notnull
     {
@@ -56,7 +56,7 @@ public sealed class StickyObjectSource : IObjectSource
             : new None(typeof(TObject));
     }
 
-    /// <summary>Object of the type, or a new one made from the state.</summary>
+    /// <summary>Object of the class, or a new one made from the state.</summary>
     private TObject Found<TObject, TState>((nint Handle, object Object)[] entries, TState state, Func<TState, TObject> stateAsObject)
         where TObject : notnull
     {
@@ -72,7 +72,7 @@ public sealed class StickyObjectSource : IObjectSource
         );
     }
 
-    /// <summary>Kept object, cast to its type.</summary>
+    /// <summary>Kept object, cast to its class.</summary>
     private static TObject AsTyped<TObject>(object kept) =>
         // This is the only place that casts a kept object back. Each object is kept under its own type, so the cast is
         // safe. PresetObjectSource pairs a given object with its type.
@@ -80,7 +80,7 @@ public sealed class StickyObjectSource : IObjectSource
         (TObject)kept;
 #pragma warning restore STRICT1021
 
-    /// <summary>Object kept for the type: this one, or one another call kept first.</summary>
+    /// <summary>Object kept for the class: this one, or one another call kept first.</summary>
     private object Kept((nint Handle, object Object) entry)
     {
         // The object is made outside the lock, so a factory that asks for other objects blocks no other call.
@@ -91,7 +91,7 @@ public sealed class StickyObjectSource : IObjectSource
             if (place == entries.Length)
             {
                 kept[0].Count++;
-                if (entries.Length > LISTED_TYPES && 2 * kept[0].Count <= entries.Length)
+                if (entries.Length > LISTED_OBJECTS && 2 * kept[0].Count <= entries.Length)
                     Put(entries, entry);
                 else
                     Volatile.Write(
@@ -105,7 +105,7 @@ public sealed class StickyObjectSource : IObjectSource
 
     /// <summary>Place of the handle, or the number of places if absent.</summary>
     private static int Place((nint Handle, object Object)[] entries, nint handle) =>
-        entries.Length <= LISTED_TYPES
+        entries.Length <= LISTED_OBJECTS
             ? ListedPlace(entries, handle)
             : HashedPlace(entries, handle);
 
@@ -142,7 +142,7 @@ public sealed class StickyObjectSource : IObjectSource
         (nint Handle, object Object) entry,
         int count
     ) =>
-        count <= LISTED_TYPES
+        count <= LISTED_OBJECTS
             ? [.. entries, entry]
             : Hashed(entries, entry, count);
 

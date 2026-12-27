@@ -3,12 +3,3 @@ root = true
 [*.cs]
 # A condition and a fact are named for what they state, and a use case for what it does.
 strictify.interfaces_without_noun = ICondition, IFact, IUseCase
-
-[src/Apia.Modelling/**.cs]
-# APIA7001 is about the types of members, and its names speak of them.
-dotnet_diagnostic.STRICT4004.severity = none
-
-[{src/Apia,tests/Apia.Tests}/Sources/**.cs]
-# An object source is asked for an object by its type, so its names and comments speak of types.
-dotnet_diagnostic.STRICT4003.severity = none
-dotnet_diagnostic.STRICT4004.severity = none
