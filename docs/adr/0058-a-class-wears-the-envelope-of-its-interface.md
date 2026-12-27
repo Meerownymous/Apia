@@ -30,6 +30,7 @@ states no `Entities<T>()`.
 - A generic member of the envelope that a class overrides: 21,1 ns and 24 bytes a call, as the direct class. It writes
   the same method and adds a base class.
 - A private class nested in the wearer, handed to the envelope: 26,3 ns a call, and two classes for one.
+  `AsChangeStagingStores` alone has one ([ADR-0087](0087-a-collection-starts-with-what-it-holds.md)).
 
 ## Measured
 

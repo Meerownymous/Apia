@@ -89,7 +89,7 @@ public sealed class ReadableValues : IShownValues
     }
 
     /// <summary>Writes the value the way its class needs.</summary>
-    private static void WriteValue(KnownWritings known, ResultJson target, object? value)
+    private static void WriteValue<T>(KnownWritings known, ResultJson target, T value)
     {
         // System.Text.Json hands over null for a property that holds none.
         if (value is { } present)
@@ -136,7 +136,7 @@ public sealed class ReadableValues : IShownValues
     private static Action<ResultJson, object> ShapeWriting(KnownWritings known, JsonTypeInfo shape)
     {
         var members = shape.Properties
-            .SelectMany(member => ReadableMembers(shape.Type, member))
+            .SelectMany(member => ReadableMembers(known, shape.Type, member))
             .ToList();
         var hidesState = new HidesState(
             shape.Type,
@@ -156,7 +156,7 @@ public sealed class ReadableValues : IShownValues
                     : shape.Kind == JsonTypeInfoKind.Object
                         ? NamedWriting(
                             shape.Type,
-                            (target, value) => WriteMembers(known, target, value, members)
+                            (target, value) => WriteMembers(target, value, members)
                         )
                         // A value that streams its elements refuses the cast, and so gets a fresh id.
 #pragma warning disable STRICT1021
@@ -223,18 +223,14 @@ public sealed class ReadableValues : IShownValues
         WriteElements(known, target, new[] { union.Index, union.Value });
 
     private static void WriteMembers(
-        KnownWritings known, ResultJson target, object value, IReadOnlyList<ReadableMember> members
+        ResultJson target, object value, IReadOnlyList<ReadableMember> members
     )
     {
         target.Writer.WriteStartObject();
         foreach (var member in members)
         {
             target.Writer.WritePropertyName(member.Source.Name);
-            WriteValue(
-                known,
-                target,
-                member.HolderAsMemberValue(value)
-            );
+            member.MemberWriting(target, value);
         }
         target.Writer.WriteEndObject();
     }
@@ -251,38 +247,50 @@ public sealed class ReadableValues : IShownValues
     // A member that JSON ignores counts too.
     // System.Text.Json gives no getter for a member it ignores, and names a member by a wider interface.
 #pragma warning disable STRICT1022
-    private static IEnumerable<ReadableMember> ReadableMembers(Type holder, JsonPropertyInfo member) =>
+    private static IEnumerable<ReadableMember> ReadableMembers(KnownWritings known, Type holder, JsonPropertyInfo member) =>
         member.AttributeProvider is MemberInfo source
             && (member.Get is { } || source is FieldInfo or PropertyInfo { GetMethod.IsPublic: true })
             ? [
                 new ReadableMember(
                     source,
                     member.Get is { } read
-                        ? read
-                        : IgnoredValue(holder, source)
+                        ? ValueWriting(known, read)
+                        : IgnoredWriting(known, holder, source)
                 )
             ]
             : [];
 #pragma warning restore STRICT1022
 
-    /// <summary>Function that reads the member of an object.</summary>
-    private static Func<object, object?> IgnoredValue(Type holder, MemberInfo source)
+    /// <summary>How the member of an object is written, if JSON ignores it.</summary>
+    private static Action<ResultJson, object> IgnoredWriting(KnownWritings known, Type holder, MemberInfo source)
     {
         var value = Expression.Parameter(
             typeof(object),
             "value"
         );
-        return Expression.Lambda<Func<object, object?>>(
-            Expression.Convert(
-                Expression.MakeMemberAccess(
-                    Expression.Convert(value, holder),
-                    source
+        return ValueWriting(
+            known,
+            Expression.Lambda<Func<object, object?>>(
+                Expression.Convert(
+                    Expression.MakeMemberAccess(
+                        Expression.Convert(value, holder),
+                        source
+                    ),
+                    typeof(object)
                 ),
-                typeof(object)
-            ),
-            value
-        ).Compile(preferInterpretation: true);
+                value
+            ).Compile(preferInterpretation: true)
+        );
     }
+
+    /// <summary>How the value is written that the function reads from an object.</summary>
+    private static Action<ResultJson, object> ValueWriting<T>(KnownWritings known, Func<object, T> holderAsValue) =>
+        (target, holder) =>
+            WriteValue(
+                known,
+                target,
+                holderAsValue(holder)
+            );
 
     /// <summary>Whether JSON shows everything such a value has.</summary>
     private static bool IsPlain(KnownWritings known, JsonTypeInfo shape, IFact hidesState) =>
@@ -356,8 +364,8 @@ public sealed class ReadableValues : IShownValues
                 .GetInterfaces()
                 .Any(shape => shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(IGrouping<,>));
 
-    /// <summary>Member a caller can read, with the function that reads it.</summary>
-    private sealed record ReadableMember(MemberInfo Source, Func<object, object?> HolderAsMemberValue);
+    /// <summary>Member a caller can read, with how it is written.</summary>
+    private sealed record ReadableMember(MemberInfo Source, Action<ResultJson, object> MemberWriting);
 
     /// <summary>JSON of one result while it is written.</summary>
     // Equal values of a class share one id.

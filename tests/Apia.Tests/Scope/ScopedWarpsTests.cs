@@ -18,8 +18,8 @@ public sealed class ScopedWarpsTests
         Assert.Equal(
             41,
             await new ScopedWarps(
-                new EmptyWarps()
-                    .With(new GivenPostCountWarp(41)),
+                new GivenPostCountWarp(41)
+                    .AsWarps(),
                 new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Result(
                 new PostCountQuery(Guid.NewGuid()),
@@ -34,8 +34,8 @@ public sealed class ScopedWarpsTests
         Assert.Equal(
             0,
             await new ScopedWarps(
-                new EmptyWarps()
-                    .With(new GivenPostCountWarp(41)),
+                new GivenPostCountWarp(41)
+                    .AsWarps(),
                 new AuthorScopes(Guid.NewGuid())
             ).Result(
                 new PostCountQuery(Guid.NewGuid()),
@@ -49,10 +49,8 @@ public sealed class ScopedWarpsTests
     public async Task Results_LeaveOutWhatTheScopeExcludes_WhenTheWarpNarrowsByIt() =>
         Assert.Empty(
             await new ScopedWarps(
-                new EmptyWarps()
-                    .With(
-                        new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
-                    ),
+                new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
+                    .AsWarps(),
                 new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid())
             ).Results(
                 new AllPostsQuery(),
@@ -67,10 +65,8 @@ public sealed class ScopedWarpsTests
     public async Task Results_AreTheQueryAnswer_WhenTheScopeOfTheResultsKeepsItsRuleOutsideTheConditionLanguage() =>
         Assert.Empty(
             await new ScopedWarps(
-                new EmptyWarps()
-                    .With(
-                        new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
-                    ),
+                new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
+                    .AsWarps(),
                 new AuthorScopes(Guid.NewGuid())
             ).Results(
                 new AllPostsQuery(),
@@ -89,8 +85,8 @@ public sealed class ScopedWarpsTests
         Assert.Equal(
             0,
             await new ScopedWarps(
-                new EmptyWarps()
-                    .With(new BlankUserFeedWarp()),
+                new BlankUserFeedWarp()
+                    .AsWarps(),
                 new AuthorScopes(Guid.NewGuid())
             ).Results(
                 new UserFeedQuery(Guid.NewGuid(), 3),
@@ -107,8 +103,8 @@ public sealed class ScopedWarpsTests
         var statements = new List<Expression<Func<Post, bool>>>();
         var author = Guid.NewGuid();
         await new ScopedWarps(
-            new EmptyWarps()
-                .With(new StatementNotingPostsWarp(statements)),
+            new StatementNotingPostsWarp(statements)
+                .AsWarps(),
             new AuthorScopes(author)
         ).Results(
             new AllPostsQuery(),
@@ -129,8 +125,8 @@ public sealed class ScopedWarpsTests
         Assert.Equal(
             41,
             await new ScopedWarps(
-                new EmptyWarps()
-                    .With(new GivenPostCountWarp(41)),
+                new GivenPostCountWarp(41)
+                    .AsWarps(),
                 new AuthorScopes(Guid.NewGuid())
             ).Result(
                 new PostCountQuery(Guid.NewGuid()),

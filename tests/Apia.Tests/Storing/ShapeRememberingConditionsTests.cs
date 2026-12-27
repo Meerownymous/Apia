@@ -118,4 +118,56 @@ public sealed class ShapeRememberingConditionsTests
             conditions.Compiled(written => written.PostId == post && written.AuthorId == author)(new Comment(Guid.NewGuid(), post, author, "text", DateTime.UnixEpoch))
         );
     }
+
+    [Fact]
+    public void Compiled_FindsWhatIsMissing_AfterAConditionWithAValue()
+    {
+        var conditions = new ShapeRememberingConditions<Booking>();
+        conditions.Compiled(
+            new IsOfGuest(Guid.NewGuid())
+                .Statement()
+        );
+
+        Assert.True(
+            conditions.Compiled(
+                new IsOfGuest()
+                    .Statement()
+            )(new Booking(Guid.NewGuid()))
+        );
+    }
+
+    [Fact]
+    public void Compiled_FindsTheValue_AfterAConditionWithoutOne()
+    {
+        var conditions = new ShapeRememberingConditions<Booking>();
+        var guest = Guid.NewGuid();
+        conditions.Compiled(
+            new IsOfGuest()
+                .Statement()
+        );
+
+        Assert.True(
+            conditions.Compiled(
+                new IsOfGuest(guest)
+                    .Statement()
+            )(new Booking(Guid.NewGuid()) { GuestId = guest })
+        );
+    }
+
+    [Fact]
+    public void Compiled_Throws_WhereTheCollectionToSearchInIsMissing() =>
+        Assert.Throws<ArgumentNullException>(() =>
+            new ShapeRememberingConditions<Booking>()
+                .Compiled(
+                    Expression.Lambda<Func<Booking, bool>>(
+                        Expression.Call(
+                            Expression.Constant(default(List<Guid>), typeof(List<Guid>)),
+                            nameof(List<Guid>.Contains),
+                            [],
+                            Expression.Constant(Guid.NewGuid())
+                        ),
+                        Expression.Parameter(typeof(Booking), "booking")
+                    )
+                )
+        );
 }

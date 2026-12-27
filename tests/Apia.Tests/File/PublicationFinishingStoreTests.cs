@@ -29,24 +29,23 @@ public sealed class PublicationFinishingStoreTests
             new FileMemory(
                 directory,
                 new EmptyWarps(),
-                new EmptyChangeStagingStores<IFileChangeSet>()
-                    .With(changeSet =>
-                        new GatedStore<Post>(
-                            recording,
-                            new FileStore<Post>(
-                                new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                                changeSet,
-                                new SharedDirectoryGuard(
-                                    Path.Combine(directory, "posts"),
-                                    ".posts.readers"
-                                ),
-                                new IndexedEntityFiles<Post>(
-                                    Path.Combine(directory, "posts"),
-                                    new SystemTextEntityJson<Post>()
-                                )
+                new AsChangeStagingStores<IFileChangeSet, Post>(changeSet =>
+                    new GatedStore<Post>(
+                        recording,
+                        new FileStore<Post>(
+                            new IdVerifyingIdentity<Post>(new ExampleIdentities()),
+                            changeSet,
+                            new SharedDirectoryGuard(
+                                Path.Combine(directory, "posts"),
+                                ".posts.readers"
+                            ),
+                            new IndexedEntityFiles<Post>(
+                                Path.Combine(directory, "posts"),
+                                new SystemTextEntityJson<Post>()
                             )
                         )
-                    ),
+                    )
+                ),
                 new ExampleBlueprint()
             )
         );
@@ -81,25 +80,24 @@ public sealed class PublicationFinishingStoreTests
             new FileMemory(
                 directory,
                 new EmptyWarps(),
-                new EmptyChangeStagingStores<IFileChangeSet>()
-                    .With(changeSet =>
-                        new GatedStreamStore<Post>(
-                            begun,
-                            commitSignal.Task,
-                            new FileStore<Post>(
-                                new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                                changeSet,
-                                new SharedDirectoryGuard(
-                                    Path.Combine(directory, "posts"),
-                                    ".posts.readers"
-                                ),
-                                new IndexedEntityFiles<Post>(
-                                    Path.Combine(directory, "posts"),
-                                    new SystemTextEntityJson<Post>()
-                                )
+                new AsChangeStagingStores<IFileChangeSet, Post>(changeSet =>
+                    new GatedStreamStore<Post>(
+                        begun,
+                        commitSignal.Task,
+                        new FileStore<Post>(
+                            new IdVerifyingIdentity<Post>(new ExampleIdentities()),
+                            changeSet,
+                            new SharedDirectoryGuard(
+                                Path.Combine(directory, "posts"),
+                                ".posts.readers"
+                            ),
+                            new IndexedEntityFiles<Post>(
+                                Path.Combine(directory, "posts"),
+                                new SystemTextEntityJson<Post>()
                             )
                         )
-                    ),
+                    )
+                ),
                 new ExampleBlueprint()
             )
         );

@@ -2,6 +2,8 @@
 
 Amended by [ADR-0033](0033-a-memory-is-composed-of-blueprints.md): a memory takes blueprints where it took identities.
 
+Amended by [ADR-0087](0087-a-collection-starts-with-what-it-holds.md): the collections are joined, and `With` is gone.
+
 ## Decision
 
 A constructor builds a memory in one step. It takes two immutable collections: the identities of the stored entities

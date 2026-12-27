@@ -24,16 +24,18 @@ public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers
     }
 
     /// <summary>Fields the class itself declares, by class and name.</summary>
-    private static IEnumerable<(Type? Holder, string Name)> Fields(Type given) =>
+    private static IEnumerable<(Type Holder, string Name)> Fields(Type given) =>
         given
             .GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
-            .Select(field => (field.DeclaringType, field.Name));
+            .Select(field => (given, field.Name));
 
     /// <summary>Fields the member may show.</summary>
     // A property shows the field that the compiler makes for it.
-    private static IEnumerable<(Type? Holder, string Name)> ShownFields(MemberInfo member) =>
-    [
-        (member.DeclaringType, member.Name),
-        (member.DeclaringType, $"<{member.Name}>k__BackingField")
-    ];
+    private static IEnumerable<(Type Holder, string Name)> ShownFields(MemberInfo member) =>
+        member.DeclaringType is { } holder
+            ? [
+                (holder, member.Name),
+                (holder, $"<{member.Name}>k__BackingField")
+            ]
+            : [];
 }

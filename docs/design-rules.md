@@ -32,7 +32,11 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 
 - Null stays at the border of a third-party API, and is replaced there at once. What the API answers goes through
   `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which throws where it is missing.
-  `NullFallback` alone compares with null. A comment names the API: `IndexedValues.Underlying`.
+  `NullFallback` alone compares with null, and these two alone take a `?`. A comment names the API:
+  `IndexedValues.Underlying`.
+- What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle
+  it. A signature carries no `?` (STRICT1026).
+- Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it.
   APIA7002 warns of a commit whose outcome nothing reads.
@@ -43,7 +47,7 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
   lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses.
 - A participle names its doer by the verb, which belongs to one pillar alone: blueprints imprint, warps warp, scopes
   scope. So `ImprintedMemory` stands beside `WarpedMemory` and `ScopedMemory`.
-- STRICT4001 to STRICT4009 hold the build to the names. The classes of `ICondition`, `IFact` and `IUseCase` leave the
+- STRICT4001 to STRICT4010 hold the build to the names. The classes of `ICondition`, `IFact` and `IUseCase` leave the
   noun out, as [Exceptions to Strictify](#exceptions-to-strictify) says.
 
 ### Words
@@ -142,7 +146,7 @@ new AsMemory(
   `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
 - A query that a warp answers and that asks with no values names itself:
   `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>`
-  ([ADR-0087](adr/0087-a-query-without-values-names-itself.md)).
+  ([ADR-0088](adr/0088-a-query-without-values-names-itself.md)).
 - A warp wears `AggregateWarpEnvelope` or `ProjectionWarpEnvelope`, made for the `Terms` of its query:
   `NarrowFirstPostsWarp`, `GivenAllPostsWarp`. It names those `Terms`; only an abstract warp leaves them open as a
   type parameter.
@@ -170,10 +174,10 @@ new AsMemory(
 
 ### Reading
 
-- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is a
-  `BranchEntities<Post>`.
-- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is a
-  `BranchAggregate`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
+- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is an
+  `EntitiesOfRecall<Post>`.
+- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an
+  `AggregateOfRecall`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
 
 ### Folders
 
@@ -279,6 +283,8 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | Rule | What passes | Why |
 | --- | --- | --- |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the code in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn tells symbols and operations apart by their class alone. |
+| [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods of `OutcomeSmarts` and `CommitSmarts` | They answer a `Task`, and no class of ours is one. |
+| [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods that add a feature to a blueprint, such as `.SeldomWritten()` | They answer an `EntityBlueprint`, so that the next one can follow. |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
 | [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names in `src/Apia.Modelling` | APIA7001 is about the types of members. |
 | [STRICT4003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4003.md), [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names and comments of `Apia.Sources` and its tests | An object source is asked for an object by its type. |
@@ -291,12 +297,15 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operation itself, and offers no other way. The class stays at that border and does nothing else. |
 | [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md), [STRICT1009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1009.md), [STRICT1010](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1010.md) | the results in `tests/Apia.Tests/Foreign` | Each stands for a result of an app without Strictify, and is no model for our code. |
 | [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | `NullFallback` | A third-party API answers null, and this class alone takes it: [Null](#null). |
+| [STRICT1026](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1026.md) | `NullFallback` and `NoNull` | A third-party API answers null, and these two alone take it: [Null](#null). |
+| [STRICT1026](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1026.md) | `Booking` and `MeasuredPicture` of the tests | An app may store an entity with a `?`: [Null](#null). |
 | [STRICT1018](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1018.md) | the member of an entity that `DirectUpsertOperation` reads | .NET reads a member known at run time through reflection alone. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the object that `StickyObjectSource` keeps under its type, and the own scope that `EntityScopes` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one. Scopes are made for each request, and a map in each made an ask 28 % slower. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a node of an expression, a failure, an operation of Marten, a member, a value handed over as an object | Its class alone tells what it is. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a query, its terms and its warp, and that of a feature | Neither has another name, and a query meets every warp. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the case of an outcome open to any union: `StalePlan` in `RetryingUseCase` | `IOneOf` hands its value over as an object. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the case of an outcome open to any union: `StalePlan` in `RetryingOnStale` | `IOneOf` hands its value over as an object. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `PostgresStore` | Marten records it beside each document, and a store is open to any entity. |
 | [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | a value that a library or an open type parameter declares as maybe missing | The value is always there. |
+| [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | `CommitOrThrow` in `BranchSmarts`, `EntityOrThrow` in `EntitySmarts` | They answer a `Task`, and no class of ours is one. |

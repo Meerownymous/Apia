@@ -34,14 +34,16 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ### Null
 
-- What a third-party API answers goes through `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which works on the value or throws. `NullFallback` alone compares with null. A comment names the API.
+- What a third-party API answers goes through `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which works on the value or throws. `NullFallback` alone compares with null, and these two alone take a `?` (STRICT1016, STRICT1026). A comment names the API.
+- What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle it. A signature carries no `?` (STRICT1026).
+- Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns of a commit whose outcome nothing reads.
 
 ## Names
 
 - The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses.
-- STRICT4001 to STRICT4009 hold the build to the names of the Home repo.
+- STRICT4001 to STRICT4010 hold the build to the names of the Home repo.
 - A condition and a fact are named for what they state, and a use case for what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for STRICT4001, so their classes leave the noun out.
 
 ### Words
@@ -83,7 +85,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
 - A warp's name ends in `Warp`: GivenPostCountWarp.
 - A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`, nested in the query. It hands them to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
-- A query that a warp answers and that asks with no values names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0087). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`; only an abstract warp leaves them open as a type parameter. It narrows every entity it reads past its recall by the scopes it is handed: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). APIA6001 to APIA6003 hold the build to this.
+- A query that a warp answers and that asks with no values names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0088). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`; only an abstract warp leaves them open as a type parameter. It narrows every entity it reads past its recall by the scopes it is handed: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). APIA6001 to APIA6003 hold the build to this.
 - A count is a `CountQuery`, which needs no warp of an app. Its terms alone stand outside the query (docs/adr/0082).
 
 ## Application
@@ -101,8 +103,8 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 ### Reading
 
-- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is a `BranchEntities<Post>`.
-- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is a `BranchAggregate`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
+- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is an `EntitiesOfRecall<Post>`.
+- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfRecall`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
 
 ### Folders
 

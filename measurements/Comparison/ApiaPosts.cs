@@ -18,9 +18,12 @@ public sealed class ApiaPosts(string connection) : IPosts
             connection,
             "apia",
             documents =>
-                new EmptyWarps()
-                    .With(new PostCountWarp(documents))
-                    .With(new AuthorPostCountWarp(documents)),
+                new JoinedWarps(
+                    new PostCountWarp(documents)
+                        .AsWarps(),
+                    new AuthorPostCountWarp(documents)
+                        .AsWarps()
+                ),
             new EntityBlueprint<Post>(
                 post => post.PostId,
                 new EntityIndexes<Post>(post => post.AuthorId)

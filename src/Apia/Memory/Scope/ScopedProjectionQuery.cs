@@ -16,8 +16,7 @@ public sealed class ScopedProjectionQuery<T>(IProjectionQuery<T> query, IScopes 
         IScopes precedingScopes
     ) =>
         new ScopedWarps(
-            new EmptyWarps()
-                .With(warp),
+            warp.AsWarps(),
             scopes
         ).Result(
             query,

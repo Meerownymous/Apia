@@ -7,7 +7,7 @@ status: accepted
 Amended by [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md): a warp narrows by the scopes it is handed,
 and its envelope takes one lambda.
 Amended by [ADR-0082](0082-a-count-needs-no-warp-of-its-own.md): the terms of `CountQuery` stand outside it.
-Amended by [ADR-0087](0087-a-query-without-values-names-itself.md): a query that asks with no values has no `Terms`.
+Amended by [ADR-0088](0088-a-query-without-values-names-itself.md): a query that asks with no values has no `Terms`.
 
 ## Decision
 

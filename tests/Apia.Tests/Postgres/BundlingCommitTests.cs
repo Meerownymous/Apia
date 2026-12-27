@@ -221,13 +221,12 @@ public sealed class BundlingCommitTests
     public async Task Commit_WritesTheMemberOfAnAddedStoreAlone_AndTheOthersAsOne()
     {
         var documents = new ExampleDocumentStore(new PostgresServer());
-        var addedStores = new EmptyChangeStagingStores<IDocumentSession>()
-            .With(session =>
-                new PostgresStore<User>(
-                    session,
-                    new UserIdentity()
-                )
-            );
+        var addedStores = new AsChangeStagingStores<IDocumentSession, User>(session =>
+            new PostgresStore<User>(
+                session,
+                new UserIdentity()
+            )
+        );
 
         Assert.Equal(
             ("committed committed committed", "2 4"),

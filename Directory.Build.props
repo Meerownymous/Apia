@@ -24,7 +24,7 @@
       A compiler older than the Roslyn version of Apia.Rules or Apia.Modelling fails the build for that reason.
     -->
     <ItemGroup>
-        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.1" PrivateAssets="all" />
+        <PackageReference Include="Strictify.Harsh" Version="0.1.0-preview.3" PrivateAssets="all" />
     </ItemGroup>
 
     <!--

@@ -15,21 +15,15 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
     private SystemTextEntityJson(JsonSerializerOptions options)
         : base(
             body =>
-                Entity(
-                    JsonSerializer.Deserialize<T>(body, options)
-                ),
+                // The JSON literal null holds no entity.
+                new NoNull<T>(
+                    JsonSerializer.Deserialize<T>(body, options),
+                    () => new InvalidOperationException(
+                        $"A line of the file holding {typeof(T).Name} entities held no entity at all."
+                    )
+                ).Value(),
             entity => JsonSerializer.SerializeToUtf8Bytes(entity, options)
         )
     {
     }
-
-    /// <summary>Entity, refused if the line has none.</summary>
-    private static T Entity(T? entity) =>
-        // System.Text.Json answers null for the JSON literal null.
-        new NoNull<T>(
-            entity,
-            () => new InvalidOperationException(
-                $"A line of the file holding {typeof(T).Name} entities held no entity at all."
-            )
-        ).Value();
 }

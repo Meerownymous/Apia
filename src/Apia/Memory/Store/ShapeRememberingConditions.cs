@@ -51,6 +51,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     {
         var values = shape.ValuesAsReady(
             lifted.Select(each => each.Constant.Value)
+                .OfType<object>()
                 .ToArray()
         );
         // StrongBox declares its value as maybe missing, and this one always has one.
@@ -81,15 +82,15 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         );
         var prepared = lifted.Select((each, index) => Prepared(values, each, index))
             .ToList();
-        var test = Expression.Lambda<Func<object?[], T, bool>>(
+        var test = Expression.Lambda<Func<object[], T, bool>>(
             new ConstantReplacingVisitor(
                 lifted.Select((each, index) => Replacement(values, each, prepared[index], index))
                     .ToDictionary()
             ).Visit(condition.Body),
             [values, .. condition.Parameters]
         );
-        var compiled = new Lazy<Func<object?[], T, bool>>(() => test.Compile());
-        var current = new StrongBox<Func<object?[], T, bool>>();
+        var compiled = new Lazy<Func<object[], T, bool>>(() => test.Compile());
+        var current = new StrongBox<Func<object[], T, bool>>();
         current.Value = Counted(
             test.Compile(true),
             compiled,
@@ -99,7 +100,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         // Compiling runs in the background, and reads use the interpreted test until it is done.
         _ = Task.Run(() => Volatile.Write(ref current.Value, compiled.Value));
         return new Shape<T>(
-            Expression.Lambda<Func<object?[], object?[]>>(
+            Expression.Lambda<Func<object[], object[]>>(
                 Expression.NewArrayInit(
                     typeof(object),
                     prepared.Select(each => Expression.Convert(each, typeof(object)))
@@ -129,10 +130,10 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         );
 
     /// <summary>Interpreted test that switches to the compiled one after a certain number of entities.</summary>
-    private static Func<object?[], T, bool> Counted(
-        Func<object?[], T, bool> interpreted,
-        Lazy<Func<object?[], T, bool>> compiled,
-        StrongBox<Func<object?[], T, bool>> current,
+    private static Func<object[], T, bool> Counted(
+        Func<object[], T, bool> interpreted,
+        Lazy<Func<object[], T, bool>> compiled,
+        StrongBox<Func<object[], T, bool>> current,
         StrongBox<int> tests
     ) =>
         (values, entity) =>
@@ -256,8 +257,14 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 
         protected override Expression VisitConstant(ConstantExpression node)
         {
-            Lift(node, false);
-            key.Append('C');
+            // A constant without a value belongs to the shape.
+            if (node.Value is { })
+            {
+                Lift(node, false);
+                key.Append('C');
+            }
+            else
+                key.Append('N');
             NoteKind(node.Type);
             return node;
         }
@@ -353,7 +360,11 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         private void Lift(ConstantExpression constant, bool searched)
         {
             refusal.Value = refusal.Value || lifted.Any(each => each.Constant == constant);
-            lifted.Add(new Lifted(constant, searched));
+            lifted.Add(
+                constant.Value is { }
+                    ? new Lifted(constant, searched)
+                    : throw new ArgumentNullException($"{constant.Type}", "A condition searches in a collection that is missing.")
+            );
         }
 
         /// <summary>Adds the class to the key.</summary>
@@ -435,4 +446,4 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 }
 
 /// <summary>Shape of a condition: a function that prepares its values, and the test in use now.</summary>
-public sealed record Shape<T>(Func<object?[], object?[]> ValuesAsReady, StrongBox<Func<object?[], T, bool>> Current);
+public sealed record Shape<T>(Func<object[], object[]> ValuesAsReady, StrongBox<Func<object[], T, bool>> Current);

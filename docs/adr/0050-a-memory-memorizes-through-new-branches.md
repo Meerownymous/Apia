@@ -11,7 +11,7 @@ Amended by [ADR-0051](0051-a-memory-scopes-itself-and-takes-its-warps-along.md):
 ## Decision
 
 The writing side of a memory is `IMemorizing`, and it gives a branch through `NewBranch()`. A writing use case takes
-it. `memory.NewBranch()` is a `MemoryBranch`, made on first use.
+it. `memory.NewBranch()` is a `NewBranch`, made on first use.
 
 ```csharp
 public interface IMemory

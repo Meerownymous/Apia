@@ -347,8 +347,8 @@ public sealed class RacingCommitTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var warpedMemory = new WarpedMemory(
-            new EmptyWarps()
-                .With(new MemoryWideCountWarp(memory)),
+            new MemoryWideCountWarp(memory)
+                .AsWarps(),
             memory
         );
         var commitCounts = new List<int>();

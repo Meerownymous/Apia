@@ -130,19 +130,13 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         ITypeSymbol result,
         ImmutableHashSet<INamedTypeSymbol> queryInterfaces
     ) =>
-        AnsweredResult(query, queryInterfaces) is { } answered
-            ? SymbolEqualityComparer.Default.Equals(answered, result)
-                ? string.Empty
-                : $"whose query answers '{answered.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"
-            : "whose type is no query of this kind";
-
-    /// <summary>Result of the query, or nothing if it has none of these interfaces.</summary>
-    private static ITypeSymbol? AnsweredResult(
-        ITypeSymbol query,
-        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
-    ) =>
         query.AllInterfaces
             .Where(worn => queryInterfaces.Contains(worn.OriginalDefinition))
             .Select(worn => worn.TypeArguments[0])
-            .FirstOrDefault();
+            .Select(answered =>
+                SymbolEqualityComparer.Default.Equals(answered, result)
+                    ? string.Empty
+                    : $"whose query answers '{answered.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"
+            ).DefaultIfEmpty("whose type is no query of this kind")
+            .First();
 }

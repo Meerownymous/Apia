@@ -23,9 +23,10 @@ public sealed class BlobFeature : IFeature
     }
 
     public IIdentities Identities<T>() =>
-        new EmptyIdentities()
-            .With<BlobLocation<T>>(location => location.Id)
-            .With<Revision<BlobLocation<T>>>(revision => revision.Id);
+        new JoinedIdentities(
+            new EntityIdentities<BlobLocation<T>>(location => location.Id),
+            new EntityIdentities<Revision<BlobLocation<T>>>(revision => revision.Id)
+        );
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) =>
         new BlobMemory<T>(

@@ -177,7 +177,9 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             foreach (var saved in Saved(entries))
             {
                 var entity = SavedEntity(json, saved.Value, log);
-                if (known.EntityAsValue(entity.Entity) is { } value && asked.Values.Contains(value))
+                if (known.EntityAsValues(entity.Entity)
+                    .Any(asked.Values.Contains)
+                )
                     held.Add(
                         KeyValuePair.Create(saved.Key, entity)
                     );
@@ -221,13 +223,14 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     private static async Task<MemberIds> Gathered(IEntityJson<T> json, MemberInfo member, IndexedBodies bodies, EntityLog entries)
     {
         var entity = Expression.Parameter(typeof(T), "entity");
-        var entityAsValue = Expression.Lambda<Func<T, object?>>(
+        var read = Expression.Lambda<Func<T, object?>>(
             Expression.Convert(
                 Expression.MakeMemberAccess(entity, member),
                 typeof(object)
             ),
             entity
         ).Compile();
+        Func<T, object[]> entityAsValues = held => read(held) is { } value ? [value] : [];
         var places = new Dictionary<object, List<KeyValuePair<Guid, StoredPlace>>>();
         await foreach (var stored in bodies.Entities)
             // An entry stays in the log until a merge puts it into the index under a new generation. So it can be left
@@ -235,21 +238,21 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             if (!entries.Entries.ContainsKey(stored.Id))
                 Note(
                     places,
-                    entityAsValue(
+                    entityAsValues(
                         json.Entity(stored.Body)
                     ),
                     stored
                 );
-        return new MemberIds(bodies.Generation, entityAsValue, places);
+        return new MemberIds(bodies.Generation, entityAsValues, places);
     }
 
-    /// <summary>Notes the place of the entity under its value, if it has one.</summary>
-    private static void Note(Dictionary<object, List<KeyValuePair<Guid, StoredPlace>>> places, object? value, StoredEntity stored)
+    /// <summary>Notes the place of the entity under each value.</summary>
+    private static void Note(Dictionary<object, List<KeyValuePair<Guid, StoredPlace>>> places, object[] values, StoredEntity stored)
     {
-        if (value is { } present)
+        foreach (var value in values)
         {
-            places.TryAdd(present, []);
-            places[present]
+            places.TryAdd(value, []);
+            places[value]
                 .Add(
                     KeyValuePair.Create(stored.Id, stored.Place)
                 );
@@ -480,9 +483,10 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     }
 
     /// <summary>Places of the entities by the value of their member, for one generation of the index.</summary>
+    // An entity whose member is missing has no values.
     private sealed record MemberIds(
         long Generation,
-        Func<T, object?> EntityAsValue,
+        Func<T, object[]> EntityAsValues,
         IReadOnlyDictionary<object, List<KeyValuePair<Guid, StoredPlace>>> Places
     );
 }

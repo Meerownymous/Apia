@@ -15,7 +15,7 @@ using Xunit;
 
 namespace ResourcePlanning.Tests.UseCases;
 
-public sealed class RetryingUseCaseTests
+public sealed class RetryingOnStaleTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]

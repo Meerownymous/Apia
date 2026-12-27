@@ -174,8 +174,8 @@ public sealed class PostgresMemoryTests
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             documents =>
-                new EmptyWarps()
-                    .With(new DocumentPostCountWarp(documents, authors)),
+                new DocumentPostCountWarp(documents, authors)
+                    .AsWarps(),
             new EntityBlueprint<Post>(
                 post => post.PostId,
                 new EntityIndexes<Post>(post => post.AuthorId)
@@ -208,13 +208,12 @@ public sealed class PostgresMemoryTests
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             _ => new EmptyWarps(),
-            new EmptyChangeStagingStores<IDocumentSession>()
-                .With(session =>
-                    new IdNotingStore<Post>(
-                        new PostgresStore<Post>(session, new PostIdentity()),
-                        askedIds
-                    )
-                ),
+            new AsChangeStagingStores<IDocumentSession, Post>(session =>
+                new IdNotingStore<Post>(
+                    new PostgresStore<Post>(session, new PostIdentity()),
+                    askedIds
+                )
+            ),
             new EntityBlueprint<Post>(new PostIdentity())
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
@@ -801,8 +800,8 @@ public sealed class PostgresMemoryTests
                 $"{new PostgresServer().ConnectionString()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 documents =>
-                    new EmptyWarps()
-                        .With(new StatementPostCountWarp(documents)),
+                    new StatementPostCountWarp(documents)
+                        .AsWarps(),
                 new EntityBlueprint<Post>(post => post.PostId)
             )
         ).Memorizing();
