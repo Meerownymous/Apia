@@ -6,6 +6,9 @@ namespace Apia.Memory.Store;
 public static class SeldomWrittenFeatureSmarts
 {
     /// <summary>Blueprint whose store remembers all its entities until one changes.</summary>
+    // It answers an EntityBlueprint, so that the next one can follow.
+#pragma warning disable STRICT1025
     public static EntityBlueprint<T> SeldomWritten<T>(this EntityBlueprint<T> blueprint) =>
         new(blueprint, new SeldomWrittenFeature());
+#pragma warning restore STRICT1025
 }
