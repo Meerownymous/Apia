@@ -123,32 +123,38 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, object[] entiti
             entities.Length
         );
         foreach (var (index, entity) in entities.Index())
-            values.SetValue(
-                field.Members.Aggregate<MemberInfo, object?>(entity, Read) is { } value
-                    ? value
-                    : Missing(field),
-                index
-            );
+            foreach (var value in Values(field, entity))
+                values.SetValue(value, index);
         return values;
     }
 
-    /// <summary>Value of the member, or null if the object's class does not have it.</summary>
-    // Only reflection reads a member known at run time, and its class tells a property from a field.
-#pragma warning disable STRICT1016, STRICT1018, STRICT1021, STRICT1022
-    private static object? Read(object? holder, MemberInfo member) =>
-        member switch
-        {
-            _ when member.DeclaringType?.IsInstanceOfType(holder) != true => null,
-            PropertyInfo property => property.GetValue(holder),
-            _ => ((FieldInfo)member).GetValue(holder)
-        };
+    /// <summary>Value of the entity for the column, or none for an empty one.</summary>
+    private static object[] Values(DuplicatedField field, object entity) =>
+        field.Members.Aggregate(
+            new[] { entity },
+            (holders, member) => holders is [var holder] ? Read(holder, member) : []
+        ) is [var value]
+            ? [value]
+            : Missing(field);
 
-    /// <summary>Value Marten writes for an entity without the member.</summary>
-    private static object? Missing(DuplicatedField field) =>
+    /// <summary>Value of the member, or none if it is missing or the object's class does not have it.</summary>
+    // Only reflection reads a member known at run time, and its class tells a property from a field.
+#pragma warning disable STRICT1018, STRICT1021, STRICT1022
+    private static object[] Read(object holder, MemberInfo member) =>
+        member.DeclaringType is { } declaring
+            && declaring.IsInstanceOfType(holder)
+            && (member is PropertyInfo property ? property.GetValue(holder) : ((FieldInfo)member).GetValue(holder)) is { } value
+            ? [value]
+            : [];
+
+    /// <summary>Value Marten writes for an entity without the member, or none for an empty column.</summary>
+    private static object[] Missing(DuplicatedField field) =>
         field.Members.Length == 1 && field.Members[0].GetRawMemberType() is { IsValueType: true } kind && !kind.IsNullable()
-            ? RuntimeHelpers.GetUninitializedObject(kind)
-            : null;
-#pragma warning restore STRICT1016, STRICT1018, STRICT1021, STRICT1022
+            ? [
+                RuntimeHelpers.GetUninitializedObject(kind)
+            ]
+            : [];
+#pragma warning restore STRICT1018, STRICT1021, STRICT1022
 
     /// <summary>Tenant column, or empty if the documents belong to no tenant.</summary>
     private static string TenantColumn(IDocumentType mapping) =>

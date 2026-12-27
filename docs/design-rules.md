@@ -30,9 +30,12 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 
 ### Null
 
-- Null stays at the border of a third-party API, and is replaced there at once. The border is marked by
-  `#pragma warning disable STRICT1016` around the one statement that touches it, and a comment above names the API:
-  `ReadableValues.IsAbsent`.
+- Null stays at the border of a third-party API, and is replaced in the expression that calls it:
+  `ShapeRememberingConditions.Element`. Where the API leaves the null out of its signature, a pragma for STRICT1016
+  marks the statement, and a comment above names the API: `IdMemberVerifyingIdentities`.
+- What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle
+  it. A signature carries no `?` (STRICT1026).
+- Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it.
   APIA7002 warns of a commit whose outcome nothing reads.
@@ -280,6 +283,7 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the code in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn tells symbols and operations apart by their class alone. |
 | [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods of `OutcomeSmarts` and `CommitSmarts` | They answer a `Task`, and no class of ours is one. |
 | [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods that add a feature to a blueprint, such as `.SeldomWritten()` | They answer an `EntityBlueprint`, so that the next one can follow. |
+| [STRICT1026](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1026.md) | `Booking` and `MeasuredPicture` of the tests | An app may store an entity with a `?`: [Null](#null). |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
 | [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names in `src/Apia.Modelling` | APIA7001 is about the types of members. |
 | [STRICT4003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4003.md), [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names and comments of `Apia.Sources` and its tests | An object source is asked for an object by its type. |
@@ -290,7 +294,7 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | --- | --- | --- |
 | [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operations of a failed batch to translate its failure. |
 | [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md), [STRICT1009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1009.md), [STRICT1010](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1010.md) | a result in the tests that stands for one of an app, such as one with an equality of its own | An app may write its results in another way than we do. |
-| [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null: [Null](#null). |
+| [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | a statement at the border of a third-party API | The API answers null and leaves it out of its signature: [Null](#null). |
 | [STRICT1018](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1018.md) | the member of an entity that `DirectUpsertOperation` reads | .NET reads a member known at run time through reflection alone. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the object that `StickyObjectSource` keeps under its type, and the own scope that `EntityScopes` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one. Scopes are made for each request, and a map in each made an ask 28 % slower. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |

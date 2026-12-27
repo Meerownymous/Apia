@@ -22,9 +22,7 @@ public sealed class IsUpsertedDirectly(IDocumentType mapping)
     /// <summary>Whether a deleted row may be in another partition than a saved one.</summary>
     private static bool SplitsDeletedRows(DocumentMapping mapping) =>
         // Marten gives null for the partitions of a table that has none.
-#pragma warning disable STRICT1016
         mapping.Partitioning != null
-#pragma warning restore STRICT1016
             && new KeepsDeletedRows(mapping)
                 .Holds();
 
