@@ -50,6 +50,7 @@ STRICT1022  src/Apia/Query/TermedProjectionQuery.cs  made for any entity or quer
 STRICT1022  src/Apia/Query/WarpsOfAggregate.cs  made for any entity or query by design, and only the type tells whether one fits
 STRICT1022  src/Apia/Query/WarpsOfProjection.cs  made for any entity or query by design, and only the type tells whether one fits
 STRICT1022  src/Apia/Memory/WarpedMemory.cs  keeps what the warp of each class of queries reads, for queries of any class by design
+STRICT1022  src/Apia/Memory/Scope/JoinedScopes.cs  a scope given for a blob goes ahead of one from its details, and both answer as the same interface
 STRICT1026  src/Apia/Null/NullFallback.cs  a third-party API answers null, and this class takes it
 STRICT1026  src/Apia/Null/NoNull.cs  a third-party API answers null, and this class takes it
 STRICT1026  tests/Apia.Tests/Entities/Booking.cs  an app may store an entity with a ?
