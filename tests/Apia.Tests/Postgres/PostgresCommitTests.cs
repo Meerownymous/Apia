@@ -87,17 +87,16 @@ public sealed class PostgresCommitTests
             $"{connection};Maximum Pool Size=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             _ => new EmptyWarps(),
-            new EmptyChangeStagingStores<IDocumentSession>()
-                .With(session =>
-                    new TimeoutSettingStore(
+            new AsChangeStagingStores<IDocumentSession, Post>(session =>
+                new TimeoutSettingStore(
+                    session,
+                    timeouts,
+                    new PostgresStore<Post>(
                         session,
-                        timeouts,
-                        new PostgresStore<Post>(
-                            session,
-                            new AsIdentity<Post>(post => post.PostId)
-                        )
+                        new AsIdentity<Post>(post => post.PostId)
                     )
-                ),
+                )
+            ),
             new EntityBlueprint<Post>(post => post.PostId)
         );
         foreach (var _ in Enumerable.Range(0, TURNS))
@@ -122,8 +121,8 @@ public sealed class PostgresCommitTests
             $"{connection};Maximum Pool Size=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             documents =>
-                new EmptyWarps()
-                    .With(new SessionTimeoutWarp(documents, timeouts)),
+                new SessionTimeoutWarp(documents, timeouts)
+                    .AsWarps(),
             new EntityBlueprint<Post>(post => post.PostId)
         );
         foreach (var _ in Enumerable.Range(0, TURNS))
@@ -146,17 +145,16 @@ public sealed class PostgresCommitTests
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             _ => new EmptyWarps(),
-            new EmptyChangeStagingStores<IDocumentSession>()
-                .With(session =>
-                    new FailingLockTakingStore(
+            new AsChangeStagingStores<IDocumentSession, Post>(session =>
+                new FailingLockTakingStore(
+                    session,
+                    LOCK_KEY,
+                    new PostgresStore<Post>(
                         session,
-                        LOCK_KEY,
-                        new PostgresStore<Post>(
-                            session,
-                            new AsIdentity<Post>(post => post.PostId)
-                        )
+                        new AsIdentity<Post>(post => post.PostId)
                     )
-                ),
+                )
+            ),
             new EntityBlueprint<Post>(post => post.PostId)
         );
         try

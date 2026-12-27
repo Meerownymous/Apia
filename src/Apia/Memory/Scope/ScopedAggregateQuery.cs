@@ -16,8 +16,7 @@ public sealed class ScopedAggregateQuery<T>(IAggregateQuery<T> query, IScopes sc
         IScopes precedingScopes
     ) =>
         new ScopedWarps(
-            new EmptyWarps()
-                .With(warp),
+            warp.AsWarps(),
             scopes
         ).Results(
             query,

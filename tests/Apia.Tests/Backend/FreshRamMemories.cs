@@ -21,8 +21,7 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
         ExampleMemory(
             warps,
             new BlobFeature(),
-            new EmptyChangeStagingStores<IWritingChangeSet>()
-                .With(_ => store),
+            new AsChangeStagingStores<IWritingChangeSet, T>(_ => store),
             commonPostFeatures
         );
 

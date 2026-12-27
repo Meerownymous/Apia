@@ -23,8 +23,8 @@ public sealed class AnswerVerifyingWarpsTests
         var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, createdAt);
         var memory = memories.Memory(
             new AnswerVerifyingWarps(
-                new EmptyWarps()
-                    .With(new ConditionedUserFeedWarp())
+                new ConditionedUserFeedWarp()
+                    .AsWarps()
             )
         );
         var branch = memory.NewBranch();
@@ -49,8 +49,8 @@ public sealed class AnswerVerifyingWarpsTests
         var author = Guid.NewGuid();
         var memory = memories.Memory(
             new AnswerVerifyingWarps(
-                new EmptyWarps()
-                    .With(new ConditionedPostCountWarp())
+                new ConditionedPostCountWarp()
+                    .AsWarps()
             )
         );
         var branch = memory.NewBranch();
@@ -72,8 +72,8 @@ public sealed class AnswerVerifyingWarpsTests
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(
                 new AnswerVerifyingWarps(
-                    new EmptyWarps()
-                        .With(new ReversedAllPostsWarp())
+                    new ReversedAllPostsWarp()
+                        .AsWarps()
                 ),
                 new ExampleBlueprint()
             )
@@ -99,8 +99,8 @@ public sealed class AnswerVerifyingWarpsTests
                 await new DeterminismVerifyingMemory(
                     new RamMemory(
                         new AnswerVerifyingWarps(
-                            new EmptyWarps()
-                                .With(new BlankUserFeedWarp())
+                            new BlankUserFeedWarp()
+                                .AsWarps()
                         ),
                         new ExampleBlueprint()
                     )
@@ -115,8 +115,8 @@ public sealed class AnswerVerifyingWarpsTests
                 await new DeterminismVerifyingMemory(
                     new RamMemory(
                         new AnswerVerifyingWarps(
-                            new EmptyWarps()
-                                .With(new GivenPostCountWarp(41))
+                            new GivenPostCountWarp(41)
+                                .AsWarps()
                         ),
                         new ExampleBlueprint()
                     )
@@ -134,8 +134,8 @@ public sealed class AnswerVerifyingWarpsTests
                         await new DeterminismVerifyingMemory(
                             new RamMemory(
                                 new AnswerVerifyingWarps(
-                                    new EmptyWarps()
-                                        .With(new GivenPostCountWarp(41))
+                                    new GivenPostCountWarp(41)
+                                        .AsWarps()
                                 ),
                                 new ExampleBlueprint()
                             )
@@ -156,8 +156,8 @@ public sealed class AnswerVerifyingWarpsTests
                         await new DeterminismVerifyingMemory(
                             new RamMemory(
                                 new AnswerVerifyingWarps(
-                                    new EmptyWarps()
-                                        .With(new LeakingPostCountWarp())
+                                    new LeakingPostCountWarp()
+                                        .AsWarps()
                                 ),
                                 new ExampleBlueprint()
                             )
@@ -178,8 +178,8 @@ public sealed class AnswerVerifyingWarpsTests
                         await new DeterminismVerifyingMemory(
                             new RamMemory(
                                 new AnswerVerifyingWarps(
-                                    new EmptyWarps()
-                                        .With(new LeakingTotalCountWarp())
+                                    new LeakingTotalCountWarp()
+                                        .AsWarps()
                                 ),
                                 new ExampleBlueprint()
                             )
@@ -220,8 +220,8 @@ public sealed class AnswerVerifyingWarpsTests
                 await new ScopedMemory(
                     new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint())),
                     new AnswerVerifyingWarps(
-                        new EmptyWarps()
-                            .With(new BlankUserFeedWarp())
+                        new BlankUserFeedWarp()
+                            .AsWarps()
                     ),
                     new EmptyScopes()
                 ).Aggregate(new UserFeedQuery(Guid.NewGuid(), 3))
@@ -235,8 +235,8 @@ public sealed class AnswerVerifyingWarpsTests
             await new DeterminismVerifyingMemory(
                 new RamMemory(
                     new AnswerVerifyingWarps(
-                        new EmptyWarps()
-                            .With(new GivenPostCountWarp(0))
+                        new GivenPostCountWarp(0)
+                            .AsWarps()
                     ),
                     new ExampleBlueprint()
                 )
@@ -276,8 +276,8 @@ public sealed class AnswerVerifyingWarpsTests
             await new ScopedMemory(
                 memory,
                 new AnswerVerifyingWarps(
-                    new EmptyWarps()
-                        .With(new LimitFirstPostsWarp(memory))
+                    new LimitFirstPostsWarp(memory)
+                        .AsWarps()
                 ),
                 new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Aggregate(new LatestPostsQuery(10))
@@ -317,8 +317,8 @@ public sealed class AnswerVerifyingWarpsTests
             await new ScopedMemory(
                 memory,
                 new AnswerVerifyingWarps(
-                    new EmptyWarps()
-                        .With(new LimitFirstPostsWarp(memory))
+                    new LimitFirstPostsWarp(memory)
+                        .AsWarps()
                 ),
                 new OwnerScopes<Post>(post => post.AuthorId, reader)
             ).Aggregate(new LatestPostsQuery(1))
@@ -334,8 +334,8 @@ public sealed class AnswerVerifyingWarpsTests
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
                     new RamMemory(
                         new AnswerVerifyingWarps(
-                            new EmptyWarps()
-                                .With(new GivenAuthorPopularityWarp(3))
+                            new GivenAuthorPopularityWarp(3)
+                                .AsWarps()
                         ),
                         new ExampleBlueprint()
                     ).Recall()
@@ -351,8 +351,8 @@ public sealed class AnswerVerifyingWarpsTests
             (
                 await new RamMemory(
                     new AnswerVerifyingWarps(
-                        new EmptyWarps()
-                            .With(new GivenLikeLevelWarp(3))
+                        new GivenLikeLevelWarp(3)
+                            .AsWarps()
                     ),
                     new ExampleBlueprint()
                 ).Recall()
@@ -367,8 +367,8 @@ public sealed class AnswerVerifyingWarpsTests
             (
                 await new RamMemory(
                     new AnswerVerifyingWarps(
-                        new EmptyWarps()
-                            .With(new GivenViewedPictureWarp(1))
+                        new GivenViewedPictureWarp(1)
+                            .AsWarps()
                     ),
                     new ExampleBlueprint()
                 ).Recall()
@@ -381,8 +381,8 @@ public sealed class AnswerVerifyingWarpsTests
         Assert.ThrowsAsync<InvalidOperationException>(() =>
             new RamMemory(
                 new AnswerVerifyingWarps(
-                    new EmptyWarps()
-                        .With(new GivenViewedPictureWarp(2))
+                    new GivenViewedPictureWarp(2)
+                        .AsWarps()
                 ),
                 new ExampleBlueprint()
             ).Recall()

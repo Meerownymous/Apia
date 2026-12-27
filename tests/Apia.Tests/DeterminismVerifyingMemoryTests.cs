@@ -84,8 +84,8 @@ public sealed class DeterminismVerifyingMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(() =>
                     new DeterminismVerifyingMemory(
                         new RamMemory(
-                            new EmptyWarps()
-                                .With(new AskCountWarp([])),
+                            new AskCountWarp([])
+                                .AsWarps(),
                             new ExampleBlueprint()
                         )
                     ).Recall()
@@ -101,8 +101,8 @@ public sealed class DeterminismVerifyingMemoryTests
             41,
             await new DeterminismVerifyingMemory(
                 new RamMemory(
-                    new EmptyWarps()
-                        .With(new GivenPostCountWarp(41)),
+                    new GivenPostCountWarp(41)
+                        .AsWarps(),
                     new ExampleBlueprint()
                 )
             ).Scoped(new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid()))

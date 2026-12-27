@@ -23,8 +23,8 @@ public sealed class WarpedAnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var askingBranch = new WarpedMemory(
-            new EmptyWarps()
-                .With(new MemoryWideCountWarp(memory)),
+            new MemoryWideCountWarp(memory)
+                .AsWarps(),
             memory
         ).NewBranch();
         await askingBranch.Recall()
@@ -50,8 +50,8 @@ public sealed class WarpedAnswerComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var askingBranch = new WarpedMemory(
-            new EmptyWarps()
-                .With(new MemoryWidePostsWarp(memory)),
+            new MemoryWidePostsWarp(memory)
+                .AsWarps(),
             memory
         ).NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
@@ -76,8 +76,8 @@ public sealed class WarpedAnswerComparisonTests
     public async Task Commit_ReportsStaleNamingTheQuery_WhenTheAnswerOfAWarpThatReadsItsRecallChanged(IFreshMemories memories)
     {
         var memory = memories.Memory(
-            new EmptyWarps()
-                .With(new ConditionedPostCountWarp())
+            new ConditionedPostCountWarp()
+                .AsWarps()
         );
         var author = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
@@ -106,8 +106,8 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var askingBranch = new ScopedMemory(
             memory,
-            new EmptyWarps()
-                .With(new MemoryWidePostsWarp(memory)),
+            new MemoryWidePostsWarp(memory)
+                .AsWarps(),
             new JoinedScopes(
                 new OwnerScopes<Post>(post => post.AuthorId, author),
                 // The branch saves a user as well.
@@ -135,8 +135,8 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var askingBranch = new ScopedMemory(
             memory,
-            new EmptyWarps()
-                .With(new MemoryWidePostsWarp(memory)),
+            new MemoryWidePostsWarp(memory)
+                .AsWarps(),
             new JoinedScopes(
                 new OwnerScopes<Post>(post => post.AuthorId, author),
                 // The branch saves a user as well.
@@ -163,8 +163,8 @@ public sealed class WarpedAnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var askingBranch = new WarpedMemory(
-            new EmptyWarps()
-                .With(new MemoryWideCountWarp(memory)),
+            new MemoryWideCountWarp(memory)
+                .AsWarps(),
             memory
         ).NewBranch();
         await askingBranch.Recall()
@@ -187,8 +187,8 @@ public sealed class WarpedAnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var askingBranch = new WarpedMemory(
-            new EmptyWarps()
-                .With(new MemoryWideCountWarp(memory)),
+            new MemoryWideCountWarp(memory)
+                .AsWarps(),
             memory
         ).NewBranch();
         await askingBranch.Recall()
@@ -210,8 +210,8 @@ public sealed class WarpedAnswerComparisonTests
     {
         var user = new User(Guid.NewGuid(), "Ada");
         var askingBranch = memories.Memory(
-            new EmptyWarps()
-                .With(new BlankUserFeedWarp())
+            new BlankUserFeedWarp()
+                .AsWarps()
         ).NewBranch();
         await askingBranch
             .Aggregate(new UserFeedQuery(user.UserId, 3))
@@ -230,8 +230,8 @@ public sealed class WarpedAnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var askingBranch = new WarpedMemory(
-            new EmptyWarps()
-                .With(new MemoryWideCountWarp(memory)),
+            new MemoryWideCountWarp(memory)
+                .AsWarps(),
             memory
         ).NewBranch();
         await askingBranch.Delete<Post>(Guid.Empty);
@@ -256,8 +256,8 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var overtakingPosts = new ConcurrentQueue<Post>();
         var warpedMemory = new WarpedMemory(
-            new EmptyWarps()
-                .With(new OvertakenPostCountWarp(memory, overtakingPosts)),
+            new OvertakenPostCountWarp(memory, overtakingPosts)
+                .AsWarps(),
             memory
         );
         // The memory has answered the query before, so it knows that its warp reads posts.
@@ -290,8 +290,8 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var overtakingPosts = new ConcurrentQueue<Post>();
         var warpedMemory = new WarpedMemory(
-            new EmptyWarps()
-                .With(new OvertakenPostCountWarp(memory, overtakingPosts)),
+            new OvertakenPostCountWarp(memory, overtakingPosts)
+                .AsWarps(),
             memory
         );
         // The memory has answered the query before, so it knows that its warp reads posts.
@@ -326,8 +326,8 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var overtakingPosts = new ConcurrentQueue<Post>();
         var warpedMemory = new WarpedMemory(
-            new EmptyWarps()
-                .With(new OvertakenPostsWarp(memory, overtakingPosts)),
+            new OvertakenPostsWarp(memory, overtakingPosts)
+                .AsWarps(),
             memory
         );
         // The memory has answered the query before, so it knows that its warp reads posts.
@@ -360,13 +360,10 @@ public sealed class WarpedAnswerComparisonTests
         Assert.Equal(
             1,
             await new WarpedMemory(
-                new EmptyWarps()
-                    .With(
-                        new OvertakenPostCountWarp(
-                            memory,
-                            new ConcurrentQueue<Post>([new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)])
-                        )
-                    ),
+                new OvertakenPostCountWarp(
+                    memory,
+                    new ConcurrentQueue<Post>([new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow)])
+                ).AsWarps(),
                 memory
             ).NewBranch()
                 .Recall()
@@ -383,24 +380,21 @@ public sealed class WarpedAnswerComparisonTests
         var interruptions = 0;
         warpedMemories.Add(
             new WarpedMemory(
-                new EmptyWarps()
-                    .With(
-                        new InterruptedPostCountWarp(
-                            memory,
-                            async () =>
-                            {
-                                // While the first count runs, a branch asks for an author of whom the warp reads nothing.
-                                if (++interruptions == 1)
-                                {
-                                    await warpedMemories[0].NewBranch()
-                                        .Recall()
-                                        .Projection(new PostCountQuery(Guid.Empty));
-                                    await new Seed<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
-                                        .Plant(memory);
-                                }
-                            }
-                        )
-                    ),
+                new InterruptedPostCountWarp(
+                    memory,
+                    async () =>
+                    {
+                        // While the first count runs, a branch asks for an author of whom the warp reads nothing.
+                        if (++interruptions == 1)
+                        {
+                            await warpedMemories[0].NewBranch()
+                                .Recall()
+                                .Projection(new PostCountQuery(Guid.Empty));
+                            await new Seed<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
+                                .Plant(memory);
+                        }
+                    }
+                ).AsWarps(),
                 memory
             )
         );
@@ -420,13 +414,10 @@ public sealed class WarpedAnswerComparisonTests
         var author = Guid.NewGuid();
         var failures = new Queue<Exception>([new TimeoutException()]);
         var warpedMemory = new WarpedMemory(
-            new EmptyWarps()
-                .With(
-                    new InterruptedPostCountWarp(
-                        memory,
-                        () => failures.Count > 0 ? Task.FromException(failures.Peek()) : Task.CompletedTask
-                    )
-                ),
+            new InterruptedPostCountWarp(
+                memory,
+                () => failures.Count > 0 ? Task.FromException(failures.Peek()) : Task.CompletedTask
+            ).AsWarps(),
             memory
         );
         // The memory knows the warp from an author of whom it reads nothing.
@@ -463,8 +454,8 @@ public sealed class WarpedAnswerComparisonTests
     {
         var askings = new List<int>();
         var memory = new WarpedMemory(
-            new EmptyWarps()
-                .With(new AskCountWarp(askings)),
+            new AskCountWarp(askings)
+                .AsWarps(),
             new RamMemory(new ExampleBlueprint())
         );
         await memory.Scoped(new EmptyScopes())

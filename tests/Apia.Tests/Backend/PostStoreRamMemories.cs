@@ -19,8 +19,10 @@ public sealed class PostStoreRamMemories : IFreshMemories
         ExampleMemory(
             warps,
             new BlobFeature(),
-            PostStore()
-                .With(_ => store),
+            new JoinedChangeStagingStores<IWritingChangeSet>(
+                PostStore(),
+                new AsChangeStagingStores<IWritingChangeSet, T>(_ => store)
+            ),
             []
         );
 
@@ -43,11 +45,10 @@ public sealed class PostStoreRamMemories : IFreshMemories
         );
 
     private static IChangeStagingStores<IWritingChangeSet> PostStore() =>
-        new EmptyChangeStagingStores<IWritingChangeSet>()
-            .With(changeSet =>
-                new RamStore<Post>(
-                    new IdVerifyingIdentity<Post>(new ExampleIdentities()),
-                    changeSet
-                )
-            );
+        new AsChangeStagingStores<IWritingChangeSet, Post>(changeSet =>
+            new RamStore<Post>(
+                new IdVerifyingIdentity<Post>(new ExampleIdentities()),
+                changeSet
+            )
+        );
 }

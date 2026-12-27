@@ -134,7 +134,8 @@ public sealed class PostgresMemory : MemoryEnvelope
         : base(
             new ImprintedMemory(
                 // A statement does not see what a branch has staged, so a branch counts what it reads.
-                warps.With(
+                new JoinedWarps(
+                    warps,
                     new PostgresCountWarp(
                         recallDocuments,
                         memorizingDocuments,
@@ -147,7 +148,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                             )
                         ),
                         changeStagingStores
-                    )
+                    ).AsWarps()
                 ),
                 warps,
                 // A branch writes raw data, so it goes to the primary like every other change.
@@ -224,13 +225,14 @@ public sealed class PostgresMemory : MemoryEnvelope
                     idMembers,
                     indexMembers,
                     new Lazy<IWarps>(() =>
-                        warps.Value.With(
+                        new JoinedWarps(
+                            warps.Value,
                             new PostgresCountWarp(
                                 documents.Value,
                                 documents.Value,
                                 new MemberVerifyingIdentities(blueprint.Identities()),
                                 changeStagingStores
-                            )
+                            ).AsWarps()
                         )
                     )
                 ),

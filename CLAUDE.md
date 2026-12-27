@@ -41,7 +41,7 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 ## Names
 
 - The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses.
-- STRICT4001 to STRICT4009 hold the build to the names of the Home repo.
+- STRICT4001 to STRICT4010 hold the build to the names of the Home repo.
 - A condition and a fact are named for what they state, and a use case for what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for STRICT4001, so their classes leave the noun out.
 
 ### Words
@@ -101,8 +101,8 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 ### Reading
 
-- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is a `BranchEntities<Post>`.
-- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is a `BranchAggregate`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
+- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is an `EntitiesOfRecall<Post>`.
+- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfRecall`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
 
 ### Folders
 

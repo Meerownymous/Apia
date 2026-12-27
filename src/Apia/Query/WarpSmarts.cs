@@ -1,13 +1,13 @@
 namespace Apia.Query;
 
-/// <summary>Fluent composition of warps: <c>new EmptyWarps().With(new PostgresUserFeedWarp(store))</c>.</summary>
+/// <summary>Warps made of one warp: <c>new PostgresUserFeedWarp(documents).AsWarps()</c>.</summary>
 public static class WarpSmarts
 {
-    /// <summary>These warps and one more aggregate warp.</summary>
-    public static IWarps With<TTerms, T>(this IWarps warps, IAggregateWarp<TTerms, T> given) =>
-        new WarpsWithAggregate<TTerms, T>(warps, given);
+    /// <summary>Warps made of this aggregate warp.</summary>
+    public static IWarps AsWarps<TTerms, T>(this IAggregateWarp<TTerms, T> warp) =>
+        new WarpsOfAggregate<TTerms, T>(warp);
 
-    /// <summary>These warps and one more projection warp.</summary>
-    public static IWarps With<TTerms, T>(this IWarps warps, IProjectionWarp<TTerms, T> given) =>
-        new WarpsWithProjection<TTerms, T>(warps, given);
+    /// <summary>Warps made of this projection warp.</summary>
+    public static IWarps AsWarps<TTerms, T>(this IProjectionWarp<TTerms, T> warp) =>
+        new WarpsOfProjection<TTerms, T>(warp);
 }
