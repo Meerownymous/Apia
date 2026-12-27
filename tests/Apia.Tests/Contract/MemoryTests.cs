@@ -379,8 +379,8 @@ public sealed class MemoryTests
     {
         var author = new User(Guid.NewGuid(), "Ada");
         var memory = memories.Memory(
-            new EmptyWarps()
-                .With(new BlankUserFeedWarp())
+            new BlankUserFeedWarp()
+                .AsWarps()
         );
         var branch = memory.NewBranch();
         await branch.Save(author);
@@ -403,10 +403,8 @@ public sealed class MemoryTests
             "from the warp",
             (
                 await memories.Memory(
-                    new EmptyWarps()
-                        .With(
-                            new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "from the warp", 0, DateTime.UnixEpoch))
-                        )
+                    new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "from the warp", 0, DateTime.UnixEpoch))
+                        .AsWarps()
                 ).NewBranch()
                     .Aggregate(new AllPostsQuery())
                     .ToListAsync()
@@ -420,8 +418,8 @@ public sealed class MemoryTests
         Assert.Equal(
             41,
             await memories.Memory(
-                new EmptyWarps()
-                    .With(new GivenPostCountWarp(41))
+                new GivenPostCountWarp(41)
+                    .AsWarps()
             ).NewBranch()
                 .Recall()
                 .Projection(new PostCountQuery(Guid.NewGuid()))
@@ -433,8 +431,8 @@ public sealed class MemoryTests
     {
         var author = Guid.NewGuid();
         var memory = memories.Memory(
-            new EmptyWarps()
-                .With(new GivenPostCountWarp(41))
+            new GivenPostCountWarp(41)
+                .AsWarps()
         );
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "from the store", 0, DateTime.UtcNow));
@@ -462,8 +460,8 @@ public sealed class MemoryTests
         );
         var warplessMemory = memories.Memory(new EmptyWarps());
         var warpedMemory = memories.Memory(
-            new EmptyWarps()
-                .With(new ConditionedUserFeedWarp())
+            new ConditionedUserFeedWarp()
+                .AsWarps()
         );
         foreach (var memory in new[] { warplessMemory, warpedMemory })
         {
@@ -495,8 +493,8 @@ public sealed class MemoryTests
         var author = Guid.NewGuid();
         var warplessMemory = memories.Memory(new EmptyWarps());
         var warpedMemory = memories.Memory(
-            new EmptyWarps()
-                .With(new ConditionedPostCountWarp())
+            new ConditionedPostCountWarp()
+                .AsWarps()
         );
         foreach (var memory in new[] { warplessMemory, warpedMemory })
         {
@@ -521,8 +519,8 @@ public sealed class MemoryTests
     {
         var author = Guid.NewGuid();
         var memory = memories.Memory(
-            new EmptyWarps()
-                .With(new ConditionedUserFeedWarp())
+            new ConditionedUserFeedWarp()
+                .AsWarps()
         );
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));

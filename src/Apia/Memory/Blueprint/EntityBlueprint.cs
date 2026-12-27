@@ -72,7 +72,8 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
 
     public IIdentities Identities() =>
         new JoinedIdentities(
-            identities.With<Revision<TEntity>>(revision => revision.Id),
+            identities,
+            new EntityIdentities<Revision<TEntity>>(revision => revision.Id),
             feature.Identities<TEntity>()
         );
 

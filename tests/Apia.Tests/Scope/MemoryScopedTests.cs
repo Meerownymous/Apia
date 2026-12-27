@@ -20,8 +20,8 @@ public sealed class MemoryScopedTests
         Assert.Equal(
             41,
             await new RamMemory(
-                new EmptyWarps()
-                    .With(new GivenPostCountWarp(41)),
+                new GivenPostCountWarp(41)
+                    .AsWarps(),
                 new ExampleBlueprint()
             ).Scoped(new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid()))
                 .Recall()
@@ -33,8 +33,8 @@ public sealed class MemoryScopedTests
         Assert.Equal(
             0,
             await new RamMemory(
-                new EmptyWarps()
-                    .With(new GivenPostCountWarp(41)),
+                new GivenPostCountWarp(41)
+                    .AsWarps(),
                 new ExampleBlueprint()
             ).Scoped(new AuthorScopes(Guid.NewGuid()))
                 .Recall()
@@ -90,8 +90,8 @@ public sealed class MemoryScopedTests
             41,
             await new BranchMemory(
                 memories.Memory(
-                    new EmptyWarps()
-                        .With(new GivenPostCountWarp(41))
+                    new GivenPostCountWarp(41)
+                        .AsWarps()
                 )
             ).Scoped(new OwnerScopes<Post>(post => post.AuthorId, Guid.NewGuid()))
                 .Recall()
@@ -108,8 +108,8 @@ public sealed class MemoryScopedTests
         var author = Guid.NewGuid();
         await new BranchMemory(
             memories.Memory(
-                new EmptyWarps()
-                    .With(new StatementNotingPostsWarp(statements))
+                new StatementNotingPostsWarp(statements)
+                    .AsWarps()
             )
         ).Scoped(new AuthorScopes(author))
             .Aggregate(new AllPostsQuery())
@@ -130,8 +130,8 @@ public sealed class MemoryScopedTests
     {
         var narrowed = new List<bool>();
         await memories.Memory(
-            new EmptyWarps()
-                .With(new NarrowingNotingPostsWarp(narrowed))
+            new NarrowingNotingPostsWarp(narrowed)
+                .AsWarps()
         ).Scoped(new EntityScopes<Post>(new UnrestrictedScope<Post>()))
             .Scoped(new EntityScopes<Post>(new UnrestrictedScope<Post>()))
             .Aggregate(new AllPostsQuery())
@@ -149,14 +149,11 @@ public sealed class MemoryScopedTests
         Assert.Equal(
             ["mine, chosen"],
             await memories.Memory(
-                new EmptyWarps()
-                    .With(
-                        new GivenAllPostsWarp(
-                            chosen,
-                            new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow),
-                            new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-                        )
-                    )
+                new GivenAllPostsWarp(
+                    chosen,
+                    new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow),
+                    new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+                ).AsWarps()
             ).Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
                 .Scoped(new OwnerScopes<Post>(post => post.PostId, chosen.PostId))
                 .Aggregate(new AllPostsQuery())
@@ -177,13 +174,10 @@ public sealed class MemoryScopedTests
             ["mine, chosen"],
             await new BranchMemory(
                 memories.Memory(
-                    new EmptyWarps()
-                        .With(
-                            new GivenAllPostsWarp(
-                                chosen,
-                                new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
-                            )
-                        )
+                    new GivenAllPostsWarp(
+                        chosen,
+                        new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow)
+                    ).AsWarps()
                 )
             ).Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
                 .Scoped(new OwnerScopes<Post>(post => post.PostId, chosen.PostId))

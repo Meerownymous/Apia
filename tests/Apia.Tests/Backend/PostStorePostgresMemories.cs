@@ -11,7 +11,6 @@ namespace Apia.Tests.Backend;
 public sealed class PostStorePostgresMemories(IServer server) : FreshMemoriesEnvelope(
     new FreshPostgresMemories(
         server,
-        new EmptyChangeStagingStores<IDocumentSession>()
-            .With(session => new PostgresStore<Post>(session, new PostIdentity()))
+        new AsChangeStagingStores<IDocumentSession, Post>(session => new PostgresStore<Post>(session, new PostIdentity()))
     )
 );

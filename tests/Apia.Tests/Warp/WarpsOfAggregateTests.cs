@@ -9,13 +9,13 @@ using Xunit;
 
 namespace Apia.Tests.Warp;
 
-public sealed class WithAggregateWarpsTests
+public sealed class WarpsOfAggregateTests
 {
     [Fact]
     public void Results_AreNone_ForAnotherAggregate() =>
         Assert.True(
-            new EmptyWarps()
-                .With(new BlankUserFeedWarp())
+            new BlankUserFeedWarp()
+                .AsWarps()
                 .Results(
                     new AllPostsQuery(),
                     new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
@@ -27,10 +27,10 @@ public sealed class WithAggregateWarpsTests
     [Fact]
     public async Task Results_LeaveOutWhatTheHandedScopesExclude() =>
         Assert.Empty(
-            await new EmptyWarps()
-                .With(
-                    new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
-                ).Results(
+            await new GivenAllPostsWarp(
+                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
+            ).AsWarps()
+                .Results(
                     new AllPostsQuery(),
                     new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
                         .Recall(),
@@ -40,17 +40,15 @@ public sealed class WithAggregateWarpsTests
         );
 
     [Fact]
-    public async Task Result_IsTheAnswerOfTheProjectionWarpTheyExtend() =>
-        Assert.Equal(
-            41,
-            await new EmptyWarps()
-                .With(new GivenPostCountWarp(41))
-                .With(new BlankUserFeedWarp())
+    public void Result_IsNone_ForAnAggregateWarp() =>
+        Assert.True(
+            new BlankUserFeedWarp()
+                .AsWarps()
                 .Result(
                     new PostCountQuery(Guid.NewGuid()),
                     new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
                         .Recall(),
                     new EmptyScopes()
-                ).Match(result => result, _ => Task.FromResult(-1))
+                ).Match(_ => false, none => true)
         );
 }

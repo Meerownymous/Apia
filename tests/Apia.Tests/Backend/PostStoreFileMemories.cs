@@ -17,7 +17,17 @@ public sealed class PostStoreFileMemories : IFreshMemories
     public IMemory Memory(IWarps warps) => Memory(warps, Array.Empty<IFeature>());
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        ExampleMemory(Fresh(), warps, new BlobFeature(), posts => posts.With(_ => store), []);
+        ExampleMemory(
+            Fresh(),
+            warps,
+            new BlobFeature(),
+            posts =>
+                new JoinedChangeStagingStores<IFileChangeSet>(
+                    posts,
+                    new AsChangeStagingStores<IFileChangeSet, T>(_ => store)
+                ),
+            []
+        );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
         ExampleMemory(Fresh(), warps, new BlobFeature(contents), posts => posts, []);
@@ -46,19 +56,18 @@ public sealed class PostStoreFileMemories : IFreshMemories
     private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
 
     private static IChangeStagingStores<IFileChangeSet> PostStore(string directory) =>
-        WithPostStore(
-            Path.Combine(directory, "posts"),
-            new EmptyChangeStagingStores<IFileChangeSet>()
-        );
-
-    /// <summary>Change staging stores with a file store of posts in this folder.</summary>
-    private static IChangeStagingStores<IFileChangeSet> WithPostStore(string folder, IChangeStagingStores<IFileChangeSet> changeStagingStores) =>
-        changeStagingStores.With(changeSet =>
+        new AsChangeStagingStores<IFileChangeSet, Post>(changeSet =>
             new FileStore<Post>(
                 new IdVerifyingIdentity<Post>(new ExampleIdentities()),
                 changeSet,
-                new SharedDirectoryGuard(folder, ".posts.readers"),
-                new IndexedEntityFiles<Post>(folder, new SystemTextEntityJson<Post>())
+                new SharedDirectoryGuard(
+                    Path.Combine(directory, "posts"),
+                    ".posts.readers"
+                ),
+                new IndexedEntityFiles<Post>(
+                    Path.Combine(directory, "posts"),
+                    new SystemTextEntityJson<Post>()
+                )
             )
         );
 }

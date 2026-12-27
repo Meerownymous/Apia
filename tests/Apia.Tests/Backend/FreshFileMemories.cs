@@ -21,8 +21,7 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
         ExampleMemory(
             warps,
             new BlobFeature(),
-            new EmptyChangeStagingStores<IFileChangeSet>()
-                .With(_ => store),
+            new AsChangeStagingStores<IFileChangeSet, T>(_ => store),
             commonPostFeatures
         );
 

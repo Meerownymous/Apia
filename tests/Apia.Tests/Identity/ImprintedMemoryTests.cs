@@ -21,8 +21,8 @@ public sealed class ImprintedMemoryTests
         Assert.Equal(
             [answer],
             await new ImprintedMemory(
-                new EmptyWarps()
-                    .With(new GivenAllPostsWarp(answer)),
+                new GivenAllPostsWarp(answer)
+                    .AsWarps(),
                 new RamContents(),
                 (_, _) =>
                     new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint())),

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -8,22 +9,33 @@ namespace Apia.Tests.Identity;
 public sealed class JoinedIdentitiesTests
 {
     [Fact]
-    public void Identity_StatesEveryMemberChained()
+    public void Identity_StatesTheMemberOfEveryPart()
     {
-        var chainedIdentities = new EmptyIdentities()
-            .With<User>(user => user.UserId)
-            .With<Post>(post => post.PostId);
+        var joinedIdentities = new JoinedIdentities(
+            new EntityIdentities<User>(user => user.UserId),
+            new EntityIdentities<Post>(post => post.PostId)
+        );
 
         Assert.Equal(
             ("user => user.UserId", "post => post.PostId"),
             (
-                chainedIdentities.Identity<User>()
+                joinedIdentities.Identity<User>()
                     .Match(stated => stated.Expression.ToString(), _ => string.Empty),
-                chainedIdentities.Identity<Post>()
+                joinedIdentities.Identity<Post>()
                     .Match(stated => stated.Expression.ToString(), _ => string.Empty)
             )
         );
     }
+
+    [Fact]
+    public void Identity_StatesNoMember_WhenAComputingIdentityComesLater() =>
+        Assert.False(
+            new JoinedIdentities(
+                new EntityIdentities<Post>(post => post.AuthorId),
+                new EntityIdentities<Post>(new AsIdentity<Post>(post => post.PostId))
+            ).Identity<Post>()
+                .Match(stated => stated.Expression.Body.NodeType == ExpressionType.MemberAccess, none => true)
+        );
 
     [Fact]
     public void Identity_ReadsTheLaterMember_WhenAnEntityIsGivenTwice()

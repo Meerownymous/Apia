@@ -52,7 +52,10 @@ public sealed class FreshPostgresMemories(
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
         ExampleMemory(
             warps,
-            changeStagingStores.With(_ => store),
+            new JoinedChangeStagingStores<IDocumentSession>(
+                changeStagingStores,
+                new AsChangeStagingStores<IDocumentSession, T>(_ => store)
+            ),
             new BlobFeature(),
             commonPostFeatures
         );

@@ -15,8 +15,10 @@ also takes the change staging stores whose entities it keeps beside its own.
 new PostgresMemory(
     connection,
     "shop",
-    documents => new EmptyWarps().With(new PostgresUserFeedWarp(documents)),
-    new EmptyChangeStagingStores<IDocumentSession>().With(session => new AuditStore(session)),
+    documents =>
+        new PostgresUserFeedWarp(documents)
+            .AsWarps(),
+    new AsChangeStagingStores<IDocumentSession, AuditEntry>(session => new AuditStore(session)),
     new ShopBlueprint());
 ```
 

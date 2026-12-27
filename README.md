@@ -300,8 +300,8 @@ var memory = new PostgresMemory(
     connection,
     "shop",
     documents =>
-        new EmptyWarps()
-            .With(new PostgresUserFeedWarp(documents)),
+        new PostgresUserFeedWarp(documents)
+            .AsWarps(),
     new ShopBlueprint()
 );
 ```
@@ -821,11 +821,12 @@ var inPostgres = new PostgresMemory(
     "shop",
     // The warps that answer our queries.
     documents =>
-        new EmptyWarps()
-            .With(new PostgresUserFeedWarp(documents)),
+        new PostgresUserFeedWarp(documents)
+            .AsWarps(),
     // A store of our own, for one entity.
-    new EmptyChangeStagingStores<IDocumentSession>()
-        .With(session => new AuditStore(session)),
+    new AsChangeStagingStores<IDocumentSession, AuditEntry>(
+        session => new AuditStore(session)
+    ),
     // The structure: our entities and their ids.
     new ShopBlueprint()
 );

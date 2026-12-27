@@ -213,7 +213,7 @@ public sealed class PostgresUserFeedWarp(IDocumentStore store) : AggregateWarpEn
 
 var memory = new PostgresMemory(
     documentStore,
-    new EmptyWarps().With(new PostgresUserFeedWarp(documentStore)),
+    new PostgresUserFeedWarp(documentStore).AsWarps(),
     new ProcessGuard(new SemaphoreSlim(20, 20)),
     new FeedBlueprint());
 ```
