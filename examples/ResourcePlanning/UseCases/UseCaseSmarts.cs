@@ -1,6 +1,5 @@
 using Apia.Memory;
 using Apia.Memory.Scope;
-using OneOf;
 
 namespace ResourcePlanning.UseCases;
 
@@ -25,8 +24,9 @@ public static class UseCaseSmarts
     ) =>
         new ScopedUseCase<TWish, TOutcome>(memory, wishAsEmployeeId, useCase);
 
-    /// <summary>Use case, run a second time if its outcome is StalePlan.</summary>
-    public static IUseCase<TWish, TOutcome> RetryingOnStale<TWish, TOutcome>(this IUseCase<TWish, TOutcome> useCase)
-        where TOutcome : IOneOf =>
-        new RetryingOnStale<TWish, TOutcome>(useCase);
+    /// <summary>Use case, run a second time if its first outcome is outdated.</summary>
+    public static IUseCase<TWish, TOutcome> RetryingWhen<TWish, TOutcome>(
+        this IUseCase<TWish, TOutcome> useCase, Func<TOutcome, bool> outdated
+    ) =>
+        new RetryingWhen<TWish, TOutcome>(outdated, useCase);
 }

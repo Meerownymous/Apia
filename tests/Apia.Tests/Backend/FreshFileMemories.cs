@@ -38,8 +38,7 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
             warps,
             new BlobFeature(),
             new EmptyChangeStagingStores<IFileChangeSet>(),
-            new JoinedFeatures(commonPostFeatures, postFeatures)
-                .ToArray()
+            [.. commonPostFeatures, .. postFeatures]
         );
 
     /// <summary>Memory of the example entities in this directory.</summary>

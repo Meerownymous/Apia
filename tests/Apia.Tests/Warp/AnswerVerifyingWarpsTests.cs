@@ -127,7 +127,8 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheQuery_WhenTheWarpAnswersOtherwise() =>
         Assert.Equal(
-            "The warp of PostCountQuery answers 41 where PostCountQuery itself answers 0.",
+            "The warp of Apia.Tests.Query.PostCountQuery answers 41 where " +
+            "Apia.Tests.Query.PostCountQuery itself answers 0.",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -148,8 +149,9 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheEntityTheWarpLeavesOut() =>
         Assert.Equal(
-            "The warp of PostCountQuery asks no scope of Apia.Tests.Entities.Post, which PostCountQuery reads. Have it " +
-            "narrow every entity it reads past its recall by new IsInScope<T>(scopes).",
+            "The warp of Apia.Tests.Query.PostCountQuery asks no scope of Apia.Tests.Entities.Post, which " +
+            "Apia.Tests.Query.PostCountQuery reads. Have it narrow every entity it reads past its recall by " +
+            "new IsInScope<T>(scopes).",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>
@@ -170,8 +172,9 @@ public sealed class AnswerVerifyingWarpsTests
     [Fact]
     public async Task Projection_Result_FailsNamingTheEntityOfTheQueryItsQueryAsks_WhenTheWarpLeavesItOut() =>
         Assert.Equal(
-            "The warp of TotalCountQuery asks no scope of Apia.Tests.Entities.Measurement, which " +
-            "TotalCountQuery reads. Have it narrow every entity it reads past its recall by new IsInScope<T>(scopes).",
+            "The warp of Apia.Tests.Query.TotalCountQuery asks no scope of Apia.Tests.Entities.Measurement, which " +
+            "Apia.Tests.Query.TotalCountQuery reads. Have it narrow every entity it reads past its recall by " +
+            "new IsInScope<T>(scopes).",
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(
                     async () =>

@@ -42,6 +42,14 @@ STRICT1022  src/Apia.Rules/Queries/WarpTermsRule.cs  Roslyn tells symbols and op
 STRICT1022  src/Apia.Modelling/AccumulatingMemberRule.cs  Roslyn tells symbols and operations apart by their class alone
 STRICT1022  src/Apia.Modelling/UnreadCommitRule.cs  Roslyn tells symbols and operations apart by their class alone
 STRICT1022  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
+STRICT1022  src/Apia/Memory/Blobs/BlobBranch.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Memory/Blobs/RawDataRemovingBranch.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Memory/Scope/EntityScopes.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Query/TermedAggregateQuery.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Query/TermedProjectionQuery.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Query/WarpsOfAggregate.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Query/WarpsOfProjection.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Memory/WarpedMemory.cs  keeps what the warp of each class of queries reads, for queries of any class by design
 STRICT1026  src/Apia/Null/NullFallback.cs  a third-party API answers null, and this class takes it
 STRICT1026  src/Apia/Null/NoNull.cs  a third-party API answers null, and this class takes it
 STRICT1026  tests/Apia.Tests/Entities/Booking.cs  an app may store an entity with a ?

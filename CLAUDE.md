@@ -101,7 +101,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
 - A step that several use cases take is a private method in each.
-- A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers as that run does. A second stale commit answers the refusal. A decorator around the whole run does it: `memory.ScopedUseCase(…).RetryingOnStale()`.
+- A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers as that run does. A second stale commit answers the refusal. A decorator around the whole run does it: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })`.
 
 ### Reading
 

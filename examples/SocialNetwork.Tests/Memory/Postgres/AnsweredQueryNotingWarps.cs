@@ -14,10 +14,7 @@ public sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> a
             .Match(
                 results =>
                 {
-                    // Only its class gives a query a name.
-#pragma warning disable STRICT1022
-                    answeredQueryNames.Add(query.GetType().Name);
-#pragma warning restore STRICT1022
+                    answeredQueryNames.Add($"{query}");
                     return OneOf<IAsyncEnumerable<T>, None>.FromT0(results);
                 },
                 none => none
@@ -28,10 +25,7 @@ public sealed class AnsweredQueryNotingWarps(IWarps inner, ICollection<string> a
             .Match(
                 result =>
                 {
-                    // Only its class gives a query a name.
-#pragma warning disable STRICT1022
-                    answeredQueryNames.Add(query.GetType().Name);
-#pragma warning restore STRICT1022
+                    answeredQueryNames.Add($"{query}");
                     return OneOf<Task<T>, None>.FromT0(result);
                 },
                 none => none

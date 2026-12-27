@@ -38,8 +38,7 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
             warps,
             new BlobFeature(),
             new EmptyChangeStagingStores<IWritingChangeSet>(),
-            new JoinedFeatures(commonPostFeatures, postFeatures)
-                .ToArray()
+            [.. commonPostFeatures, .. postFeatures]
         );
 
     /// <summary>Memory of the example entities in this process.</summary>

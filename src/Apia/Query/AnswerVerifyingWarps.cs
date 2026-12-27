@@ -55,10 +55,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         var answer = await warpResults.ToListAsync();
         var openedEntities = new ConcurrentDictionary<Type, bool>();
         await Verify(
-            // Only its class gives a query a name.
-#pragma warning disable STRICT1022
-            query.GetType(),
-#pragma warning restore STRICT1022
+            $"{query}",
             answer,
             await query.Results(new EntityNotingRecall(recall, openedEntities))
                 .ToListAsync(),
@@ -81,10 +78,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         var answer = await warpResult;
         var openedEntities = new ConcurrentDictionary<Type, bool>();
         await Verify(
-            // Only its class gives a query a name.
-#pragma warning disable STRICT1022
-            query.GetType(),
-#pragma warning restore STRICT1022
+            $"{query}",
             [answer],
             [
                 await query.Result(new EntityNotingRecall(recall, openedEntities))
@@ -98,7 +92,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 
     /// <summary>Throws if the answers differ, or if the warp missed an entity the query reads.</summary>
     private static async Task Verify<T>(
-        Type query,
+        string queryName,
         IReadOnlyList<T> warpAnswer,
         IReadOnlyList<T> queryAnswer,
         Func<IReadOnlyList<T>, string> answerAsJson,
@@ -116,7 +110,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         )
             throw new InvalidOperationException(
                 DifferingAnswersMessage(
-                    query,
+                    queryName,
                     answerAsJson(warpAnswer),
                     answerAsJson(queryAnswer)
                 )
@@ -126,13 +120,13 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             .ToList();
         if (names.Count > 0)
             throw new InvalidOperationException(
-                $"The warp of {query.Name} asks no scope of {string.Join(", ", names)}, which {query.Name} reads. Have "
+                $"The warp of {queryName} asks no scope of {string.Join(", ", names)}, which {queryName} reads. Have "
                 + "it narrow every entity it reads past its recall by new IsInScope<T>(scopes)."
             );
     }
 
-    private static string DifferingAnswersMessage(Type query, string warpAnswer, string queryAnswer) =>
-        $"The warp of {query.Name} answers {warpAnswer} where {query.Name} itself answers {queryAnswer}."
+    private static string DifferingAnswersMessage(string queryName, string warpAnswer, string queryAnswer) =>
+        $"The warp of {queryName} answers {warpAnswer} where {queryName} itself answers {queryAnswer}."
             + (warpAnswer == queryAnswer ? " They differ in what JSON leaves out." : "");
 
     /// <summary>Entities the query read and the warp did not reach.</summary>

@@ -174,7 +174,7 @@ new AsMemory(
 - A step that several use cases take is a private method in each.
 - A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers
   as that run does. A second stale commit answers the refusal. A decorator around the whole run does it:
-  `memory.ScopedUseCase(…).RetryingOnStale()` in `examples/ResourcePlanning`.
+  `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })` in `examples/ResourcePlanning`.
 
 ### Reading
 
@@ -307,8 +307,7 @@ A single place passes behind a pragma, and a comment above it gives the reason:
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the statement that takes over a value of Marten or Roslyn | The API hands it over as an object or as a base interface. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a node of an expression, a failure, a mapping or an operation of Marten, a symbol or an operation of Roslyn, a value that .NET hands over as an object | Its class alone tells what it is. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the values that `ReadableValues` writes | It writes values of any class by design. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a query, its terms and its warp, and that of a feature | Neither has another name, and a query meets every warp. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the case of an outcome open to any union: `StalePlan` in `RetryingOnStale` | `IOneOf` hands its value over as an object. |
+| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the terms of a query and its warp, and the class of a query in `WarpedMemory` | A query meets every warp by design, and the warp of a class of queries reads the same entities. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
 | [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `DirectUpsertOperation` | Marten records it beside each document, and a store is open to any entity. |
 | [STRICT1024](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1024.md) | a value that a library or an open type parameter declares as maybe missing | The value is always there. |

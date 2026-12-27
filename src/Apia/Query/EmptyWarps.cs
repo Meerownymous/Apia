@@ -8,14 +8,8 @@ namespace Apia.Query;
 public sealed class EmptyWarps : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
-        // Only its class gives a query a name.
-#pragma warning disable STRICT1022
-        new None(query.GetType());
-#pragma warning restore STRICT1022
+        new None(typeof(IAggregateQuery<T>));
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
-        // Only its class gives a query a name.
-#pragma warning disable STRICT1022
-        new None(query.GetType());
-#pragma warning restore STRICT1022
+        new None(typeof(IProjectionQuery<T>));
 }

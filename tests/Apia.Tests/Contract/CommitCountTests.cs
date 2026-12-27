@@ -11,7 +11,8 @@ namespace Apia.Tests.Contract;
 public sealed class CommitCountTests
 {
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FeaturelessMemoriesBundle))]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
     public async Task Count_CountsEachCommitThatWroteTheEntity(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
@@ -32,7 +33,8 @@ public sealed class CommitCountTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FeaturelessMemoriesBundle))]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
     public async Task Count_IsZero_BeforeTheFirstCommit(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
@@ -50,7 +52,8 @@ public sealed class CommitCountTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FeaturelessMemoriesBundle))]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
     public async Task Count_StandsStill_WhenACommitWritesNothing(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
@@ -74,7 +77,8 @@ public sealed class CommitCountTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FeaturelessMemoriesBundle))]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
     public async Task Count_StandsStill_WhenACommitWritesAnotherEntity(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
@@ -97,7 +101,8 @@ public sealed class CommitCountTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FeaturelessMemoriesBundle))]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
     public async Task Count_StandsStill_WhenACommitWritesAnEntityThatIsNotSeldomWritten(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
@@ -117,7 +122,8 @@ public sealed class CommitCountTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FeaturelessMemoriesBundle))]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
     public async Task Count_StandsStill_WhenTheCommitIsStale(IFreshMemories memories)
     {
         var notedReads = new List<ICountedReads>();
@@ -142,7 +148,8 @@ public sealed class CommitCountTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FeaturelessMemoriesBundle))]
+    [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
     public async Task Count_CountsEveryCommit_WhenCommitsRaceToWriteTheEntity(IFreshMemories memories)
     {
         const int RACING_BRANCHES = 8;

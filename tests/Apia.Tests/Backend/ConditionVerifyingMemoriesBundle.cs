@@ -10,20 +10,19 @@ public sealed class ConditionVerifyingMemoriesBundle : TheoryData<IFreshMemories
 {
     public ConditionVerifyingMemoriesBundle()
     {
-        Add(new FreshRamMemories());
-        Add(new PostStoreRamMemories());
-        Add(new FreshFileMemories());
-        Add(new PostStoreFileMemories());
-        Add(new FreshRamMemories([new SeldomWrittenFeature()]));
-        Add(new FreshFileMemories([new SeldomWrittenFeature()]));
-        Add(new FreshPostgresMemories(new PostgresServer()));
-        Add(new PostStorePostgresMemories(new PostgresServer()));
-        Add(new ReadOnlyRecallMemories(new PostgresServer()));
-        Add(
-            new FreshPostgresMemories(
-                new PostgresServer(),
-                [new SeldomWrittenFeature()]
-            )
-        );
+        foreach (var memories in
+            new FeaturelessMemoriesBundle()
+                .Concat<IFreshMemories>(
+                    [
+                        new FreshRamMemories([new SeldomWrittenFeature()]),
+                        new FreshFileMemories([new SeldomWrittenFeature()]),
+                        new FreshPostgresMemories(
+                            new PostgresServer(),
+                            [new SeldomWrittenFeature()]
+                        )
+                    ]
+                )
+        )
+            Add(memories);
     }
 }
