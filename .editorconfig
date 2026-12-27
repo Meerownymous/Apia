@@ -23,3 +23,7 @@ dotnet_diagnostic.STRICT4004.severity = none
 [src/Apia/{OutcomeSmarts,CommitSmarts}.cs]
 # These extensions answer a Task, which no class of ours is.
 dotnet_diagnostic.STRICT1025.severity = none
+
+[src/Apia/Memory/{Blobs/BlobFeatureSmarts,Store/SeldomWrittenFeatureSmarts,Store/UnwarpedFilteringFeatureSmarts}.cs]
+# These extensions answer an EntityBlueprint, so that the next one can follow.
+dotnet_diagnostic.STRICT1025.severity = none

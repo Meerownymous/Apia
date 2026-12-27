@@ -13,7 +13,7 @@ namespace Apia.Memory.Blueprint;
 /// Blueprint of one entity: <c>new EntityBlueprint&lt;Follow&gt;(follow => follow.FollowId, new
 /// EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId)).WithBlobs()</c>.
 /// </summary>
-public class EntityBlueprint<TEntity> : IBlueprint
+public sealed class EntityBlueprint<TEntity> : IBlueprint
 {
     private readonly IIdentities identities;
     private readonly IIndexes indexes;

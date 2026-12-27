@@ -1,13 +1,12 @@
 using Apia.Memory;
-using Apia.Memory.Branch;
 
 namespace Apia.Query;
 
-/// <summary>Results of an aggregate query, asked of a branch.</summary>
-public sealed class AggregateOfBranch<T>(IBranch branch, IAggregateQuery<T> query) : IAsyncEnumerable<T>
+/// <summary>Results of an aggregate query, asked of a recall.</summary>
+public sealed class AggregateOfRecall<T>(Func<IRecall> recall, IAggregateQuery<T> query) : IAsyncEnumerable<T>
 {
     public IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken cancellationToken = default) =>
-        branch.Recall()
+        recall()
             .Aggregate(query)
             .GetAsyncEnumerator(cancellationToken);
 }

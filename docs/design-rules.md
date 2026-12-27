@@ -75,8 +75,6 @@ the words for what objects do. The first four are standing adjectives:
   `BlobFeature`, `SeldomWrittenFeature`. A new option of a memory looks there before it adds a constructor parameter.
 - A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The
   array of features in the constructor stays beside it.
-- `EntityBlueprint` is open, so that `SeldomWrittenBlueprint` is one and the next smart follows in the same chain. Such a
-  class holds its constructors alone.
 - A blueprint and a feature set a memory up: they decorate its stores and its memory, and answer nothing at run time.
   What runs is the work of the store they decorate: the store of a seldom written entity counts its own commits.
 - A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in
@@ -171,9 +169,9 @@ new AsMemory(
 ### Reading
 
 - `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is an
-  `EntitiesOfBranch<Post>`.
+  `EntitiesOfRecall<Post>`.
 - An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an
-  `AggregateOfBranch`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
+  `AggregateOfRecall`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
 
 ### Folders
 
@@ -281,6 +279,7 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | [STRICT1008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1008.md) | an empty `Terms` | A query without values still needs them, for its warp is made for them. |
 | [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the code in `src/Apia.Rules` and `src/Apia.Modelling` | Roslyn tells symbols and operations apart by their class alone. |
 | [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods of `OutcomeSmarts` and `CommitSmarts` | They answer a `Task`, and no class of ours is one. |
+| [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods that add a feature to a blueprint, such as `.SeldomWritten()` | They answer an `EntityBlueprint`, so that the next one can follow. |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
 | [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names in `src/Apia.Modelling` | APIA7001 is about the types of members. |
 | [STRICT4003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4003.md), [STRICT4004](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4004.md) | the names and comments of `Apia.Sources` and its tests | An object source is asked for an object by its type. |

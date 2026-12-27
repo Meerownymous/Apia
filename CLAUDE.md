@@ -101,8 +101,8 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 ### Reading
 
-- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is an `EntitiesOfBranch<Post>`.
-- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfBranch`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
+- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is an `EntitiesOfRecall<Post>`.
+- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfRecall`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
 
 ### Folders
 
