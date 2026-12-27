@@ -8,10 +8,10 @@ namespace Apia;
 public static class EntitySmarts
 {
     /// <summary>Entities this branch reads.</summary>
-    public static IEntities<T> Entities<T>(this IBranch branch) => new EntitiesOfRecall<T>(branch.Recall);
+    public static IEntities<T> Entities<T>(this IBranch branch) => new EntitiesOfBranch<T>(branch);
 
     /// <summary>Entities this memory reads.</summary>
-    public static IEntities<T> Entities<T>(this IMemory memory) => new EntitiesOfRecall<T>(memory.Recall);
+    public static IEntities<T> Entities<T>(this IMemory memory) => new EntitiesOfMemory<T>(memory);
 
     /// <summary>Entity with this id, or KeyNotFoundException.</summary>
     // It answers a Task, which no class of ours is.

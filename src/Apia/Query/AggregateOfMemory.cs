@@ -2,11 +2,11 @@ using Apia.Memory;
 
 namespace Apia.Query;
 
-/// <summary>Results of an aggregate query, asked of a recall.</summary>
-public sealed class AggregateOfRecall<T>(Func<IRecall> recall, IAggregateQuery<T> query) : IAsyncEnumerable<T>
+/// <summary>Results of an aggregate query, asked of a memory.</summary>
+public sealed class AggregateOfMemory<T>(IMemory memory, IAggregateQuery<T> query) : IAsyncEnumerable<T>
 {
     public IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken cancellationToken = default) =>
-        recall()
+        memory.Recall()
             .Aggregate(query)
             .GetAsyncEnumerator(cancellationToken);
 }
