@@ -62,3 +62,12 @@ STRICT1026  src/Apia/Null/NullFallback.cs  a third-party API answers null, and t
 STRICT1026  src/Apia/Null/NoNull.cs  a third-party API answers null, and this class takes it
 STRICT1026  tests/Apia.Tests/Entities/Booking.cs  an app may store an entity with a ?
 STRICT1026  tests/Apia.Tests/Identity/MeasuredPicture.cs  an app may store an entity with a ?
+STRICT1028  tests/Apia.Tests/Entities/Clip.cs  an app may store a record that inherits
+STRICT1028  tests/Apia.Tests/Entities/Film.cs  an app may store a record that inherits
+STRICT1028  tests/Apia.Tests/Entities/Photo.cs  an app may store a record that inherits
+STRICT1028  tests/Apia.Tests/Entities/Reel.cs  an app may store a record that inherits
+STRICT1028  tests/Apia.Tests/Identity/LabelledPicture.cs  a query of an app may answer a record that inherits
+STRICT1028  tests/Apia.Tests/Identity/DrawnPicture.cs  a query of an app may answer a record that inherits
+STRICT1028  tests/Apia.Tests/Identity/PaintedPicture.cs  a query of an app may answer a record that inherits
+STRICT1028  tests/Apia.Tests/Foreign/DatedTitle.cs  a query of an app may answer a record that inherits
+STRICT1028  tests/Apia.Tests/Identity/NumberedTitle.cs  a query of an app may answer a record that inherits
