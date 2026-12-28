@@ -46,10 +46,7 @@ stays true if we write the body anew.
 The object stands alone in its comment. Where it is used, who calls it and what comes before or after stay out, in the
 `//` line below too. The test: the comment stays true and complete if we take the object to another project.
 
-- A private method carries no comment, for its name says it all. A reason no name can carry stands as a `//` line in its
-  body.
-- A public method has its comment on the interface alone. An extension method carries one of its own.
-- Elsewhere a name that explains itself needs none, unless the build demands one (STRICT1014, STRICT1015).
+- A name that explains itself needs no comment, unless the build demands one (STRICT1014, STRICT1015).
 - We take the shape for the kind of object from the table, and fill it with words of `GLOSSARY.md` or everyday words.
 - What a reader expects anyway stays out. We name a behaviour only if they would assume another one.
 - Short comes before grammar: a fragment is enough, and articles go if the meaning stays.

@@ -54,17 +54,6 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 - STRICT4001 to STRICT4010 hold the build to the names. The classes of `ICondition`, `IFact` and `IUseCase` leave the
   noun out, as [Exceptions to Strictify](#exceptions-to-strictify) says.
 
-### Private methods
-
-The code is our documentation, so a private method carries no comment. Its name says all the comment would have said.
-
-- A method with a result is named for the result, a noun or a participle: `WithoutReads(staged)`, `Verified(id)`.
-- A method without a result keeps its verb and says of what: `ForgetPreparedStatements(connection)`.
-- The plain word of the trade comes first: `MoveFiles(moves)`, `MergedErasures(places)`.
-- A method whose result nobody reads gives back none.
-- A method that throws where it has no answer ends in `OrThrow`: `NonEmptyOrThrow(id)`.
-- A method does one thing. Where its name would need an "and" between two things it does, it becomes two methods.
-
 ### Words
 
 The [glossary](../GLOSSARY.md) holds the words of the domain and those to avoid. Beside `given` and `inner`, these are
