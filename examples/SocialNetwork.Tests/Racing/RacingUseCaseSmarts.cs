@@ -8,10 +8,7 @@ namespace SocialNetwork.Tests.Racing;
 public static class RacingUseCaseSmarts
 {
     /// <summary>Use case made by the function, run in a race on this memorizing.</summary>
-    public static IUseCase<
-        Func<int, IReadOnlyCollection<TWish>>,
-        IReadOnlyCollection<IReadOnlyCollection<TOutcome>>
-    > RacingUseCase<TWish, TOutcome>(
+    public static IUseCase<Func<int, IReadOnlyCollection<TWish>>, IReadOnlyCollection<IReadOnlyCollection<TOutcome>>> RacingUseCase<TWish, TOutcome>(
         this IMemorizing memorizing,
         Func<IMemorizing, IUseCase<TWish, TOutcome>> memorizingAsUseCase
     ) =>

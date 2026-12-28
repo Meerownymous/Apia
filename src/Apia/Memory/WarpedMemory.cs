@@ -4,10 +4,7 @@ using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
 using OneOf;
-using EntityReads = System.Collections.Concurrent.ConcurrentDictionary<
-    System.Type,
-    System.Func<Apia.Memory.IRecall, System.Threading.Tasks.Task>
->;
+using EntityReads = System.Collections.Concurrent.ConcurrentDictionary<System.Type, System.Func<Apia.Memory.IRecall, System.Threading.Tasks.Task>>;
 
 namespace Apia.Memory;
 
