@@ -60,7 +60,8 @@ public sealed class RawDataRemovingBranch<TDetails>(
     {
         try
         {
-            await RemoveIgnoringFailure(await HasCommittedBlob() ? unnamedLocations : writtenLocations);
+            var isCommitted = await HasCommittedBlob();
+            await RemoveIgnoringFailure(isCommitted ? unnamedLocations : writtenLocations);
         }
         catch (Exception)
         {

@@ -157,11 +157,13 @@ public sealed class FileMemoryTests
         await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
         await seedingBranch.CommitOrThrow();
         foreach (var stored in Directory.EnumerateFiles(directory))
+        {
+            var storedText = await System.IO.File.ReadAllTextAsync(stored);
             await System.IO.File.WriteAllTextAsync(
                 stored,
-                (await System.IO.File.ReadAllTextAsync(stored))
-                    .Replace("\"untouched\"", "###########")
+                storedText.Replace("\"untouched\"", "###########")
             );
+        }
         var touchingBranch = memory.NewBranch();
         await touchingBranch.Save(touchedUser with { Username = "touched again" });
         await touchingBranch.CommitOrThrow();
@@ -188,11 +190,13 @@ public sealed class FileMemoryTests
         await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
         await seedingBranch.CommitOrThrow();
         foreach (var stored in Directory.EnumerateFiles(directory))
+        {
+            var storedText = await System.IO.File.ReadAllTextAsync(stored);
             await System.IO.File.WriteAllTextAsync(
                 stored,
-                (await System.IO.File.ReadAllTextAsync(stored))
-                    .Replace("\"untouched\"", "###########")
+                storedText.Replace("\"untouched\"", "###########")
             );
+        }
         var otherIds = Enumerable.Range(0, 1100)
             .Select(_ => Guid.NewGuid())
             .ToList();
@@ -510,11 +514,13 @@ public sealed class FileMemoryTests
             );
         await seedingBranch.CommitOrThrow();
         foreach (var stored in Directory.EnumerateFiles(directory))
+        {
+            var storedText = await System.IO.File.ReadAllTextAsync(stored);
             await System.IO.File.WriteAllTextAsync(
                 stored,
-                (await System.IO.File.ReadAllTextAsync(stored))
-                    .Replace("\"third\"}", "\"third\",")
+                storedText.Replace("\"third\"}", "\"third\",")
             );
+        }
         var count = 0;
         try
         {

@@ -1140,13 +1140,14 @@ public sealed class BlobTests
             await memory.Recall()
                 .Projection(
                     new AsProjectionQuery<bool>(async recall =>
-                        await recall.Entities<IBlob<Poster>>()
+                    {
+                        var hasPoster = await recall.Entities<IBlob<Poster>>()
                             .Entity(id)
-                            .Match(blob => true, _ => false)
-                        && await recall.Entities<IBlob<Scan>>()
+                            .Match(blob => true, _ => false);
+                        return hasPoster && await recall.Entities<IBlob<Scan>>()
                             .Entity(id)
-                            .Match(blob => true, _ => false)
-                    )
+                            .Match(blob => true, _ => false);
+                    })
                 )
         );
     }

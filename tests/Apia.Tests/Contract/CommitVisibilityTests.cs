@@ -36,13 +36,16 @@ public sealed class CommitVisibilityTests
                 await release.Task;
                 var seen = false;
                 foreach (var look in Enumerable.Range(0, 100))
+                {
+                    var isUserRenamed = await memory.Entities<User>()
+                        .Entity(userId)
+                        .Match(found => found.Username == name, _ => false);
                     seen |=
-                        await memory.Entities<User>()
-                            .Entity(userId)
-                            .Match(found => found.Username == name, _ => false)
+                        isUserRenamed
                         && await memory.Entities<Post>()
                             .Entity(postId)
                             .Match(found => found.Content != name, notFound => true);
+                }
                 return seen;
             });
             release.SetResult();

@@ -53,11 +53,12 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     {
         var answer = await warpResults.ToListAsync();
         var openedEntities = new ConcurrentDictionary<Type, bool>();
+        var warplessAnswer = await query.Results(new EntityNotingRecall(recall, openedEntities))
+            .ToListAsync();
         await VerifyWarpAnswer(
             $"{query}",
             answer,
-            await query.Results(new EntityNotingRecall(recall, openedEntities))
-                .ToListAsync(),
+            warplessAnswer,
             AsSortedJson,
             recall,
             UnreachedEntities(openedEntities, reachedEntities)
@@ -75,12 +76,11 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     {
         var answer = await warpResult;
         var openedEntities = new ConcurrentDictionary<Type, bool>();
+        var warplessAnswer = await query.Result(new EntityNotingRecall(recall, openedEntities));
         await VerifyWarpAnswer(
             $"{query}",
             [answer],
-            [
-                await query.Result(new EntityNotingRecall(recall, openedEntities))
-            ],
+            [warplessAnswer],
             OnlyResultAsJson,
             recall,
             UnreachedEntities(openedEntities, reachedEntities)

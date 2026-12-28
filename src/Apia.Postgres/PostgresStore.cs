@@ -141,15 +141,16 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
     }
 
-    private static async Task<IReadOnlyDictionary<Guid, Guid>> VersionsOfIds(IDocumentSession session, Guid[] ids) =>
-        ids.Length == 0
-            ? new Dictionary<Guid, Guid>()
-            : await VersionsOfTenant(
-                session,
-                await MappingWithTable(session),
-                ids,
-                string.Empty
-            );
+    private static async Task<IReadOnlyDictionary<Guid, Guid>> VersionsOfIds(IDocumentSession session, Guid[] ids)
+    {
+        IReadOnlyDictionary<Guid, Guid> versions = new Dictionary<Guid, Guid>();
+        if (ids.Length > 0)
+        {
+            var mapping = await MappingWithTable(session);
+            versions = await VersionsOfTenant(session, mapping, ids, string.Empty);
+        }
+        return versions;
+    }
 
     private static bool HasOneClassUntenanted(IDocumentType mapping) =>
         mapping.TenancyStyle != TenancyStyle.Conjoined && !mapping.IsHierarchy();

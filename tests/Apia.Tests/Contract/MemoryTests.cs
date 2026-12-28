@@ -471,11 +471,10 @@ public sealed class MemoryTests
             await branch.CommitOrThrow();
         }
 
+        var warplessFeed = await warplessMemory.Aggregate(new UserFeedQuery(author.UserId, 1))
+            .ToListAsync();
         Assert.Equal(
-            (
-                await warplessMemory.Aggregate(new UserFeedQuery(author.UserId, 1))
-                    .ToListAsync()
-            ).Single(),
+            warplessFeed.Single(),
             (
                 await warpedMemory.Aggregate(new UserFeedQuery(author.UserId, 1))
                     .ToListAsync()
@@ -502,9 +501,10 @@ public sealed class MemoryTests
             await branch.CommitOrThrow();
         }
 
+        var warplessCount = await warplessMemory.Recall()
+            .Projection(new PostCountQuery(author));
         Assert.Equal(
-            await warplessMemory.Recall()
-                .Projection(new PostCountQuery(author)),
+            warplessCount,
             await warpedMemory.Recall()
                 .Projection(new PostCountQuery(author))
         );
@@ -1225,12 +1225,13 @@ public sealed class MemoryTests
         await branch.Save(comment with { Text = "rewritten" });
         await branch.CommitOrThrow();
 
+        var postCount = await memory.Entities<Post>()
+            .All()
+            .CountAsync();
         Assert.Equal(
             (100, "rewritten"),
             (
-                await memory.Entities<Post>()
-                    .All()
-                    .CountAsync(),
+                postCount,
                 (
                     await memory.Entities<Comment>()
                         .Entity(comment.CommentId)

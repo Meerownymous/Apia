@@ -81,7 +81,8 @@ public sealed class BlobBranch<TDetails>(
             );
             await inner.Save(location);
             await inner.Save(blob.Details());
-            await contents.Remove(await reading);
+            var replacedLocations = await reading;
+            await contents.Remove(replacedLocations);
         }
         catch
         {

@@ -19,21 +19,13 @@ public sealed class LocatedContent<TDetails>(
         Stream opened;
         try
         {
-            opened = await RawDataOrThrow(
-                id,
-                details,
-                contents,
-                await location()
-            );
+            var located = await location();
+            opened = await RawDataOrThrow(id, details, contents, located);
         }
         catch (InvalidOperationException)
         {
-            opened = await RawDataOrThrow(
-                id,
-                details,
-                contents,
-                await locations.Entity(id)
-            );
+            var located = await locations.Entity(id);
+            opened = await RawDataOrThrow(id, details, contents, located);
         }
         return opened;
     })

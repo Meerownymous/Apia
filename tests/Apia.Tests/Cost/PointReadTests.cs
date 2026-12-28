@@ -23,14 +23,16 @@ public sealed class PointReadTests
         await branch.Save(new User(Guid.NewGuid(), "spoiled"));
         await branch.CommitOrThrow();
         foreach (var stored in Directory.EnumerateFiles(directory))
+        {
+            var storedBytes = await System.IO.File.ReadAllBytesAsync(stored);
             await System.IO.File.WriteAllBytesAsync(
                 stored,
                 Encoding.UTF8.GetBytes(
-                    Encoding.UTF8.GetString(
-                        await System.IO.File.ReadAllBytesAsync(stored)
-                    ).Replace("\"spoiled\"", "#########")
+                    Encoding.UTF8.GetString(storedBytes)
+                        .Replace("\"spoiled\"", "#########")
                 )
             );
+        }
 
         Assert.Equal(
             sought,

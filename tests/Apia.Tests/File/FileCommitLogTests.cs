@@ -172,20 +172,21 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
+            var emptyState = await log.State();
             await log.Append(
-                await log.State(),
+                emptyState,
                 new PostChanges("first"),
                 []
             );
             var firstState = await log.State();
             await log.Append(
-                await log.State(),
+                firstState,
                 new PostChanges("second"),
                 []
             );
             var secondState = await log.State();
             await log.Append(
-                await log.State(),
+                secondState,
                 new PostChanges("third"),
                 []
             );
@@ -215,13 +216,15 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
+            var emptyState = await log.State();
             await log.Append(
-                await log.State(),
+                emptyState,
                 new PostChanges("first"),
                 []
             );
+            var firstState = await log.State();
             await log.Append(
-                await log.State(),
+                firstState,
                 new PostChanges("second"),
                 []
             );
@@ -269,19 +272,21 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
+            var emptyState = await log.State();
             await log.Append(
-                await log.State(),
+                emptyState,
                 new PostChanges("first"),
                 []
             );
             var firstState = await log.State();
             await log.Append(
-                await log.State(),
+                firstState,
                 new PostChanges("second"),
                 []
             );
+            var secondState = await log.State();
             await log.Append(
-                await log.State(),
+                secondState,
                 new PostChanges("third"),
                 []
             );
@@ -375,14 +380,16 @@ public sealed class FileCommitLogTests
         try
         {
             var log = new FileCommitLog(directory);
+            var emptyState = await log.State();
             await log.Append(
-                await log.State(),
+                emptyState,
                 [new EntityRemoval("C:\\new\\tenants 100%", "Post", Guid.NewGuid())],
                 []
             );
+            var removedState = await log.State();
             Assert.Contains(
                 "R\tC:\\new\\tenants 100%\tPost\t",
-                await System.IO.File.ReadAllTextAsync((await log.State()).Log)
+                await System.IO.File.ReadAllTextAsync(removedState.Log)
             );
         }
         finally

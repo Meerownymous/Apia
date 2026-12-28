@@ -205,10 +205,13 @@ public sealed class PostgresReadAgreementTests
             );
         await restoring.SaveChangesAsync();
 
+        var restoredCount = await restoring.Query<Post>()
+            .CountAsync();
         Assert.Equal(
             (1, 0),
-            (await restoring.Query<Post>()
-                .CountAsync(), await other.Query<Post>()
+            (
+                restoredCount,
+                await other.Query<Post>()
                     .CountAsync()
             )
         );

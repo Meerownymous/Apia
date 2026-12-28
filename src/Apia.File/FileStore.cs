@@ -22,12 +22,12 @@ public sealed class FileStore<T>(
         async id =>
         {
             await changeSet.Resume();
-            return await guard.Run(async () => await files.Entity(id, await changeSet.LogState()));
+            return await AnswerAtLogState(guard, changeSet, state => files.Entity(id, state));
         },
         async ids =>
         {
             await changeSet.Resume();
-            return await guard.Run(async () => await files.Versions(ids, await changeSet.LogState()));
+            return await AnswerAtLogState(guard, changeSet, state => files.Versions(ids, state));
         },
         () => SnapshotEntities(changeSet, guard, files),
         conditions =>
@@ -55,10 +55,17 @@ public sealed class FileStore<T>(
     {
     }
 
+    private static Task<TAnswer> AnswerAtLogState<TAnswer>(IGuard guard, IFileChangeSet changeSet, Func<LogState, Task<TAnswer>> logStateAsAnswer) =>
+        guard.Run(async () =>
+        {
+            var state = await changeSet.LogState();
+            return await logStateAsAnswer(state);
+        });
+
     private static async IAsyncEnumerable<T> SnapshotEntities(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
     {
         await changeSet.Resume();
-        await foreach (var stored in await guard.Run(async () => await files.Entities(await changeSet.LogState())))
+        await foreach (var stored in await AnswerAtLogState(guard, changeSet, files.Entities))
             yield return stored.Entity;
     }
 
@@ -92,22 +99,24 @@ public sealed class FileStore<T>(
         await changeSet.Resume();
         ThrowIfStale(
             reads,
-            await guard.Run(async () =>
-                await files.Versions(
-                    new ReadIds(reads),
-                    await changeSet.LogState()
-                )
+            await AnswerAtLogState(
+                guard,
+                changeSet,
+                state => files.Versions(new ReadIds(reads), state)
             )
         );
         if (saved.Count == 0 && removed.Count == 0)
             return;
         changeSet.Stage(
-            await guard.Run(async () =>
-                await files.Changes(
-                    WithNewVersions(identity, saved),
-                    removed,
-                    await changeSet.LogState()
-                )
+            await AnswerAtLogState(
+                guard,
+                changeSet,
+                state =>
+                    files.Changes(
+                        WithNewVersions(identity, saved),
+                        removed,
+                        state
+                    )
             )
         );
     }
@@ -115,7 +124,7 @@ public sealed class FileStore<T>(
     private static async IAsyncEnumerable<T> EntitiesHoldingValues(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, MemberValues asked)
     {
         await changeSet.Resume();
-        await foreach (var stored in await guard.Run(async () => await files.Holding(asked, await changeSet.LogState())))
+        await foreach (var stored in await AnswerAtLogState(guard, changeSet, state => files.Holding(asked, state)))
             yield return stored.Entity;
     }
 

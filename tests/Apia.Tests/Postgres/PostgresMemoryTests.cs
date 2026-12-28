@@ -924,13 +924,14 @@ public sealed class PostgresMemoryTests
         await new Seed<Post>(post)
             .Plant(new ExamplePostgresMemory(recallDocuments, memorizingDocuments));
 
+        var isMemorized = await new ExamplePostgresMemory(memorizingDocuments)
+            .Entities<Post>()
+            .Entity(post.PostId)
+            .Match(_ => true, _ => false);
         Assert.Equal(
             (true, false),
             (
-                await new ExamplePostgresMemory(memorizingDocuments)
-                    .Entities<Post>()
-                    .Entity(post.PostId)
-                    .Match(_ => true, _ => false),
+                isMemorized,
                 await new ExamplePostgresMemory(recallDocuments)
                     .Entities<Post>()
                     .Entity(post.PostId)

@@ -24,11 +24,12 @@ public sealed class ScopeBoundaryTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.CommitOrThrow();
 
+        var warplessContents = await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
+            .Aggregate(new AllPostsQuery())
+            .Select(post => post.Content)
+            .ToListAsync();
         Assert.Equal(
-            await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
-                .Aggregate(new AllPostsQuery())
-                .Select(post => post.Content)
-                .ToListAsync(),
+            warplessContents,
             await new ScopedMemory(
                 memory,
                 new MemoryWidePostsWarp(memory)
@@ -69,10 +70,11 @@ public sealed class ScopeBoundaryTests
         await branch.Save(new Post(Guid.NewGuid(), stranger.UserId, "someone else's", 0, DateTime.UtcNow));
         await branch.CommitOrThrow();
 
+        var warplessCount = await memory.Scoped(new AuthorScopes(reader))
+            .Aggregate(new UserFeedQuery(stranger.UserId, 20))
+            .CountAsync();
         Assert.Equal(
-            await memory.Scoped(new AuthorScopes(reader))
-                .Aggregate(new UserFeedQuery(stranger.UserId, 20))
-                .CountAsync(),
+            warplessCount,
             await new ScopedMemory(
                 memory,
                 new BlankUserFeedWarp()
@@ -97,10 +99,11 @@ public sealed class ScopeBoundaryTests
         await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UtcNow));
         await branch.CommitOrThrow();
 
+        var warplessCount = await memory.Scoped(new AuthorScopes(reader))
+            .Recall()
+            .Projection(new PostCountQuery(stranger));
         Assert.Equal(
-            await memory.Scoped(new AuthorScopes(reader))
-                .Recall()
-                .Projection(new PostCountQuery(stranger)),
+            warplessCount,
             await new ScopedMemory(
                 memory,
                 new GivenPostCountWarp(41)
@@ -211,11 +214,12 @@ public sealed class ScopeBoundaryTests
         );
         await branch.CommitOrThrow();
 
+        var warplessContents = await memory.Scoped(new AuthorScopes(reader))
+            .Aggregate(new LatestPostsQuery(2))
+            .Select(post => post.Content)
+            .ToListAsync();
         Assert.Equal(
-            await memory.Scoped(new AuthorScopes(reader))
-                .Aggregate(new LatestPostsQuery(2))
-                .Select(post => post.Content)
-                .ToListAsync(),
+            warplessContents,
             await new ScopedMemory(
                 memory,
                 new LimitFirstPostsWarp(memory)
@@ -283,11 +287,12 @@ public sealed class ScopeBoundaryTests
         );
         await branch.CommitOrThrow();
 
+        var warplessContents = await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, reader))
+            .Aggregate(new LatestPostsQuery(2))
+            .Select(post => post.Content)
+            .ToListAsync();
         Assert.Equal(
-            await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, reader))
-                .Aggregate(new LatestPostsQuery(2))
-                .Select(post => post.Content)
-                .ToListAsync(),
+            warplessContents,
             await new ScopedMemory(
                 memory,
                 new NarrowFirstPostsWarp(memory)
@@ -507,12 +512,13 @@ public sealed class ScopeBoundaryTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await branch.CommitOrThrow();
 
+        var warplessContents = await memory.Scoped(new OwnerScopes<Post>(post => post.PostId, chosen.PostId))
+            .Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
+            .Aggregate(new AllPostsQuery())
+            .Select(post => post.Content)
+            .ToListAsync();
         Assert.Equal(
-            await memory.Scoped(new OwnerScopes<Post>(post => post.PostId, chosen.PostId))
-                .Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
-                .Aggregate(new AllPostsQuery())
-                .Select(post => post.Content)
-                .ToListAsync(),
+            warplessContents,
             await new ScopedMemory(
                 memory,
                 new MemoryWidePostsWarp(memory)

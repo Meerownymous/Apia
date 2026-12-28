@@ -546,10 +546,13 @@ public sealed class PostgresStoreTests
             );
         await removing.SaveChangesAsync();
 
+        var removingCount = await removing.Query<Comment>()
+            .CountAsync();
         Assert.Equal(
             (0, 100),
-            (await removing.Query<Comment>()
-                .CountAsync(), await session.Query<Comment>()
+            (
+                removingCount,
+                await session.Query<Comment>()
                     .CountAsync()
             )
         );

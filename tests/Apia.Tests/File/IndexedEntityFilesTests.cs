@@ -23,6 +23,8 @@ public sealed class IndexedEntityFilesTests
             await seedingBranch.Save(user);
         await seedingBranch.CommitOrThrow();
 
+        var logState = await new FileCommitLog(directory)
+            .State();
         Assert.Equal(
             1,
             (
@@ -31,8 +33,7 @@ public sealed class IndexedEntityFilesTests
                         new Dictionary<Guid, Versioned<User>>(),
                         users.Select(user => user.UserId)
                             .ToList(),
-                        await new FileCommitLog(directory)
-                            .State()
+                        logState
                     )
             ).Count(step => step.Match(_ => false, erasure => true, _ => false, _ => false, _ => false))
         );

@@ -142,7 +142,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 StepLines(waitingSteps)
             )
         );
-        await SettleSteps(directory, visible, log, staged, await log.State());
+        var publishedState = await log.State();
+        await SettleSteps(directory, visible, log, staged, publishedState);
     }
 
     private static IReadOnlyList<(EntityLog Log, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)> ChangesByEntity(StagedSteps staged, LogState state)
