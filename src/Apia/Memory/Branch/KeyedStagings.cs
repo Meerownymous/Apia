@@ -55,10 +55,10 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         return shared;
     }
 
-    private IStaging<T> GetOrAddStaging<T>(IStaging<T> staging)
+    private void AddMissingStaging<T>(IStaging<T> staging)
     {
         lock (stagingFunctions)
-            return stagings.Object(
+            stagings.Object(
                 (stagingFunctions, staging),
                 static kept => AddStaging(kept.stagingFunctions, kept.staging)
             );
@@ -72,8 +72,8 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         noted[typeof(T)] =
         (
             stores => staging.Changes(stores.Store<T>()),
-            copy => copy.GetOrAddStaging(staging.Snapshot()),
-            shared => shared.GetOrAddStaging(staging)
+            copy => copy.AddMissingStaging(staging.Snapshot()),
+            shared => shared.AddMissingStaging(staging)
         );
         return staging;
     }

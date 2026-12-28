@@ -15,7 +15,7 @@ public static class BranchSmarts
     /// Writes all staged changes, or throws <see cref="DBConcurrencyException"/> if <see cref="Stale"/>.
     /// </summary>
     // It answers a Task, which no class of ours is.
-#pragma warning disable STRICT1025
+#pragma warning disable SNIP1025_InstantiatingSmart
     public static Task<Committed> CommitOrThrow(this IBranch branch) =>
         branch.Commit()
             .Match(
@@ -24,7 +24,7 @@ public static class BranchSmarts
                     $"Nothing was written, for this changed since the branch read it: {CommaSeparatedChanges(stale)}."
                 )
             );
-#pragma warning restore STRICT1025
+#pragma warning restore SNIP1025_InstantiatingSmart
 
     private static string CommaSeparatedChanges(Stale stale) =>
         string.Join(

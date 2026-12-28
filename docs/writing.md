@@ -2,7 +2,7 @@
 
 The general rules for every text live in `docs/writing.md` of the maintainer's Home repo, which is private. This file
 keeps the forms and the limits that Apia's checks hold a text to, and what Apia adds. `scripts/prose-check`, the
-workflow `prose` and the analyzer [STRICT4008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4008.md)
+workflow `prose` and the analyzer [SNIP4008_OneSentenceComment](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4008_OneSentenceComment.md)
 hold a text to them.
 
 The workflow holds the title of each commit that a pull request brings with `prose-check commit`, and leaves
@@ -46,7 +46,7 @@ stays true if we write the body anew.
 The object stands alone in its comment. Where it is used, who calls it and what comes before or after stay out.
 The test: the comment stays true and complete if we take the object to another project.
 
-- A name that explains itself needs no comment, unless the build demands one (STRICT1014, STRICT1015).
+- A name that explains itself needs no comment, unless the build demands one (SNIP1014_PublicDocumentation, SNIP1015_MemberDocumentation).
 - We take the shape for the kind of object from the table, and fill it with words of `GLOSSARY.md` or everyday words.
 - What a reader expects anyway stays out. We name a behaviour only if they would assume another one.
 - Short comes before grammar: a fragment is enough, and articles go if the meaning stays.
@@ -101,4 +101,4 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A storage that is replaced is a muted orange, and a picture says storage where the text says backend.
 - A use case that is broken is grey and cracked.
 - A picture of a flow or a composition draws the object that a helper such as `AsRecall` wraps, in the helper's place.
-- Code in a text follows the layout that STRICT2001 to STRICT2006 check ([design-rules.md](design-rules.md#layout)).
+- Code in a text follows the layout that SNIP2001 to SNIP2006 check ([design-rules.md](design-rules.md#layout)).

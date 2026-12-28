@@ -15,7 +15,7 @@ public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> conditio
 )
 {
     private static Expression RewrittenEnumComparisons(Expression piece) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         piece switch
         {
             UnaryExpression unary => unary.Update(
@@ -39,7 +39,7 @@ public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> conditio
             } => EqualsAnyValue(member, values),
             _ => piece
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static Expression EqualsAnyValue(MemberExpression member, IEnumerable values) =>
         values.Cast<object>()

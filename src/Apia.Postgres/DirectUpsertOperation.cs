@@ -93,7 +93,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
         );
     }
 
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
     private static string ClassName(object entity) =>
         $"{entity.GetType().FullName}";
 
@@ -101,7 +101,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
         mapping.IsHierarchy()
             ? mapping.AliasFor(entity.GetType())
             : string.Empty;
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static string TenantColumnOrEmpty(IDocumentType mapping) =>
         mapping.TenancyStyle == TenancyStyle.Conjoined
@@ -112,9 +112,9 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
         [
             "\"id\"",
             .. mapping.TenancyStyle == TenancyStyle.Conjoined ? [$"\"{mapping.Metadata.TenantId.Name}\""] : Array.Empty<string>(),
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
             .. mapping is DocumentMapping { Partitioning: { } partitioning }
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
                 ? partitioning.Columns.Select(column => $"\"{column}\"")
                 : []
         ];

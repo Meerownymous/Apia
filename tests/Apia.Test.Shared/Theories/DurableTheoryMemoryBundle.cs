@@ -7,7 +7,6 @@ namespace Apia.Test.Shared.Theories;
 // File, and Postgres if APIA_POSTGRES_CONNECTION names a database.
 public sealed class DurableTheoryMemoryBundle : TheoryData<ITheoryMemory>
 {
-    /// <summary>Durable theory memories without warps.</summary>
     public DurableTheoryMemoryBundle()
     {
         Add(new FileTheoryMemory());

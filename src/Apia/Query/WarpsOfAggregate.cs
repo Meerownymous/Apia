@@ -10,9 +10,9 @@ public sealed class WarpsOfAggregate<TTerms, TResult>(IAggregateWarp<TTerms, TRe
     private readonly EmptyWarps noWarps = new();
 
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         warp is IAggregateWarp<TTerms, T> fittingWarp
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
             ? query.Results(fittingWarp, recall, scopes)
             : noWarps.Results(query, recall, scopes);
 

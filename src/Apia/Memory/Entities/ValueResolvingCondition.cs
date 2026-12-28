@@ -21,7 +21,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             : Expression.Lambda<Func<T, bool>>(body, condition.Parameters);
 
     private static Piece Resolved(Expression node) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         node switch
         {
             ParameterExpression => new Piece(node, true),
@@ -59,14 +59,14 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             LambdaExpression lambda => Rebuilt(lambda),
             _ => new Piece(node, true),
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static Piece EvaluatedUnlessEntity(Piece piece) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         piece.NamesEntity || piece.Expression is ConstantExpression || piece.Expression.Type.IsByRefLike
             ? piece
             : EvaluatedConstant(piece);
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool SearchesASpan(MethodCallExpression call) =>
         call.Method.DeclaringType == typeof(MemoryExtensions)
@@ -95,14 +95,14 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             );
 
     private static OneOf<Expression, None> ArrayBehindSpan(Expression piece) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         piece switch
         {
             MethodCallExpression { Method.Name: "op_Implicit", Arguments: [{ Type.IsArray: true } array] } => array,
             UnaryExpression { Method.Name: "op_Implicit", Operand: { Type.IsArray: true } array } => array,
             _ => new None(typeof(Expression))
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static Piece EvaluatedConstant(Piece piece) =>
         new(
@@ -119,7 +119,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         );
 
     private static ConstantExpression WithoutTimeZones(ConstantExpression evaluated) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         evaluated.Value switch
         {
             DateTime instant => Expression.Constant(
@@ -142,7 +142,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             ),
             _ => evaluated
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static DateTime Unzoned(DateTime instant) => DateTime.SpecifyKind(instant, DateTimeKind.Unspecified);
 

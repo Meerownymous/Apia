@@ -16,7 +16,7 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
     )
 {
     private static bool RunsAsIs(IDocumentSession session, IStorageOperation operation) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         operation switch
         {
             ReadVerifyingOperation or RowLockingOperation or RowRestoringOperation or DirectUpsertOperation
@@ -26,7 +26,7 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
                 ),
             _ => operation is NoDataReturnedCall
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool StandsAlone(IDocumentType mapping) =>
         mapping is { UseOptimisticConcurrency: false, ForeignKeys.Count: 0, Metadata.Revision.Enabled: false };

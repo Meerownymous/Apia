@@ -52,9 +52,9 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                         )
                     );
                 started.RegisterSymbolAction(
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
                     symbol => ReportMisfittingTerms(symbol, (INamedTypeSymbol)symbol.Symbol, queryInterfacesByWarp),
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
                     SymbolKind.NamedType
                 );
             }

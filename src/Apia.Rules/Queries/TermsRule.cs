@@ -54,9 +54,9 @@ public sealed class TermsRule : DiagnosticAnalyzer
                     .SelectMany(name => started.Compilation.GetTypesByMetadataName(name))
                     .ToImmutableHashSet<ISymbol>(SymbolEqualityComparer.Default);
                 started.RegisterSymbolStartAction(
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
                     symbol => ReportMisusedTerms(symbol, (INamedTypeSymbol)symbol.Symbol, termedQueries),
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
                     SymbolKind.NamedType
                 );
             }
@@ -69,9 +69,9 @@ public sealed class TermsRule : DiagnosticAnalyzer
         context.RegisterOperationAction(
             operation =>
             {
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
                 foreach (var terms in TermsOfCreatedQuery((IObjectCreationOperation)operation.Operation, termedQueries))
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
                     if (
                         new IsNestedTerms(terms)
                             .Holds()

@@ -65,9 +65,9 @@ public sealed class StickyObjectSource : IObjectSource
     }
 
     private static TObject AsTyped<TObject>(object kept) =>
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
         (TObject)kept;
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
 
     private object GetOrAdd((nint Handle, object Object) entry)
     {

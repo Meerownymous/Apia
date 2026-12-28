@@ -261,10 +261,10 @@ public sealed class WarpedMemory : MemoryEnvelope
             return await answer;
         }
 
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         private static Type ClassOfQuery(object query) =>
             query.GetType();
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
         private static async Task<int> RepeatReads(EntityReads reads, IRecall recall)
         {

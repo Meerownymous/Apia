@@ -30,8 +30,8 @@ The build still ties a warp to the result of its query, for `AsWarps()` knows bo
 - `WarpsWithAggregate`, `WarpsWithProjection`, `IdentitiesWith`, `ChangeStagingStoresWith` and their `With` are gone.
 - `EmptyWarps` stays for a memory without warps.
 - `AsChangeStagingStores` hands its envelope a private class, which
-  [ADR-0058](0058-a-class-wears-the-envelope-of-its-interface.md) rejects elsewhere. STRICT1020 would take it for a
-  class of lambdas alone, and a branch asks it once for each entity.
+  [ADR-0058](0058-a-class-wears-the-envelope-of-its-interface.md) rejects elsewhere. SNIP1020_Envelope would take it for
+  a class of lambdas alone, and a branch asks it once for each entity.
 - An added store names its change set and its entity, for C# infers neither from a constructor.
 
 ## Rejected

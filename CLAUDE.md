@@ -10,7 +10,7 @@ The general rules live in the maintainer's Home repo, which is private.
 - `docs/workflow.md`: how we work on a change, from the first question to the push.
 - `docs/dotnet-sandbox.md`: building and testing .NET in the agent sandbox.
 
-`Strictify.Harsh` holds the build to these rules, and https://github.com/Meerownymous/Strictify has a page for each one
+`Snippers.Harsh` holds the build to these rules, and https://github.com/Meerownymous/Snippers has a page for each one
 in `docs/rules`. `.editorconfig` names what Apia lets pass, and `docs/design-rules.md` gives the reasons.
 
 This file names only what Apia adds to those rules or does differently, under their headings.
@@ -21,14 +21,14 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ## Objects
 
-- A type argument names a class of the code by its interface (STRICT1019): `IBlob<Poster>` where `AsBlob<Poster>` stood.
+- A type argument names a class of the code by its interface (SNIP1019_ClassArgument): `IBlob<Poster>` where `AsBlob<Poster>` stood.
 - A branch and the parts it stages through, such as `KeyedStaging` and `LocationNotingContents`, add to their collections after construction (docs/adr/0034). They are the exception to the Home rule that nothing changes after it is built.
 
 ### Types are settled at compile time
 
 - A cast stands only where a third-party API hands over an object or a base interface, in the statement that takes it over. A source for anything by design may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
 - Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner exceptions of a failure. `PostgresCommit` alone walks an `AggregateException` itself.
-- STRICT1022 gives way where a platform tells things apart by class alone, or where an interface or a map serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself: `is { Value: Stale stale }`.
+- SNIP1022_ClassQuestion gives way where a platform tells things apart by class alone, or where an interface or a map serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes SNIP1022_ClassQuestion by itself: `is { Value: Stale stale }`.
 
 ### Interfaces
 
@@ -36,8 +36,8 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ### Null
 
-- What a third-party API answers goes through `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which works on the value or throws. `NullFallback` alone compares with null, and these two alone take a `?` (STRICT1016, STRICT1026).
-- What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle it. A signature carries no `?` (STRICT1026).
+- What a third-party API answers goes through `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which works on the value or throws. `NullFallback` alone compares with null, and these two alone take a `?` (SNIP1016_NullLiteral, SNIP1026_NullableSignature).
+- What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle it. A signature carries no `?` (SNIP1026_NullableSignature).
 - Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns of a commit whose outcome nothing reads.
@@ -45,8 +45,8 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 ## Names
 
 - The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses.
-- STRICT4001 to STRICT4010 hold the build to the names of the Home repo.
-- A condition and a fact are named for what they state, and a use case for what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for STRICT4001, so their classes leave the noun out.
+- SNIP4001 to SNIP4010 hold the build to the names of the Home repo.
+- A condition and a fact are named for what they state, and a use case for what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for SNIP4001_InterfaceNoun, so their classes leave the noun out.
 
 ### Words
 
@@ -66,7 +66,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 ### Envelope
 
-- A class whose interface has a generic member, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). STRICT1020 holds the build to the envelope.
+- A class whose interface has a generic member, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). SNIP1020_Envelope holds the build to the envelope.
 - The scopes of an entity state their rule once, as an expression, where it holds for reading, saving and removing:
   `ScopesEnvelope(new EntityScopes<Post>(post => post.AuthorId == authorId))`.
 - A bundle lists its scopes flat, and the first that covers an entity decides:
@@ -135,15 +135,15 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 - `OutcomeSmarts` chains what is still on its way, so an expression keeps its one await: `await recall.Entities<Post>().Entity(id).Match(…)`.
 - A union is spelled once, where it is declared. Where its case is an interface, `FromT0` spells it once more, for C# converts no interface to it by itself: `EntityScopes.Scope<T>`.
 - Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
-- STRICT3002 warns of a local that is read once. Its page lists where a local stays.
+- SNIP3002_SingleUseLocal warns of a local that is read once. Its page lists where a local stays.
 
 ### Layout
 
-STRICT2001 to STRICT2006 check the layout in every file, tests and examples included. Their pages show each detail.
+SNIP2001 to SNIP2006 check the layout in every file, tests and examples included. Their pages show each detail.
 
 ## Prose
 
-`docs/writing.md` holds the forms and the limits that Apia's checks hold a text to, and what Apia adds to the Home rules. `scripts/prose-check` and STRICT4008 hold the build to it.
+`docs/writing.md` holds the forms and the limits that Apia's checks hold a text to, and what Apia adds to the Home rules. `scripts/prose-check` and SNIP4008_OneSentenceComment hold the build to it.
 
 Every comment in code, checked again before each commit:
 
@@ -155,7 +155,7 @@ Every comment in code, checked again before each commit:
 
 ## Working on a change
 
-- A rule of Apia is written here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Strictify.
+- A rule of Apia is written here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Snippers.
 - The External Memory Pattern as the user tells it is the target, and the code lags behind it. Where the two differ, a report names a gap in the code.
 - Apia is in alpha and runs in no production database, so a change takes the better stored format without a migration.
 - Apia's Postgres stays free to start and stop, as its builds and its tests do.

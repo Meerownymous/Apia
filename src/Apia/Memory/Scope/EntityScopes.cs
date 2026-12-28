@@ -51,9 +51,9 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
             : BlobScopeOrNone<T>();
 
     private IScope<T> OwnScope<T>() =>
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
         (IScope<T>)scope;
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
 
     private OneOf<IScope<T>, None> BlobScopeOrNone<T>() =>
         typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
@@ -62,11 +62,11 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>
         new(
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
             entity => entity is IBlob<TEntity> blob && details.CanRead(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanWrite(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanDelete(blob.Details())
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
         );
 
     private sealed class GivenScope : ScopeEnvelope<TEntity>

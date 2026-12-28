@@ -256,14 +256,14 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         return await rows.ReadAsync()
             ? OneOf<Versioned<T>, NotFound>.FromT0(
                 new Versioned<T>(
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
                     (T)session.DocumentStore.Options.Serializer()
                         .FromJson(
                             ClassOfRow(mapping, rows),
                             rows,
                             0
                         ),
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
                     rows.GetGuid(1)
                 )
             )

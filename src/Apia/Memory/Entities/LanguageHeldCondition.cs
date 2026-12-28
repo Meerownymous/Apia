@@ -15,7 +15,7 @@ public sealed class LanguageHeldCondition<T>(
 )
 {
     private static OneOf<string, None> FirstUnsupportedPart(Expression piece) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         piece switch
         {
             ConstantExpression constant when !HoldsStorableTexts(constant) => "a text with a NUL or half of a surrogate pair",
@@ -30,10 +30,10 @@ public sealed class LanguageHeldCondition<T>(
             MethodCallExpression call when IsAnyOverItems(call) => new None(typeof(string)),
             _ => NamedConstruct(piece),
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool HoldsStorableTexts(ConstantExpression constant) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         constant.Value switch
         {
             string text => new IsStorable(text)
@@ -45,7 +45,7 @@ public sealed class LanguageHeldCondition<T>(
                 ),
             _ => true
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static OneOf<string, None> FirstUnsupportedPart(IEnumerable<Expression> pieces) =>
         pieces.Aggregate<Expression, OneOf<string, None>>(
@@ -75,16 +75,16 @@ public sealed class LanguageHeldCondition<T>(
             or ExpressionType.OrElse;
 
     private static bool IsConstantStringSearch(MethodCallExpression call) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         call.Method.DeclaringType == typeof(string)
             && call.Method.Name is "Contains" or "StartsWith" or "EndsWith"
             && call.Method.GetParameters()
                 .All(parameter => parameter.ParameterType == typeof(string))
             && call.Arguments.All(argument => argument is ConstantExpression);
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool IsAnyOverItems(MethodCallExpression call) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         call.Method.DeclaringType == typeof(Enumerable)
             && call.Method.Name == "Any"
             && call.Arguments is
@@ -94,37 +94,37 @@ public sealed class LanguageHeldCondition<T>(
             ]
             && IsContainsCall(test)
             && IsGuidOrString(test.Arguments[^1], item.Parameters[0]);
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool IsGuidOrString(Expression piece, ParameterExpression item) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         piece is MemberExpression member
             && member.Expression == item
             && (member.Type == typeof(Guid) || member.Type == typeof(string));
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool IsContainsCall(MethodCallExpression call) =>
         call.Method.Name == "Contains" && (Enumerates(call) || Collects(call));
 
     private static bool Enumerates(MethodCallExpression call) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         call.Method.DeclaringType == typeof(Enumerable)
             && call.Arguments is [ConstantExpression, _];
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool Collects(MethodCallExpression call) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         call.Object is ConstantExpression
             && call.Method.DeclaringType is { } holder
             && holder.GetInterfaces()
                 .Any(IsCollection);
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool IsCollection(Type shape) =>
         shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(ICollection<>);
 
     private static string NamedConstruct(Expression piece) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         piece switch
         {
             MethodCallExpression { Method.DeclaringType: { } holder } call
@@ -132,5 +132,5 @@ public sealed class LanguageHeldCondition<T>(
             MethodCallExpression call => $"{call.Method.Name} in {call}",
             _ => $"{piece.NodeType} in {piece}",
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 }

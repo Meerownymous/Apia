@@ -48,9 +48,9 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
                 OperationKind.Invocation
             );
             context.RegisterOperationAction(
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
                 changeContext => NoteAccumulations((IWithOperation)changeContext.Operation, accumulations),
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
                 OperationKind.With
             );
             context.RegisterCompilationEndAction(endContext => ReportSavedAccumulations(endContext, savedEntities, accumulations));

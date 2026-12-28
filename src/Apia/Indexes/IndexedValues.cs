@@ -20,7 +20,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
     )
 {
     private static IEnumerable<MemberValues> AskedValues(Expression condition, IReadOnlySet<MemberInfo> members) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         condition switch
         {
             BinaryExpression { NodeType: ExpressionType.AndAlso } both => AskedValues(both.Left, members)
@@ -37,10 +37,10 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
                 ValuesAskedOfMember(member, values, members),
             _ => []
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static IEnumerable<MemberValues> ValuesAskedOfMember(Expression member, IEnumerable values, IReadOnlySet<MemberInfo> members) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         member is MemberExpression { Expression: ParameterExpression } own && members.Contains(own.Member) && ComparesLikeEquals(own.Type)
             && AreListedValuesOf(
                 values,
@@ -54,14 +54,14 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
                 )
             ]
             : [];
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool AreListedValuesOf(IEnumerable values, Type kind) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         (values is Array || IsList(values.GetType()))
             && values.Cast<object>()
                 .All(value => value is { } present && present.GetType() == kind);
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static bool IsList(Type kind) => kind.IsGenericType && kind.GetGenericTypeDefinition() == typeof(List<>);
 

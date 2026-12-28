@@ -22,11 +22,11 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public async Task Save<T>(T entity)
     {
         await inner.Save(entity);
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         if (entity is BlobLocation<TDetails> location)
             lock (saved)
                 saved[location.Id] = location.Location;
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
     }
 
     public Task Delete<T>(Guid id) => inner.Delete<T>(id);

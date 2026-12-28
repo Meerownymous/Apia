@@ -8,7 +8,7 @@ namespace Apia;
 /// <summary>Runs changes on a new branch and commits it: <c>memory.Commit(async branch => …)</c>.</summary>
 public static class CommitSmarts
 {
-#pragma warning disable STRICT1025
+#pragma warning disable SNIP1025_InstantiatingSmart
 
     /// <summary>Commits all changes of the work, or none if the work throws.</summary>
     public static Task<OneOf<Committed, Stale>> Commit(this IMemory memory, Func<IBranch, Task> work) =>
@@ -62,7 +62,7 @@ public static class CommitSmarts
             branchAsResult
         );
 
-#pragma warning restore STRICT1025
+#pragma warning restore SNIP1025_InstantiatingSmart
 
     private static Task<OneOf<Committed, Stale>> CommittedChanges(IBranch branch, Func<IBranch, Task> work) =>
         work(branch)

@@ -22,7 +22,7 @@ public sealed class BlobBranch<TDetails>(
     public IRecall Recall() => recallAsBlobRecall(inner.Recall());
 
     public Task Save<T>(T entity) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         entity is IBlob<TDetails> blob
             ? SaveWithRawData(
                 blob,
@@ -36,7 +36,7 @@ public sealed class BlobBranch<TDetails>(
             : entity is TDetails details
                 ? SaveKeepingRawData(details)
                 : inner.Save(entity);
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     public Task Delete<T>(Guid id) =>
         typeof(T) == typeof(IBlob<TDetails>) || typeof(T) == typeof(TDetails)
@@ -44,11 +44,11 @@ public sealed class BlobBranch<TDetails>(
             : inner.Delete<T>(id);
 
     public Guid Id<T>(T entity) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         entity is IBlob<TDetails> blob
             ? identity.Of(blob.Details())
             : inner.Id(entity);
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     public Task<OneOf<Committed, Stale>> Commit() =>
         inner.Commit()

@@ -85,9 +85,9 @@ public sealed class ReadableValues : IShownValues
     {
         if (value is { } present)
             known.ByClass.GetOrAdd(
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
                 present.GetType(),
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
                 static (given, all) => WriterOfClass(all, given),
                 known
             )(target, present);
@@ -112,9 +112,9 @@ public sealed class ReadableValues : IShownValues
                 ? FreshWriter()
                 : NamedWriter(
                     given,
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
                     (target, value) => WriteUnion(known, target, (IOneOf)value)
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
                 );
 
     private static Action<ResultJson, object> ShapeWriter(KnownWriters known, JsonTypeInfo shape)
@@ -142,12 +142,12 @@ public sealed class ReadableValues : IShownValues
                             shape.Type,
                             (target, value) => WriteMembers(target, value, members)
                         )
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
                         : ElementsWriter(
                             shape.Type,
                             (target, value) => WriteElements(known, target, (IEnumerable)value)
                         );
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
     }
 
     private static Action<ResultJson, object> ElementsWriter(Type given, Action<ResultJson, object> inner) =>
@@ -217,7 +217,7 @@ public sealed class ReadableValues : IShownValues
         target.Writer.WriteEndArray();
     }
 
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
     private static IEnumerable<ReadableMember> ReadableMembers(KnownWriters known, Type holder, JsonPropertyInfo member) =>
         member.AttributeProvider is MemberInfo source
             && (member.Get is { } || source is FieldInfo or PropertyInfo { GetMethod.IsPublic: true })
@@ -230,7 +230,7 @@ public sealed class ReadableValues : IShownValues
                 )
             ]
             : [];
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static Action<ResultJson, object> IgnoredWriter(KnownWriters known, Type holder, MemberInfo source)
     {
@@ -282,11 +282,11 @@ public sealed class ReadableValues : IShownValues
                 )
             );
 
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
     private static bool IsSingleValue(JsonTypeInfo shape) =>
         shape.Kind == JsonTypeInfoKind.None
             && shape.Converter.GetType().Assembly == typeof(JsonSerializer).Assembly;
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     private static Type WithoutNullable(Type given) =>
         given.IsGenericType && given.GetGenericTypeDefinition() == typeof(Nullable<>)

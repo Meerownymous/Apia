@@ -180,23 +180,23 @@ public sealed class PostgresCommit(
         new NpgsqlConnectionStringBuilder(connection.ConnectionString).Multiplexing;
 
     private static IEnumerable<Changed> StaleReads(Exception exception) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         (exception.Data[typeof(Changed)] is IReadOnlyCollection<Changed> movedReads ? movedReads : Array.Empty<Changed>())
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
             .Concat(
                 WrappedExceptions(exception)
                     .SelectMany(StaleReads)
             );
 
     private static IEnumerable<Exception> WrappedExceptions(Exception exception) =>
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         exception switch
         {
             AggregateException many => many.InnerExceptions,
             { InnerException: { } one } => new[] { one },
             _ => Array.Empty<Exception>()
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     /// <summary>Change staging stores that note each kind of entity they have a store for.</summary>
     private sealed class PresenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
