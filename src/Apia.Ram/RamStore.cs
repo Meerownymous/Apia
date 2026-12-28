@@ -149,16 +149,16 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         lock (kept.Sorted)
         {
             var found = LatestPublished(kept.Sorted);
-            return found.Sequence >= sequence
-                ? found
-                : Remember(
+            if (found.Sequence < sequence)
+            {
+                found = StateFromChangeLog(
                     kept,
-                    StateFromChangeLog(
-                        kept,
-                        found,
-                        LatestPublished(kept.Log)
-                    )
+                    found,
+                    LatestPublished(kept.Log)
                 );
+                Remember(kept, found);
+            }
+            return found;
         }
     }
 
@@ -224,11 +224,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         where TValue : class =>
         Volatile.Read(ref held[0]);
 
-    private static StoredState Remember(KeptEntities kept, StoredState state)
-    {
-        Volatile.Write(ref kept.Sorted[0], state);
-        return state;
-    }
+    private static void Remember(KeptEntities kept, StoredState state) => Volatile.Write(ref kept.Sorted[0], state);
 
     private static IReadOnlyDictionary<Guid, Guid> StoredVersions(KeptEntities kept, IReadOnlyCollection<Guid> ids)
     {

@@ -84,10 +84,15 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
 
     private static Reads VersionsAndAbsences(StagedState staged) => new(staged.FoundVersions, staged.AbsentIds);
 
-    private static T EntityWithNotedVersion(IIdentity<T> identity, StagedState staged, Versioned<T> stored)
+    private static OneOf<T, NotFound> StoredEntity(
+        IIdentity<T> identity, StagedState staged, Guid id, OneOf<Versioned<T>, NotFound> found
+    )
     {
-        NoteVersion(identity, staged, stored);
-        return stored.Entity;
+        if (found is { Value: Versioned<T> versioned })
+            NoteVersion(identity, staged, versioned);
+        else
+            NoteAbsence(staged, id);
+        return found.Match<OneOf<T, NotFound>>(stored => stored.Entity, none => none);
     }
 
     private static void NoteVersion(IIdentity<T> identity, StagedState staged, Versioned<T> stored)
@@ -97,11 +102,10 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
             staged.FoundVersions.TryAdd(id, stored.Version);
     }
 
-    private static NotFound NoteAbsence(StagedState staged, Guid id)
+    private static void NoteAbsence(StagedState staged, Guid id)
     {
         lock (staged.AbsentIds)
             staged.AbsentIds.Add(id);
-        return new NotFound(id);
     }
 
     /// <summary>Staged saves and removals, version of each id found, and each id not found.</summary>
@@ -124,9 +128,12 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
             async id =>
                 HasStagedChange(staged, id, out var found)
                     ? found
-                    : await store.Entity(id) is { Value: Versioned<T> stored }
-                        ? EntityWithNotedVersion(identity, staged, stored)
-                        : NoteAbsence(staged, id),
+                    : StoredEntity(
+                        identity,
+                        staged,
+                        id,
+                        await store.Entity(id)
+                    ),
             () => MergedEntities(identity, staged, store.All(), _ => true),
             conditions =>
                 MergedEntities(
