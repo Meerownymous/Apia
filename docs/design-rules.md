@@ -78,7 +78,9 @@ the words for what objects do. The first four are standing adjectives:
 
 ### Decorate and compose
 
-- A smart wraps. `OutcomeSmarts` alone awaits what it extends and passes one call on.
+- A smart returns a new object of the class with its name (STRICT1025). The smarts that answer a `Task` run what they
+  extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOrThrow` and `EntityOrThrow`. A smart of a feature answers the
+  blueprint, so that the next one can follow.
 - What a memory does for one entity beyond storing it is a feature of that entity's blueprint (`IFeature`):
   `BlobFeature`, `SeldomWrittenFeature`. A new option of a memory looks there before it adds a constructor parameter.
 - A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The
