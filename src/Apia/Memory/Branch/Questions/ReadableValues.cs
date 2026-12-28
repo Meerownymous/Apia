@@ -15,7 +15,7 @@ namespace Apia.Memory.Branch.Questions;
 /// <summary>Values of a result that a caller can read.</summary>
 public sealed class ReadableValues : IShownValues
 {
-    private readonly KnownWritings known = new(
+    private readonly KnownWriters known = new(
         new Lazy<JsonSerializerOptions>(OptionsWithFields),
         new Lazy<JsonSerializerOptions>(OptionsWithoutRequiredMembers),
         new ConcurrentDictionary<Type, Action<ResultJson, object>>()
@@ -69,7 +69,7 @@ public sealed class ReadableValues : IShownValues
             member.IsRequired = false;
     }
 
-    private static JsonTypeInfo MembersAndKind(KnownWritings known, Type given)
+    private static JsonTypeInfo MembersAndKind(KnownWriters known, Type given)
     {
         JsonTypeInfo shape;
         try
@@ -85,7 +85,7 @@ public sealed class ReadableValues : IShownValues
         return shape;
     }
 
-    private static void WriteValue<T>(KnownWritings known, ResultJson target, T value)
+    private static void WriteValue<T>(KnownWriters known, ResultJson target, T value)
     {
         // System.Text.Json hands over null for a property that holds none.
         if (value is { } present)
@@ -94,29 +94,29 @@ public sealed class ReadableValues : IShownValues
 #pragma warning disable STRICT1022
                 present.GetType(),
 #pragma warning restore STRICT1022
-                static (given, all) => WritingOfClass(all, given),
+                static (given, all) => WriterOfClass(all, given),
                 known
             )(target, present);
         else
             target.Writer.WriteNullValue();
     }
 
-    private static Action<ResultJson, object> WritingOfClass(KnownWritings known, Type given) =>
+    private static Action<ResultJson, object> WriterOfClass(KnownWriters known, Type given) =>
         new DefinesEquality(given)
             .Holds()
-                ? SharedIdWriting(given)
+                ? SharedIdWriter(given)
                 : given.IsAssignableTo(typeof(IOneOf))
-                    ? UnionWriting(known, given)
-                    : ShapeWriting(
+                    ? UnionWriter(known, given)
+                    : ShapeWriter(
                         known,
                         MembersAndKind(known, given)
                     );
 
-    private static Action<ResultJson, object> UnionWriting(KnownWritings known, Type given) =>
+    private static Action<ResultJson, object> UnionWriter(KnownWriters known, Type given) =>
         new HidesState(given, [])
             .Holds()
-                ? FreshWriting()
-                : NamedWriting(
+                ? FreshWriter()
+                : NamedWriter(
                     given,
                     // One map writes values of any class, and this class is one of the unions.
 #pragma warning disable STRICT1021
@@ -124,7 +124,7 @@ public sealed class ReadableValues : IShownValues
 #pragma warning restore STRICT1021
                 );
 
-    private static Action<ResultJson, object> ShapeWriting(KnownWritings known, JsonTypeInfo shape)
+    private static Action<ResultJson, object> ShapeWriter(KnownWriters known, JsonTypeInfo shape)
     {
         // A value that may hide something is written as a new one each time, so it equals no other.
         var members = shape.Properties
@@ -135,38 +135,38 @@ public sealed class ReadableValues : IShownValues
             members.Select(member => member.Source)
         );
         return IsSdkObject(shape)
-            ? SdkObjectWriting(shape.Type)
+            ? SdkObjectWriter(shape.Type)
             : IsWrittenWhole(known, shape, hidesState)
-                ? NamedWriting(
+                ? NamedWriter(
                     shape.Type,
                     (target, value) => JsonSerializer.Serialize(target.Writer, value, shape)
                 )
                 : shape.Kind == JsonTypeInfoKind.None
                     || (shape.Kind == JsonTypeInfoKind.Object ? members.Count == 0 : HoldsMoreThanElements(shape.Type))
                     || hidesState.Holds()
-                    ? FreshWriting()
+                    ? FreshWriter()
                     : shape.Kind == JsonTypeInfoKind.Object
-                        ? NamedWriting(
+                        ? NamedWriter(
                             shape.Type,
                             (target, value) => WriteMembers(target, value, members)
                         )
                         // One map writes values of any class. One that streams its elements refuses the cast, and so gets a fresh id.
 #pragma warning disable STRICT1021
-                        : ElementsWriting(
+                        : ElementsWriter(
                             shape.Type,
                             (target, value) => WriteElements(known, target, (IEnumerable)value)
                         );
 #pragma warning restore STRICT1021
     }
 
-    private static Action<ResultJson, object> ElementsWriting(Type given, Action<ResultJson, object> inner) =>
+    private static Action<ResultJson, object> ElementsWriter(Type given, Action<ResultJson, object> inner) =>
         // A query may answer with any collection of the SDK, so the class of such a collection does not count.
         new IsWrittenByHand(given)
             .Holds()
-                ? NamedWriting(given, inner)
+                ? NamedWriter(given, inner)
                 : inner;
 
-    private static Action<ResultJson, object> SdkObjectWriting(Type given) =>
+    private static Action<ResultJson, object> SdkObjectWriter(Type given) =>
         // Members of an SDK object may leave out what it holds, and an equality of the SDK knows nothing of what an app adds.
         new IsFromSdk(given)
             .Holds()
@@ -176,10 +176,10 @@ public sealed class ReadableValues : IShownValues
                         && shape.GetGenericTypeDefinition() == typeof(IEquatable<>)
                         && shape.GetGenericArguments()[0] == given
                 )
-                ? SharedIdWriting(given)
-                : FreshWriting();
+                ? SharedIdWriter(given)
+                : FreshWriter();
 
-    private static Action<ResultJson, object> NamedWriting(Type given, Action<ResultJson, object> inner)
+    private static Action<ResultJson, object> NamedWriter(Type given, Action<ResultJson, object> inner)
     {
         // A caller can tell two classes apart, even where both hold the same values.
         var name = JsonEncodedText.Encode($"{given}");
@@ -192,8 +192,8 @@ public sealed class ReadableValues : IShownValues
         };
     }
 
-    private static Action<ResultJson, object> SharedIdWriting(Type given) =>
-        NamedWriting(
+    private static Action<ResultJson, object> SharedIdWriter(Type given) =>
+        NamedWriter(
             given,
             (target, value) =>
                 target.Writer.WriteStringValue(
@@ -201,11 +201,11 @@ public sealed class ReadableValues : IShownValues
                 )
         );
 
-    private static Action<ResultJson, object> FreshWriting() =>
+    private static Action<ResultJson, object> FreshWriter() =>
         (target, _) =>
             target.Writer.WriteStringValue(Guid.NewGuid());
 
-    private static void WriteUnion(KnownWritings known, ResultJson target, IOneOf union) =>
+    private static void WriteUnion(KnownWriters known, ResultJson target, IOneOf union) =>
         WriteElements(known, target, new[] { union.Index, union.Value });
 
     private static void WriteMembers(
@@ -216,12 +216,12 @@ public sealed class ReadableValues : IShownValues
         foreach (var member in members)
         {
             target.Writer.WritePropertyName(member.Source.Name);
-            member.MemberWriting(target, value);
+            member.MemberWriter(target, value);
         }
         target.Writer.WriteEndObject();
     }
 
-    private static void WriteElements(KnownWritings known, ResultJson target, IEnumerable elements)
+    private static void WriteElements(KnownWriters known, ResultJson target, IEnumerable elements)
     {
         target.Writer.WriteStartArray();
         foreach (var element in elements)
@@ -230,7 +230,7 @@ public sealed class ReadableValues : IShownValues
     }
 
 #pragma warning disable STRICT1022
-    private static IEnumerable<ReadableMember> ReadableMembers(KnownWritings known, Type holder, JsonPropertyInfo member) =>
+    private static IEnumerable<ReadableMember> ReadableMembers(KnownWriters known, Type holder, JsonPropertyInfo member) =>
         // System.Text.Json gives no getter for a member it ignores, and names a member by a wider interface.
         member.AttributeProvider is MemberInfo source
             && (member.Get is { } || source is FieldInfo or PropertyInfo { GetMethod.IsPublic: true })
@@ -238,20 +238,20 @@ public sealed class ReadableValues : IShownValues
                 new ReadableMember(
                     source,
                     member.Get is { } read
-                        ? ValueWriting(known, read)
-                        : IgnoredWriting(known, holder, source)
+                        ? ValueWriter(known, read)
+                        : IgnoredWriter(known, holder, source)
                 )
             ]
             : [];
 #pragma warning restore STRICT1022
 
-    private static Action<ResultJson, object> IgnoredWriting(KnownWritings known, Type holder, MemberInfo source)
+    private static Action<ResultJson, object> IgnoredWriter(KnownWriters known, Type holder, MemberInfo source)
     {
         var value = Expression.Parameter(
             typeof(object),
             "value"
         );
-        return ValueWriting(
+        return ValueWriter(
             known,
             Expression.Lambda<Func<object, object?>>(
                 Expression.Convert(
@@ -266,7 +266,7 @@ public sealed class ReadableValues : IShownValues
         );
     }
 
-    private static Action<ResultJson, object> ValueWriting<T>(KnownWritings known, Func<object, T> holderAsValue) =>
+    private static Action<ResultJson, object> ValueWriter<T>(KnownWriters known, Func<object, T> holderAsValue) =>
         (target, holder) =>
             WriteValue(
                 known,
@@ -274,14 +274,14 @@ public sealed class ReadableValues : IShownValues
                 holderAsValue(holder)
             );
 
-    private static bool IsWrittenWhole(KnownWritings known, JsonTypeInfo shape, IFact hidesState) =>
+    private static bool IsWrittenWhole(KnownWriters known, JsonTypeInfo shape, IFact hidesState) =>
         IsSingleValue(shape)
             || shape.Kind == JsonTypeInfoKind.Object
                 && shape.Properties.Count > 0
                 && shape.Properties.All(member => IsMemberWrittenWhole(known, member))
                 && !hidesState.Holds();
 
-    private static bool IsMemberWrittenWhole(KnownWritings known, JsonPropertyInfo member) =>
+    private static bool IsMemberWrittenWhole(KnownWriters known, JsonPropertyInfo member) =>
         // System.Text.Json marks a member without a getter, a converter or a condition by null.
         new NullFallback<Func<object, object?>, bool>(member.Get, _ => true, () => false)
             .Value()
@@ -341,14 +341,14 @@ public sealed class ReadableValues : IShownValues
                 .Any(shape => shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(IGrouping<,>));
 
     /// <summary>Member a caller can read, with how it is written.</summary>
-    private sealed record ReadableMember(MemberInfo Source, Action<ResultJson, object> MemberWriting);
+    private sealed record ReadableMember(MemberInfo Source, Action<ResultJson, object> MemberWriter);
 
     /// <summary>JSON of one result while it is written.</summary>
     // Equal values of a class share one id.
     private sealed record ResultJson(Utf8JsonWriter Writer, Func<Type, object, Guid> SharedId);
 
     /// <summary>How each class met so far is written.</summary>
-    private sealed record KnownWritings(
+    private sealed record KnownWriters(
         Lazy<JsonSerializerOptions> JsonOptions,
         Lazy<JsonSerializerOptions> NothingRequiringOptions,
         ConcurrentDictionary<Type, Action<ResultJson, object>> ByClass

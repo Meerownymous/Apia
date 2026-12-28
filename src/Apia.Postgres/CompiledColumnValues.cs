@@ -9,7 +9,7 @@ using Marten.Linq.Members;
 namespace Apia.Postgres;
 
 /// <summary>Column values that are read faster after many entities.</summary>
-public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedField, Action<object, Array, int>>> valueWritings) : IColumnValues
+public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedField, Action<object, Array, int>>> valueWriters) : IColumnValues
 {
     // On .NET 10, compiling a column takes about 450 µs, and one interpreted value takes 0.4 µs. After this many values,
     // a save waits for the compiled function.
@@ -23,17 +23,17 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
 
     public Array Values(DuplicatedField column, object[] entities)
     {
-        var valueWriting = valueWritings.Value.GetOrAdd(column, ValueWriting);
+        var valueWriter = valueWriters.Value.GetOrAdd(column, ValueWriter);
         var values = Array.CreateInstance(
             WithNullable(column.MemberType),
             entities.Length
         );
         foreach (var (index, entity) in entities.Index())
-            valueWriting(entity, values, index);
+            valueWriter(entity, values, index);
         return values;
     }
 
-    private static Action<object, Array, int> ValueWriting(DuplicatedField column)
+    private static Action<object, Array, int> ValueWriter(DuplicatedField column)
     {
         var written = ValueWrittenToArray(column);
         return InterpretedUntilFrequent(
