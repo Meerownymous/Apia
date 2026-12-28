@@ -319,7 +319,6 @@ public sealed class WarpedAnswerComparisonTests
     public async Task Commit_ReportsStale_WhenAPostWasStoredWhileTheWarpOfAnAggregateAnswered(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var author = Guid.NewGuid();
         var overtakingPosts = new ConcurrentQueue<Post>();
         var warpedMemory = new WarpedMemory(
             new OvertakenPostsWarp(memory, overtakingPosts)
@@ -329,7 +328,7 @@ public sealed class WarpedAnswerComparisonTests
         await warpedMemory.NewBranch()
             .Aggregate(new AllPostsQuery())
             .ToListAsync();
-        overtakingPosts.Enqueue(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
+        overtakingPosts.Enqueue(new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow));
         var askingBranch = warpedMemory.NewBranch();
         await askingBranch.Aggregate(new AllPostsQuery())
             .ToListAsync();

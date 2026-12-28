@@ -360,7 +360,6 @@ public sealed class PostgresReadAgreementTests
                 options.Schema.For<Post>()
                     .SoftDeletedWithPartitioning()
         );
-        var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await using (var duplicating = documents.LightweightSession())
         {
@@ -372,7 +371,9 @@ public sealed class PostgresReadAgreementTests
             await duplicating.SaveChangesAsync();
         }
         await new Seed<Post>(post with { Content = "rewritten" })
-            .Plant(memory);
+            .Plant(
+                new ExamplePostgresMemory(documents)
+            );
         await using var session = documents.LightweightSession();
 
         Assert.Equal(
