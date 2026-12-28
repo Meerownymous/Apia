@@ -37,16 +37,16 @@ public sealed class PostgresCountTable : ICountTable
         // A table that was seen once stays there, so later commits need not wait here.
         standing.Value
             ? Task.CompletedTask
-            : TurnTakingCreation(store, creation, standing);
+            : CreateTableOnce(store, creation, standing);
 
     public async Task<long> Count<T>(IDocumentSession session)
     {
         // A query on a missing table would abort the transaction. So the table is looked up first, until it is found
         // once.
         if (!standing.Value)
-            standing.Value = await TableStands(session, store);
+            standing.Value = await SeesTable(session, store);
         return standing.Value
-            ? await StoredCount(session, store, typeof(T))
+            ? await SummedCommitCount(session, store, typeof(T))
             : 0;
     }
 
@@ -55,28 +55,27 @@ public sealed class PostgresCountTable : ICountTable
         // If the table is missing, the write would abort the transaction, and Marten would send the batch again.
         if (!standing.Value)
             throw new PostgresException(
-                $"The table {QualifiedName(store)} was not seen standing yet.",
+                $"The table {QualifiedTableName(store)} was not seen standing yet.",
                 "ERROR",
                 "ERROR",
                 PostgresErrorCodes.UndefinedTable
             );
         session.QueueSqlCommand(
-            $"insert into {QualifiedName(store)} as counted (entity, part, count) values (?, ?, 1) "
+            $"insert into {QualifiedTableName(store)} as counted (entity, part, count) values (?, ?, 1) "
             + "on conflict (entity, part) do update set count = counted.count + 1",
             EntityName(typeof(T)),
             Random.Shared.Next(ROWS_PER_ENTITY)
         );
     }
 
-    /// <summary>Creates the table if nobody has seen it yet, one caller at a time.</summary>
-    private static async Task TurnTakingCreation(IDocumentStore store, SemaphoreSlim creation, StrongBox<bool> standing)
+    private static async Task CreateTableOnce(IDocumentStore store, SemaphoreSlim creation, StrongBox<bool> standing)
     {
         await creation.WaitAsync();
         try
         {
             // If creating the table failed, it is still missing, so the next caller tries again.
             if (!standing.Value)
-                await TableCreation(store);
+                await CreateTableIfMissing(store);
             standing.Value = true;
         }
         finally
@@ -85,8 +84,7 @@ public sealed class PostgresCountTable : ICountTable
         }
     }
 
-    /// <summary>Creates the schema and the table, if missing.</summary>
-    private static async Task TableCreation(IDocumentStore store)
+    private static async Task CreateTableIfMissing(IDocumentStore store)
     {
         // If the table were created inside the transaction of a commit, another commit could create it at the same time
         // and clash. So it is created on a connection of its own.
@@ -96,7 +94,7 @@ public sealed class PostgresCountTable : ICountTable
         {
             await new NpgsqlCommand(
                 $"create schema if not exists {store.Options.DatabaseSchemaName}; "
-                + $"create table if not exists {QualifiedName(store)} "
+                + $"create table if not exists {QualifiedTableName(store)} "
                 + "(entity text not null, part integer not null, count bigint not null, primary key (entity, part))",
                 connection
             ).ExecuteNonQueryAsync();
@@ -110,23 +108,21 @@ public sealed class PostgresCountTable : ICountTable
         }
     }
 
-    /// <summary>Whether the session sees the table.</summary>
-    private static async Task<bool> TableStands(IDocumentSession session, IDocumentStore store)
+    private static async Task<bool> SeesTable(IDocumentSession session, IDocumentStore store)
     {
         var query = new NpgsqlCommand("select to_regclass(@table) is not null");
         query.Parameters.AddWithValue(
             "table",
-            QualifiedName(store)
+            QualifiedTableName(store)
         );
         await using var rows = await session.ExecuteReaderAsync(query);
         return await rows.ReadAsync() && rows.GetBoolean(0);
     }
 
-    /// <summary>Commit count of the entity, added up over its rows.</summary>
-    private static async Task<long> StoredCount(IDocumentSession session, IDocumentStore store, Type entity)
+    private static async Task<long> SummedCommitCount(IDocumentSession session, IDocumentStore store, Type entity)
     {
         var query = new NpgsqlCommand(
-            $"select coalesce(sum(count), 0)::bigint from {QualifiedName(store)} where entity = @entity"
+            $"select coalesce(sum(count), 0)::bigint from {QualifiedTableName(store)} where entity = @entity"
         );
         query.Parameters.AddWithValue(
             "entity",
@@ -136,8 +132,7 @@ public sealed class PostgresCountTable : ICountTable
         return await rows.ReadAsync() ? rows.GetInt64(0) : 0;
     }
 
-    private static string QualifiedName(IDocumentStore store) => $"{store.Options.DatabaseSchemaName}.{TABLE_NAME}";
+    private static string QualifiedTableName(IDocumentStore store) => $"{store.Options.DatabaseSchemaName}.{TABLE_NAME}";
 
-    /// <summary>Name under which the table counts this kind of entity.</summary>
     private static string EntityName(Type entity) => $"{entity}";
 }

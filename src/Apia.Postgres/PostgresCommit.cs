@@ -28,14 +28,14 @@ public sealed class PostgresCommit(
     {
         // Marten creates a table on a connection of its own, and transactions may use all connections of a small pool.
         // So the tables are created before the transaction starts.
-        await CreateTables(store, identities, changeStagingStores, staged);
+        await CreateNeededTables(store, identities, changeStagingStores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         var addedStores = new List<Type>();
         OneOf<Committed, Stale> published;
         try
         {
-            published = await Published(
+            published = await OutcomeOfTransaction(
                 store,
                 connection,
                 identities,
@@ -72,8 +72,7 @@ public sealed class PostgresCommit(
         "set session authorization default; reset all; close all; unlisten *; select pg_advisory_unlock_all(); "
         + "discard sequences; discard temp";
 
-    /// <summary>Outcome of the staged changes, written in one serializable transaction.</summary>
-    private static async Task<OneOf<Committed, Stale>> Published(
+    private static async Task<OneOf<Committed, Stale>> OutcomeOfTransaction(
         IDocumentStore store,
         NpgsqlConnection connection,
         IIdentities identities,
@@ -102,7 +101,7 @@ public sealed class PostgresCommit(
         ).Write(staged);
         // If the outcome is Stale, the transaction is not committed, and disposing it discards what the stores queued.
         return await outcome.Match(
-            committed => Publish(session, connection, transaction, committed),
+            committed => PublishUnlessStale(session, connection, transaction, committed),
             stale => Task.FromResult<OneOf<Committed, Stale>>(stale)
         );
     }
@@ -113,8 +112,7 @@ public sealed class PostgresCommit(
         await reset.ExecuteNonQueryAsync();
     }
 
-    /// <summary>Creates the tables of the staged documents and of all documents the Marten store maps.</summary>
-    private static async Task CreateTables(
+    private static async Task CreateNeededTables(
         IDocumentStore store,
         IIdentities identities,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -140,8 +138,7 @@ public sealed class PostgresCommit(
             await store.Storage.Database.EnsureStorageExistsAsync(document);
     }
 
-    /// <summary>Committed, or Stale with the moved reads that made Postgres refuse.</summary>
-    private static async Task<OneOf<Committed, Stale>> Publish(
+    private static async Task<OneOf<Committed, Stale>> PublishUnlessStale(
         IDocumentSession session, NpgsqlConnection connection, NpgsqlTransaction transaction, Committed committed
     )
     {
@@ -158,12 +155,12 @@ public sealed class PostgresCommit(
             await session.SaveChangesAsync();
             outcome = committed;
         }
-        catch (Exception exception) when (MovedReads(exception)
+        catch (Exception exception) when (StaleReads(exception)
             .Any()
         )
         {
             outcome = new Stale(
-                MovedReads(exception)
+                StaleReads(exception)
                     .ToList()
             );
         }
@@ -172,7 +169,7 @@ public sealed class PostgresCommit(
             await transaction.DisposeAsync();
             // The batch of an added store may fail between two rows of one statement.
             if (!commitsInBatch)
-                Forget(connection);
+                ForgetPreparedStatements(connection);
             throw;
         }
         await outcome.Match(
@@ -182,28 +179,25 @@ public sealed class PostgresCommit(
         return outcome;
     }
 
-    /// <summary>Makes the connection forget its prepared statements.</summary>
-    private static void Forget(NpgsqlConnection connection)
+    private static void ForgetPreparedStatements(NpgsqlConnection connection)
     {
         // If a batch fails between two rows, Npgsql wrongly takes its later statements for prepared, and a pooled
         // connection keeps this error.
-        if (connection.State == ConnectionState.Open && !Multiplexes(connection))
+        if (connection.State == ConnectionState.Open && !SharesPhysicalConnection(connection))
             connection.UnprepareAll();
     }
 
-    /// <summary>Whether several users share one physical connection.</summary>
-    private static bool Multiplexes(NpgsqlConnection connection) =>
+    private static bool SharesPhysicalConnection(NpgsqlConnection connection) =>
         new NpgsqlConnectionStringBuilder(connection.ConnectionString).Multiplexing;
 
-    /// <summary>Moved reads named by the exception and its inner ones.</summary>
-    private static IEnumerable<Changed> MovedReads(Exception exception) =>
+    private static IEnumerable<Changed> StaleReads(Exception exception) =>
         // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
         (exception.Data[typeof(Changed)] is IReadOnlyCollection<Changed> movedReads ? movedReads : Array.Empty<Changed>())
 #pragma warning restore STRICT1022
             .Concat(
                 WrappedExceptions(exception)
-                    .SelectMany(MovedReads)
+                    .SelectMany(StaleReads)
             );
 
     private static IEnumerable<Exception> WrappedExceptions(Exception exception) =>

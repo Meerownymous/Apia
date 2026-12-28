@@ -41,7 +41,6 @@ public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMem
             [.. commonPostFeatures, .. postFeatures]
         );
 
-    /// <summary>Memory of the example entities in this directory.</summary>
     private static IMemory ExampleMemory(
         IWarps warps,
         IFeature blobs,

@@ -48,7 +48,7 @@ public sealed class PostgresContents : ContentsEnvelope
         : this(
             new Lazy<NpgsqlDataSource>(() =>
                 NpgsqlDataSource.Create(
-                    Pooled(connection, poolSize)
+                    WithPoolSize(connection, poolSize)
                 )
             ),
             schema
@@ -66,15 +66,14 @@ public sealed class PostgresContents : ContentsEnvelope
 
     private PostgresContents(ContentsTable table)
         : base(
-            (location, raw) => Write(table, location, raw),
+            (location, raw) => WriteInParts(table, location, raw),
             location => SeekableStream(table, location),
-            locations => locations.Count == 0 ? Task.CompletedTask : Remove(table, locations)
+            locations => locations.Count == 0 ? Task.CompletedTask : RemoveIgnoringFailure(table, locations)
         )
     {
     }
 
-    /// <summary>Connection string with this pool size, unless it names one.</summary>
-    private static string Pooled(string connection, int poolSize)
+    private static string WithPoolSize(string connection, int poolSize)
     {
         var settings = new NpgsqlConnectionStringBuilder(connection);
         if (!settings.ShouldSerialize("Maximum Pool Size"))
@@ -82,13 +81,12 @@ public sealed class PostgresContents : ContentsEnvelope
         return settings.ConnectionString;
     }
 
-    /// <summary>Writes the raw data part by part.</summary>
-    private static async Task Write(ContentsTable table, Guid location, Stream raw)
+    private static async Task WriteInParts(ContentsTable table, Guid location, Stream raw)
     {
         var buffer = new byte[PART_BYTES];
         // The first part is read before the connection opens, so a slow upload of a small blob uses none meanwhile.
-        var filledBytes = await Filled(raw, buffer);
-        await using var connection = await Opened(table);
+        var filledBytes = await FilledLength(raw, buffer);
+        await using var connection = await ConnectionWithTable(table);
         // Raw data of one part needs one insert. Longer raw data goes through one copy statement.
         // Even empty raw data has a first part, so it can be told from raw data that is gone.
         if (filledBytes < PART_BYTES)
@@ -99,28 +97,26 @@ public sealed class PostgresContents : ContentsEnvelope
                 new ArraySegment<byte>(buffer, 0, filledBytes)
             );
         else
-            await Copy(table, connection, location, raw, buffer);
+            await CopyInParts(table, connection, location, raw, buffer);
     }
 
-    /// <summary>Raw data at this location, as a stream that can seek.</summary>
     private static async Task<Stream> SeekableStream(ContentsTable table, Guid location)
     {
         // The first part comes together with the length, so opening raw data takes one round trip.
-        var first = await Streamed(table, location, 0);
+        var first = await StreamedFromPart(table, location, 0);
         return new SeekableRawDataStream(
             first.Length,
             first.Data,
-            async part => (await Streamed(table, location, part)).Data
+            async part => (await StreamedFromPart(table, location, part)).Data
         );
     }
 
-    /// <summary>Removes the raw data, and ignores a failure of the database.</summary>
-    private static async Task Remove(ContentsTable table, IReadOnlyCollection<Guid> locations)
+    private static async Task RemoveIgnoringFailure(ContentsTable table, IReadOnlyCollection<Guid> locations)
     {
         try
         {
-            await using var connection = await Opened(table);
-            var removal = new NpgsqlCommand($"delete from {Table(table)} where id = any(@ids)", connection);
+            await using var connection = await ConnectionWithTable(table);
+            var removal = new NpgsqlCommand($"delete from {QualifiedTableName(table)} where id = any(@ids)", connection);
             removal.Parameters.AddWithValue("ids", locations.ToArray());
             await removal.ExecuteNonQueryAsync();
         }
@@ -130,13 +126,12 @@ public sealed class PostgresContents : ContentsEnvelope
         }
     }
 
-    /// <summary>Raw data from one part on, as a stream that closes its connection at the end.</summary>
-    private static async Task<RawDataPart> Streamed(ContentsTable table, Guid location, int part)
+    private static async Task<RawDataPart> StreamedFromPart(ContentsTable table, Guid location, int part)
     {
-        var connection = await Opened(table);
+        var connection = await ConnectionWithTable(table);
         try
         {
-            return await Pumped(table, connection, location, part);
+            return await PipedFromPart(table, connection, location, part);
         }
         catch
         {
@@ -145,12 +140,11 @@ public sealed class PostgresContents : ContentsEnvelope
         }
     }
 
-    /// <summary>Raw data from one part on, passed through a pipe while its rows are read.</summary>
-    private static async Task<RawDataPart> Pumped(ContentsTable table, NpgsqlConnection connection, Guid location, int part)
+    private static async Task<RawDataPart> PipedFromPart(ContentsTable table, NpgsqlConnection connection, Guid location, int part)
     {
         var query = new NpgsqlCommand(
-            $"select (select sum(octet_length(data))::bigint from {Table(table)} where id = @id), data "
-            + $"from {Table(table)} where id = @id and part >= @part order by part",
+            $"select (select sum(octet_length(data))::bigint from {QualifiedTableName(table)} where id = @id), data "
+            + $"from {QualifiedTableName(table)} where id = @id and part >= @part order by part",
             connection
         );
         query.Parameters.AddWithValue("id", location);
@@ -159,29 +153,27 @@ public sealed class PostgresContents : ContentsEnvelope
         if (!await rows.ReadAsync())
         {
             await rows.DisposeAsync();
-            throw MissingRawData(location);
+            throw MissingRawDataException(location);
         }
         var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES));
         // The columns can only be read in their order, so the length comes before the bytes.
         var length = rows.GetInt64(0);
-        _ = Pump(connection, rows, pipe.Writer);
+        _ = PumpRowsIntoPipe(connection, rows, pipe.Writer);
         return new RawDataPart(
             length,
             pipe.Reader.AsStream()
         );
     }
 
-    private static InvalidOperationException MissingRawData(Guid location) =>
+    private static InvalidOperationException MissingRawDataException(Guid location) =>
         new(
             $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
             + "since that blob was read. Read the blob again."
         );
 
-    /// <summary>Name of the table, with its schema.</summary>
-    private static string Table(ContentsTable table) => $"{table.Schema()}.apia_contents";
+    private static string QualifiedTableName(ContentsTable table) => $"{table.Schema()}.apia_contents";
 
-    /// <summary>Open connection to a database that has the table.</summary>
-    private static async Task<NpgsqlConnection> Opened(ContentsTable table)
+    private static async Task<NpgsqlConnection> ConnectionWithTable(ContentsTable table)
     {
         var opened = table.Connection();
         await opened.OpenAsync();
@@ -192,17 +184,16 @@ public sealed class PostgresContents : ContentsEnvelope
     private static async Task Ensure(ContentsTable table, NpgsqlConnection connection)
     {
         if (!table.Created.Value)
-            await Settle(table, connection);
+            await CreateTableOnce(table, connection);
     }
 
-    /// <summary>Creates the table once, while other callers wait.</summary>
-    private static async Task Settle(ContentsTable table, NpgsqlConnection connection)
+    private static async Task CreateTableOnce(ContentsTable table, NpgsqlConnection connection)
     {
         await table.Creation.WaitAsync();
         try
         {
             if (!table.Created.Value)
-                await Create(table, connection);
+                await CreateTableIfMissing(table, connection);
             table.Created.Value = true;
         }
         finally
@@ -211,14 +202,13 @@ public sealed class PostgresContents : ContentsEnvelope
         }
     }
 
-    /// <summary>Creates the schema and the table, even if another process does so at the same time.</summary>
-    private static async Task Create(ContentsTable table, NpgsqlConnection connection)
+    private static async Task CreateTableIfMissing(ContentsTable table, NpgsqlConnection connection)
     {
         try
         {
             await new NpgsqlCommand(
                 $"create schema if not exists {table.Schema()}; "
-                + $"create table if not exists {Table(table)} "
+                + $"create table if not exists {QualifiedTableName(table)} "
                 + "(id uuid not null, part integer not null, data bytea not null, primary key (id, part))",
                 connection
             ).ExecuteNonQueryAsync();
@@ -229,23 +219,23 @@ public sealed class PostgresContents : ContentsEnvelope
                 or PostgresErrorCodes.DuplicateSchema
         )
         {
+            // Another process created it at the same time.
         }
     }
 
     private static async Task Insert(ContentsTable table, NpgsqlConnection connection, Guid location, ArraySegment<byte> data)
     {
-        var insertion = new NpgsqlCommand($"insert into {Table(table)} (id, part, data) values (@id, 0, @data)", connection);
+        var insertion = new NpgsqlCommand($"insert into {QualifiedTableName(table)} (id, part, data) values (@id, 0, @data)", connection);
         insertion.Parameters.AddWithValue("id", location);
         insertion.Parameters.Add(new NpgsqlParameter<ArraySegment<byte>>("data", NpgsqlDbType.Bytea) { TypedValue = data });
         await insertion.ExecuteNonQueryAsync();
     }
 
-    /// <summary>Copies the raw data into the table part by part, in one statement without a transaction.</summary>
-    // The buffer already has the full first part.
-    private static async Task Copy(ContentsTable table, NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
+    private static async Task CopyInParts(ContentsTable table, NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
     {
+        // The buffer already has the full first part.
         await using var import = await connection.BeginBinaryImportAsync(
-            $"copy {Table(table)} (id, part, data) from stdin (format binary)"
+            $"copy {QualifiedTableName(table)} (id, part, data) from stdin (format binary)"
         );
         var part = 0;
         var filledBytes = buffer.Length;
@@ -258,13 +248,12 @@ public sealed class PostgresContents : ContentsEnvelope
                 new ArraySegment<byte>(buffer, 0, filledBytes),
                 NpgsqlDbType.Bytea
             );
-            filledBytes = filledBytes == buffer.Length ? await Filled(raw, buffer) : 0;
+            filledBytes = filledBytes == buffer.Length ? await FilledLength(raw, buffer) : 0;
         }
         await import.CompleteAsync();
     }
 
-    /// <summary>Bytes read into the buffer, fewer than its size only at the end.</summary>
-    private static async Task<int> Filled(Stream raw, byte[] buffer)
+    private static async Task<int> FilledLength(Stream raw, byte[] buffer)
     {
         var filledBytes = 0;
         var readBytes = 1;
@@ -278,8 +267,7 @@ public sealed class PostgresContents : ContentsEnvelope
         return filledBytes;
     }
 
-    /// <summary>Passes the parts from the rows to the pipe, until its reader stops.</summary>
-    private static async Task Pump(NpgsqlConnection connection, NpgsqlDataReader rows, PipeWriter pipe)
+    private static async Task PumpRowsIntoPipe(NpgsqlConnection connection, NpgsqlDataReader rows, PipeWriter pipe)
     {
         try
         {
@@ -362,7 +350,7 @@ public sealed class PostgresContents : ContentsEnvelope
             var readBytes = 0;
             if (position < length)
             {
-                await Aligned(cancellation);
+                await MoveReaderToPosition(cancellation);
                 readBytes = await reader.ReadAsync(buffer, cancellation);
                 position += readBytes;
                 readerPosition += readBytes;
@@ -381,8 +369,7 @@ public sealed class PostgresContents : ContentsEnvelope
             base.Dispose(disposing);
         }
 
-        /// <summary>Moves the reader to the position, if it is elsewhere.</summary>
-        private async Task Aligned(CancellationToken cancellation)
+        private async Task MoveReaderToPosition(CancellationToken cancellation)
         {
             if (readerPosition != position)
             {

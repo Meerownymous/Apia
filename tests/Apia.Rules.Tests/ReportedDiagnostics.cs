@@ -15,7 +15,7 @@ public sealed class ReportedDiagnostics(DiagnosticAnalyzer rule, ISnippet snippe
             [
                 CSharpSyntaxTree.ParseText(snippet.Code())
             ],
-            References(),
+            TrustedAssemblies(),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
         ).WithAnalyzers([rule])
             .GetAllDiagnosticsAsync()
@@ -27,8 +27,7 @@ public sealed class ReportedDiagnostics(DiagnosticAnalyzer rule, ISnippet snippe
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Assemblies this process has loaded, xunit included.</summary>
-    private static IEnumerable<MetadataReference> References() =>
+    private static IEnumerable<MetadataReference> TrustedAssemblies() =>
         $"{AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")}"
             .Split(Path.PathSeparator)
             .Select(path => MetadataReference.CreateFromFile(path));

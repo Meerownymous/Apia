@@ -25,7 +25,7 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
             }
             catch (Exception exception) when (Refuses(exception))
             {
-                var changes = await OvertakenReads(stores, staged);
+                var changes = await StaleReads(stores, staged);
                 outcome = new Stale(changes);
                 settled = changes.Count > 0;
                 if (!settled && waitedTime.Elapsed.TotalSeconds >= LONGEST_WAIT_SECONDS)
@@ -43,19 +43,17 @@ public sealed class RetryingCommit(IStores stores, ICommit inner)
 {
     private const int LONGEST_WAIT_SECONDS = 30;
 
-    /// <summary>Reads of the staged changes that have moved.</summary>
-    private static Task<IReadOnlyCollection<Changed>> OvertakenReads(IStores stores, IStagings staged) =>
+    private static Task<IReadOnlyCollection<Changed>> StaleReads(IStores stores, IStagings staged) =>
         staged.Changes(stores)
             .StaleReads();
 
     private static bool Refuses(Exception exception) =>
-        ReportsAMovedRead(exception)
+        ReportsStaleRead(exception)
             || Reports(exception, PostgresErrorCodes.SerializationFailure)
             || Reports(exception, PostgresErrorCodes.DeadlockDetected)
             || Reports(exception, PostgresErrorCodes.UniqueViolation);
 
-    /// <summary>Whether the exception, or an inner one, reports a moved read.</summary>
-    private static bool ReportsAMovedRead(Exception exception) =>
+    private static bool ReportsStaleRead(Exception exception) =>
         new ExceptionChain(exception)
             .OfType<DBConcurrencyException>()
             .Any();

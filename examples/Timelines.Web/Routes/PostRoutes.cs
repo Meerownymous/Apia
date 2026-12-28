@@ -67,7 +67,6 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    /// <summary>Picture in the post, streamed from the memory.</summary>
     private static Task<IResult> ImageShown(IMemory memory, string person, Guid postId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
@@ -78,11 +77,10 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 postId
             )
         ).Match(
-            image => Streamed(image, image.Details().MediaType),
+            image => StreamedInRanges(image, image.Details().MediaType),
             _ => Task.FromResult<IResult>(Results.NotFound())
         ).Unwrap();
 
-    /// <summary>Footage in the post, streamed from the memory.</summary>
     private static Task<IResult> VideoShown(IMemory memory, string person, Guid postId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
@@ -93,11 +91,10 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 postId
             )
         ).Match(
-            video => Streamed(video, video.Details().MediaType),
+            video => StreamedInRanges(video, video.Details().MediaType),
             _ => Task.FromResult<IResult>(Results.NotFound())
         ).Unwrap();
 
-    /// <summary>New post in another timeline, with the same images and videos.</summary>
     private static Task<IResult> Reposted(IMemory memory, Func<DateTime> now, string person, Guid postId, NewRepost repost) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
@@ -136,8 +133,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
         new VisitorIdentity()
             .Of(new Visitor(person));
 
-    /// <summary>Raw data of the blob as a response, or only the range the request asks for.</summary>
-    private static async Task<IResult> Streamed<TDetails>(IBlob<TDetails> blob, string mediaType) =>
+    private static async Task<IResult> StreamedInRanges<TDetails>(IBlob<TDetails> blob, string mediaType) =>
         Results.Stream(
             await blob.Stream(),
             mediaType,

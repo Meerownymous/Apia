@@ -10,15 +10,14 @@ public sealed class RotatedRevisionIds(IReadOnlyCollection<Guid> ids) : IEnumera
     private int turn;
 
     public IEnumerator<Guid> GetEnumerator() =>
-        Rotated(
+        RotatedFrom(
             ids,
             (int)((uint)(start.Value + Interlocked.Increment(ref turn)) % (uint)ids.Count)
         ).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Ids from the position on, then those before it.</summary>
-    private static IEnumerable<Guid> Rotated(IReadOnlyCollection<Guid> ids, int position) =>
+    private static IEnumerable<Guid> RotatedFrom(IReadOnlyCollection<Guid> ids, int position) =>
         ids.Skip(position)
             .Concat(
                 ids.Take(position)

@@ -10,7 +10,7 @@ public sealed class FreshPostgresMemories(IServer server, Func<string, string, I
     : FreshMemoriesEnvelope(() =>
         new DeterminismVerifyingMemory(
             postgresMemory(
-                PooledConnection(server.ConnectionString()),
+                WithShortLivedPool(server.ConnectionString()),
                 $"apia_{Guid.NewGuid():N}"
             )
         )
@@ -18,8 +18,7 @@ public sealed class FreshPostgresMemories(IServer server, Func<string, string, I
 {
     private const int POOL_SIZE = 12;
 
-    /// <summary>Connection string with a pool that closes idle connections after one second.</summary>
-    private static string PooledConnection(string connection) =>
+    private static string WithShortLivedPool(string connection) =>
         new NpgsqlConnectionStringBuilder(connection)
         {
             MaxPoolSize = POOL_SIZE,

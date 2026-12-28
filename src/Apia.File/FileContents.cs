@@ -16,7 +16,7 @@ public sealed class FileContents(string directory)
     {
         Directory.CreateDirectory(directory);
         var chunk = new byte[CHUNK_BYTES];
-        var filledBytes = await Filled(raw, chunk);
+        var filledBytes = await FilledLength(raw, chunk);
         // Raw data that fits in one chunk is written straight to the drive, and the next flush of any file also empties
         // the drive's cache.
         // Longer raw data is flushed once, after its last chunk.
@@ -34,7 +34,7 @@ public sealed class FileContents(string directory)
             await file.WriteAsync(
                 chunk.AsMemory(0, filledBytes)
             );
-            filledBytes = filledBytes == CHUNK_BYTES ? await Filled(raw, chunk) : 0;
+            filledBytes = filledBytes == CHUNK_BYTES ? await FilledLength(raw, chunk) : 0;
         }
         if (!through)
             file.Flush(flushToDisk: true);
@@ -57,16 +57,15 @@ public sealed class FileContents(string directory)
         }
         catch (FileNotFoundException exception)
         {
-            throw Refusal(location, exception);
+            throw MissingRawDataException(location, exception);
         }
         catch (DirectoryNotFoundException exception)
         {
-            throw Refusal(location, exception);
+            throw MissingRawDataException(location, exception);
         }
     }
 
-    /// <summary>Exception for raw data that no longer exists.</summary>
-    private static InvalidOperationException Refusal(Guid location, Exception exception) =>
+    private static InvalidOperationException MissingRawDataException(Guid location, Exception exception) =>
         new(
             $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
             + "since that blob was read. Read the blob again.",
@@ -98,7 +97,6 @@ public sealed class FileContents(string directory)
         }
     }
 
-    /// <summary>Number of bytes read into the chunk, less than a full chunk only at the end.</summary>
-    private static ValueTask<int> Filled(Stream raw, byte[] chunk) =>
+    private static ValueTask<int> FilledLength(Stream raw, byte[] chunk) =>
         raw.ReadAtLeastAsync(chunk, CHUNK_BYTES, throwOnEndOfStream: false);
 }

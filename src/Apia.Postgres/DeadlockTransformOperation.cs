@@ -16,8 +16,9 @@ namespace Apia.Postgres;
 public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTransform
 #pragma warning restore STRICT1002
 {
-    // Marten's interface asks for a document type. StorageFeatures stands for an operation that has none.
-    public Type DocumentType => typeof(StorageFeatures);
+    public Type DocumentType =>
+        // Marten's interface asks for a document type. StorageFeatures stands for an operation that has none.
+        typeof(StorageFeatures);
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session) => builder.Append("select 1");
 

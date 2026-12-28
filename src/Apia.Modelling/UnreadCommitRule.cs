@@ -27,11 +27,10 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterCompilationStartAction(AnalyzeCompilation);
+        context.RegisterCompilationStartAction(ReportUnreadCommits);
     }
 
-    /// <summary>Reports commits whose outcome is not read.</summary>
-    private void AnalyzeCompilation(CompilationStartAnalysisContext context)
+    private void ReportUnreadCommits(CompilationStartAnalysisContext context)
     {
         if (context.Compilation.GetTypeByMetadataName("Apia.Memory.Branch.Commit.Stale") is { } stale)
             context.RegisterOperationAction(
@@ -40,21 +39,19 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
             );
     }
 
-    /// <summary>Reports the statement if it awaits a commit and ignores its outcome.</summary>
     private void ReportUnreadCommit(OperationAnalysisContext context, INamedTypeSymbol stale)
     {
         if (context.Operation is IExpressionStatementOperation { Operation: IAwaitOperation { Type: INamedTypeSymbol outcome } unread } &&
             outcome is { Name: "OneOf", ContainingNamespace.Name: "OneOf" } &&
             outcome.TypeArguments.Contains(stale, SymbolEqualityComparer.Default) &&
-            Commits(unread)
+            CallsOrPassesCommit(unread)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(descriptor, unread.Syntax.GetLocation())
             );
     }
 
-    /// <summary>Whether the operation calls Commit, or passes it on as a method.</summary>
-    private static bool Commits(IOperation operation) =>
+    private static bool CallsOrPassesCommit(IOperation operation) =>
         operation is IInvocationOperation { TargetMethod.Name: "Commit" } or IMethodReferenceOperation { Method.Name: "Commit" } ||
-        operation is not IAnonymousFunctionOperation && operation.ChildOperations.Any(Commits);
+        operation is not IAnonymousFunctionOperation && operation.ChildOperations.Any(CallsOrPassesCommit);
 }

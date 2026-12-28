@@ -13,11 +13,10 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
             && !session.PendingChanges.Streams()
                 .Any()
             && session.PendingChanges.Operations()
-                .All(operation => Decided(session, operation))
+                .All(operation => RunsInPlaceUnchecked(session, operation))
     )
 {
-    /// <summary>Whether Marten keeps the operation in its place and checks nothing after it ran.</summary>
-    private static bool Decided(IDocumentSession session, IStorageOperation operation) =>
+    private static bool RunsInPlaceUnchecked(IDocumentSession session, IStorageOperation operation) =>
         // Marten tells its operations apart by their class alone.
 #pragma warning disable STRICT1022
         operation switch
@@ -31,7 +30,6 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>Whether the documents refer to no other table and have no version Marten compares.</summary>
     private static bool StandsAlone(IDocumentType mapping) =>
         mapping is { UseOptimisticConcurrency: false, ForeignKeys.Count: 0, Metadata.Revision.Enabled: false };
 }

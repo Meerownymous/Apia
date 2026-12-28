@@ -9,11 +9,9 @@ namespace Apia.Postgres;
 
 /// <summary>Rows a Marten query reads, limited by the function.</summary>
 public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, IQueryable<T>> entitiesAsNarrowed)
-    : RowsEnvelope(parameters => RowsSource(documents, entitiesAsNarrowed, parameters))
+    : RowsEnvelope(parameters => QueryAsRowsSource(documents, entitiesAsNarrowed, parameters))
 {
-    /// <summary>Query as SQL that fits after <c>from</c>.</summary>
-    // Its values are added to the parameters.
-    private static async Task<string> RowsSource(
+    private static async Task<string> QueryAsRowsSource(
         IDocumentStore documents,
         Func<IQueryable<T>, IQueryable<T>> entitiesAsNarrowed,
         NpgsqlParameterCollection parameters
@@ -31,17 +29,16 @@ public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, I
             renamed.ParameterName = $"{prefix}{parameter.ParameterName}";
             parameters.Add(renamed);
         }
-        return $"({RowsStatement(command.CommandText, prefix)})";
+        return $"({WithAllColumns(WithPrefixedParameters(command.CommandText, prefix))})";
     }
 
-    /// <summary>Marten's SQL with all columns, and with this prefix before each parameter name.</summary>
-    private static string RowsStatement(string statement, string prefix) =>
+    private static string WithPrefixedParameters(string statement, string prefix) =>
+        Regex.Replace(statement, @":(p\d+)", $":{prefix}$1");
+
+    private static string WithAllColumns(string statement) =>
         // Marten selects only the document, and its class in a hierarchy. But an indexed member is read from its
         // column, so all columns are needed.
         // For a condition on an array, Marten starts with a WITH, so the select is not always at the start.
-        Regex.Replace(
-            Regex.Replace(statement, @":(p\d+)", $":{prefix}$1"),
-            @"select d\.data(, d\.\w+)* from",
-            "select d.* from"
-        ).TrimEnd(';');
+        Regex.Replace(statement, @"select d\.data(, d\.\w+)* from", "select d.* from")
+            .TrimEnd(';');
 }

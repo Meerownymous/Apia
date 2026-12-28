@@ -14,9 +14,6 @@ public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelo
 {
     private const int RECALL_POOL_SIZE = 4;
 
-    /// <summary>
-    /// Marten store with the mapping and schema of the given one, but connections that can only read.
-    /// </summary>
     private static IDocumentStore ReadOnlyDocuments(IServer server, IDocumentStore documents) =>
         DocumentStore.For(options =>
         {

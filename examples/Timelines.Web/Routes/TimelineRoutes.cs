@@ -101,7 +101,6 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    /// <summary>New image from the request body, streamed into the memory while it arrives.</summary>
     private static Task<IResult> ImagePosted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
@@ -125,7 +124,6 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    /// <summary>New video from the request body, streamed into the memory while it arrives.</summary>
     private static Task<IResult> VideoPosted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,

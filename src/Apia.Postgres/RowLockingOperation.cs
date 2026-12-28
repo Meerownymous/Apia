@@ -9,8 +9,9 @@ namespace Apia.Postgres;
 /// <summary>Operation that locks the stored rows with these ids, in Postgres's order of ids.</summary>
 public sealed class RowLockingOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
-    // Marten's interface asks for the document type whose table is locked.
-    public Type DocumentType => mapping.DocumentType;
+    public Type DocumentType =>
+        // Marten's interface asks for the document type whose table is locked.
+        mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {

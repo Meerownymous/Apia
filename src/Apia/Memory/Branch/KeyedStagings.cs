@@ -57,7 +57,6 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         return shared;
     }
 
-    /// <summary>Staging, now kept here.</summary>
     private IStaging<T> Kept<T>(IStaging<T> staging)
     {
         lock (stagingFunctions)
@@ -67,7 +66,6 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
             );
     }
 
-    /// <summary>Staging, now noted.</summary>
     private static IStaging<T> Noted<T>(
         Dictionary<Type, (StagingChanges Changes, StagingTransfer Copy, StagingTransfer Share)> noted,
         IStaging<T> staging

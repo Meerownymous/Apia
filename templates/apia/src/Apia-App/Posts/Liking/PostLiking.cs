@@ -31,7 +31,7 @@ public sealed class PostLiking(IMemorizing memorizing)
     {
         // A like is an entity of its own, so many readers like one post at once.
         var like = new Like(
-            LikeId(wish),
+            StableLikeId(wish),
             wish.PostId,
             wish.ReaderId
         );
@@ -41,8 +41,7 @@ public sealed class PostLiking(IMemorizing memorizing)
             : like;
     }
 
-    /// <summary>Same id for each wish of one reader for one post.</summary>
-    private static Guid LikeId(Wish wish) =>
+    private static Guid StableLikeId(Wish wish) =>
         new BytesIdentity()
             .Of([..wish.PostId.ToByteArray(), ..wish.ReaderId.ToByteArray()]);
 }

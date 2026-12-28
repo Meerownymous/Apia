@@ -22,14 +22,14 @@ public sealed class WriteForbiddingPostgresStores(
     )
         : StoreEnvelope<T>(
             id =>
-                Answer(
+                AnswerOfStore(
                     session,
                     identities,
                     changeStagingStores,
                     store => store.Entity(id)
                 ),
             ids =>
-                Answer(
+                AnswerOfStore(
                     session,
                     identities,
                     changeStagingStores,
@@ -58,8 +58,7 @@ public sealed class WriteForbiddingPostgresStores(
                 )
         )
     {
-        /// <summary>Answer of the store of these entities.</summary>
-        private static Task<TAnswer> Answer<TAnswer>(
+        private static Task<TAnswer> AnswerOfStore<TAnswer>(
             IDocumentSession session,
             IIdentities identities,
             IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -80,7 +79,6 @@ public sealed class WriteForbiddingPostgresStores(
                         )
                 );
 
-        /// <summary>Answer of the store of these entities, in a session closed afterwards.</summary>
         private static async Task<TAnswer> OwnSessionAnswer<TAnswer>(
             IDocumentStore documents,
             IIdentities identities,
@@ -94,7 +92,6 @@ public sealed class WriteForbiddingPostgresStores(
             );
         }
 
-        /// <summary>Entities, streamed in a session closed at the end.</summary>
         private static async IAsyncEnumerable<T> OwnSessionEntities(
             IDocumentStore documents, Func<IDocumentSession, IAsyncEnumerable<T>> sessionAsEntities
         )

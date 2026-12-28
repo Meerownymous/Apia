@@ -44,7 +44,6 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         );
     }
 
-    /// <summary>Results of the warp, once the query gave the same.</summary>
     private static async IAsyncEnumerable<T> Verified<T>(
         IAggregateQuery<T> query,
         IAsyncEnumerable<T> warpResults,
@@ -54,7 +53,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     {
         var answer = await warpResults.ToListAsync();
         var openedEntities = new ConcurrentDictionary<Type, bool>();
-        await Verify(
+        await VerifyWarpAnswer(
             $"{query}",
             answer,
             await query.Results(new EntityNotingRecall(recall, openedEntities))
@@ -67,7 +66,6 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             yield return result;
     }
 
-    /// <summary>Result of the warp, once the query gave the same.</summary>
     private static async Task<T> Verified<T>(
         IProjectionQuery<T> query,
         Task<T> warpResult,
@@ -77,21 +75,20 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
     {
         var answer = await warpResult;
         var openedEntities = new ConcurrentDictionary<Type, bool>();
-        await Verify(
+        await VerifyWarpAnswer(
             $"{query}",
             [answer],
             [
                 await query.Result(new EntityNotingRecall(recall, openedEntities))
             ],
-            AsJson,
+            OnlyResultAsJson,
             recall,
             UnreachedEntities(openedEntities, reachedEntities)
         );
         return answer;
     }
 
-    /// <summary>Throws if the answers differ, or if the warp missed an entity the query reads.</summary>
-    private static async Task Verify<T>(
+    private static async Task VerifyWarpAnswer<T>(
         string queryName,
         IReadOnlyList<T> warpAnswer,
         IReadOnlyList<T> queryAnswer,
@@ -129,17 +126,14 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         $"The warp of {queryName} answers {warpAnswer} where {queryName} itself answers {queryAnswer}."
             + (warpAnswer == queryAnswer ? " They differ in what JSON leaves out." : "");
 
-    /// <summary>Entities the query read and the warp did not reach.</summary>
     private static IEnumerable<Type> UnreachedEntities(
         IReadOnlyDictionary<Type, bool> openedEntities,
         IReadOnlyDictionary<Type, bool> reachedEntities
     ) =>
         openedEntities.Keys.Where(entity => !reachedEntities.ContainsKey(entity));
 
-    /// <summary>Only result of the answer, as JSON.</summary>
-    private static string AsJson<T>(IReadOnlyList<T> answer) => JsonSerializer.Serialize(answer[0]);
+    private static string OnlyResultAsJson<T>(IReadOnlyList<T> answer) => JsonSerializer.Serialize(answer[0]);
 
-    /// <summary>Results as a JSON array, sorted by their text.</summary>
     private static string AsSortedJson<T>(IReadOnlyList<T> results) =>
         $"[{string.Join(",", results.Select(result => JsonSerializer.Serialize(result)).Order(StringComparer.Ordinal))}]";
 

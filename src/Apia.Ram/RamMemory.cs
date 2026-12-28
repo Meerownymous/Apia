@@ -19,7 +19,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
             warps,
             new RamContents(),
             (identities, indexes) =>
-                StoreMemory(
+                MemoryInProcess(
                     identities,
                     indexes,
                     changeStagingStores,
@@ -40,15 +40,14 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     {
     }
 
-    /// <summary>Memory made of stores in this process.</summary>
-    // A read waits only while a publication runs.
-    private static IMemory StoreMemory(
+    private static IMemory MemoryInProcess(
         IIdentities identities,
         IIndexes indexes,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,
         IBlueprint blueprint
     )
     {
+        // A read waits only while a publication runs.
         var publication = new VolatileValue<Task>(Task.CompletedTask);
         var changeSet = new PublicationNotingChangeSet(
             publication,

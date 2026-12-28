@@ -33,19 +33,17 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
         return values;
     }
 
-    /// <summary>Function that puts the value of an entity into the array of its column.</summary>
     private static Action<object, Array, int> ValueWriting(DuplicatedField column)
     {
-        var written = Written(column);
-        return Counted(
+        var written = ValueWrittenToArray(column);
+        return InterpretedUntilFrequent(
             written.Compile(true),
             new Lazy<Action<object, Array, int>>(() => written.Compile()),
             new StrongBox<int>(0)
         );
     }
 
-    /// <summary>Interpreted function that gives way to the compiled one after enough values.</summary>
-    private static Action<object, Array, int> Counted(
+    private static Action<object, Array, int> InterpretedUntilFrequent(
         Action<object, Array, int> interpreted,
         Lazy<Action<object, Array, int>> compiled,
         StrongBox<int> count
@@ -57,8 +55,7 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
                     : interpreted
             )(entity, values, index);
 
-    /// <summary>Expression that puts the value of an entity into the array of its column.</summary>
-    private static Expression<Action<object, Array, int>> Written(DuplicatedField column)
+    private static Expression<Action<object, Array, int>> ValueWrittenToArray(DuplicatedField column)
     {
         var entity = Expression.Parameter(typeof(object), "entity");
         var values = Expression.Parameter(typeof(Array), "values");
@@ -75,7 +72,7 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
                 ),
                 column.Members.Aggregate<MemberInfo, Expression>(
                     entity,
-                    (holder, member) => MemberValue(holder, member, column.Members.Length == 1)
+                    (holder, member) => MemberOrMissingValue(holder, member, column.Members.Length == 1)
                 )
             ),
             entity,
@@ -84,9 +81,7 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
         );
     }
 
-    /// <summary>Value of the member, or Marten's value for a missing one.</summary>
-    // Marten writes the default of the member itself, and nothing for a member of a member.
-    private static Expression MemberValue(Expression holder, MemberInfo member, bool isOnlyMember)
+    private static Expression MemberOrMissingValue(Expression holder, MemberInfo member, bool isOnlyMember)
     {
         // .NET gives null for a member outside of any class.
         var declaringClass = new NoNull<Type>(
@@ -108,6 +103,7 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
                     value,
                     WithNullable(value.Type)
                 ),
+                // Marten writes the default of the member itself, and nothing for a member of a member.
                 Expression.Convert(
                     Expression.Default(
                         isOnlyMember ? value.Type : WithNullable(value.Type)
@@ -118,7 +114,6 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
         );
     }
 
-    /// <summary>The given kind, or its Nullable for a value such as <c>int</c>.</summary>
     private static Type WithNullable(Type given) =>
         given.IsValueType && !given.IsNullable()
             ? typeof(Nullable<>).MakeGenericType(given)

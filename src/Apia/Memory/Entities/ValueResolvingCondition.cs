@@ -9,55 +9,53 @@ namespace Apia.Memory.Entities;
 /// </summary>
 public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
     () =>
-        Stated(
+        WithBody(
             condition,
-            Restated(condition.Body).Expression
+            WithValuesResolved(condition.Body).Expression
         )
 )
 {
-    /// <summary>Condition with this body, or the original if the body is unchanged.</summary>
-    private static Expression<Func<T, bool>> Stated(Expression<Func<T, bool>> condition, Expression body) =>
+    private static Expression<Func<T, bool>> WithBody(Expression<Func<T, bool>> condition, Expression body) =>
         body == condition.Body
             ? condition
             : Expression.Lambda<Func<T, bool>>(body, condition.Parameters);
 
-    /// <summary>Node as a piece, replaced by its value if it does not use the entity.</summary>
-    // A node of unknown shape stays and counts as one that uses the entity.
-    private static Piece Restated(Expression node) =>
+    private static Piece WithValuesResolved(Expression node) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
+        // A node of unknown shape stays and counts as one that uses the entity.
         node switch
         {
             ParameterExpression => new Piece(node, true),
             ConstantExpression => new Piece(node, false),
-            UnaryExpression unary => Valued(
+            UnaryExpression unary => ResolvedUnlessEntity(
                 Rebuilt(unary)
             ),
-            BinaryExpression binary => Valued(
+            BinaryExpression binary => ResolvedUnlessEntity(
                 Rebuilt(binary)
             ),
-            MemberExpression member => Valued(
+            MemberExpression member => ResolvedUnlessEntity(
                 Rebuilt(member)
             ),
-            MethodCallExpression call when SearchesASpan(call) => Restated(
-                Enumerated(call)
+            MethodCallExpression call when SearchesASpan(call) => WithValuesResolved(
+                SearchInArray(call)
             ),
-            MethodCallExpression call => Valued(
+            MethodCallExpression call => ResolvedUnlessEntity(
                 Rebuilt(call)
             ),
-            ConditionalExpression choice => Valued(
+            ConditionalExpression choice => ResolvedUnlessEntity(
                 Rebuilt(choice)
             ),
-            InvocationExpression invocation => Valued(
+            InvocationExpression invocation => ResolvedUnlessEntity(
                 Rebuilt(invocation)
             ),
-            NewExpression construction => Valued(
+            NewExpression construction => ResolvedUnlessEntity(
                 Rebuilt(construction)
             ),
-            NewArrayExpression array => Valued(
+            NewArrayExpression array => ResolvedUnlessEntity(
                 Rebuilt(array)
             ),
-            TypeBinaryExpression test => Valued(
+            TypeBinaryExpression test => ResolvedUnlessEntity(
                 Rebuilt(test)
             ),
             LambdaExpression lambda => Rebuilt(lambda),
@@ -65,34 +63,33 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>Piece, replaced by its value if it does not use the entity.</summary>
-    // A span stays, for a constant cannot hold one.
-    private static Piece Valued(Piece piece) =>
+    private static Piece ResolvedUnlessEntity(Piece piece) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
+        // A span stays, for a constant cannot hold one.
         piece.NamesEntity || piece.Expression is ConstantExpression || piece.Expression.Type.IsByRefLike
             ? piece
-            : Value(piece);
+            : ComputedConstant(piece);
 #pragma warning restore STRICT1022
 
-    /// <summary>Whether this is the span search that C# 14 writes for the Contains of an array.</summary>
     private static bool SearchesASpan(MethodCallExpression call) =>
+        // C# 14 writes this search for the Contains of an array.
         call.Method.DeclaringType == typeof(MemoryExtensions)
             && call.Method.Name == "Contains"
             && call.Arguments.Count == 2
-            && SpannedArray(call.Arguments[0])
+            && ArrayBehindSpan(call.Arguments[0])
                 .Match(_ => true, _ => false);
 
-    /// <summary>Same search in the array itself, as C# 13 wrote it.</summary>
-    private static Expression Enumerated(MethodCallExpression call) =>
-        SpannedArray(call.Arguments[0])
+    private static Expression SearchInArray(MethodCallExpression call) =>
+        // C# 13 wrote the search in the array itself.
+        ArrayBehindSpan(call.Arguments[0])
             .Match<Expression>(
                 array =>
                     Expression.Call(
                         typeof(Enumerable),
                         nameof(Enumerable.Contains),
                         [
-                            // .NET gives null for a type that is no array, and SpannedArray gives only arrays.
+                            // .NET gives null for a type that is no array, and ArrayBehindSpan gives only arrays.
                             new NoNull<Type>(
                                 array.Type.GetElementType(),
                                 () => new InvalidOperationException($"{array.Type} is no array.")
@@ -104,8 +101,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
                 _ => call
             );
 
-    /// <summary>Array converted to a span here, or <see cref="None"/>.</summary>
-    private static OneOf<Expression, None> SpannedArray(Expression piece) =>
+    private static OneOf<Expression, None> ArrayBehindSpan(Expression piece) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
         piece switch
@@ -116,11 +112,10 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         };
 #pragma warning restore STRICT1022
 
-    /// <summary>Piece, computed to a constant.</summary>
-    // Interpreting takes 1.4 µs, compiling 28 µs.
-    private static Piece Value(Piece piece) =>
+    private static Piece ComputedConstant(Piece piece) =>
+        // Interpreting takes 1.4 µs, compiling 28 µs.
         new(
-            Clocked(
+            WithoutTimeZones(
                 Expression.Constant(
                     Expression
                         .Lambda<Func<object?>>(
@@ -132,8 +127,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             false
         );
 
-    /// <summary>Constant, with every DateTime in it freed of its time zone.</summary>
-    private static ConstantExpression Clocked(ConstantExpression evaluated) =>
+    private static ConstantExpression WithoutTimeZones(ConstantExpression evaluated) =>
         // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
         evaluated.Value switch
@@ -164,7 +158,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(UnaryExpression unary)
     {
-        var operand = Restated(unary.Operand);
+        var operand = WithValuesResolved(unary.Operand);
         return new Piece(
             unary.Update(operand.Expression),
             operand.NamesEntity
@@ -173,8 +167,8 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(BinaryExpression binary)
     {
-        var left = Restated(binary.Left);
-        var right = Restated(binary.Right);
+        var left = WithValuesResolved(binary.Left);
+        var right = WithValuesResolved(binary.Right);
         // The conversion goes back unchanged. It is null if the node has none.
         return new Piece(
             binary.Update(left.Expression, binary.Conversion, right.Expression),
@@ -188,7 +182,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         return member.Expression is { } holder
             ? Rebuilt(
                 member,
-                Restated(holder)
+                WithValuesResolved(holder)
             )
             : new Piece(member, false);
     }
@@ -201,13 +195,13 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(MethodCallExpression call)
     {
-        var arguments = call.Arguments.Select(Restated)
+        var arguments = call.Arguments.Select(WithValuesResolved)
             .ToList();
         // .NET marks a static call with a null instance.
         return call.Object is { } instance
             ? Rebuilt(
                 call,
-                Restated(instance),
+                WithValuesResolved(instance),
                 arguments
             )
             : new Piece(
@@ -230,9 +224,9 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(ConditionalExpression choice)
     {
-        var test = Restated(choice.Test);
-        var whenMet = Restated(choice.IfTrue);
-        var whenUnmet = Restated(choice.IfFalse);
+        var test = WithValuesResolved(choice.Test);
+        var whenMet = WithValuesResolved(choice.IfTrue);
+        var whenUnmet = WithValuesResolved(choice.IfFalse);
         return new Piece(
             choice.Update(test.Expression, whenMet.Expression, whenUnmet.Expression),
             test.NamesEntity || whenMet.NamesEntity || whenUnmet.NamesEntity
@@ -241,8 +235,8 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(InvocationExpression invocation)
     {
-        var invokedPiece = Restated(invocation.Expression);
-        var arguments = invocation.Arguments.Select(Restated)
+        var invokedPiece = WithValuesResolved(invocation.Expression);
+        var arguments = invocation.Arguments.Select(WithValuesResolved)
             .ToList();
         return new Piece(
             invocation.Update(
@@ -255,7 +249,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(NewExpression construction)
     {
-        var arguments = construction.Arguments.Select(Restated)
+        var arguments = construction.Arguments.Select(WithValuesResolved)
             .ToList();
         return new Piece(
             construction.Update(
@@ -267,7 +261,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(NewArrayExpression array)
     {
-        var items = array.Expressions.Select(Restated)
+        var items = array.Expressions.Select(WithValuesResolved)
             .ToList();
         return new Piece(
             array.Update(
@@ -279,17 +273,16 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(TypeBinaryExpression test)
     {
-        var operand = Restated(test.Expression);
+        var operand = WithValuesResolved(test.Expression);
         return new Piece(
             test.Update(operand.Expression),
             operand.NamesEntity
         );
     }
 
-    /// <summary>Lambda inside the condition, its own parameters count as the entity.</summary>
     private static Piece Rebuilt(LambdaExpression lambda)
     {
-        var body = Restated(lambda.Body);
+        var body = WithValuesResolved(lambda.Body);
         return new Piece(
             Expression.Lambda(lambda.Type, body.Expression, lambda.Parameters),
             body.NamesEntity

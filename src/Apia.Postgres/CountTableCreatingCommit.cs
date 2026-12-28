@@ -23,7 +23,6 @@ public sealed class CountTableCreatingCommit(ICountTable table, ICommit inner)
         return outcome;
     })
 {
-    /// <summary>Whether the exception, or an inner one, reports a missing table.</summary>
     private static bool MissesATable(Exception exception) =>
         new ExceptionChain(exception)
             .OfType<PostgresException>()

@@ -37,7 +37,6 @@ public sealed class FollowerScopes : ScopesEnvelope
     {
     }
 
-    /// <summary>Condition for the posts a member sees who follows these authors.</summary>
     private static Expression<Func<Post, bool>> SeenByMemberStatement(Guid memberId, IReadOnlyCollection<Guid> followedIds) =>
         post => post.Audience == Audience.Everyone || post.AuthorId == memberId || followedIds.Contains(post.AuthorId);
 }

@@ -21,13 +21,12 @@ public static class BranchSmarts
             .Match(
                 committed => committed,
                 stale => throw new DBConcurrencyException(
-                    $"Nothing was written, for this changed since the branch read it: {Moved(stale)}."
+                    $"Nothing was written, for this changed since the branch read it: {CommaSeparatedChanges(stale)}."
                 )
             );
 #pragma warning restore STRICT1025
 
-    /// <summary>Names of the changed entities and answers, separated by commas.</summary>
-    private static string Moved(Stale stale) =>
+    private static string CommaSeparatedChanges(Stale stale) =>
         string.Join(
             ", ",
             stale.Changes.Select(change => $"{change.Entity.Name} {change.Id}")

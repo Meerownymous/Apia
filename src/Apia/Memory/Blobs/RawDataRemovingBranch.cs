@@ -36,17 +36,15 @@ public sealed class RawDataRemovingBranch<TDetails>(
 
     public async Task<OneOf<Committed, Stale>> Commit()
     {
-        var outcome = await CommitInner();
+        var outcome = await CommitOrCleanUp();
         // Removed after the outcome is known, so a removal that fails cannot change the outcome.
-        await Remove(
+        await RemoveIgnoringFailure(
             outcome.Match(_ => unnamedLocations, _ => writtenLocations)
         );
         return outcome;
     }
 
-    /// <summary>Outcome of the inner commit.</summary>
-    // If it throws, unused raw data is removed.
-    private async Task<OneOf<Committed, Stale>> CommitInner()
+    private async Task<OneOf<Committed, Stale>> CommitOrCleanUp()
     {
         try
         {
@@ -55,26 +53,24 @@ public sealed class RawDataRemovingBranch<TDetails>(
         catch
         {
             // A commit that throws may still have been written. The committed blobs show whether it was.
-            await RemoveAfterThrow();
+            await RemoveUnusedRawData();
             throw;
         }
     }
 
-    /// <summary>Removes unused raw data after a commit that threw.</summary>
-    // If the committed blobs cannot be read, all raw data stays.
-    private async Task RemoveAfterThrow()
+    private async Task RemoveUnusedRawData()
     {
+        // If the committed blobs cannot be read, all raw data stays.
         try
         {
-            await Remove(await Stands() ? unnamedLocations : writtenLocations);
+            await RemoveIgnoringFailure(await HasCommittedBlob() ? unnamedLocations : writtenLocations);
         }
         catch (Exception)
         {
         }
     }
 
-    /// <summary>Removes the raw data, ignores a failure.</summary>
-    private async Task Remove(IReadOnlyCollection<Guid> locations)
+    private async Task RemoveIgnoringFailure(IReadOnlyCollection<Guid> locations)
     {
         try
         {
@@ -86,8 +82,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
     }
 
-    /// <summary>Whether a blob saved here is committed.</summary>
-    private async Task<bool> Stands()
+    private async Task<bool> HasCommittedBlob()
     {
         var stands = false;
         foreach (var (id, location) in saved)

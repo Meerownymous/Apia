@@ -41,7 +41,6 @@ public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemo
             [.. commonPostFeatures, .. postFeatures]
         );
 
-    /// <summary>Memory of the example entities in this process.</summary>
     private static IMemory ExampleMemory(
         IWarps warps,
         IFeature blobs,

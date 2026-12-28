@@ -26,7 +26,6 @@ public sealed class FormatVerifyingIdIndex : IdIndexEnvelope
     {
     }
 
-    /// <summary>Index, refused if a file of an earlier version exists.</summary>
     private static IIdIndex Verified(string directory, string earlierFileName, IIdIndex inner)
     {
         // The oldest version kept one JSON file, the next one a file with index and entities, and the last one an index

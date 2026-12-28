@@ -16,7 +16,6 @@ public sealed class PostgresCountedReads(
     public IAsyncEnumerable<T> Entities<T>(Func<long, IStore<T>, IAsyncEnumerable<T>> entities) =>
         EntitiesInTransaction(documents, sessionAsStores, table, entities);
 
-    /// <summary>Entities, read in one transaction with their commit count.</summary>
     private static async IAsyncEnumerable<T> EntitiesInTransaction<T>(
         IDocumentStore documents,
         Func<IDocumentSession, IStores> sessionAsStores,

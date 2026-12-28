@@ -24,7 +24,6 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
                 none => none
             );
 
-    /// <summary>The given id, if the document store keeps the entity under its member.</summary>
     private EntityId<T> Verified<T>(EntityId<T> stated)
     {
         foreach (var named in new EntityMembers(stated.Expression.Body))
@@ -37,7 +36,6 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
         return stated;
     }
 
-    /// <summary>Name of the entity's id member in the document store, or "no member".</summary>
     private string StoredIdMember<T>()
     {
         string name;

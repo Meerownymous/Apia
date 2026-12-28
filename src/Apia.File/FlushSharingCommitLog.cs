@@ -31,7 +31,7 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
                     if (!waiting.Value)
                     {
                         waiting.Value = true;
-                        sharedFlush[0] = Task.Run(() => NextFlush(guard, inner, turn, waiting));
+                        sharedFlush[0] = Task.Run(() => FlushSharedByWaiting(guard, inner, turn, waiting));
                     }
                     return sharedFlush[0];
                 }
@@ -40,8 +40,7 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
     {
     }
 
-    /// <summary>Flush for everyone who waits when it starts.</summary>
-    private static Task<bool> NextFlush(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
+    private static Task<bool> FlushSharedByWaiting(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
         // It waits for its turn behind the commits that already wait, so one flush writes all their frames to the
         // disk.
         guard.Run(async () =>

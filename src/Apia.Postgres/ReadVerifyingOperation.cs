@@ -17,8 +17,9 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
     // BatchCommittingTransformOperation reads this setting, which stays at yes until the transaction ends.
     private const string MOVED_READ_SETTING = "apia.moved_read";
 
-    // Marten's interface asks for the document type whose table is read.
-    public Type DocumentType => mapping.DocumentType;
+    public Type DocumentType =>
+        // Marten's interface asks for the document type whose table is read.
+        mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
@@ -65,7 +66,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
     {
         reader.Read();
-        Report(
+        ReportStaleReads(
             reader.GetFieldValue<Guid[]>(0),
             exceptions
         );
@@ -74,7 +75,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
     public async Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token)
     {
         await reader.ReadAsync(token);
-        Report(
+        ReportStaleReads(
             await reader.GetFieldValueAsync<Guid[]>(0, token),
             exceptions
         );
@@ -82,8 +83,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
 
     public OperationRole Role() => OperationRole.Other;
 
-    /// <summary>Adds a DBConcurrencyException to the exceptions if a read has moved.</summary>
-    private void Report(Guid[] movedIds, IList<Exception> exceptions)
+    private void ReportStaleReads(Guid[] movedIds, IList<Exception> exceptions)
     {
         if (movedIds.Length > 0)
             exceptions.Add(

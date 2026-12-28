@@ -29,8 +29,8 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             inner.Versions,
             () =>
                 reads.Entities<T>((count, store) =>
-                    All(
-                        Renewed(rememberedEntities, count),
+                    RememberedOrStored(
+                        RememberedForCount(rememberedEntities, count),
                         store,
                         rememberedEntities
                     )
@@ -48,17 +48,15 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     {
     }
 
-    /// <summary>All entities, remembered or else from the store.</summary>
-    private static IAsyncEnumerable<T> All(
+    private static IAsyncEnumerable<T> RememberedOrStored(
         RememberedEntities remembered, IStore<T> store, IReplaceableValue<RememberedEntities> rememberedEntities
     ) =>
         remembered.All.Match(
             entities => entities.ToAsyncEnumerable(),
-            _ => Remembered(store.All(), rememberedEntities, remembered)
+            _ => RememberedOnceRead(store.All(), rememberedEntities, remembered)
         );
 
-    /// <summary>Entities, remembered once read to the end.</summary>
-    private static async IAsyncEnumerable<T> Remembered(
+    private static async IAsyncEnumerable<T> RememberedOnceRead(
         IAsyncEnumerable<T> entities, IReplaceableValue<RememberedEntities> rememberedEntities, RememberedEntities remembered
     )
     {
@@ -76,10 +74,9 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         }
     }
 
-    /// <summary>What is remembered for this count, nothing if the count has moved.</summary>
-    // A lower count comes from older data and leaves what is remembered in place.
-    private static RememberedEntities Renewed(IReplaceableValue<RememberedEntities> rememberedEntities, long count)
+    private static RememberedEntities RememberedForCount(IReplaceableValue<RememberedEntities> rememberedEntities, long count)
     {
+        // A lower count comes from older data and leaves what is remembered in place.
         RememberedEntities remembered;
         lock (rememberedEntities)
         {

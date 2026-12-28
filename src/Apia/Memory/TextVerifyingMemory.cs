@@ -48,7 +48,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
 
         public Task Save<T>(T entity)
         {
-            Verify(entity);
+            VerifyStorableTexts(entity);
             return inner.Save(entity);
         }
 
@@ -58,8 +58,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
 
         public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-        /// <summary>Throws if a text of the entity cannot be stored.</summary>
-        private void Verify<T>(T entity)
+        private void VerifyStorableTexts<T>(T entity)
         {
             try
             {
@@ -85,16 +84,15 @@ public sealed class TextVerifyingMemory(IMemory inner)
 
         public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
             writer.WriteStringValue(
-                StorableText(value)
+                StorableTextOrThrow(value)
             );
 
         public override void WriteAsPropertyName(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
             writer.WritePropertyName(
-                StorableText(value)
+                StorableTextOrThrow(value)
             );
 
-        /// <summary>Text of the value, refused if it cannot be stored.</summary>
-        private string StorableText(T value)
+        private string StorableTextOrThrow(T value)
         {
             var text = valueAsText(value);
             return new IsStorable(text)

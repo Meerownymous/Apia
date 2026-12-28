@@ -17,16 +17,16 @@ public sealed class MemberNotingWarps(
 )
     : IWarps
 {
-    // A warp does not read through the stores, so the members are noted here, before Marten maps the entity.
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
+        // A warp does not read through the stores, so the members are noted here, before Marten maps the entity.
         inner.Value.Results(
             query,
             recall,
             new MemberNotingScopes(blueprint, idMembers, indexMembers, scopes)
         );
 
-    // A warp does not read through the stores, so the members are noted here, before Marten maps the entity.
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
+        // A warp does not read through the stores, so the members are noted here, before Marten maps the entity.
         inner.Value.Result(
             query,
             recall,

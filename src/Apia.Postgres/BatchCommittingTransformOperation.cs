@@ -21,8 +21,9 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
 
     private IList<Exception> refusals = [];
 
-    // Marten's interface asks for a document type. StorageFeatures stands for an operation that has none.
-    public Type DocumentType => typeof(StorageFeatures);
+    public Type DocumentType =>
+        // Marten's interface asks for a document type. StorageFeatures stands for an operation that has none.
+        typeof(StorageFeatures);
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
@@ -50,7 +51,7 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
     {
         // Marten sends a batch again if its failure comes from Npgsql or from Marten's own wrapper. The second try
         // would then run outside a transaction, so the failure is translated.
-        transformed = Refuses(original)
+        transformed = IsRefusal(original)
             ? new DBConcurrencyException(
                 "Postgres refused this commit.",
                 new AggregateException(
@@ -61,8 +62,7 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
         return original is NpgsqlException or MartenCommandException;
     }
 
-    /// <summary>Whether a moved read, serialization failure or deadlock caused the failure.</summary>
-    private bool Refuses(Exception failure) =>
+    private bool IsRefusal(Exception failure) =>
         refusals.Count > 0
             || new ExceptionChain(failure)
                 .OfType<PostgresException>()

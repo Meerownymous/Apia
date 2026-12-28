@@ -34,11 +34,10 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterCompilationStartAction(AnalyzeCompilation);
+        context.RegisterCompilationStartAction(ReportAccumulatingMembers);
     }
 
-    /// <summary>Reports members of saved entities made from their own old value.</summary>
-    private void AnalyzeCompilation(CompilationStartAnalysisContext context)
+    private void ReportAccumulatingMembers(CompilationStartAnalysisContext context)
     {
         if (context.Compilation.GetTypeByMetadataName("Apia.Memory.Branch.IBranch") is { } branch)
         {
@@ -55,27 +54,24 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
 #pragma warning restore STRICT1021
                 OperationKind.With
             );
-            context.RegisterCompilationEndAction(endContext => ReportAccumulations(endContext, savedEntities, accumulations));
+            context.RegisterCompilationEndAction(endContext => ReportSavedAccumulations(endContext, savedEntities, accumulations));
         }
     }
 
-    /// <summary>Notes the entity if the call saves it in a branch.</summary>
     private static void NoteSavedEntity(OperationAnalysisContext context, INamedTypeSymbol branch, ConcurrentDictionary<ITypeSymbol, bool> savedEntities)
     {
-        if (context.Operation is IInvocationOperation { TargetMethod: var method } && Saves(method, branch))
+        if (context.Operation is IInvocationOperation { TargetMethod: var method } && IsBranchSave(method, branch))
             savedEntities.TryAdd(method.TypeArguments[0], true);
     }
 
-    /// <summary>Notes members of the changed record made from their own old value.</summary>
     private static void NoteAccumulations(IWithOperation change, ConcurrentQueue<ISimpleAssignmentOperation> accumulations)
     {
         foreach (var assignment in change.Initializer.Initializers.OfType<ISimpleAssignmentOperation>())
-            if (Accumulates(assignment, change.Operand))
+            if (AssignsFromOldValue(assignment, change.Operand))
                 accumulations.Enqueue(assignment);
     }
 
-    /// <summary>Reports noted members whose record is saved, alone or inside another record.</summary>
-    private void ReportAccumulations(CompilationAnalysisContext context, ConcurrentDictionary<ITypeSymbol, bool> savedEntities, ConcurrentQueue<ISimpleAssignmentOperation> accumulations)
+    private void ReportSavedAccumulations(CompilationAnalysisContext context, ConcurrentDictionary<ITypeSymbol, bool> savedEntities, ConcurrentQueue<ISimpleAssignmentOperation> accumulations)
     {
         foreach (var accumulation in accumulations)
             if (ChangedRecords(accumulation) is { Count: > 0 } changedRecords &&
@@ -87,7 +83,6 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
                 );
     }
 
-    /// <summary>Record the assignment changes, and every changed record around it.</summary>
     private static IReadOnlyList<ITypeSymbol> ChangedRecords(ISimpleAssignmentOperation assignment) =>
         EnclosingOperations(assignment)
             .OfType<IWithOperation>()
@@ -95,28 +90,23 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
             .OfType<ITypeSymbol>()
             .ToList();
 
-    /// <summary>Whether the method is Save of a branch.</summary>
-    private static bool Saves(IMethodSymbol method, INamedTypeSymbol branch) =>
+    private static bool IsBranchSave(IMethodSymbol method, INamedTypeSymbol branch) =>
         method is { Name: "Save", TypeArguments.Length: 1 } &&
         (SymbolEqualityComparer.Default.Equals(method.ContainingType, branch) ||
          method.ContainingType.AllInterfaces.Contains(branch, SymbolEqualityComparer.Default)
         );
 
-    /// <summary>Whether the member gets a value made from its own old value.</summary>
-    private static bool Accumulates(ISimpleAssignmentOperation assignment, IOperation changedRecord) =>
+    private static bool AssignsFromOldValue(ISimpleAssignmentOperation assignment, IOperation changedRecord) =>
         assignment.Target is IPropertyReferenceOperation { Property: var member } &&
-        Values(assignment)
+        AssignedAndLocalValues(assignment)
             .Any(value =>
                 value.DescendantsAndSelf()
                     .OfType<IPropertyReferenceOperation>()
-                    .Where(read => Reads(read, member, changedRecord))
-                    .Any(read => Accumulates(read, value, member.Type))
+                    .Where(read => ReadsMemberOf(read, member, changedRecord))
+                    .Any(read => ExtendsReadValue(read, value, member.Type))
             );
 
-    /// <summary>
-    /// Whether the value adds to or subtracts from the number read, or makes a collection from the one read.
-    /// </summary>
-    private static bool Accumulates(IOperation read, IOperation value, ITypeSymbol member)
+    private static bool ExtendsReadValue(IOperation read, IOperation value, ITypeSymbol member)
     {
         var enclosingOperations = EnclosingOperations(read)
             .TakeWhile(operation => operation != value.Parent)
@@ -129,8 +119,7 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
             );
     }
 
-    /// <summary>Assigned value, and the first value of each local variable in it.</summary>
-    private static IEnumerable<IOperation> Values(ISimpleAssignmentOperation assignment) =>
+    private static IEnumerable<IOperation> AssignedAndLocalValues(ISimpleAssignmentOperation assignment) =>
         assignment.Value.DescendantsAndSelf()
             .OfType<ILocalReferenceOperation>()
             .SelectMany(reference => reference.Local.DeclaringSyntaxReferences)
@@ -142,15 +131,13 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
             .OfType<IOperation>()
             .Prepend(assignment.Value);
 
-    /// <summary>Whether the operation reads this member of the changed record.</summary>
-    private static bool Reads(IPropertyReferenceOperation read, IPropertySymbol member, IOperation changedRecord) =>
+    private static bool ReadsMemberOf(IPropertyReferenceOperation read, IPropertySymbol member, IOperation changedRecord) =>
         SymbolEqualityComparer.Default.Equals(read.Property, member) &&
         read.Instance is { } owner &&
         (owner is IInstanceReferenceOperation && changedRecord is IInstanceReferenceOperation ||
          SyntaxFactory.AreEquivalent(owner.Syntax, changedRecord.Syntax)
         );
 
-    /// <summary>Operations around this one, innermost first.</summary>
     private static IEnumerable<IOperation> EnclosingOperations(IOperation operation)
     {
         var enclosingOperation = operation.Parent;
@@ -168,16 +155,14 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
         operation is ISpreadOperation ||
         operation is IInvocationOperation or IObjectCreationOperation && operation.Type is { } made && IsCollection(made);
 
-    /// <summary>Whether the value is a number, nullable or not.</summary>
     private static bool IsNumber(ITypeSymbol value) =>
         (value is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } optional
             ? optional.TypeArguments[0]
             : value
         ).SpecialType is >= SpecialType.System_SByte and <= SpecialType.System_Double;
 
-    /// <summary>Whether the value is a collection.</summary>
-    // A text is none here.
     private static bool IsCollection(ITypeSymbol value) =>
+        // A text is no collection here.
         value.SpecialType != SpecialType.System_String &&
         value.AllInterfaces.Any(worn => worn.SpecialType == SpecialType.System_Collections_IEnumerable);
 }

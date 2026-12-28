@@ -42,7 +42,6 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
                     .Write(saved, removed, reads)
         )
     {
-        /// <summary>Store, refused if its entity has no identity.</summary>
         private static IStore<T> Verified(IIdentity<T> identity, IStore<T> inner)
         {
             identity.Statement();

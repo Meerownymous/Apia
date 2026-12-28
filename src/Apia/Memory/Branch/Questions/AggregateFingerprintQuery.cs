@@ -8,24 +8,23 @@ namespace Apia.Memory.Branch.Questions;
 // Equal results give the same number.
 public sealed class AggregateFingerprintQuery<T>(IAggregateQuery<T> query, IIdentity<T> identity)
     : ProjectionQueryEnvelope<UInt128>(recall =>
-        Sum(
+        SumOfFingerprints(
             identity,
             query.Results(recall)
         )
     )
 {
-    // A Stale commit prints the question whose answer changed, and we look for the query there.
-    public override string ToString() => $"{query}";
+    public override string ToString() =>
+        // A Stale commit prints the question whose answer changed, and we look for the query there.
+        $"{query}";
 
-    /// <summary>Sum of the numbers of all results.</summary>
-    private static async Task<UInt128> Sum(IIdentity<T> identity, IAsyncEnumerable<T> results) => await
+    private static async Task<UInt128> SumOfFingerprints(IIdentity<T> identity, IAsyncEnumerable<T> results) => await
         results.AggregateAsync(
             UInt128.Zero,
-            (sum, result) => unchecked(sum + Fingerprint(identity, result))
+            (sum, result) => unchecked(sum + IdAsNumber(identity, result))
         );
 
-    /// <summary>Id of the result, as a number.</summary>
-    private static UInt128 Fingerprint(IIdentity<T> identity, T result) =>
+    private static UInt128 IdAsNumber(IIdentity<T> identity, T result) =>
         BinaryPrimitives.ReadUInt128BigEndian(
             identity.Of(result)
                 .ToByteArray()

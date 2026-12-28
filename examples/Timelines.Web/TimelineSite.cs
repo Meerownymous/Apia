@@ -71,7 +71,7 @@ public sealed class TimelineSite : SiteEnvelope
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
         builder.WebHost.UseUrls(url);
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
-        builder.Services.ConfigureHttpJsonOptions(options => Tighten(options.SerializerOptions));
+        builder.Services.ConfigureHttpJsonOptions(options => RefuseMalformedRequests(options.SerializerOptions));
         var application = builder.Build();
         application.UseDefaultFiles();
         application.UseStaticFiles();
@@ -82,8 +82,7 @@ public sealed class TimelineSite : SiteEnvelope
         return application;
     }
 
-    /// <summary>Makes a request fail if a value is missing or its kind is unknown.</summary>
-    private static void Tighten(JsonSerializerOptions options)
+    private static void RefuseMalformedRequests(JsonSerializerOptions options)
     {
         options.RespectNullableAnnotations = true;
         options.RespectRequiredConstructorParameters = true;

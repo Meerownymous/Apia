@@ -36,7 +36,6 @@ public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOn
             );
     }
 
-    /// <summary>Percent needed on the fullest day.</summary>
     private static int PeakPercent(IReadOnlyCollection<Allocation> allocations) =>
         allocations
             // The load rises only on a day when an allocation begins, so one of these days is the fullest.

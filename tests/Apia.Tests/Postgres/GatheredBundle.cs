@@ -44,7 +44,7 @@ public sealed class GatheredBundle(
         var writes = new List<int>();
         var runningBundles = new SemaphoreSlim(RUNNING_BUNDLES, RUNNING_BUNDLES);
         var entryCountdown = new CountdownEvent(members.Length - 1);
-        var memorizing = Memorizing(writes, runningBundles, entryCountdown);
+        var memorizing = WithRetries(writes, runningBundles, entryCountdown);
         var branches = new List<IBranch>();
         foreach (var member in members)
         {
@@ -55,7 +55,7 @@ public sealed class GatheredBundle(
         foreach (var _ in Enumerable.Range(0, RUNNING_BUNDLES))
             await runningBundles.WaitAsync();
         var waiting = branches.SkipLast(1)
-            .Select(branch => Outcome(branch.Commit()))
+            .Select(branch => OutcomeAsText(branch.Commit()))
             .ToList();
         // The test takes all places for running bundles, so every member but the last waits. Then the places become
         // free, and the last member leads them all.
@@ -66,7 +66,7 @@ public sealed class GatheredBundle(
         );
         runningBundles.Release(RUNNING_BUNDLES);
         waiting.Add(
-            Outcome(branches[^1].Commit())
+            OutcomeAsText(branches[^1].Commit())
         );
         return (
             string.Join(
@@ -81,8 +81,7 @@ public sealed class GatheredBundle(
         );
     }
 
-    /// <summary>Memorizing that checks the reads of a refused commit and tries it again.</summary>
-    private IMemorizing Memorizing(List<int> writes, SemaphoreSlim runningBundles, CountdownEvent entryCountdown)
+    private IMemorizing WithRetries(List<int> writes, SemaphoreSlim runningBundles, CountdownEvent entryCountdown)
     {
         var stores = new PostgresStores(documents.LightweightSession(), new ExampleIdentities(), changeStagingStores);
         return new StoreMemorizing(
@@ -104,8 +103,7 @@ public sealed class GatheredBundle(
         );
     }
 
-    /// <summary>Outcome as a text: committed, stale or failed.</summary>
-    private static async Task<string> Outcome(Task<OneOf<Committed, Stale>> commit)
+    private static async Task<string> OutcomeAsText(Task<OneOf<Committed, Stale>> commit)
     {
         string outcome;
         try

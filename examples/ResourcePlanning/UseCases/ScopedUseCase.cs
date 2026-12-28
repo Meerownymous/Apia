@@ -18,7 +18,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
     : UseCaseEnvelope<TWish, TOutcome>(async wish =>
     {
         var branch = memory.NewBranch();
-        var scopes = await EmployeeScopes(
+        var scopes = await ManagerOrEmployeeScopes(
             branch,
             wishAsEmployeeId(wish)
         );
@@ -41,21 +41,17 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
     {
     }
 
-    /// <summary>Scopes of a manager if the employee has a team, otherwise those of an employee.</summary>
-    private static async Task<IScopes> EmployeeScopes(IBranch branch, Guid employeeId)
+    private static async Task<IScopes> ManagerOrEmployeeScopes(IBranch branch, Guid employeeId)
     {
         // The same branch reads the teams and commits the use case, so a change of the teams makes the commit Stale.
         var teams = await branch.Aggregate(new TeamsByManagerQuery(employeeId))
             .ToListAsync();
         return teams.Count > 0
             ? new ManagerScopes(teams)
-            : OwnAllocationScopes(employeeId);
+            : ReadOnlyEmployeeScopes(employeeId);
     }
 
-    /// <summary>
-    /// Scopes that show an employee their own allocations and every team and project, and allow no change.
-    /// </summary>
-    private static IScopes OwnAllocationScopes(Guid employeeId) =>
+    private static IScopes ReadOnlyEmployeeScopes(Guid employeeId) =>
         new JoinedScopes(
             new ChangeForbiddingScopes(new OwnerScopes<Employee>(employee => employee.EmployeeId, employeeId)),
             new ChangeForbiddingScopes(new OwnerScopes<Allocation>(allocation => allocation.EmployeeId, employeeId))

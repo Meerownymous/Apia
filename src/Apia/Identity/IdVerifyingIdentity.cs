@@ -3,19 +3,17 @@ namespace Apia.Identity;
 /// <summary>Identity that throws InvalidOperationException if it is unknown or gives an id of all zeroes.</summary>
 public sealed class IdVerifyingIdentity<T>(IIdentities identities)
     : IdentityEnvelope<T>(() =>
-        VerifyingIdentity(new KnownIdentity<T>(identities))
+        Verified(new KnownIdentity<T>(identities))
     )
 {
-    /// <summary>Identity that checks each id it gives.</summary>
-    private static IIdentity<T> VerifyingIdentity(IIdentity<T> identity) =>
+    private static IIdentity<T> Verified(IIdentity<T> identity) =>
         new AsIdentity<T>(entity =>
-            Identified(
+            NonEmptyOrThrow(
                 identity.Of(entity)
             )
         );
 
-    /// <summary>Id, refused if all zeroes.</summary>
-    private static Guid Identified(Guid id) =>
+    private static Guid NonEmptyOrThrow(Guid id) =>
         id == Guid.Empty
             ? throw new InvalidOperationException(
                 $"The id of this {typeof(T).Name} is all zeroes, which identifies nothing. Give the entity "

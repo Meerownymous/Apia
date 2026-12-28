@@ -42,7 +42,7 @@ public static class CommitSmarts
     public static Task<OneOf<TResult, Stale>> Commit<TResult>(
         this IMemorizing memorizing, Func<IBranch, Task<TResult>> branchAsResult
     ) =>
-        CommittedResult(
+        CommittedResultOrStale(
             memorizing.NewBranch(),
             branchAsResult
         );
@@ -69,13 +69,11 @@ public static class CommitSmarts
         work(branch)
             .Then(branch.Commit);
 
-    /// <summary>Commits the changes of the work, or throws if Stale.</summary>
     private static Task<Committed> CommittedChangesOrThrow(IBranch branch, Func<IBranch, Task> work) =>
         work(branch)
             .Then(branch.CommitOrThrow);
 
-    /// <summary>Result of the work, or Stale if nothing was written.</summary>
-    private static async Task<OneOf<TResult, Stale>> CommittedResult<TResult>(
+    private static async Task<OneOf<TResult, Stale>> CommittedResultOrStale<TResult>(
         IBranch branch, Func<IBranch, Task<TResult>> branchAsResult
     )
     {
@@ -83,7 +81,6 @@ public static class CommitSmarts
         return await branch.Commit() is { Value: Stale stale } ? stale : result;
     }
 
-    /// <summary>Result of the committed work, or an exception if Stale.</summary>
     private static async Task<TResult> CommittedResultOrThrow<TResult>(
         IBranch branch, Func<IBranch, Task<TResult>> branchAsResult
     )

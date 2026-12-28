@@ -18,7 +18,7 @@ public sealed class RamContents : ContentsEnvelope
             async (location, raw) =>
             {
                 var copy = new MemoryStream();
-                await Copy(raw, copy);
+                await CopyInChunks(raw, copy);
                 // The copy itself is kept and read through its own buffer, so the raw data is in memory only once.
                 held[location] = copy;
             },
@@ -39,8 +39,7 @@ public sealed class RamContents : ContentsEnvelope
     {
     }
 
-    /// <summary>Copies the raw data in chunks.</summary>
-    private static async Task Copy(Stream raw, Stream target)
+    private static async Task CopyInChunks(Stream raw, Stream target)
     {
         var chunk = new byte[CHUNK_BYTES];
         int readBytes;

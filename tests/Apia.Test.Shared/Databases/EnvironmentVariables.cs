@@ -25,7 +25,7 @@ public sealed class EnvironmentVariables : IReadOnlyDictionary<string, string>
 
     public bool TryGetValue(string key, [MaybeNullWhen(false)] out string value)
     {
-        var texts = Texts(key);
+        var texts = TextOrNone(key);
         value = string.Concat(texts);
         return texts.Length > 0;
     }
@@ -40,8 +40,7 @@ public sealed class EnvironmentVariables : IReadOnlyDictionary<string, string>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Text of the variable, or none if it is not set.</summary>
-    private static string[] Texts(string key) =>
+    private static string[] TextOrNone(string key) =>
         // .NET gives null for an environment variable that is not set.
         new NullFallback<string, string[]>(
             Environment.GetEnvironmentVariable(key),

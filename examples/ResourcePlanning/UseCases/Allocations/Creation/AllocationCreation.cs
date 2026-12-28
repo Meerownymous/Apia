@@ -19,8 +19,8 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
             .Entities<Project>()
             .Entity(wish.ProjectId)
             .Match(project => true, _ => false);
-        var acceptable = Acceptable(wish);
-        var peakPercent = await PeakPercent(branch, wish);
+        var acceptable = HasDays(wish) && HasValidCapacity(wish);
+        var peakPercent = await PeakPercentWithWish(branch, wish);
         var allocation = NewAllocation(wish);
         return await answer.Require(known, () => new NoSuchProject(wish.ProjectId))
             .Require(
@@ -56,12 +56,11 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
         int CapacityPercent
     );
 
-    /// <summary>Whether the period has at least one day and the share of capacity is valid.</summary>
-    private static bool Acceptable(Wish wish) =>
-        wish.FirstDay <= wish.LastDay && wish.CapacityPercent is > 0 and <= FULL_CAPACITY_PERCENT;
+    private static bool HasDays(Wish wish) => wish.FirstDay <= wish.LastDay;
 
-    /// <summary>Percent of capacity the employee needs on their fullest day, this wish included.</summary>
-    private static async Task<int> PeakPercent(IBranch branch, Wish wish) =>
+    private static bool HasValidCapacity(Wish wish) => wish.CapacityPercent is > 0 and <= FULL_CAPACITY_PERCENT;
+
+    private static async Task<int> PeakPercentWithWish(IBranch branch, Wish wish) =>
         (
             await branch
                 .Aggregate(new PeakLoadsQuery([wish.EmployeeId], wish.FirstDay, wish.LastDay))

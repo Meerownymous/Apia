@@ -9,13 +9,13 @@ public sealed class FileTheoryMemory : TheoryMemoryEnvelope
 {
     /// <summary>Theory memory without warps.</summary>
     public FileTheoryMemory()
-        : this(new Lazy<string>(Fresh))
+        : this(new Lazy<string>(NewDirectoryPath))
     {
     }
 
     public FileTheoryMemory(IWarps warps)
         : this(
-            new Lazy<string>(Fresh),
+            new Lazy<string>(NewDirectoryPath),
             warps
         )
     {
@@ -35,6 +35,5 @@ public sealed class FileTheoryMemory : TheoryMemoryEnvelope
     {
     }
 
-    /// <summary>Path of a new directory for temporary files.</summary>
-    private static string Fresh() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+    private static string NewDirectoryPath() => Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
 }

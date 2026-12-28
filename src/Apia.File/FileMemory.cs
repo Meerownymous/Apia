@@ -25,7 +25,7 @@ public sealed class FileMemory(
                 Path.Combine(directory, CONTENTS_DIRECTORY_NAME)
             ),
             (identities, indexes) =>
-                StoreMemory(
+                MemoryInDirectory(
                     directory,
                     identities,
                     indexes,
@@ -52,8 +52,7 @@ public sealed class FileMemory(
     {
     }
 
-    /// <summary>Memory made of the stores in the directory.</summary>
-    private static IMemory StoreMemory(
+    private static IMemory MemoryInDirectory(
         string directory,
         IIdentities identities,
         IIndexes indexes,

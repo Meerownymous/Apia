@@ -12,15 +12,16 @@ namespace Apia.Postgres;
 /// </summary>
 public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
-    // Marten's interface asks for the document type whose table is restored.
-    public Type DocumentType => mapping.DocumentType;
+    public Type DocumentType =>
+        // Marten's interface asks for the document type whose table is restored.
+        mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
         // Written like this, the condition does not use the index of the deletion mark, which would read every deleted
         // row.
         builder.Append(
-            $"with restored as ({Restoration(mapping)} where d.{mapping.Metadata.IsSoftDeleted.Name} is distinct from false "
+            $"with restored as ({RestorationStart(mapping)} where d.{mapping.Metadata.IsSoftDeleted.Name} is distinct from false "
             + "and d.id = any("
         );
         builder.AppendParameter(ids);
@@ -43,15 +44,13 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
 
     public OperationRole Role() => OperationRole.Other;
 
-    /// <summary>Start of the statement that leaves only the saved row under its id, not marked as deleted.</summary>
-    private static string Restoration(IDocumentType mapping) =>
+    private static string RestorationStart(IDocumentType mapping) =>
         // If deleted rows have a partition of their own, a save adds a second row, so the deleted one is removed.
         IsPartitionedByDeletion(mapping)
             ? $"delete from {mapping.TableName.QualifiedName} d"
             : $"update {mapping.TableName.QualifiedName} d set {mapping.Metadata.IsSoftDeleted.Name} = false, "
                 + $"{mapping.Metadata.SoftDeletedAt.Name} = null";
 
-    /// <summary>Whether the table keeps its deleted rows in a partition of their own.</summary>
     private static bool IsPartitionedByDeletion(IDocumentType mapping) =>
         // Only the class of Marten's mapping tells whether there are partitions.
         mapping is DocumentMapping { Partitioning: { } partitioning }

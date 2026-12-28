@@ -147,7 +147,7 @@ STRICT2001 to STRICT2006 check the layout in every file, tests and examples incl
 
 Every comment in code, checked again before each commit:
 
-1. None if name and signature say it all and the build does not demand one.
+1. None on a private method, whose name says it all, and none on a public method of a class, whose interface says it. An extension method carries one. Elsewhere none if name and signature say it all and the build does not demand one.
 2. What the object does by itself, seen from outside. Never how it works inside, where it is used, who calls it or what it is good for.
 3. As short as it gets. Fragments are fine, concise beats grammar: "Branch that remembers each entity read by id."
 4. Nothing a reader expects anyway: "store the text", without "and give it back unchanged".

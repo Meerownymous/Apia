@@ -6,13 +6,12 @@ namespace Apia.Test.Shared.Databases;
 public sealed class PostgresServer : IServer
 {
     public string ConnectionString() =>
-        ConnectionString(
+        ConnectionOrSkip(
             new EnvironmentVariables()
                 .GetValueOrDefault("APIA_POSTGRES_CONNECTION", "")
         );
 
-    /// <summary>Connection string, or a SkipException if it is empty.</summary>
-    private static string ConnectionString(string connectionString) =>
+    private static string ConnectionOrSkip(string connectionString) =>
         connectionString.Length == 0
             ? throw new SkipException(
                 "Postgres was not exercised: APIA_POSTGRES_CONNECTION is not set, so no database was available to "

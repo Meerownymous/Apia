@@ -19,7 +19,7 @@ public sealed class LocatedContent<TDetails>(
         Stream opened;
         try
         {
-            opened = await Opened(
+            opened = await RawDataOrThrow(
                 id,
                 details,
                 contents,
@@ -29,7 +29,7 @@ public sealed class LocatedContent<TDetails>(
         catch (InvalidOperationException)
         {
             // A commit may have given the blob new raw data under the same details, so its location is read again.
-            opened = await Opened(
+            opened = await RawDataOrThrow(
                 id,
                 details,
                 contents,
@@ -39,24 +39,21 @@ public sealed class LocatedContent<TDetails>(
         return opened;
     })
 {
-    /// <summary>Raw data at the location, refused if it was saved with other details.</summary>
-    private static Task<Stream> Opened(
+    private static Task<Stream> RawDataOrThrow(
         Guid id, TDetails details, IContents contents, OneOf<BlobLocation<TDetails>, NotFound> located
     ) =>
         located.Match(
             // A location with other details belongs to a blob that was committed after these details were read.
             location => location.DetailsFingerprint == Fingerprint(details)
                 ? contents.Stream(location.Location)
-                : throw Outdated(id),
-            _ => throw Outdated(id)
+                : throw OutdatedBlobException(id),
+            _ => throw OutdatedBlobException(id)
         );
 
-    /// <summary>Fingerprint of the details.</summary>
     private static Guid Fingerprint(TDetails details) =>
         new JsonIdentity<TDetails>()
             .Of(details);
 
-    /// <summary>Exception for a blob replaced or deleted since it was read.</summary>
-    private static InvalidOperationException Outdated(Guid id) =>
+    private static InvalidOperationException OutdatedBlobException(Guid id) =>
         new($"The blob {id} was replaced or deleted by a commit since it was read. Read the blob again.");
 }

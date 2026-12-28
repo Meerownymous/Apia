@@ -30,7 +30,7 @@ public sealed class DeadlockCount(
         try
         {
             var raced = $"{new EnvironmentVariables().GetValueOrDefault(variable, "")};Pooling=false";
-            var deadlocksBefore = await Deadlocks(raced);
+            var deadlocksBefore = await DeadlocksInDatabase(raced);
             // Without a pool, Postgres ends the process of a connection as soon as the store closes it.
             using (var documents = new ExampleDocumentStore(raced))
             {
@@ -44,7 +44,7 @@ public sealed class DeadlockCount(
                     );
                 }
             }
-            return await Deadlocks(raced) - deadlocksBefore;
+            return await DeadlocksInDatabase(raced) - deadlocksBefore;
         }
         finally
         {
@@ -52,10 +52,9 @@ public sealed class DeadlockCount(
         }
     }
 
-    /// <summary>Number of deadlocks Postgres counted in the database.</summary>
-    // Read once all other connections have ended, for each reports its deadlocks by then.
-    private static async Task<long> Deadlocks(string connection)
+    private static async Task<long> DeadlocksInDatabase(string connection)
     {
+        // Read once all other connections have ended, for each reports its deadlocks by then.
         await using var source = NpgsqlDataSource.Create(connection);
         var patience = Stopwatch.StartNew();
         while (

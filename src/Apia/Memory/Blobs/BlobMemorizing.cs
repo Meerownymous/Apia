@@ -11,10 +11,9 @@ public sealed class BlobMemorizing<TDetails>(
     IIdentity<TDetails> identity,
     IMemory inner
 )
-    : MemorizingEnvelope(() => Tidied(recallAsBlobRecall, contents, identity, inner, [], []))
+    : MemorizingEnvelope(() => WithRawDataRemoval(recallAsBlobRecall, contents, identity, inner, [], []))
 {
-    /// <summary>New branch that removes raw data no blob needs.</summary>
-    private static IBranch Tidied(
+    private static IBranch WithRawDataRemoval(
         Func<IRecall, IRecall> recallAsBlobRecall,
         IContents contents,
         IIdentity<TDetails> identity,

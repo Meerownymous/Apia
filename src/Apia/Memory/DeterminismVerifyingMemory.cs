@@ -44,7 +44,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         public async IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query)
         {
             foreach (var result in
-                await VerifiedAnswer(
+                await FirstAnswerOrThrow(
                     QuietSinceNow(startedWrites, finishedWrites),
                     () =>
                         inner.Aggregate(query)
@@ -59,7 +59,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
         public Task<T> Projection<T>(IProjectionQuery<T> query) =>
             Single(
-                VerifiedAnswer(
+                FirstAnswerOrThrow(
                     QuietSinceNow(startedWrites, finishedWrites),
                     () =>
                         Listed(
@@ -76,10 +76,9 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
         private static async Task<List<T>> Listed<T>(Task<T> result) => [await result];
 
-        /// <summary>Whether no write runs between this call and the call of the function.</summary>
-        // Finished writes are read first, so equal counts mean that no write was running then.
         private static Func<bool> QuietSinceNow(StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
         {
+            // Finished writes are read first, so equal counts mean that no write was running then.
             var finishedBefore = Interlocked.Read(ref finishedWrites.Value);
             var startedBefore = Interlocked.Read(ref startedWrites.Value);
             return () =>
@@ -87,9 +86,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
                     && Interlocked.Read(ref startedWrites.Value) == startedBefore;
         }
 
-        /// <summary>First of two answers.</summary>
-        // Throws if they differ although nothing was written in between.
-        private static async Task<List<T>> VerifiedAnswer<T>(Func<bool> quiet, Func<Task<List<T>>> ask, IRecall recall, object query)
+        private static async Task<List<T>> FirstAnswerOrThrow<T>(Func<bool> quiet, Func<Task<List<T>>> ask, IRecall recall, object query)
         {
             var (first, second) = await TwoAnswers(quiet, ask, query);
             if (!await AnswersAgree(first, second, recall) && quiet())
@@ -99,10 +96,9 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             return first;
         }
 
-        /// <summary>Answers of asking twice.</summary>
-        // If the second throws beside a write, the first counts for both.
         private static async Task<(List<T> First, List<T> Second)> TwoAnswers<T>(Func<bool> quiet, Func<Task<List<T>>> ask, object query)
         {
+            // If the second throws beside a write, the first counts for both.
             var first = await ask();
             var second = first;
             try
@@ -124,8 +120,8 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             return (first, second);
         }
 
-        /// <summary>Whether both answers are equal, or cannot be compared for sure.</summary>
         private static Task<bool> AnswersAgree<T>(List<T> first, List<T> second, IRecall recall) =>
+            // Answers that cannot be compared for sure count as equal.
             new AreAnswersEqualQuery<T>(first, second, () => true)
                 .Result(recall);
 
@@ -133,7 +129,6 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             $"The query {query} answered differently when asked twice of the same entities. A query is free of clock and "
             + "chance, and a projection sorts what it collects.";
 
-        /// <summary>Message for a query that answered first and threw when asked again.</summary>
         private static string SecondAskThrowingMessage(object query) =>
             $"The query {query} answered when asked and threw when asked again of the same entities. A query is free of "
             + "clock and chance.";
@@ -175,18 +170,16 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
         public Task<OneOf<Committed, Stale>> Commit() => writes.Run(() => CommitNamingAskedAnswers(inner));
 
-        /// <summary>Outcome that names a changed answer once for each time a caller asked for it.</summary>
         private static async Task<OneOf<Committed, Stale>> CommitNamingAskedAnswers(IBranch branch)
         {
             var outcome = await branch.Commit();
             // Match cannot infer its result from these cases, and it cost 16 bytes more on every commit (#49).
             return outcome is { Value: Stale stale }
-                ? stale with { Answers = AskedAnswers(stale.Answers) }
+                ? stale with { Answers = HalfOfEqualAnswers(stale.Answers) }
                 : outcome;
         }
 
-        /// <summary>Half of the equal answers, rounded up.</summary>
-        private static IReadOnlyCollection<ChangedAnswer> AskedAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
+        private static IReadOnlyCollection<ChangedAnswer> HalfOfEqualAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
             answers
                 .GroupBy(answer => answer)
                 // Each query was asked twice, so half of its answers are left out.

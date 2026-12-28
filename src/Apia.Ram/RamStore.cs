@@ -35,7 +35,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 new ConcurrentDictionary<Guid, Versioned<T>>(),
                 [new ChangeLog(0, [], 0, 0, MIN_LOG_ENTITIES)],
                 [NothingStored()],
-                new Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object[]>>>(() => IndexedMembers(indexes))
+                new Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object[]>>>(() => ReadersByIndexedMember(indexes))
             ),
             new ShapeRememberingConditions<T>()
         )
@@ -56,8 +56,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     StoredVersions(kept, ids)
                 ),
             () =>
-                Entities(
-                    State(kept)
+                EntitiesById(
+                    CurrentState(kept)
                 ).ToAsyncEnumerable(),
             conditions => Matching(indexes, kept, compiledConditions, conditions),
             (saved, removed, reads) => Write(identity, changeSet, kept, saved, removed, reads)
@@ -72,23 +72,20 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 : new NotFound(id)
         );
 
-    /// <summary>Entities of the state, ascending by id.</summary>
-    private static IEnumerable<T> Entities(StoredState stored)
+    private static IEnumerable<T> EntitiesById(StoredState stored)
     {
-        var listed = Published(stored.Listed);
+        var listed = LatestPublished(stored.Listed);
         // Walking the sorted tree takes several times as long as reading a list. While many commits run, only a few
         // streams read the same state, and a list would not pay off. So only a state that many streams read gets a
         // list.
         return listed.Count == stored.Entities.Count
             ? listed
             : Interlocked.Increment(ref stored.Walks.Value) % WALKS_PER_LIST == 0
-                ? ListedEntities(stored)
+                ? EntitiesKeptOnceListed(stored)
                 : stored.Entities.Values.Select(entity => entity.Entity);
     }
 
-    /// <summary>Entities of the state, ascending by id.</summary>
-    // Once read to the end, their list is kept.
-    private static IEnumerable<T> ListedEntities(StoredState stored)
+    private static IEnumerable<T> EntitiesKeptOnceListed(StoredState stored)
     {
         var listed = new List<T>(stored.Entities.Count);
         foreach (var entity in stored.Entities)
@@ -106,12 +103,12 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         params Expression<Func<T, bool>>[] conditions
     )
     {
-        var stored = State(kept);
+        var stored = CurrentState(kept);
         return new IndexedValues<T>(indexes, conditions)
             .Select(asked =>
                 (Func<IEnumerable<T>>)(() =>
-                    Narrowed(
-                        IndexedEntities(stored, asked),
+                    FilteredByConditions(
+                        EntitiesHoldingValues(stored, asked),
                         conditions,
                         // For the few entities that an index gives, interpreting a condition costs less than compiling
                         // it.
@@ -119,8 +116,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     )
                 )
             ).Append(() =>
-                Narrowed(
-                    Entities(stored),
+                FilteredByConditions(
+                    EntitiesById(stored),
                     conditions,
                     // A read of all entities tests many, so it compiles each shape of condition once.
                     compiledConditions.Compiled
@@ -149,60 +146,55 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 removed.ToArray()
             );
 
-    /// <summary>Sorted state of what is stored now.</summary>
-    private static StoredState State(KeptEntities kept)
+    private static StoredState CurrentState(KeptEntities kept)
     {
         // A read by id uses the latest entities. A stream needs all entities of one moment, so it sorts in what the log
         // has.
-        var sequence = Published(kept.Log).Sequence;
-        var found = Published(kept.Sorted);
-        return found.Sequence >= sequence ? found : SharedState(kept, sequence);
+        var sequence = LatestPublished(kept.Log).Sequence;
+        var found = LatestPublished(kept.Sorted);
+        return found.Sequence >= sequence ? found : StateAtOrAfter(kept, sequence);
     }
 
-    /// <summary>State after this commit or a later one, sorted once for all waiting streams.</summary>
-    private static StoredState SharedState(KeptEntities kept, long sequence)
+    private static StoredState StateAtOrAfter(KeptEntities kept, long sequence)
     {
         // If each stream sorted its own tree, the garbage collector would have to clean them up, and its pauses slow
         // down the commits.
         lock (kept.Sorted)
         {
-            var found = Published(kept.Sorted);
+            var found = LatestPublished(kept.Sorted);
             return found.Sequence >= sequence
                 ? found
                 : Remembered(
                     kept,
-                    SortedState(
+                    StateFromChangeLog(
                         kept,
                         found,
-                        Published(kept.Log)
+                        LatestPublished(kept.Log)
                     )
                 );
         }
     }
 
-    /// <summary>State at the end of the log, made from the earlier state if the log reaches back that far.</summary>
-    // Otherwise all entities are sorted again.
-    private static StoredState SortedState(KeptEntities kept, StoredState found, ChangeLog reached) =>
+    private static StoredState StateFromChangeLog(KeptEntities kept, StoredState found, ChangeLog reached) =>
         found.Sequence >= reached.Start
-            ? Changed(
+            ? StateAfterChanges(
                 found,
                 reached.Sequence,
-                LastChanges(
+                LastChangesById(
                     reached.Changes.TakeWhile(change => change.Sequence > found.Sequence)
                 ),
                 kept.IndexedMembers.Value
             )
             : SortedAnew(kept, reached.Sequence);
 
-    /// <summary>Latest entities, sorted again, after this commit or a later one.</summary>
     private static StoredState SortedAnew(KeptEntities kept, long sequence)
     {
         var entities = new Dictionary<Guid, Versioned<T>>(kept.Latest);
-        var reached = Published(kept.Log);
+        var reached = LatestPublished(kept.Log);
         // A commit logs its changes before it makes them. So the copy may have only half of this commit and of later
         // ones, and the logged changes complete it.
         foreach (var change in
-            LastChanges(
+            LastChangesById(
                 reached.Changes.TakeWhile(change => change.Sequence >= sequence)
             )
         )
@@ -225,10 +217,9 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 new StrongBox<int>(0),
                 [[]]
             )
-            : State(kept);
+            : CurrentState(kept);
     }
 
-    /// <summary>Ids of the entities, by each value the function reads.</summary>
     private static ImmutableDictionary<object, ImmutableSortedSet<Guid>> IdsByValue(
         IReadOnlyDictionary<Guid, Versioned<T>> entities,
         Func<T, object[]> entityAsValues
@@ -243,13 +234,11 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 ids => ids.ToImmutableSortedSet()
             );
 
-    /// <summary>Held value, as the latest write left it.</summary>
-    private static TValue Published<TValue>(TValue[] held)
+    private static TValue LatestPublished<TValue>(TValue[] held)
         where TValue : class =>
         // The read is volatile, for a write may run at the same time.
         Volatile.Read(ref held[0]);
 
-    /// <summary>This state, once it is remembered.</summary>
     private static StoredState Remembered(KeptEntities kept, StoredState state)
     {
         Volatile.Write(ref kept.Sorted[0], state);
@@ -279,8 +268,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             )
         ).ToList();
 
-    /// <summary>Entities that satisfy every condition.</summary>
-    private static IEnumerable<T> Narrowed(
+    private static IEnumerable<T> FilteredByConditions(
         IEnumerable<T> entities,
         IEnumerable<Expression<Func<T, bool>>> conditions,
         Func<Expression<Func<T, bool>>, Func<T, bool>> conditionAsDelegate
@@ -293,8 +281,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 )
         );
 
-    /// <summary>Entities whose member has one of the values, ascending by id.</summary>
-    private static IEnumerable<T> IndexedEntities(StoredState stored, MemberValues asked) =>
+    private static IEnumerable<T> EntitiesHoldingValues(StoredState stored, MemberValues asked) =>
         stored.Ids.TryGetValue(asked.Member, out var memberIds)
             ? asked.Values
                 .SelectMany(value => memberIds.Ids.TryGetValue(value, out var ids) ? ids : [])
@@ -303,9 +290,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 .Select(id => stored.Entities[id].Entity)
             : [];
 
-    /// <summary>First member of each index, with a function that reads it.</summary>
-    // The function answers an empty array for an entity whose member is missing.
-    private static IReadOnlyDictionary<MemberInfo, Func<T, object[]>> IndexedMembers(IReadOnlyList<EntityIndex<T>> indexes)
+    private static IReadOnlyDictionary<MemberInfo, Func<T, object[]>> ReadersByIndexedMember(IReadOnlyList<EntityIndex<T>> indexes)
     {
         var entity = Expression.Parameter(typeof(T), "entity");
         return indexes.Select(index => index.Members[0])
@@ -314,7 +299,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             .ToDictionary(
                 read => read.Member,
                 read =>
-                    Values(
+                    ValuesOrEmpty(
                         Expression.Lambda<Func<T, object?>>(
                             Expression.Convert(read, typeof(object)),
                             entity
@@ -323,8 +308,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             );
     }
 
-    /// <summary>Function whose array is empty where the given one reads no value.</summary>
-    private static Func<T, object[]> Values<TValue>(Func<T, TValue> entityAsValue) =>
+    private static Func<T, object[]> ValuesOrEmpty<TValue>(Func<T, TValue> entityAsValue) =>
         entity => entityAsValue(entity) is { } value ? [value] : [];
 
     private static StoredState NothingStored() =>
@@ -336,9 +320,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             [[]]
         );
 
-    /// <summary>Last change of each id: its saved entity, or NotFound if removed.</summary>
-    // The changes come latest first.
-    private static IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> LastChanges(IEnumerable<LoggedChange> changes)
+    private static IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> LastChangesById(IEnumerable<LoggedChange> changes)
     {
         var lastChanges = new Dictionary<Guid, OneOf<Versioned<T>, NotFound>>();
         foreach (var change in changes)
@@ -354,8 +336,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         return lastChanges;
     }
 
-    /// <summary>State after the changes.</summary>
-    private static StoredState Changed(
+    private static StoredState StateAfterChanges(
         StoredState state,
         long sequence,
         IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> changes,
@@ -370,7 +351,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     ids.SetItem(
                         member.Key,
                         new MemberIds(
-                            ChangedIds(
+                            IdsAfterChanges(
                                 ids.TryGetValue(member.Key, out var known)
                                     ? known.Ids
                                     : ImmutableDictionary<object, ImmutableSortedSet<Guid>>.Empty,
@@ -399,8 +380,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         return changed.ToImmutable();
     }
 
-    /// <summary>Ids by the value of their member, after the changes.</summary>
-    private static ImmutableDictionary<object, ImmutableSortedSet<Guid>> ChangedIds(
+    private static ImmutableDictionary<object, ImmutableSortedSet<Guid>> IdsAfterChanges(
         ImmutableDictionary<object, ImmutableSortedSet<Guid>> ids,
         ImmutableSortedDictionary<Guid, Versioned<T>> entities,
         Func<T, object[]> entityAsValues,
@@ -412,13 +392,13 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         {
             if (entities.TryGetValue(change.Key, out var stored))
                 foreach (var value in entityAsValues(stored.Entity))
-                    OpenedIds(changedIds, ids, value)
+                    ChangeableIds(changedIds, ids, value)
                         .Remove(change.Key);
             change.Value.Switch(
                 entity =>
                 {
                     foreach (var value in entityAsValues(entity.Entity))
-                        OpenedIds(changedIds, ids, value)
+                        ChangeableIds(changedIds, ids, value)
                             .Add(change.Key);
                 },
                 _ => { }
@@ -438,9 +418,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             );
     }
 
-    /// <summary>Ids under the value, ready to be changed.</summary>
-    // Each value is prepared only once.
-    private static ImmutableSortedSet<Guid>.Builder OpenedIds(
+    private static ImmutableSortedSet<Guid>.Builder ChangeableIds(
         Dictionary<object, ImmutableSortedSet<Guid>.Builder> openedIds,
         ImmutableDictionary<object, ImmutableSortedSet<Guid>> ids,
         object value
@@ -508,7 +486,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             var before = log[0];
             var change = new LoggedChange(
                 before.Sequence + 1,
-                Versioned(saved),
+                WithNewVersions(saved),
                 removed
             );
             var changedEntities = saved.Count + removed.Count;
@@ -533,7 +511,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     )
             );
             // No stream has read for a while, so the last sorted state only keeps old entities in memory.
-            if (startsAnew && Published(sorted).Sequence < before.Sequence)
+            if (startsAnew && LatestPublished(sorted).Sequence < before.Sequence)
                 Volatile.Write(
                     ref sorted[0],
                     NothingStored()
@@ -548,8 +526,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         // Sorting a quarter of the stored entities into a state takes about as long as sorting all of them again.
         private const int STORED_PER_LOGGED = 4;
 
-        /// <summary>Entities, each with a new version.</summary>
-        private static KeyValuePair<Guid, Versioned<T>>[] Versioned(IReadOnlyCollection<KeyValuePair<Guid, T>> saved) =>
+        private static KeyValuePair<Guid, Versioned<T>>[] WithNewVersions(IReadOnlyCollection<KeyValuePair<Guid, T>> saved) =>
             saved
                 .Select(entity =>
                     KeyValuePair.Create(

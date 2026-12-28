@@ -149,7 +149,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         {
             var firstReads = new EntityReads();
             return knownReads.TryGetValue(
-                Kind(query),
+                ClassOfQuery(query),
                 out var reads
             )
                 ? OneOf<IAsyncEnumerable<T>, None>.FromT0(
@@ -161,13 +161,13 @@ public sealed class WarpedMemory : MemoryEnvelope
                             OneOf<IAsyncEnumerable<T>, None>.FromT0(
                                 Streamed(() =>
                                     LearnedAnswer(
-                                        ResultsRead(
+                                        ResultsWithNotedScope(
                                             results,
                                             new ReadNotingScopes(scopes, firstReads)
                                         ),
                                         firstReads,
                                         Answer,
-                                        Kind(query),
+                                        ClassOfQuery(query),
                                         recall,
                                         scopes
                                     )
@@ -177,7 +177,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                     );
 
             async Task<List<T>> Answer(IScopes notingScopes) => await
-                ResultsRead(
+                ResultsWithNotedScope(
                     inner.Results(query, recall, notingScopes)
                         .Match(results => results, _ => query.Results(recall)),
                     notingScopes
@@ -188,7 +188,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         {
             var firstReads = new EntityReads();
             return knownReads.TryGetValue(
-                Kind(query),
+                ClassOfQuery(query),
                 out var reads
             )
                 ? OneOf<Task<T>, None>.FromT0(
@@ -202,7 +202,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                                     result,
                                     firstReads,
                                     Answer,
-                                    Kind(query),
+                                    ClassOfQuery(query),
                                     recall,
                                     scopes
                                 )
@@ -215,10 +215,9 @@ public sealed class WarpedMemory : MemoryEnvelope
                     .Match(result => result, _ => query.Result(recall));
         }
 
-        /// <summary>Results of an aggregate, their scope asked for.</summary>
-        // The results are entities that are read too, even if the warp never asks for their scope.
-        private static async Task<List<T>> ResultsRead<T>(IAsyncEnumerable<T> results, IScopes notingScopes)
+        private static async Task<List<T>> ResultsWithNotedScope<T>(IAsyncEnumerable<T> results, IScopes notingScopes)
         {
+            // The results are entities that are read too, even if the warp never asks for their scope.
             _ = notingScopes.Scope<T>();
             return await results.ToListAsync();
         }
@@ -229,7 +228,6 @@ public sealed class WarpedMemory : MemoryEnvelope
                 yield return result;
         }
 
-        /// <summary>Answer of a warp whose reads were unknown.</summary>
         private async Task<TAnswer> LearnedAnswer<TAnswer>(
             Task<TAnswer> firstAnswer,
             EntityReads firstReads,
@@ -250,7 +248,6 @@ public sealed class WarpedMemory : MemoryEnvelope
             );
         }
 
-        /// <summary>Answer as it is once every read is noted.</summary>
         private static async Task<TAnswer> CurrentAnswer<TAnswer>(
             Func<IScopes, Task<TAnswer>> scopesAsAnswer,
             IRecall recall,
@@ -262,7 +259,7 @@ public sealed class WarpedMemory : MemoryEnvelope
             int notedCount;
             do
             {
-                notedCount = await NoteReads(reads, recall);
+                notedCount = await RepeatReads(reads, recall);
                 answer = scopesAsAnswer(new ReadNotingScopes(scopes, reads));
                 // Waits without throwing, for a failure depends on what the warp read too.
                 await Task.WhenAny(answer);
@@ -270,15 +267,14 @@ public sealed class WarpedMemory : MemoryEnvelope
             return await answer;
         }
 
-        /// <summary>Class of the query.</summary>
-        // Queries of one class have the same warp. Inside another memory they arrive wrapped, and then share a class
-        // with every query of the same result.
 #pragma warning disable STRICT1022
-        private static Type Kind(object query) => query.GetType();
+        private static Type ClassOfQuery(object query) =>
+            // Queries of one class have the same warp. Inside another memory they arrive wrapped, and then share a class
+            // with every query of the same result.
+            query.GetType();
 #pragma warning restore STRICT1022
 
-        /// <summary>Reads each entity through the recall and gives their number.</summary>
-        private static async Task<int> NoteReads(EntityReads reads, IRecall recall)
+        private static async Task<int> RepeatReads(EntityReads reads, IRecall recall)
         {
             var entityReads = reads.Values.ToList();
             foreach (var read in entityReads)

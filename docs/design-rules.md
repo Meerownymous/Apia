@@ -37,7 +37,7 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 - Null stays at the border of a third-party API, and is replaced there at once. What the API answers goes through
   `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which throws where it is missing.
   `NullFallback` alone compares with null, and these two alone take a `?`. A comment names the API:
-  `IndexedValues.Underlying`.
+  `IndexedValues.WithoutNullable`.
 - What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle
   it. A signature carries no `?` (STRICT1026).
 - Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
@@ -53,6 +53,15 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
   scope. So `ImprintedMemory` stands beside `WarpedMemory` and `ScopedMemory`.
 - STRICT4001 to STRICT4010 hold the build to the names. The classes of `ICondition`, `IFact` and `IUseCase` leave the
   noun out, as [Exceptions to Strictify](#exceptions-to-strictify) says.
+
+### Private methods
+
+The code is our documentation, so a private method carries no comment. Its name says all the comment would have said.
+
+- A method with a result is named for the result, a noun or a participle: `WithoutReads(staged)`, `Verified(id)`.
+- A method without a result keeps its verb and says of what: `ForgetPreparedStatements(connection)`.
+- A method that throws where it has no answer ends in `OrThrow`: `NonEmptyOrThrow(id)`.
+- A method does one thing. Where its name would need an "and" between two things it does, it becomes two methods.
 
 ### Words
 

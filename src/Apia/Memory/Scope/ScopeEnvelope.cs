@@ -69,7 +69,6 @@ public abstract class ScopeEnvelope<T>(
 
     public OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Condition() => condition();
 
-    /// <summary>Statement as the condition of a scope.</summary>
     private static OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> StatedCondition(
         OneOf<Expression<Func<T, bool>>, None> statement
     ) =>

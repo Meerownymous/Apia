@@ -25,7 +25,6 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         ).Run(wish);
     })
 {
-    /// <summary>Scopes of the member, made from their follows.</summary>
     private static async Task<IScopes> MemberScopes(IRecall recall, Guid memberId) =>
         new DiscussionScopes(
             memberId,
