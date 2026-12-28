@@ -16,9 +16,10 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
         : base(
             body =>
                 // The JSON literal null holds no entity.
-                new NoNull<T>(
+                new NullFallback<T, T>(
                     JsonSerializer.Deserialize<T>(body, options),
-                    () => new InvalidOperationException(
+                    entity => entity,
+                    () => throw new InvalidOperationException(
                         $"A line of the file holding {typeof(T).Name} entities held no entity at all."
                     )
                 ).Value(),

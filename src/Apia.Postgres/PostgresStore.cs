@@ -53,7 +53,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     private const string KEY_READS = "set local enable_seqscan = off; ";
 
     /// <summary>Store with column values of its own.</summary>
-    // They are slow the first time. Stores of many sessions save faster if they share one CompiledColumnValues.
+    // They are slow for the first entities. Stores of many sessions save faster if they share one CompiledColumnValues.
     public PostgresStore(IDocumentSession session, IIdentity<T> identity) : this(session, identity, new CompiledColumnValues()) { }
 
     /// <summary>Queues the saves, the removals and the check of the reads they depend on.</summary>

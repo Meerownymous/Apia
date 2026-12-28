@@ -1,15 +1,20 @@
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Apia.Null;
 using JasperFx.Core.Reflection;
 using Marten.Linq.Members;
 
 namespace Apia.Postgres;
 
-/// <summary>Column values that are read faster after the first time.</summary>
+/// <summary>Column values that are read faster after many entities.</summary>
 public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedField, Action<object, Array, int>>> valueWritings) : IColumnValues
 {
+    // On .NET 10, compiling a column takes about 450 µs, and one interpreted value takes 0.4 µs. After this many values,
+    // a save waits for the compiled function.
+    private const int VALUES_BEFORE_COMPILING = 1024;
+
     /// <summary>Column values with no column known yet.</summary>
     public CompiledColumnValues()
         : this(new Lazy<ConcurrentDictionary<DuplicatedField, Action<object, Array, int>>>(() => new()))
@@ -30,6 +35,30 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
 
     /// <summary>Function that puts the value of an entity into the array of its column.</summary>
     private static Action<object, Array, int> ValueWriting(DuplicatedField column)
+    {
+        var written = Written(column);
+        return Counted(
+            written.Compile(true),
+            new Lazy<Action<object, Array, int>>(() => written.Compile()),
+            new StrongBox<int>(0)
+        );
+    }
+
+    /// <summary>Interpreted function that gives way to the compiled one after enough values.</summary>
+    private static Action<object, Array, int> Counted(
+        Action<object, Array, int> interpreted,
+        Lazy<Action<object, Array, int>> compiled,
+        StrongBox<int> count
+    ) =>
+        (entity, values, index) =>
+            (
+                compiled.IsValueCreated || Interlocked.Increment(ref count.Value) == VALUES_BEFORE_COMPILING
+                    ? compiled.Value
+                    : interpreted
+            )(entity, values, index);
+
+    /// <summary>Expression that puts the value of an entity into the array of its column.</summary>
+    private static Expression<Action<object, Array, int>> Written(DuplicatedField column)
     {
         var entity = Expression.Parameter(typeof(object), "entity");
         var values = Expression.Parameter(typeof(Array), "values");
@@ -52,7 +81,7 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
             entity,
             values,
             index
-        ).Compile();
+        );
     }
 
     /// <summary>Value of the member, or Marten's value for a missing one.</summary>

@@ -128,4 +128,24 @@ public sealed class CompiledColumnValuesTests
             columnValues.Values(minutes, [new Film(Guid.NewGuid(), 120)])
         );
     }
+
+    [Fact]
+    public void Values_GivesTheMemberOfEachOfManyEntities() =>
+        Assert.Equal(
+            Enumerable.Range(0, 3000)
+                .Select(minutes => (int?)minutes),
+            new CompiledColumnValues()
+                .Values(
+                    new DocumentMapping(typeof(Film), new StoreOptions())
+                        .DuplicateField(
+                            [
+                                .. typeof(Film).GetMember(nameof(Film.Minutes))
+                            ]
+                        ),
+                    [
+                        .. Enumerable.Range(0, 3000)
+                            .Select(minutes => new Film(Guid.NewGuid(), minutes))
+                    ]
+                ).Cast<int?>()
+        );
 }
