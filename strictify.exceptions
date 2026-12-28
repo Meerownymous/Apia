@@ -1,0 +1,59 @@
+# The maintainer alone approves a line: rule, file, reason.
+STRICT1002  src/Apia.Postgres/BatchCommittingTransformOperation.cs  Marten asks the operation itself and offers no other way
+STRICT1002  src/Apia.Postgres/DeadlockTransformOperation.cs         Marten asks the operation itself and offers no other way
+STRICT1003  tests/Apia.Tests/Foreign/CaselessTitle.cs    stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/DatedTitle.cs       stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/LabelledAddress.cs  stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/LikeLevel.cs        stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/NumberOrTitle.cs    stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/TitleContent.cs     stands for a result of an app without Strictify
+STRICT1003  tests/Apia.Tests/Foreign/ViewedPicture.cs    stands for a result of an app without Strictify
+STRICT1008  src/Apia/Query/NoTerms.cs  the query it names tells its terms from those of every other query
+STRICT1009  tests/Apia.Tests/Foreign/CaselessTitle.cs  stands for a result of an app without Strictify
+STRICT1009  tests/Apia.Tests/Foreign/DatedTitle.cs  stands for a result of an app without Strictify
+STRICT1009  tests/Apia.Tests/Foreign/LikeLevel.cs  stands for a result of an app without Strictify
+STRICT1009  tests/Apia.Tests/Foreign/ViewedPicture.cs  stands for a result of an app without Strictify
+STRICT1010  tests/Apia.Tests/Foreign/LabelledAddress.cs  stands for a result of an app without Strictify
+STRICT1016  src/Apia/Null/NullFallback.cs  a third-party API answers null, and this class alone takes it
+STRICT1021  src/Apia/Sources/StickyObjectSource.cs  a source of objects of any type by design, which keeps each under its type
+STRICT1021  src/Apia/Memory/Scope/EntityScopes.cs  a source of scopes for any entity by design, which holds the one of its own
+STRICT1021  src/Apia.Postgres/PostgresStore.cs  Marten reads a document as an object if its class is known only at run time
+STRICT1021  src/Apia.Rules/Queries/TermsRule.cs  Roslyn hands over symbols and operations as their base interface
+STRICT1021  src/Apia.Rules/Queries/WarpTermsRule.cs  Roslyn hands over symbols as their base interface
+STRICT1021  src/Apia.Modelling/AccumulatingMemberRule.cs  Roslyn hands over operations as their base interface
+STRICT1021  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
+STRICT1022  src/Apia/Memory/Entities/LanguageHeldCondition.cs  System.Linq.Expressions tells its nodes apart by their class alone
+STRICT1022  src/Apia/Memory/Entities/ValueResolvingCondition.cs  System.Linq.Expressions tells its nodes apart by their class alone
+STRICT1022  src/Apia/Indexes/IndexedValues.cs  System.Linq.Expressions tells its nodes apart by their class alone
+STRICT1022  src/Apia.Postgres/EnumComparingCondition.cs  System.Linq.Expressions tells its nodes apart by their class alone
+STRICT1022  src/Apia.Postgres/PostgresCommit.cs  .NET tells failures apart by their class alone
+STRICT1022  src/Apia.Postgres/DirectUpsertOperation.cs  Marten stores the class of a document and tells its mappings apart by their class alone
+STRICT1022  src/Apia.Postgres/IsDecidedByDatabase.cs  Marten tells its mappings and operations apart by their class alone
+STRICT1022  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
+STRICT1022  src/Apia/Memory/Blobs/BlobBranch.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Memory/Blobs/RawDataRemovingBranch.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Memory/Scope/EntityScopes.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Query/TermedAggregateQuery.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Query/TermedProjectionQuery.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Query/WarpsOfAggregate.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Query/WarpsOfProjection.cs  made for any entity or query by design, and only the type tells whether one fits
+STRICT1022  src/Apia/Memory/WarpedMemory.cs  keeps what the warp of each class of queries reads, for queries of any class by design
+STRICT1022  src/Apia/Memory/Scope/JoinedScopes.cs  a scope given for a blob goes ahead of one from its details, and both answer as the same interface
+STRICT1025  src/Apia/OutcomeSmarts.cs  answers a Task, which no class of ours is
+STRICT1025  src/Apia/CommitSmarts.cs  answers a Task, which no class of ours is
+STRICT1025  src/Apia/BranchSmarts.cs  answers a Task, which no class of ours is
+STRICT1025  src/Apia/EntitySmarts.cs  answers a Task, which no class of ours is
+STRICT1025  src/Apia/Memory/Blobs/BlobFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow
+STRICT1025  src/Apia/Memory/Store/SeldomWrittenFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow
+STRICT1025  src/Apia/Memory/Store/UnwarpedFilteringFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow
+STRICT1026  src/Apia/Null/NullFallback.cs  a third-party API answers null, and this class takes it
+STRICT1026  src/Apia/Null/NoNull.cs  a third-party API answers null, and this class takes it
+STRICT1028  tests/Apia.Tests/Entities/Clip.cs  an app may store a record that inherits
+STRICT1028  tests/Apia.Tests/Entities/Film.cs  an app may store a record that inherits
+STRICT1028  tests/Apia.Tests/Entities/Photo.cs  an app may store a record that inherits
+STRICT1028  tests/Apia.Tests/Entities/Reel.cs  an app may store a record that inherits
+STRICT1028  tests/Apia.Tests/Identity/LabelledPicture.cs  a query of an app may answer a record that inherits
+STRICT1028  tests/Apia.Tests/Identity/DrawnPicture.cs  a query of an app may answer a record that inherits
+STRICT1028  tests/Apia.Tests/Identity/PaintedPicture.cs  a query of an app may answer a record that inherits
+STRICT1028  tests/Apia.Tests/Foreign/DatedTitle.cs  a query of an app may answer a record that inherits
+STRICT1028  tests/Apia.Tests/Identity/NumberedTitle.cs  a query of an app may answer a record that inherits

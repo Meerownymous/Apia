@@ -1,7 +1,7 @@
-namespace Apia.Tests.Identity;
+namespace Apia.Tests.Foreign;
 
 /// <summary>Title that equals another one if only capital and small letters differ.</summary>
-// Stands for a result of an app with its own Equals.
+// Breaks the rules on purpose: stands for a result of an app without Strictify. No model for our code.
 #pragma warning disable STRICT1003, STRICT1009
 public record CaselessTitle(string Title)
 #pragma warning restore STRICT1003, STRICT1009

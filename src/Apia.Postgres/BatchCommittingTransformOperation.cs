@@ -11,7 +11,7 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>Operation that commits its batch's transaction, unless a read has moved.</summary>
-// Marten asks operations to translate a failure, so one class has both interfaces.
+// Marten asks the operation itself to translate its failure, and offers no other way.
 #pragma warning disable STRICT1002
 public sealed class BatchCommittingTransformOperation : IStorageOperation, IExceptionTransform
 #pragma warning restore STRICT1002
@@ -58,21 +58,13 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
                 )
             )
             : new InvalidOperationException($"Postgres failed this commit: {original.Message}", original);
-        // .NET tells failures apart by their class alone, and Marten passes this one on.
-#pragma warning disable STRICT1022
         return original is NpgsqlException or MartenCommandException;
-#pragma warning restore STRICT1022
     }
 
     /// <summary>Whether a moved read, serialization failure or deadlock caused the failure.</summary>
     private bool Refuses(Exception failure) =>
-        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
-#pragma warning disable STRICT1022
         refusals.Count > 0
-            || failure is PostgresException
-            {
-                SqlState: PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected
-            }
-            || (failure.InnerException is { } inner && Refuses(inner));
-#pragma warning restore STRICT1022
+            || new ExceptionChain(failure)
+                .OfType<PostgresException>()
+                .Any(reported => reported.SqlState is PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected);
 }

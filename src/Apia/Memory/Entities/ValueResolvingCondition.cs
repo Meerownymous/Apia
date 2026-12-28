@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Apia.Null;
 using OneOf;
 
 namespace Apia.Memory.Entities;
@@ -86,16 +87,20 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
     private static Expression Enumerated(MethodCallExpression call) =>
         SpannedArray(call.Arguments[0])
             .Match<Expression>(
-                array => Expression.Call(
-                    typeof(Enumerable),
-                    nameof(Enumerable.Contains),
-                    // .NET gives null for a type that is no array, and SpannedArray gives only arrays.
-#pragma warning disable STRICT1024
-                    [array.Type.GetElementType()!],
-#pragma warning restore STRICT1024
-                    array,
-                    call.Arguments[1]
-                ),
+                array =>
+                    Expression.Call(
+                        typeof(Enumerable),
+                        nameof(Enumerable.Contains),
+                        [
+                            // .NET gives null for a type that is no array, and SpannedArray gives only arrays.
+                            new NoNull<Type>(
+                                array.Type.GetElementType(),
+                                () => new InvalidOperationException($"{array.Type} is no array.")
+                            ).Value()
+                        ],
+                        array,
+                        call.Arguments[1]
+                    ),
                 _ => call
             );
 

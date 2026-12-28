@@ -26,7 +26,7 @@ public sealed class WarpTests
         );
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             answer,
@@ -44,7 +44,7 @@ public sealed class WarpTests
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "from the store", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(stored);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             stored,

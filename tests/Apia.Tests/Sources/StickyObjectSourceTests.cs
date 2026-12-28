@@ -6,7 +6,7 @@ namespace Apia.Tests.Sources;
 public sealed class StickyObjectSourceTests
 {
     [Fact]
-    public void Object_MakesTheObjectOnce_ForATypeAskedAgain()
+    public void Object_MakesTheObjectOnce_ForAClassAskedAgain()
     {
         var madeObjects = new List<Uri>();
         var source = new StickyObjectSource();
@@ -31,7 +31,7 @@ public sealed class StickyObjectSourceTests
     }
 
     [Fact]
-    public void Object_AnswersTheFirstObject_ForATypeAskedAgain()
+    public void Object_AnswersTheFirstObject_ForAClassAskedAgain()
     {
         var source = new StickyObjectSource();
         source.Object("first", static text => new Uri($"https://apia.example/{text}"));
@@ -43,7 +43,7 @@ public sealed class StickyObjectSourceTests
     }
 
     [Fact]
-    public void Object_KeepsNothing_ForATypeNotMadeYet()
+    public void Object_KeepsNothing_ForAClassNotMadeYet()
     {
         var source = new StickyObjectSource();
         source.Object<string>();
@@ -55,7 +55,7 @@ public sealed class StickyObjectSourceTests
     }
 
     [Fact]
-    public void Object_AnswersTheObject_ForATypeMadeBefore()
+    public void Object_AnswersTheObject_ForAClassMadeBefore()
     {
         var source = new StickyObjectSource();
         source.Object("made", static text => text);
@@ -68,7 +68,7 @@ public sealed class StickyObjectSourceTests
     }
 
     [Fact]
-    public void Object_TellsTypesApart()
+    public void Object_TellsClassesApart()
     {
         var source = new StickyObjectSource();
         source.Object("uri", static text => new Uri($"https://apia.example/{text}"));
@@ -95,7 +95,7 @@ public sealed class StickyObjectSourceTests
     }
 
     [Fact]
-    public async Task Object_AnswersEveryAskerOneObjectOfEachType_WhereAsksRace()
+    public async Task Object_AnswersEveryAskerOneObjectOfEachClass_WhereAsksRace()
     {
         var keptCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
@@ -120,8 +120,8 @@ public sealed class StickyObjectSourceTests
             var answers = await Task.WhenAll(racers);
             // The objects are read once more after the race, so an object that was lost in it shows up.
             keptCounts.AddRange(
-                asks.Select((ask, type) =>
-                    answers.Select(answer => answer[type])
+                asks.Select((ask, place) =>
+                    answers.Select(answer => answer[place])
                         .Append(ask())
                         .Distinct(ReferenceEqualityComparer.Instance)
                         .Count()

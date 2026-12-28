@@ -17,7 +17,7 @@ public sealed class ScopedBranchTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var memorizing = new IdNotingStoreMemorizing(askedIds);
-        await memorizing.Commit(branch => branch.Save(post));
+        await memorizing.CommitOrThrow(branch => branch.Save(post));
         var branch = new ScopedMemorizing(
             memorizing,
             new AuthorScopes(post.AuthorId)
@@ -36,7 +36,7 @@ public sealed class ScopedBranchTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var memorizing = new IdNotingStoreMemorizing(askedIds);
-        await memorizing.Commit(branch => branch.Save(post));
+        await memorizing.CommitOrThrow(branch => branch.Save(post));
         var branch = new ScopedMemorizing(
             memorizing,
             new AuthorScopes(post.AuthorId)
@@ -56,7 +56,7 @@ public sealed class ScopedBranchTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(new AuthorScopes(Guid.NewGuid()))
                 .NewBranch();

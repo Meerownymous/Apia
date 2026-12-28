@@ -98,7 +98,7 @@ public sealed class FileMemoryTests
         ).NewBranch();
         await branch.Save(new Measurement(Guid.NewGuid(), double.NaN));
 
-        await Assert.ThrowsAnyAsync<ArgumentException>(async () => await branch.Commit());
+        await Assert.ThrowsAnyAsync<ArgumentException>(async () => await branch.CommitOrThrow());
     }
 
     [Fact]
@@ -113,10 +113,10 @@ public sealed class FileMemoryTests
         var measuredMeasurement = new Measurement(Guid.NewGuid(), 21.5);
         var earlierBranch = memory.NewBranch();
         await earlierBranch.Save(measuredMeasurement);
-        await earlierBranch.Commit();
+        await earlierBranch.CommitOrThrow();
         var laterBranch = memory.NewBranch();
         await laterBranch.Save(new Measurement(Guid.NewGuid(), double.NaN));
-        try { await laterBranch.Commit(); } catch (ArgumentException) { }
+        try { await laterBranch.CommitOrThrow(); } catch (ArgumentException) { }
 
         Assert.Equal(
             measuredMeasurement,
@@ -139,7 +139,7 @@ public sealed class FileMemoryTests
         var branch = memory.NewBranch();
         await branch.Save(user);
         await branch.Save(new Measurement(Guid.NewGuid(), double.NaN));
-        try { await branch.Commit(); } catch (ArgumentException) { }
+        try { await branch.CommitOrThrow(); } catch (ArgumentException) { }
 
         Assert.True(
             await memory.Entities<User>()
@@ -157,7 +157,7 @@ public sealed class FileMemoryTests
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(touchedUser);
         await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         // The bytes of the entity that no commit changes are damaged in place. A commit that rewrote them would have to
         // parse them and fail, or would remove the damage.
         foreach (var stored in Directory.EnumerateFiles(directory))
@@ -168,7 +168,7 @@ public sealed class FileMemoryTests
             );
         var touchingBranch = memory.NewBranch();
         await touchingBranch.Save(touchedUser with { Username = "touched again" });
-        await touchingBranch.Commit();
+        await touchingBranch.CommitOrThrow();
 
         Assert.Contains(
             "###########",
@@ -190,7 +190,7 @@ public sealed class FileMemoryTests
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(touchedUser);
         await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         foreach (var stored in Directory.EnumerateFiles(directory))
             await System.IO.File.WriteAllTextAsync(
                 stored,
@@ -209,7 +209,7 @@ public sealed class FileMemoryTests
             await touchingBranch.Save(touchedUser with { Username = $"touched in round {round}" });
             foreach (var id in otherIds)
                 await touchingBranch.Save(new User(id, $"beside in round {round}"));
-            await touchingBranch.Commit();
+            await touchingBranch.CommitOrThrow();
         }
 
         Assert.Contains(
@@ -234,10 +234,10 @@ public sealed class FileMemoryTests
         // The remaining entities take more bytes than the deleted one, so their file is not copied.
         foreach (var number in Enumerable.Range(0, 10))
             await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<User>(deletedUser.UserId);
-        await deletingBranch.Commit();
+        await deletingBranch.CommitOrThrow();
 
         Assert.DoesNotContain(
             "a name to forget",
@@ -261,10 +261,10 @@ public sealed class FileMemoryTests
         // The remaining entities take more bytes than the old state, so their file is not copied.
         foreach (var number in Enumerable.Range(0, 10))
             await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var changingBranch = memory.NewBranch();
         await changingBranch.Save(changedUser with { Username = "a name to keep" });
-        await changingBranch.Commit();
+        await changingBranch.CommitOrThrow();
 
         Assert.DoesNotContain(
             "a name to forget",
@@ -292,7 +292,7 @@ public sealed class FileMemoryTests
             var branch = memory.NewBranch();
             await branch.Save(user with { Username = $"round {round}" });
             await branch.Save(new User(Guid.NewGuid(), $"beside round {round}"));
-            await branch.Commit();
+            await branch.CommitOrThrow();
         }
 
         Assert.Equal(
@@ -319,7 +319,7 @@ public sealed class FileMemoryTests
         var seedingBranch = memory.NewBranch();
         foreach (var (id, name) in users)
             await seedingBranch.Save(new User(id, name));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var changingBranch = memory.NewBranch();
         foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
         {
@@ -350,7 +350,7 @@ public sealed class FileMemoryTests
                 )
             );
         }
-        await changingBranch.Commit();
+        await changingBranch.CommitOrThrow();
 
         Assert.Equal(
             users.OrderBy(user => user.Key)
@@ -379,7 +379,7 @@ public sealed class FileMemoryTests
         var seedingBranch = memory.NewBranch();
         foreach (var (id, name) in users)
             await seedingBranch.Save(new User(id, name));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var changingBranch = memory.NewBranch();
         foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
         {
@@ -410,7 +410,7 @@ public sealed class FileMemoryTests
                 )
             );
         }
-        await changingBranch.Commit();
+        await changingBranch.CommitOrThrow();
         // These are more changes than the log may have, so this commit merges the log into the index. The changes at
         // the borders of the blocks are among them.
         var mergingBranch = memory.NewBranch();
@@ -424,7 +424,7 @@ public sealed class FileMemoryTests
                 )
             );
         }
-        await mergingBranch.Commit();
+        await mergingBranch.CommitOrThrow();
 
         Assert.Equal(
             users.OrderBy(user => user.Key)
@@ -455,7 +455,7 @@ public sealed class FileMemoryTests
             var writingBranch = memory.NewBranch();
             foreach (var (id, name) in users)
                 await writingBranch.Save(new User(id, $"{name}{round}"));
-            await writingBranch.Commit();
+            await writingBranch.CommitOrThrow();
         }
         var changingBranch = memory.NewBranch();
         foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
@@ -487,7 +487,7 @@ public sealed class FileMemoryTests
                 )
             );
         }
-        await changingBranch.Commit();
+        await changingBranch.CommitOrThrow();
         // These are more changes than the log may have, so this commit merges the log into the index. The changes at
         // the borders of the blocks are among them.
         var mergingBranch = memory.NewBranch();
@@ -501,7 +501,7 @@ public sealed class FileMemoryTests
                 )
             );
         }
-        await mergingBranch.Commit();
+        await mergingBranch.CommitOrThrow();
 
         Assert.Equal(
             users.OrderBy(user => user.Key)
@@ -527,7 +527,7 @@ public sealed class FileMemoryTests
                     name
                 )
             );
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         // The last entity in the index is damaged in place, so it cannot be parsed and everything else stays as it is.
         foreach (var stored in Directory.EnumerateFiles(directory))
             await System.IO.File.WriteAllTextAsync(
@@ -568,7 +568,7 @@ public sealed class FileMemoryTests
                     $"seeded {index}"
                 )
             );
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         await using var reading = memory.Entities<User>()
             .All()
             .GetAsyncEnumerator();
@@ -610,7 +610,7 @@ public sealed class FileMemoryTests
         var seedingBranch = memory.NewBranch();
         foreach (var user in seededUsers)
             await seedingBranch.Save(user);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var readUsers = new List<User>();
         await using (var reading = memory.Entities<User>()
             .All()
@@ -623,7 +623,7 @@ public sealed class FileMemoryTests
             var changingBranch = memory.NewBranch();
             await changingBranch.Save(seededUsers[4] with { Username = "changed" });
             await changingBranch.Delete<User>(seededUsers[9].UserId);
-            await changingBranch.Commit();
+            await changingBranch.CommitOrThrow();
             while (await reading.MoveNextAsync())
                 readUsers.Add(reading.Current);
         }
@@ -644,7 +644,7 @@ public sealed class FileMemoryTests
         await seedingBranch.Save(deletedUser);
         foreach (var number in Enumerable.Range(0, 10))
             await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         await using (var reading = memory.Entities<User>()
             .All()
             .GetAsyncEnumerator()
@@ -653,11 +653,11 @@ public sealed class FileMemoryTests
             await reading.MoveNextAsync();
             var deletingBranch = memory.NewBranch();
             await deletingBranch.Delete<User>(deletedUser.UserId);
-            await deletingBranch.Commit();
+            await deletingBranch.CommitOrThrow();
         }
         var next = memory.NewBranch();
         await next.Save(new User(Guid.NewGuid(), "a later entity"));
-        await next.Commit();
+        await next.CommitOrThrow();
 
         Assert.DoesNotContain(
             "a name to forget",
@@ -680,7 +680,7 @@ public sealed class FileMemoryTests
         await seedingBranch.Save(deletedUser);
         foreach (var number in Enumerable.Range(0, 10))
             await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         await using (var reading = memory.Entities<User>()
             .All()
             .GetAsyncEnumerator()
@@ -689,13 +689,13 @@ public sealed class FileMemoryTests
             await reading.MoveNextAsync();
             var deletingBranch = memory.NewBranch();
             await deletingBranch.Delete<User>(deletedUser.UserId);
-            await deletingBranch.Commit();
+            await deletingBranch.CommitOrThrow();
         }
         // A new memory knows nothing of the first one, so it finds the waiting erasure only in the directory.
         var next = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await next.Save(new User(Guid.NewGuid(), "a later entity"));
-        await next.Commit();
+        await next.CommitOrThrow();
 
         Assert.DoesNotContain(
             "a name to forget",
@@ -719,15 +719,15 @@ public sealed class FileMemoryTests
         );
         var earlierBranch = memory.NewBranch();
         await earlierBranch.Save(new User(Guid.NewGuid(), "before"));
-        await earlierBranch.Commit();
+        await earlierBranch.CommitOrThrow();
         // The commit writes a user first, and then fails at a measurement that cannot be written as JSON.
         var failingBranch = memory.NewBranch();
         await failingBranch.Save(new User(Guid.NewGuid(), "failed"));
         await failingBranch.Save(new Measurement(Guid.NewGuid(), double.NaN));
-        try { await failingBranch.Commit(); } catch (ArgumentException) { }
+        try { await failingBranch.CommitOrThrow(); } catch (ArgumentException) { }
         var laterBranch = memory.NewBranch();
         await laterBranch.Save(new User(Guid.NewGuid(), "after"));
-        await laterBranch.Commit();
+        await laterBranch.CommitOrThrow();
 
         Assert.Equal(
             new[] { "after", "before" },
@@ -748,7 +748,7 @@ public sealed class FileMemoryTests
         var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await seedingBranch.Save(user);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var commitCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, 10))
         {
@@ -790,19 +790,19 @@ public sealed class FileMemoryTests
         var busyMemory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var earlyBranch = idleMemory.NewBranch();
         await earlyBranch.Save(new User(Guid.NewGuid(), "early"));
-        await earlyBranch.Commit();
+        await earlyBranch.CommitOrThrow();
         // A commit of more than 1024 entities merges the log at once, so each round starts a log of its own.
         foreach (var round in Enumerable.Range(0, 2))
         {
             var mergingBranch = busyMemory.NewBranch();
             foreach (var index in Enumerable.Range(0, 1025))
                 await mergingBranch.Save(new User(Guid.NewGuid(), $"round {round} {index}"));
-            await mergingBranch.Commit();
+            await mergingBranch.CommitOrThrow();
         }
         var lateUser = new User(Guid.NewGuid(), "late");
         var committingBranch = idleMemory.NewBranch();
         await committingBranch.Save(lateUser);
-        await committingBranch.Commit();
+        await committingBranch.CommitOrThrow();
 
         Assert.Equal(
             lateUser,
@@ -822,14 +822,14 @@ public sealed class FileMemoryTests
         var user = new User(Guid.NewGuid(), "early");
         var earlyBranch = idleMemory.NewBranch();
         await earlyBranch.Save(user);
-        await earlyBranch.Commit();
+        await earlyBranch.CommitOrThrow();
         foreach (var round in Enumerable.Range(0, 2))
         {
             var mergingBranch = busyMemory.NewBranch();
             await mergingBranch.Save(user with { Username = $"changed in round {round}" });
             foreach (var index in Enumerable.Range(0, 1024))
                 await mergingBranch.Save(new User(Guid.NewGuid(), $"round {round} {index}"));
-            await mergingBranch.Commit();
+            await mergingBranch.CommitOrThrow();
         }
 
         Assert.Equal(

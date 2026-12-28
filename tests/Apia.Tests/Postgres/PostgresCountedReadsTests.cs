@@ -23,12 +23,12 @@ public sealed class PostgresCountedReadsTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
-        await memory.Commit(branch => branch.Save(post));
+        await memory.CommitOrThrow(branch => branch.Save(post));
 
         // The count is already read, so the transaction keeps its state, and the new commit comes after it.
         async IAsyncEnumerable<Post> RewriteCommittingPosts(IStore<Post> store)
         {
-            await memory.Commit(branch => branch.Save(post with { Content = "second" }));
+            await memory.CommitOrThrow(branch => branch.Save(post with { Content = "second" }));
             await foreach (var stored in
                 store.All()
             )

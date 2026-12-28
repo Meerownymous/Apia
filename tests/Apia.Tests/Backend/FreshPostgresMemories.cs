@@ -68,8 +68,7 @@ public sealed class FreshPostgresMemories(
             warps,
             changeStagingStores,
             new BlobFeature(),
-            new JoinedFeatures(commonPostFeatures, postFeatures)
-                .ToArray()
+            [.. commonPostFeatures, .. postFeatures]
         );
 
     /// <summary>Memory of the example entities in a new schema.</summary>

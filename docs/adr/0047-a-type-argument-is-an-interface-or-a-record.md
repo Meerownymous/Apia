@@ -4,6 +4,8 @@ status: accepted
 
 # A type argument is an interface or a record
 
+Amended by [ADR-0088](0088-a-query-without-values-names-itself.md): a class may stand where it serves as a name alone.
+
 ## Decision
 
 A type argument is an interface or a record. A generic names an object by its interface and data by its record. This

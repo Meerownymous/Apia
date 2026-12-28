@@ -114,7 +114,7 @@ public sealed class TextTests
         var smile = new Note(Guid.NewGuid(), "a\U0001F600b");
         var branch = memory.NewBranch();
         await branch.Save(smile);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             smile,

@@ -6,7 +6,7 @@ namespace Apia.Tests.Sources;
 public sealed class PresetObjectSourceTests
 {
     [Fact]
-    public void Object_AnswersThePreset_ForItsType() =>
+    public void Object_AnswersThePreset_ForItsClass() =>
         Assert.Equal(
             "preset",
             new PresetObjectSource<string>("preset")
@@ -14,7 +14,7 @@ public sealed class PresetObjectSourceTests
         );
 
     [Fact]
-    public void Object_MakesTheObject_ForAnotherType() =>
+    public void Object_MakesTheObject_ForAnotherClass() =>
         Assert.Equal(
             new Uri("https://apia.example/made"),
             new PresetObjectSource<string>("preset")
@@ -22,7 +22,7 @@ public sealed class PresetObjectSourceTests
         );
 
     [Fact]
-    public void Object_MakesTheObject_ForATypeThePresetConvertsTo() =>
+    public void Object_MakesTheObject_ForAClassThePresetConvertsTo() =>
         Assert.Equal(
             ["made"],
             new PresetObjectSource<IEnumerable<string>>(["preset"])
@@ -39,7 +39,7 @@ public sealed class PresetObjectSourceTests
         );
 
     [Fact]
-    public void Object_AnswersNone_ForAnotherType() =>
+    public void Object_AnswersNone_ForAnotherClass() =>
         Assert.True(
             new PresetObjectSource<string>("preset")
                 .Object<Uri>()
@@ -47,7 +47,7 @@ public sealed class PresetObjectSourceTests
         );
 
     [Fact]
-    public void Object_AnswersNone_ForATypeThePresetConvertsTo() =>
+    public void Object_AnswersNone_ForAClassThePresetConvertsTo() =>
         Assert.True(
             new PresetObjectSource<IEnumerable<string>>(["preset"])
                 .Object<IEnumerable<object>>()
@@ -55,7 +55,7 @@ public sealed class PresetObjectSourceTests
         );
 
     [Fact]
-    public void Object_AnswersThePreset_BesideManyOtherTypes()
+    public void Object_AnswersThePreset_BesideManyOtherClasses()
     {
         var source = new PresetObjectSource<string>("preset");
         source.Object(1, static number => number);

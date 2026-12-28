@@ -46,14 +46,14 @@ public sealed class PostgresCommitRoundTripTests
             var seedingBranch = memory.NewBranch();
             foreach (var post in posts)
                 await seedingBranch.Save(post);
-            await seedingBranch.Commit();
+            await seedingBranch.CommitOrThrow();
             var branch = memory.NewBranch();
             foreach (var post in posts)
                 await branch.Entities<Post>()
                     .Entity(post.PostId);
             await branch.Save(posts[0] with { Content = "rewritten" });
             statements.Clear();
-            await branch.Commit();
+            await branch.CommitOrThrow();
             counts.Add(statements.Count);
         }
 
@@ -85,13 +85,13 @@ public sealed class PostgresCommitRoundTripTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         await branch.Save(post with { Content = "rewritten" });
         statements.Clear();
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(new[] { "batch of 7" }, statements);
     }
@@ -124,12 +124,12 @@ public sealed class PostgresCommitRoundTripTests
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Save(new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await branch.Save(post with { Content = "rewritten" });
         await branch.Save(new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "second", DateTime.UnixEpoch));
         statements.Clear();
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(new[] { "batch of 8" }, statements);
     }
@@ -163,7 +163,7 @@ public sealed class PostgresCommitRoundTripTests
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
         await seedingBranch.Save(comment);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
@@ -172,7 +172,7 @@ public sealed class PostgresCommitRoundTripTests
         await branch.Save(post with { Content = "rewritten" });
         await branch.Save(comment with { Text = "rewritten" });
         statements.Clear();
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(new[] { "batch of 10" }, statements);
     }
@@ -202,16 +202,16 @@ public sealed class PostgresCommitRoundTripTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(post with { Content = "meddled" });
-        await meddlingBranch.Commit();
+        await meddlingBranch.CommitOrThrow();
         await branch.Save(post with { Content = "rewritten" });
         statements.Clear();
-        await branch.Commit();
+        await Record.ExceptionAsync(branch.CommitOrThrow);
 
         // Marten logs the refusal of the batch as a command without text.
         Assert.Equal(new[] { "batch of 7", "" }, statements);
@@ -240,7 +240,7 @@ public sealed class PostgresCommitRoundTripTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         await using var database = NpgsqlDataSource.Create(connection);
         await using var trigger = database.CreateCommand(
             $"create function {schema}.refuse() returns trigger language plpgsql as "

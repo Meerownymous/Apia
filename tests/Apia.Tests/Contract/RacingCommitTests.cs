@@ -20,7 +20,7 @@ public sealed class RacingCommitTests
             var user = new User(Guid.NewGuid(), $"round-{round}");
             var seedingBranch = memory.NewBranch();
             await seedingBranch.Save(user);
-            await seedingBranch.Commit();
+            await seedingBranch.CommitOrThrow();
             var racingMemorizing = Enumerable.Range(0, 8)
                 .Select(_ =>
                     memory.NewBranch()
@@ -176,7 +176,7 @@ public sealed class RacingCommitTests
             var seedingBranch = memory.NewBranch();
             foreach (var user in users)
                 await seedingBranch.Save(user);
-            await seedingBranch.Commit();
+            await seedingBranch.CommitOrThrow();
             var racingMemorizing = users.Select(user => (Branch: memory.NewBranch(), User: user
             )).ToList();
             foreach (var (branch, user) in racingMemorizing)
@@ -217,7 +217,7 @@ public sealed class RacingCommitTests
             var seedingBranch = memory.NewBranch();
             await seedingBranch.Save(firstUser);
             await seedingBranch.Save(secondUser);
-            await seedingBranch.Commit();
+            await seedingBranch.CommitOrThrow();
             var readingFirst = memory.NewBranch();
             await readingFirst.Entities<User>()
                 .Entity(firstUser.UserId);
@@ -256,7 +256,7 @@ public sealed class RacingCommitTests
             var contestedUser = new User(Guid.NewGuid(), $"round-{round}");
             var seedingBranch = memory.NewBranch();
             await seedingBranch.Save(contestedUser);
-            await seedingBranch.Commit();
+            await seedingBranch.CommitOrThrow();
             // Half of the branches also compete for one entity, so some of them are Stale for a real reason.
             var racingMemorizing = Enumerable.Range(0, 8)
                 .Select(index => (
@@ -309,7 +309,7 @@ public sealed class RacingCommitTests
             var seedingBranch = memory.NewBranch();
             await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
             await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
-            await seedingBranch.Commit();
+            await seedingBranch.CommitOrThrow();
             var racingMemorizing = Enumerable
                 .Range(0, 8)
                 .Select(_ =>
@@ -358,7 +358,7 @@ public sealed class RacingCommitTests
             var seedingBranch = memory.NewBranch();
             await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
             await seedingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
-            await seedingBranch.Commit();
+            await seedingBranch.CommitOrThrow();
             var racingMemorizing = Enumerable
                 .Range(0, 8)
                 .Select(_ =>
@@ -406,7 +406,7 @@ public sealed class RacingCommitTests
             var seedingBranch = memory.NewBranch();
             foreach (var user in users)
                 await seedingBranch.Save(user);
-            await seedingBranch.Commit();
+            await seedingBranch.CommitOrThrow();
             var racingMemorizing = Enumerable.Range(0, 2)
                 .Select(_ =>
                     memory.NewBranch()
@@ -453,7 +453,7 @@ public sealed class RacingCommitTests
             var seedingBranch = memory.NewBranch();
             foreach (var user in firstUsers.Concat(secondUsers))
                 await seedingBranch.Save(user);
-            await seedingBranch.Commit();
+            await seedingBranch.CommitOrThrow();
             var racingMemorizing = Enumerable.Range(0, 2)
                 .Select(_ =>
                     memory.NewBranch()

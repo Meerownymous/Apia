@@ -16,7 +16,7 @@ public sealed class EntityCountTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        await memory.Commit(async branch =>
+        await memory.CommitOrThrow(async branch =>
         {
             await branch.Save(new Post(Guid.NewGuid(), author, "first", 0, DateTime.UnixEpoch));
             await branch.Save(new Post(Guid.NewGuid(), author, "second", 5, DateTime.UnixEpoch));
@@ -35,7 +35,7 @@ public sealed class EntityCountTests
     public async Task Result_IsTheNumberOfAll_WithoutACondition(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await memory.Commit(async branch =>
+        await memory.CommitOrThrow(async branch =>
         {
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch));
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UnixEpoch));
@@ -79,7 +79,7 @@ public sealed class EntityCountTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        await memory.Commit(async branch =>
+        await memory.CommitOrThrow(async branch =>
         {
             await branch.Save(new Post(Guid.NewGuid(), author, "liked", 5, DateTime.UnixEpoch));
             await branch.Save(new Post(Guid.NewGuid(), author, "unliked", 0, DateTime.UnixEpoch));
@@ -100,7 +100,7 @@ public sealed class EntityCountTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        await memory.Commit(async branch =>
+        await memory.CommitOrThrow(async branch =>
         {
             await branch.Save(new Post(Guid.NewGuid(), author, "hers", 0, DateTime.UnixEpoch));
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "his", 0, DateTime.UnixEpoch));
@@ -123,7 +123,7 @@ public sealed class EntityCountTests
     public async Task Result_CountsBlobs(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await memory.Commit(branch =>
+        await memory.CommitOrThrow(branch =>
             branch.Save<IBlob<Poster>>(
                 new AsBlob<Poster>(
                     new Poster(Guid.NewGuid(), "Night"),
@@ -144,7 +144,7 @@ public sealed class EntityCountTests
     public async Task Result_CountsByAConditionOutsideTheLanguage_WhereTheEntityAllowsIt(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await memory.Commit(async branch =>
+        await memory.CommitOrThrow(async branch =>
         {
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch));
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch));
@@ -171,7 +171,7 @@ public sealed class EntityCountTests
     public async Task Result_CountsWithinAScopeOutsideTheLanguage_WhereTheEntityAllowsIt(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await memory.Commit(async branch =>
+        await memory.CommitOrThrow(async branch =>
         {
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch));
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch));

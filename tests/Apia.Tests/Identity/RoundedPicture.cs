@@ -6,4 +6,4 @@ namespace Apia.Tests.Identity;
 public sealed record RoundedPicture(
     int Number,
     [property: JsonConverter(typeof(WholeHundredsConverter))] int Width
-) : Picture(Number);
+);

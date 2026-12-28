@@ -33,8 +33,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             changeSet,
             new KeptEntities(
                 new ConcurrentDictionary<Guid, Versioned<T>>(),
-                new StrongBox<ChangeLog>(new ChangeLog(0, [], 0, 0, MIN_LOG_ENTITIES)),
-                new StrongBox<StoredState>(NothingStored()),
+                [new ChangeLog(0, [], 0, 0, MIN_LOG_ENTITIES)],
+                [NothingStored()],
                 new Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object[]>>>(() => IndexedMembers(indexes))
             ),
             new ShapeRememberingConditions<T>()
@@ -96,7 +96,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             listed.Add(entity.Value.Entity);
             yield return entity.Value.Entity;
         }
-        Volatile.Write(ref stored.Listed.Value, listed);
+        Volatile.Write(ref stored.Listed[0], listed);
     }
 
     private static IAsyncEnumerable<T> Matching(
@@ -223,7 +223,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                         )
                 ),
                 new StrongBox<int>(0),
-                new StrongBox<IReadOnlyCollection<T>>([])
+                [[]]
             )
             : State(kept);
     }
@@ -243,27 +243,16 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 ids => ids.ToImmutableSortedSet()
             );
 
-    /// <summary>Value of the box, as the latest write left it.</summary>
-    private static TValue Published<TValue>(StrongBox<TValue> box)
+    /// <summary>Held value, as the latest write left it.</summary>
+    private static TValue Published<TValue>(TValue[] held)
         where TValue : class =>
-        // The read is volatile, for a write may run at the same time. StrongBox declares its value as maybe missing,
-        // and every box here always has one.
-#pragma warning disable STRICT1024
-        Volatile.Read(ref box.Value!);
-#pragma warning restore STRICT1024
-
-    /// <summary>Value of the box, by a plain read.</summary>
-    private static TValue Written<TValue>(StrongBox<TValue> box) =>
-        // A plain read is enough here, for only this write replaces the value. StrongBox declares its value as maybe
-        // missing, and every box here always has one.
-#pragma warning disable STRICT1024
-        box.Value!;
-#pragma warning restore STRICT1024
+        // The read is volatile, for a write may run at the same time.
+        Volatile.Read(ref held[0]);
 
     /// <summary>This state, once it is remembered.</summary>
     private static StoredState Remembered(KeptEntities kept, StoredState state)
     {
-        Volatile.Write(ref kept.Sorted.Value, state);
+        Volatile.Write(ref kept.Sorted[0], state);
         return state;
     }
 
@@ -344,7 +333,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             ImmutableSortedDictionary<Guid, Versioned<T>>.Empty,
             ImmutableDictionary<MemberInfo, MemberIds>.Empty,
             new StrongBox<int>(0),
-            new StrongBox<IReadOnlyCollection<T>>([])
+            [[]]
         );
 
     /// <summary>Last change of each id: its saved entity, or NotFound if removed.</summary>
@@ -393,7 +382,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     )
             ),
             new StrongBox<int>(0),
-            new StrongBox<IReadOnlyCollection<T>>([])
+            [[]]
         );
 
     private static ImmutableSortedDictionary<Guid, Versioned<T>> ChangedEntities(
@@ -469,8 +458,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     /// <summary>Latest entities of a store, with their change log, last sorted state and indexed members.</summary>
     private sealed record KeptEntities(
         ConcurrentDictionary<Guid, Versioned<T>> Latest,
-        StrongBox<ChangeLog> Log,
-        StrongBox<StoredState> Sorted,
+        ChangeLog[] Log,
+        StoredState[] Sorted,
         Lazy<IReadOnlyDictionary<MemberInfo, Func<T, object[]>>> IndexedMembers
     );
 
@@ -481,7 +470,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         ImmutableSortedDictionary<Guid, Versioned<T>> Entities,
         ImmutableDictionary<MemberInfo, MemberIds> Ids,
         StrongBox<int> Walks,
-        StrongBox<IReadOnlyCollection<T>> Listed
+        IReadOnlyCollection<T>[] Listed
     );
 
     /// <summary>Ids of entities, by the value of one member.</summary>
@@ -508,14 +497,15 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     // A stream sees all of it or nothing.
     private sealed class LoggedWriting(
         ConcurrentDictionary<Guid, Versioned<T>> latest,
-        StrongBox<ChangeLog> log,
-        StrongBox<StoredState> sorted,
+        ChangeLog[] log,
+        StoredState[] sorted,
         IReadOnlyCollection<KeyValuePair<Guid, T>> saved,
         IReadOnlyCollection<Guid> removed
     )
         : WritingEnvelope(() =>
         {
-            var before = Written(log);
+            // A plain read is enough here, for only this write replaces the value.
+            var before = log[0];
             var change = new LoggedChange(
                 before.Sequence + 1,
                 Versioned(saved),
@@ -525,7 +515,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             var startsAnew = before.ChangedEntities + changedEntities > before.Limit;
             // The change is logged before it is made. So a stream that finds it half made can complete it from the log.
             Volatile.Write(
-                ref log.Value,
+                ref log[0],
                 startsAnew
                     ? new ChangeLog(
                         before.Sequence,
@@ -543,9 +533,9 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     )
             );
             // No stream has read for a while, so the last sorted state only keeps old entities in memory.
-            if (startsAnew && Written(sorted).Sequence < before.Sequence)
+            if (startsAnew && Published(sorted).Sequence < before.Sequence)
                 Volatile.Write(
-                    ref sorted.Value,
+                    ref sorted[0],
                     NothingStored()
                 );
             foreach (var entity in change.Saved)

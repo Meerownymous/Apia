@@ -20,7 +20,7 @@ public sealed class ConcurrentBranchTests
         var seedingBranch = memory.NewBranch();
         foreach (var post in posts)
             await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
 
         Assert.Equal(
@@ -48,7 +48,7 @@ public sealed class ConcurrentBranchTests
         var seedingBranch = memory.NewBranch();
         foreach (var post in posts.Take(300))
             await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var lateBranch = memory.NewBranch();
         await Task.WhenAll(
             posts.Select(post => Task.Run(() =>
@@ -59,7 +59,7 @@ public sealed class ConcurrentBranchTests
         var overtakingBranch = memory.NewBranch();
         foreach (var post in posts)
             await overtakingBranch.Save(post with { Content = "overtaken" });
-        await overtakingBranch.Commit();
+        await overtakingBranch.CommitOrThrow();
         await lateBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "late", 0, DateTime.UnixEpoch));
 
         Assert.Equal(
@@ -96,7 +96,7 @@ public sealed class ConcurrentBranchTests
                 })
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             posts.Count,
@@ -140,12 +140,12 @@ public sealed class ConcurrentBranchTests
         var seedingBranch = memory.NewBranch();
         foreach (var post in posts)
             await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await Task.WhenAll(
             posts.Select(post => Task.Run(() => branch.Delete<Post>(post.PostId)))
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Empty(
             await memory.Entities<Post>()
@@ -173,7 +173,7 @@ public sealed class ConcurrentBranchTests
                     )
                 )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             100,

@@ -6,6 +6,7 @@ using System.Xml;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Questions;
 using Apia.Tests.Entities;
+using Apia.Tests.Foreign;
 using OneOf;
 using Xunit;
 
@@ -272,7 +273,7 @@ public sealed class ShownValuesIdentityTests
     public void Of_Differs_EachTime_ForAResultThatLeadsBackToItself()
     {
         var identity = new ShownValuesIdentity<LinkedPicture>();
-        var links = new List<Picture>();
+        var links = new List<LinkedPicture>();
         var picture = new LinkedPicture(1, links);
         links.Add(picture);
 

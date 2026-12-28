@@ -3,31 +3,3 @@ root = true
 [*.cs]
 # A condition and a fact are named for what they state, and a use case for what it does.
 strictify.interfaces_without_noun = ICondition, IFact, IUseCase
-# A query that a warp answers hands it Terms, which are empty where it asks with no values.
-strictify.empty_types = Terms
-
-[src/{Apia.Rules,Apia.Modelling}/**.cs]
-# Roslyn hands over symbols and operations, and tells what they are by their class alone.
-dotnet_diagnostic.STRICT1021.severity = none
-dotnet_diagnostic.STRICT1022.severity = none
-
-[src/Apia.Modelling/**.cs]
-# APIA7001 is about the types of members, and its names speak of them.
-dotnet_diagnostic.STRICT4004.severity = none
-
-[{src/Apia,tests/Apia.Tests}/Sources/**.cs]
-# An object source is asked for an object by its type, so its names and comments speak of types.
-dotnet_diagnostic.STRICT4003.severity = none
-dotnet_diagnostic.STRICT4004.severity = none
-
-[src/Apia/{OutcomeSmarts,CommitSmarts}.cs]
-# These extensions answer a Task, which no class of ours is.
-dotnet_diagnostic.STRICT1025.severity = none
-
-[src/Apia/Memory/{Blobs/BlobFeatureSmarts,Store/SeldomWrittenFeatureSmarts,Store/UnwarpedFilteringFeatureSmarts}.cs]
-# These extensions answer an EntityBlueprint, so that the next one can follow.
-dotnet_diagnostic.STRICT1025.severity = none
-
-[tests/Apia.Tests/{Entities/Booking,Identity/MeasuredPicture}.cs]
-# An app may store an entity with a ?, and these hold Apia to it.
-dotnet_diagnostic.STRICT1026.severity = none

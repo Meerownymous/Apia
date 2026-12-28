@@ -9,11 +9,11 @@ namespace Apia.Tests.Query;
 
 /// <summary>Warp of <see cref="AllPostsQuery"/> that stores the next of the given posts after each read.</summary>
 public sealed class OvertakenPostsWarp(
-    IAggregateWarp<AllPostsQuery.Terms, Post> inner,
+    IAggregateWarp<NoTerms<AllPostsQuery>, Post> inner,
     IMemory memory,
     ConcurrentQueue<Post> overtakingPosts
 )
-    : AggregateWarpEnvelope<AllPostsQuery.Terms, Post>(
+    : AggregateWarpEnvelope<NoTerms<AllPostsQuery>, Post>(
         (terms, recall, scopes) =>
             Overtaken(
                 inner.Results(terms, recall, scopes),

@@ -21,7 +21,8 @@ public sealed class PostgresCommit(
     IIdentities identities,
     IChangeStagingStores<IDocumentSession> changeStagingStores,
     IBlueprint blueprint,
-    ICountTable table
+    ICountTable table,
+    IColumnValues columnValues
 )
     : CommitEnvelope(async staged =>
     {
@@ -41,6 +42,7 @@ public sealed class PostgresCommit(
                 new PresenceNotingStagingStores(changeStagingStores, addedStores),
                 blueprint,
                 table,
+                columnValues,
                 staged
             );
         }
@@ -53,6 +55,18 @@ public sealed class PostgresCommit(
         return published;
     })
 {
+    /// <summary>Commit with column values of its own.</summary>
+    public PostgresCommit(
+        IDocumentStore store,
+        IIdentities identities,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        IBlueprint blueprint,
+        ICountTable table
+    )
+        : this(store, identities, changeStagingStores, blueprint, table, new CompiledColumnValues())
+    {
+    }
+
     /// <summary>Commands that reset a session, the same that Npgsql sends before it reuses a connection.</summary>
     private const string SESSION_RESET =
         "set session authorization default; reset all; close all; unlisten *; select pg_advisory_unlock_all(); "
@@ -66,6 +80,7 @@ public sealed class PostgresCommit(
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IBlueprint blueprint,
         ICountTable table,
+        IColumnValues columnValues,
         IStagings staged
     )
     {
@@ -81,7 +96,7 @@ public sealed class PostgresCommit(
         var outcome = await new StoreCommit(
             new ImprintedStores(
                 blueprint,
-                new PostgresStores(session, identities, changeStagingStores),
+                new PostgresStores(session, identities, changeStagingStores, columnValues),
                 new PostgresCommitCounts(session, table)
             )
         ).Write(staged);

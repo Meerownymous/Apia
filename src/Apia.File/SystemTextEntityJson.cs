@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Apia.Null;
 
 namespace Apia.File;
 
@@ -15,11 +16,13 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
         : base(
             body =>
                 // The JSON literal null holds no entity.
-                JsonSerializer.Deserialize<T>(body, options) is { } entity
-                    ? entity
-                    : throw new InvalidOperationException(
+                new NullFallback<T, T>(
+                    JsonSerializer.Deserialize<T>(body, options),
+                    entity => entity,
+                    () => throw new InvalidOperationException(
                         $"A line of the file holding {typeof(T).Name} entities held no entity at all."
-                    ),
+                    )
+                ).Value(),
             entity => JsonSerializer.SerializeToUtf8Bytes(entity, options)
         )
     {

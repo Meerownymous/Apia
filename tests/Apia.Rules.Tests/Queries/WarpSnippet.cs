@@ -14,6 +14,7 @@ public sealed class WarpSnippet(string warp) : ISnippet
             public interface IProjectionQuery<T> { int Result(); }
             public interface IAggregateWarp<in TTerms, T> { bool Bypasses(); }
             public interface IProjectionWarp<in TTerms, T> { bool Bypasses(); }
+            public sealed record NoTerms<TQuery>;
             public abstract class AggregateQueryEnvelope<T>() : IAggregateQuery<T> { public int Results() => 0; }
             public abstract class AggregateWarpEnvelope<TTerms, T>() : IAggregateWarp<TTerms, T> { public bool Bypasses() => false; }
             public abstract class ProjectionWarpEnvelope<TTerms, T>() : IProjectionWarp<TTerms, T> { public bool Bypasses() => false; }

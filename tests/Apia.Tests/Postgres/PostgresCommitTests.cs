@@ -69,7 +69,7 @@ public sealed class PostgresCommitTests
                     await branch.Entities<Post>()
                         .Entity(post.PostId);
                     await branch.Save(post with { LikeCount = 1 });
-                    await branch.Commit();
+                    await branch.CommitOrThrow();
                 }
             ).Number()
         );

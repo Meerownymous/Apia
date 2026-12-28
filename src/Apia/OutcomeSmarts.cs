@@ -5,6 +5,9 @@ namespace Apia;
 /// <summary>Continues a task, so one await is enough: <c>await branch.Save(tag).Then(branch.Commit)</c>.</summary>
 public static class OutcomeSmarts
 {
+    // They answer a Task, which no class of ours is.
+#pragma warning disable STRICT1025
+
     /// <summary>Runs the next step after this one.</summary>
     public static async Task Then(this Task done, Func<Task> next)
     {
@@ -55,4 +58,6 @@ public static class OutcomeSmarts
     /// <summary>Runs the action that fits the outcome.</summary>
     public static async Task Switch<T0, T1>(this Task<OneOf<T0, T1>> outcome, Action<T0> first, Action<T1> second) =>
         (await outcome).Switch(first, second);
+
+#pragma warning restore STRICT1025
 }

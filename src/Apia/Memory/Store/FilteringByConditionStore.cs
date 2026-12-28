@@ -63,10 +63,7 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
 
     /// <summary>Parts joined by an outer &amp;&amp;, or the body itself.</summary>
     private static IEnumerable<Expression> PartBodies(Expression body) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
         body is BinaryExpression { NodeType: ExpressionType.AndAlso } both
-#pragma warning restore STRICT1022
             ? PartBodies(both.Left)
                 .Concat(
                     PartBodies(both.Right)

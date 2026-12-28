@@ -23,7 +23,7 @@ public sealed class IndexedEntityFilesTests
             .NewBranch();
         foreach (var user in users)
             await seedingBranch.Save(user);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
 
         Assert.Equal(
             1,

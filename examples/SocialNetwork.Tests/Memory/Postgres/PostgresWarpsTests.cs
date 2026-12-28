@@ -43,7 +43,7 @@ public sealed class PostgresWarpsTests
             discussion => new FeedByMember(discussion.Recall())
         ).Run(new(adaId));
 
-        Assert.Equal([nameof(FeedQuery)], answeredQueryNames);
+        Assert.Equal([$"{typeof(FeedQuery)}"], answeredQueryNames);
     }
 
     [SkippableFact]

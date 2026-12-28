@@ -1,6 +1,7 @@
-using System.Linq.Expressions;
 using System.Reflection;
 using Apia.Identity;
+using Apia.Memory.Entities;
+using Apia.Null;
 using Marten;
 using Marten.Exceptions;
 using OneOf;
@@ -16,19 +17,25 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
     public OneOf<EntityId<T>, None> Identity<T>() =>
         inner.Identity<T>()
             .Match(
-                // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
-                stated => stated.Expression.Body is MemberExpression { Expression: ParameterExpression } named
-#pragma warning restore STRICT1022
-                    && StoredIdMember<T>() != named.Member.Name
-                    ? throw new InvalidOperationException(
-                        $"The document store keeps {typeof(T).Name} under {StoredIdMember<T>()}, and its identity names "
-                        + $"{named.Member.Name}. Map it as options.Schema.For<{typeof(T).Name}>().Identity(entity => "
-                        + $"entity.{named.Member.Name})."
-                    )
-                    : OneOf<EntityId<T>, None>.FromT0(stated),
+                stated =>
+                    OneOf<EntityId<T>, None>.FromT0(
+                        Verified(stated)
+                    ),
                 none => none
             );
+
+    /// <summary>The given id, if the document store keeps the entity under its member.</summary>
+    private EntityId<T> Verified<T>(EntityId<T> stated)
+    {
+        foreach (var named in new EntityMembers(stated.Expression.Body))
+            if (named.Name != StoredIdMember<T>())
+                throw new InvalidOperationException(
+                    $"The document store keeps {typeof(T).Name} under {StoredIdMember<T>()}, and its identity names "
+                    + $"{named.Name}. Map it as options.Schema.For<{typeof(T).Name}>().Identity(entity => "
+                    + $"entity.{named.Name})."
+                );
+        return stated;
+    }
 
     /// <summary>Name of the entity's id member in the document store, or "no member".</summary>
     private string StoredIdMember<T>()
@@ -37,13 +44,11 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
         try
         {
             // Marten gives null if its mapping names no id member.
-#pragma warning disable STRICT1016
-            name = store.Options.FindOrResolveDocumentType(typeof(T)).IdMember switch
-            {
-                null => NO_MEMBER,
-                var member => member.Name
-            };
-#pragma warning restore STRICT1016
+            name = new NullFallback<MemberInfo, string>(
+                store.Options.FindOrResolveDocumentType(typeof(T)).IdMember,
+                member => member.Name,
+                () => NO_MEMBER
+            ).Value();
         }
         catch (InvalidDocumentException)
         {

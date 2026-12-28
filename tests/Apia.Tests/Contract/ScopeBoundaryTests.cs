@@ -22,7 +22,7 @@ public sealed class ScopeBoundaryTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
@@ -67,7 +67,7 @@ public sealed class ScopeBoundaryTests
         var branch = memory.NewBranch();
         await branch.Save(stranger);
         await branch.Save(new Post(Guid.NewGuid(), stranger.UserId, "someone else's", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             await memory.Scoped(new AuthorScopes(reader))
@@ -95,7 +95,7 @@ public sealed class ScopeBoundaryTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             await memory.Scoped(new AuthorScopes(reader))
@@ -209,7 +209,7 @@ public sealed class ScopeBoundaryTests
                 DateTime.UnixEpoch.AddDays(5)
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             await memory.Scoped(new AuthorScopes(reader))
@@ -281,7 +281,7 @@ public sealed class ScopeBoundaryTests
                 DateTime.UnixEpoch.AddDays(5)
             )
         );
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, reader))
@@ -308,7 +308,7 @@ public sealed class ScopeBoundaryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new AuthorScopes(author))
@@ -326,14 +326,14 @@ public sealed class ScopeBoundaryTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(new AuthorScopes(author))
                 .NewBranch();
         await branch.Save(post with { Content = "mine, rewritten" });
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(post with { AuthorId = Guid.NewGuid() });
-        await meddlingBranch.Commit();
+        await meddlingBranch.CommitOrThrow();
 
         Assert.False(
             await branch.Commit()
@@ -355,7 +355,7 @@ public sealed class ScopeBoundaryTests
                 new GivenContent(new MemoryStream([1, 2]))
             )
         );
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, owner))
@@ -387,7 +387,7 @@ public sealed class ScopeBoundaryTests
         var user = new User(Guid.NewGuid(), "uncovered");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new EmptyScopes())
@@ -404,7 +404,7 @@ public sealed class ScopeBoundaryTests
         var user = new User(Guid.NewGuid(), "uncovered");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
 
         Assert.Equal(
             user,
@@ -424,7 +424,7 @@ public sealed class ScopeBoundaryTests
         var branch = memory.Scoped(new EntityScopes<User>(new UnrestrictedScope<User>()))
             .NewBranch();
         await branch.Save(user);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             user,
@@ -505,7 +505,7 @@ public sealed class ScopeBoundaryTests
         await branch.Save(chosen);
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             await memory.Scoped(new OwnerScopes<Post>(post => post.PostId, chosen.PostId))

@@ -1,18 +1,18 @@
 namespace Apia.Memory.Entities;
 
-/// <summary>Entities of a recall.</summary>
-public sealed class EntitiesOfRecall<T>(Func<IRecall> recall)
+/// <summary>Entities that a memory reads.</summary>
+public sealed class EntitiesOfMemory<T>(IMemory memory)
     : EntitiesEnvelope<T>(
         id =>
-            recall()
+            memory.Recall()
                 .Entities<T>()
                 .Entity(id),
         () =>
-            recall()
+            memory.Recall()
                 .Entities<T>()
                 .All(),
         conditions =>
-            recall()
+            memory.Recall()
                 .Entities<T>()
                 .Matching(conditions)
     );

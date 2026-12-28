@@ -17,7 +17,7 @@ public sealed class CommitVisibilityTests
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(new User(userId, "seeded"));
         await seedingBranch.Save(new Post(postId, userId, "seeded", 0, DateTime.UnixEpoch));
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var inversions = new List<bool>();
         foreach (var round in Enumerable.Range(0, 20))
         {

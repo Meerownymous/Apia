@@ -49,7 +49,10 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
                 OperationKind.Invocation
             );
             context.RegisterOperationAction(
-                changeContext => NoteAccumulations(changeContext, accumulations),
+                // Roslyn hands over each operation as its base interface.
+#pragma warning disable STRICT1021
+                changeContext => NoteAccumulations((IWithOperation)changeContext.Operation, accumulations),
+#pragma warning restore STRICT1021
                 OperationKind.With
             );
             context.RegisterCompilationEndAction(endContext => ReportAccumulations(endContext, savedEntities, accumulations));
@@ -64,9 +67,8 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
     }
 
     /// <summary>Notes members of the changed record made from their own old value.</summary>
-    private static void NoteAccumulations(OperationAnalysisContext context, ConcurrentQueue<ISimpleAssignmentOperation> accumulations)
+    private static void NoteAccumulations(IWithOperation change, ConcurrentQueue<ISimpleAssignmentOperation> accumulations)
     {
-        var change = (IWithOperation)context.Operation;
         foreach (var assignment in change.Initializer.Initializers.OfType<ISimpleAssignmentOperation>())
             if (Accumulates(assignment, change.Operand))
                 accumulations.Enqueue(assignment);
@@ -114,7 +116,7 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
     /// <summary>
     /// Whether the value adds to or subtracts from the number read, or makes a collection from the one read.
     /// </summary>
-    private static bool Accumulates(IOperation read, IOperation value, ITypeSymbol memberType)
+    private static bool Accumulates(IOperation read, IOperation value, ITypeSymbol member)
     {
         var enclosingOperations = EnclosingOperations(read)
             .TakeWhile(operation => operation != value.Parent)
@@ -122,8 +124,8 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
         // A comparison only checks the old value, which then is no part of the new one.
         return enclosingOperations.All(operation => operation.Type?.SpecialType != SpecialType.System_Boolean) &&
             enclosingOperations.Any(operation =>
-                IsNumber(memberType) && AddsOrSubtracts(operation) ||
-                IsCollection(memberType) && MakesCollection(operation)
+                IsNumber(member) && AddsOrSubtracts(operation) ||
+                IsCollection(member) && MakesCollection(operation)
             );
     }
 
@@ -164,18 +166,18 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
 
     private static bool MakesCollection(IOperation operation) =>
         operation is ISpreadOperation ||
-        operation is IInvocationOperation or IObjectCreationOperation && operation.Type is { } madeType && IsCollection(madeType);
+        operation is IInvocationOperation or IObjectCreationOperation && operation.Type is { } made && IsCollection(made);
 
     /// <summary>Whether the value is a number, nullable or not.</summary>
-    private static bool IsNumber(ITypeSymbol valueType) =>
-        (valueType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } optionalType
-            ? optionalType.TypeArguments[0]
-            : valueType
+    private static bool IsNumber(ITypeSymbol value) =>
+        (value is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } optional
+            ? optional.TypeArguments[0]
+            : value
         ).SpecialType is >= SpecialType.System_SByte and <= SpecialType.System_Double;
 
     /// <summary>Whether the value is a collection.</summary>
     // A text is none here.
-    private static bool IsCollection(ITypeSymbol valueType) =>
-        valueType.SpecialType != SpecialType.System_String &&
-        valueType.AllInterfaces.Any(worn => worn.SpecialType == SpecialType.System_Collections_IEnumerable);
+    private static bool IsCollection(ITypeSymbol value) =>
+        value.SpecialType != SpecialType.System_String &&
+        value.AllInterfaces.Any(worn => worn.SpecialType == SpecialType.System_Collections_IEnumerable);
 }

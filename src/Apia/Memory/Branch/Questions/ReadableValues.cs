@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using Apia.Null;
 using OneOf;
 
 namespace Apia.Memory.Branch.Questions;
@@ -90,6 +91,7 @@ public sealed class ReadableValues : IShownValues
     /// <summary>Writes the value the way its class needs.</summary>
     private static void WriteValue<T>(KnownWritings known, ResultJson target, T value)
     {
+        // System.Text.Json hands over null for a property that holds none.
         if (value is { } present)
             known.ByClass.GetOrAdd(
                 // The value comes as an object, so its class alone tells what it is.
@@ -123,7 +125,7 @@ public sealed class ReadableValues : IShownValues
                 ? FreshWriting()
                 : NamedWriting(
                     given,
-                    // The class of the value is one of the unions.
+                    // One map writes values of any class, and this class is one of the unions.
 #pragma warning disable STRICT1021
                     (target, value) => WriteUnion(known, target, (IOneOf)value)
 #pragma warning restore STRICT1021
@@ -156,7 +158,7 @@ public sealed class ReadableValues : IShownValues
                             shape.Type,
                             (target, value) => WriteMembers(target, value, members)
                         )
-                        // A value that streams its elements refuses the cast, and so gets a fresh id.
+                        // One map writes values of any class. One that streams its elements refuses the cast, and so gets a fresh id.
 #pragma warning disable STRICT1021
                         : ElementsWriting(
                             shape.Type,
@@ -301,7 +303,11 @@ public sealed class ReadableValues : IShownValues
     /// <summary>Whether JSON shows everything the member has.</summary>
     // System.Text.Json marks a member without a getter, a converter or a condition by null.
     private static bool IsWrittenWhole(KnownWritings known, JsonPropertyInfo member) =>
-        member is { Get: not null, CustomConverter: null, ShouldSerialize: null }
+        new NullFallback<Func<object, object?>, bool>(member.Get, _ => true, () => false)
+            .Value()
+            && !new object?[] { member.CustomConverter, member.ShouldSerialize }
+                .OfType<object>()
+                .Any()
             && member.PropertyType.IsSealed
             && IsSingleValue(
                 Shape(

@@ -15,7 +15,7 @@ public sealed class IdentifiedMemoryTests
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(ada);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             ada,
@@ -42,7 +42,7 @@ public sealed class IdentifiedMemoryTests
         );
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             post,
@@ -60,7 +60,7 @@ public sealed class IdentifiedMemoryTests
         var photo = new Photo(Guid.NewGuid());
         var branch = memory.NewBranch();
         await branch.Save(photo);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             photo,
@@ -78,13 +78,13 @@ public sealed class IdentifiedMemoryTests
         var ada = new User(Guid.NewGuid(), "Ada");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(ada);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(ada.UserId);
         var writingBranch = memory.NewBranch();
         await writingBranch.Save(ada with { Username = "Grace" });
-        await writingBranch.Commit();
+        await writingBranch.CommitOrThrow();
         await readingBranch.Save(ada with { Username = "Ralph" });
 
         Assert.True(
@@ -106,7 +106,7 @@ public sealed class IdentifiedMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                 {
                     await branch.Save(new Note(Guid.NewGuid(), "nobody gave an identity"));
-                    await branch.Commit();
+                    await branch.CommitOrThrow();
                 })
             ).Message
         );

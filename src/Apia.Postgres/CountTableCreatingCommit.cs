@@ -25,9 +25,7 @@ public sealed class CountTableCreatingCommit(ICountTable table, ICommit inner)
 {
     /// <summary>Whether the exception, or an inner one, reports a missing table.</summary>
     private static bool MissesATable(Exception exception) =>
-        // .NET tells failures apart by their class alone, and no catch clause sees the ones they wrap.
-#pragma warning disable STRICT1022
-        exception is PostgresException { SqlState: PostgresErrorCodes.UndefinedTable }
-            || (exception.InnerException is { } innerException && MissesATable(innerException));
-#pragma warning restore STRICT1022
+        new ExceptionChain(exception)
+            .OfType<PostgresException>()
+            .Any(failure => failure.SqlState == PostgresErrorCodes.UndefinedTable);
 }

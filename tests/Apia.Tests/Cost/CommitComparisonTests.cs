@@ -46,14 +46,14 @@ public sealed class CommitComparisonTests
         var seedingBranch = memorizing.NewBranch();
         foreach (var post in posts)
             await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = memorizing.NewBranch();
         foreach (var post in posts)
             await branch.Entities<Post>()
                 .Entity(post.PostId);
         await branch.Save(posts[0] with { Content = "rewritten" });
         askedIds.Clear();
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Empty(askedIds);
     }
@@ -89,17 +89,17 @@ public sealed class CommitComparisonTests
         var seedingBranch = memorizing.NewBranch();
         foreach (var post in posts)
             await seedingBranch.Save(post);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = memorizing.NewBranch();
         foreach (var post in posts)
             await branch.Entities<Post>()
                 .Entity(post.PostId);
         var overtakingBranch = memorizing.NewBranch();
         await overtakingBranch.Save(posts[0] with { Content = "overtaken" });
-        await overtakingBranch.Commit();
+        await overtakingBranch.CommitOrThrow();
         await branch.Save(posts[0] with { Content = "rewritten" });
         askedIds.Clear();
-        await branch.Commit();
+        await Record.ExceptionAsync(branch.CommitOrThrow);
 
         Assert.Single(askedIds);
     }
@@ -115,10 +115,10 @@ public sealed class CommitComparisonTests
             .Projection(new AuthorNotingCountQuery(Guid.NewGuid(), askings));
         var elsewhere = memory.NewBranch();
         await elsewhere.Save(new User(Guid.NewGuid(), "Ralph"));
-        await elsewhere.Commit();
+        await elsewhere.CommitOrThrow();
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();
-        await askingBranch.Commit();
+        await askingBranch.CommitOrThrow();
 
         Assert.Empty(askings);
     }
@@ -134,10 +134,10 @@ public sealed class CommitComparisonTests
             .Projection(new AuthorNotingCountQuery(Guid.NewGuid(), askings));
         var elsewhere = memory.NewBranch();
         await elsewhere.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await elsewhere.Commit();
+        await elsewhere.CommitOrThrow();
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();
-        await askingBranch.Commit();
+        await askingBranch.CommitOrThrow();
 
         // The verifying memory asked the query twice, so the branch has two questions and asks both again.
         Assert.Equal(2, askings.Count);
@@ -160,7 +160,7 @@ public sealed class CommitComparisonTests
             .Plant(memory);
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();
-        await askingBranch.Commit();
+        await askingBranch.CommitOrThrow();
 
         Assert.Empty(askings);
     }

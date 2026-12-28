@@ -22,7 +22,7 @@ public sealed class AnswerLosingMemory(IMemory inner) : MemoryEnvelope(
             inner.Recall,
             async () =>
             {
-                await inner.Commit();
+                await inner.CommitOrThrow();
                 throw new IOException("The answer was lost.");
             }
         );

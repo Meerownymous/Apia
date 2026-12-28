@@ -18,7 +18,7 @@ public sealed class TheoryMemoryTests
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(ada);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             ada,
@@ -37,7 +37,7 @@ public sealed class TheoryMemoryTests
         var branch = blueprint.In(backend)
             .NewBranch();
         await branch.Save(ada);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             ada,

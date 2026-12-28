@@ -14,7 +14,8 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     private readonly DiagnosticDescriptor descriptor = new(
         "APIA6002",
         "A warp is made for the terms of its query",
-        "'{0}' is made for '{1}', {2}. A warp is made for the record named Terms nested in a query of its own result.",
+        "'{0}' is made for '{1}', {2}. A warp is made for the record named Terms nested in a query of its own result, "
+        + "or for the NoTerms of a query without values.",
         "Queries",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
@@ -53,7 +54,10 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                         )
                     );
                 started.RegisterSymbolAction(
-                    symbol => Analyze(symbol, queryInterfacesByWarp),
+                    // Roslyn hands over each symbol as its base interface.
+#pragma warning disable STRICT1021
+                    symbol => Analyze(symbol, (INamedTypeSymbol)symbol.Symbol, queryInterfacesByWarp),
+#pragma warning restore STRICT1021
                     SymbolKind.NamedType
                 );
             }
@@ -63,10 +67,10 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
     /// <summary>Reports each warp interface of the class whose terms do not fit.</summary>
     private void Analyze(
         SymbolAnalysisContext context,
+        INamedTypeSymbol warp,
         ImmutableDictionary<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>> queryInterfacesByWarp
     )
     {
-        var warp = (INamedTypeSymbol)context.Symbol;
         foreach (var worn in warp.AllInterfaces.Where(_ => warp.TypeKind != TypeKind.Interface))
             if (
                 queryInterfacesByWarp.TryGetValue(worn.OriginalDefinition, out var queryInterfaces) &&
@@ -95,7 +99,33 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
             : new IsNestedTerms(terms)
                 .Holds()
                     ? ResultFlaw(terms.ContainingType, result, queryInterfaces)
-                    : "which is no record named Terms nested in a query";
+                    : NoTermsFlaw(terms, result, queryInterfaces);
+
+    /// <summary>What is wrong with the terms where a query without values has to be named, or an empty text.</summary>
+    private static string NoTermsFlaw(
+        ITypeSymbol terms,
+        ITypeSymbol result,
+        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
+    ) =>
+        terms is INamedTypeSymbol { TypeArguments: { Length: 1 } queries } &&
+        new IsNoTerms(terms)
+            .Holds()
+                ? OwnTermsFlaw(queries[0], result, queryInterfaces)
+                : "which is no record named Terms nested in a query";
+
+    /// <summary>What is wrong with the named query, or an empty text.</summary>
+    private static string OwnTermsFlaw(
+        ITypeSymbol query,
+        ITypeSymbol result,
+        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
+    ) =>
+        query.GetTypeMembers("Terms")
+            .Any(nested =>
+                new IsNestedTerms(nested)
+                    .Holds()
+            )
+                ? "whose query has terms of its own"
+                : ResultFlaw(query, result, queryInterfaces);
 
     /// <summary>What is wrong with the query's result, or an empty text if it is the warp's.</summary>
     private static string ResultFlaw(

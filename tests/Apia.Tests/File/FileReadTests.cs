@@ -17,7 +17,7 @@ public sealed class FileReadTests
         var user = new User(Guid.NewGuid(), "seeded");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(user);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         // The test takes the turn of the commits itself and keeps it while the read should wait. So it does not depend
         // on the moment at which a real commit runs.
         await using var held = new FileStream(

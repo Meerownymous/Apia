@@ -16,14 +16,14 @@ public sealed class CommitDelayingMemorizingTests
         var ada = new User(Guid.NewGuid(), "ada");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(ada);
-        await seedingBranch.Commit();
+        await seedingBranch.CommitOrThrow();
         var branch = new CommitDelayingMemorizing(
             memory.Memorizing(),
             async () =>
             {
                 var meddlingBranch = memory.NewBranch();
                 await meddlingBranch.Save(ada with { Username = "grace" });
-                await meddlingBranch.Commit();
+                await meddlingBranch.CommitOrThrow();
             }
         ).NewBranch();
         await branch.Entities<User>()
@@ -44,7 +44,7 @@ public sealed class CommitDelayingMemorizingTests
         var branch = new CommitDelayingMemorizing(memory.Memorizing(), () => Task.CompletedTask)
             .NewBranch();
         await branch.Save(ada);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.Equal(
             "ada",

@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Apia.Null;
 
 namespace Apia.Memory.Store;
 
@@ -53,10 +54,8 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 .OfType<object>()
                 .ToArray()
         );
-        // StrongBox declares its value as maybe missing, and this one always has one.
-#pragma warning disable STRICT1024
-        return entity => shape.Current.Value!(values, entity);
-#pragma warning restore STRICT1024
+        var test = shape.Test();
+        return entity => test(values, entity);
     }
 
     /// <summary>Shape of the condition, kept if there is room.</summary>
@@ -89,15 +88,13 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             [values, .. condition.Parameters]
         );
         var compiled = new Lazy<Func<object[], T, bool>>(() => test.Compile());
-        var current = new StrongBox<Func<object[], T, bool>>();
-        current.Value = Counted(
+        var counted = Counted(
             test.Compile(true),
             compiled,
-            current,
             new StrongBox<int>(0)
         );
         // Compiling runs in the background, and reads use the interpreted test until it is done.
-        _ = Task.Run(() => Volatile.Write(ref current.Value, compiled.Value));
+        _ = Task.Run(() => compiled.Value);
         return new Shape<T>(
             Expression.Lambda<Func<object[], object[]>>(
                 Expression.NewArrayInit(
@@ -106,7 +103,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 ),
                 values
             ).Compile(true),
-            current
+            Current(compiled, counted)
         );
     }
 
@@ -128,19 +125,23 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             )
         );
 
-    /// <summary>Interpreted test that switches to the compiled one after a certain number of entities.</summary>
+    /// <summary>Compiled test once it is ready, the counted one until then.</summary>
+    private static Func<Func<object[], T, bool>> Current(
+        Lazy<Func<object[], T, bool>> compiled,
+        Func<object[], T, bool> counted
+    ) =>
+        () => compiled.IsValueCreated ? compiled.Value : counted;
+
+    /// <summary>Interpreted test that gives way to the compiled one, once ready or after enough entities.</summary>
     private static Func<object[], T, bool> Counted(
         Func<object[], T, bool> interpreted,
         Lazy<Func<object[], T, bool>> compiled,
-        StrongBox<Func<object[], T, bool>> current,
         StrongBox<int> tests
     ) =>
         (values, entity) =>
-        {
-            if (Interlocked.Increment(ref tests.Value) == TESTS_BEFORE_COMPILING)
-                Volatile.Write(ref current.Value, compiled.Value);
-            return interpreted(values, entity);
-        };
+            compiled.IsValueCreated || Interlocked.Increment(ref tests.Value) == TESTS_BEFORE_COMPILING
+                ? compiled.Value(values, entity)
+                : interpreted(values, entity);
 
     /// <summary>Value prepared for the test, as a hash set if the condition searches in it.</summary>
     private static Expression Prepared(ParameterExpression values, Lifted lifted, int index)
@@ -167,17 +168,14 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     /// <summary>Class of the items in an array or a list.</summary>
     private static Type Element(Type collection) =>
         // System.Type answers null for the element of what is no array.
-        collection.GetElementType() switch
-        {
-            null => collection.GetGenericArguments()[0],
-            var element => element
-        };
+        new NullFallback<Type>(
+            collection.GetElementType(),
+            () => collection.GetGenericArguments()[0]
+        ).Value();
 
     /// <summary>Whether this searches an array or a list, where a hash set gives the same answer.</summary>
     // C# 14 turns the Contains of an array into MemoryExtensions.Contains on a span.
     private static bool SearchesValues(MethodCallExpression call) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
         call.Method.Name == nameof(Enumerable.Contains)
             && (
                 call.Method.DeclaringType == typeof(Enumerable)
@@ -190,17 +188,15 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                     && IsList(list)
                     && call.Arguments.Count == 1
             );
-#pragma warning restore STRICT1022
 
     private static ConstantExpression SearchedValues(MethodCallExpression call) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1021, STRICT1022
-        call.Object is ConstantExpression list
-            ? list
-            : call.Arguments[0] is MethodCallExpression spanning
-                ? (ConstantExpression)spanning.Arguments[0]
-                : (ConstantExpression)call.Arguments[0];
-#pragma warning restore STRICT1021, STRICT1022
+        call switch
+        {
+            { Object: ConstantExpression list } => list,
+            { Arguments: [MethodCallExpression { Arguments: [ConstantExpression spanned, ..] }, ..] } => spanned,
+            { Arguments: [ConstantExpression values, ..] } => values,
+            _ => throw new InvalidOperationException($"{call} searches no values of its own.")
+        };
 
     private static Expression SoughtItem(MethodCallExpression call) => call.Arguments[^1];
 
@@ -446,4 +442,4 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 }
 
 /// <summary>Shape of a condition: a function that prepares its values, and the test in use now.</summary>
-public sealed record Shape<T>(Func<object[], object[]> ValuesAsReady, StrongBox<Func<object[], T, bool>> Current);
+public sealed record Shape<T>(Func<object[], object[]> ValuesAsReady, Func<Func<object[], T, bool>> Test);

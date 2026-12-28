@@ -15,7 +15,7 @@ using Xunit;
 
 namespace ResourcePlanning.Tests.UseCases;
 
-public sealed class RetryingOnStaleTests
+public sealed class RetryingWhenTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
@@ -46,7 +46,7 @@ public sealed class RetryingOnStaleTests
                             new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => arrival.Value),
                             scopes
                         )
-                ).RetryingOnStale()
+                ).RetryingWhen(outcome => outcome is { Value: StalePlan })
                     .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
@@ -78,7 +78,7 @@ public sealed class RetryingOnStaleTests
                     new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => arrival.Value),
                     scopes
                 )
-        ).RetryingOnStale()
+        ).RetryingWhen(outcome => outcome is { Value: StalePlan })
             .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30));
 
         Assert.Equal(
@@ -123,7 +123,7 @@ public sealed class RetryingOnStaleTests
                             new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => leaving.Value),
                             scopes
                         )
-                ).RetryingOnStale()
+                ).RetryingWhen(outcome => outcome is { Value: StalePlan })
                     .Run(
                         new(
                             managerId,
@@ -167,7 +167,7 @@ public sealed class RetryingOnStaleTests
                             ),
                             scopes
                         )
-                ).RetryingOnStale()
+                ).RetryingWhen(outcome => outcome is { Value: StalePlan })
                     .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
@@ -202,7 +202,7 @@ public sealed class RetryingOnStaleTests
                     new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => change.Value),
                     scopes
                 )
-        ).RetryingOnStale()
+        ).RetryingWhen(outcome => outcome is { Value: StalePlan })
             .Run(new(managerId, allocationId));
 
         Assert.Empty(
@@ -246,7 +246,7 @@ public sealed class RetryingOnStaleTests
                             new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => leaving.Value),
                             scopes
                         )
-                ).RetryingOnStale()
+                ).RetryingWhen(outcome => outcome is { Value: StalePlan })
                     .Run(new(managerId, allocationId))
             ).Value
         );

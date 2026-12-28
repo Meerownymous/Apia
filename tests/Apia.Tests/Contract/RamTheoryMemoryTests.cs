@@ -16,7 +16,7 @@ public sealed class RamTheoryMemoryTests
         var branch = blueprint.In(backend)
             .NewBranch();
         await branch.Save(ada);
-        await branch.Commit();
+        await branch.CommitOrThrow();
 
         Assert.True(
             await blueprint.In(backend)

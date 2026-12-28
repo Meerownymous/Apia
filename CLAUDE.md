@@ -26,7 +26,9 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ### Types are settled at compile time
 
-- STRICT1021 to STRICT1024 give way where a platform tells things apart by class alone, or where an interface or a map serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself: `is { Value: Stale stale }`.
+- A cast stands only where a third-party API hands over an object or a base interface, in the statement that takes it over. A source for anything by design may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
+- Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner exceptions of a failure. `PostgresCommit` alone walks an `AggregateException` itself.
+- STRICT1022 gives way where a platform tells things apart by class alone, or where an interface or a map serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself: `is { Value: Stale stale }`.
 
 ### Interfaces
 
@@ -34,7 +36,7 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ### Null
 
-- Null of a third-party API is replaced in the expression that calls it. A pragma for STRICT1016 stands only where the API leaves the null out of its signature, and a comment above names the API.
+- What a third-party API answers goes through `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which works on the value or throws. `NullFallback` alone compares with null, and these two alone take a `?` (STRICT1016, STRICT1026). A comment names the API.
 - What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle it. A signature carries no `?` (STRICT1026).
 - Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
@@ -85,7 +87,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
 - A warp's name ends in `Warp`: GivenPostCountWarp.
 - A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`, nested in the query. It hands them to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
-- A query that a warp answers and that asks with no values hands an empty `Terms`, which `.editorconfig` lists for STRICT1008. A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`; only an abstract warp leaves them open as a type parameter. It narrows every entity it reads past its recall by the scopes it is handed: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). APIA6001 to APIA6003 hold the build to this.
+- A query that a warp answers and that asks with no values names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0088). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`; only an abstract warp leaves them open as a type parameter. It narrows every entity it reads past its recall by the scopes it is handed: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). APIA6001 to APIA6003 hold the build to this.
 - A count is a `CountQuery`, which needs no warp of an app. Its terms alone stand outside the query (docs/adr/0082).
 
 ## Application
@@ -99,12 +101,12 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
 - A step that several use cases take is a private method in each.
-- A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers as that run does. A second stale commit answers the refusal. A decorator around the whole run does it: `memory.ScopedUseCase(…).RetryingOnStale()`.
+- A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers as that run does. A second stale commit answers the refusal. A decorator around the whole run does it: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })`.
 
 ### Reading
 
-- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is an `EntitiesOfRecall<Post>`.
-- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfRecall`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
+- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is an `EntitiesOfBranch<Post>`.
+- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfBranch`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
 
 ### Folders
 

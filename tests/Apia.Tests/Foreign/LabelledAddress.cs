@@ -1,9 +1,9 @@
 using System.Net.Mail;
 
-namespace Apia.Tests.Identity;
+namespace Apia.Tests.Foreign;
 
 /// <summary>Mail address with a label.</summary>
-// Stands for a result that inherits from an SDK class and has a typed Equals, but does not override Equals(object).
+// Breaks the rules on purpose: stands for a result of an app without Strictify. No model for our code.
 #pragma warning disable STRICT1003, STRICT1010
 public sealed class LabelledAddress(string address, string label) : MailAddress(address), IEquatable<LabelledAddress>
 {

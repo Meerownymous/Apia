@@ -1,9 +1,11 @@
-namespace Apia.Tests.Identity;
+using Apia.Tests.Identity;
+
+namespace Apia.Tests.Foreign;
 
 /// <summary>Picture with a private count of its views, which only its text shows.</summary>
-// Stands for a result with a hidden value, as an app without Strictify may write one.
+// Breaks the rules on purpose: stands for a result of an app without Strictify. No model for our code.
 #pragma warning disable STRICT1003, STRICT1009
-public sealed record ViewedPicture(int Number) : Picture(Number)
+public sealed record ViewedPicture(int Number)
 #pragma warning restore STRICT1003, STRICT1009
 {
     private readonly int views;

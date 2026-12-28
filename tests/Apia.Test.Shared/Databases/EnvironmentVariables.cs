@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using Apia.Null;
 
 namespace Apia.Test.Shared.Databases;
 
@@ -40,5 +41,11 @@ public sealed class EnvironmentVariables : IReadOnlyDictionary<string, string>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>Text of the variable, or none if it is not set.</summary>
-    private static string[] Texts(string key) => Environment.GetEnvironmentVariable(key) is { } text ? [text] : [];
+    private static string[] Texts(string key) =>
+        // .NET gives null for an environment variable that is not set.
+        new NullFallback<string, string[]>(
+            Environment.GetEnvironmentVariable(key),
+            text => [text],
+            () => []
+        ).Value();
 }

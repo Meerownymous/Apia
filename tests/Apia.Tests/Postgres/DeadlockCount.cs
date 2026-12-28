@@ -37,7 +37,7 @@ public sealed class DeadlockCount(
                 var memory = new ExamplePostgresMemory(documents);
                 foreach (var _ in Enumerable.Range(0, COMMIT_PAIRS))
                 {
-                    await memory.Commit(seeding);
+                    await memory.CommitOrThrow(seeding);
                     await Task.WhenAll(
                         Task.Run(() => memory.Commit(firstStaging)),
                         Task.Run(() => memory.Commit(secondStaging))

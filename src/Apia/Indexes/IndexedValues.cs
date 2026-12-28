@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq.Expressions;
 using System.Reflection;
 using Apia.Memory.Store;
+using Apia.Null;
 
 namespace Apia.Indexes;
 
@@ -44,7 +45,11 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
     private static IEnumerable<MemberValues> Asked(Expression member, IEnumerable values, IReadOnlySet<MemberInfo> members) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
-        member is MemberExpression { Expression: ParameterExpression } own && members.Contains(own.Member) && IsPlainValue(own.Type) && AreOwnValues(values, own.Type)
+        member is MemberExpression { Expression: ParameterExpression } own && members.Contains(own.Member) && IsPlainValue(own.Type)
+            && AreOwnValues(
+                values,
+                Underlying(own.Type)
+            )
             ? [
                 new MemberValues(
                     own.Member,
@@ -62,7 +67,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
 #pragma warning disable STRICT1022
         (values is Array || IsList(values.GetType()))
             && values.Cast<object>()
-                .All(value => value is { } present && present.GetType() == Underlying(kind));
+                .All(value => value is { } present && present.GetType() == kind);
 #pragma warning restore STRICT1022
 
     private static bool IsList(Type kind) => kind.IsGenericType && kind.GetGenericTypeDefinition() == typeof(List<>);
@@ -84,9 +89,8 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
     /// <summary>Kind without its Nullable, such as Guid for <c>Guid?</c>.</summary>
     private static Type Underlying(Type given) =>
         // Nullable.GetUnderlyingType answers null for a kind that is no nullable.
-        Nullable.GetUnderlyingType(given) switch
-        {
-            null => given,
-            var held => held
-        };
+        new NullFallback<Type>(
+            Nullable.GetUnderlyingType(given),
+            () => given
+        ).Value();
 }
