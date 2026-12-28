@@ -20,12 +20,11 @@ public sealed class PostgresEntityCounts(
 ) : IEntityCounts
 {
     public Task<int> Count<T>(IReadOnlyList<Expression<Func<T, bool>>> conditions) =>
-        HasTable<T>(recallDocuments, identities, changeStagingStores) && AreInLanguage(conditions, scopes)
-            ? RowCount(recallDocuments, memorizingDocuments, conditions, scopes)
+        HasOwnTable<T>(recallDocuments, identities, changeStagingStores) && AreInLanguage(conditions, scopes)
+            ? MatchingRowCount(recallDocuments, memorizingDocuments, conditions, scopes)
             : inner.Count(conditions);
 
-    /// <summary>Whether the entity has an id and no added store keeps it.</summary>
-    private static bool HasTable<T>(
+    private static bool HasOwnTable<T>(
         IDocumentStore recallDocuments,
         IIdentities identities,
         IChangeStagingStores<IDocumentSession> changeStagingStores
@@ -38,7 +37,6 @@ public sealed class PostgresEntityCounts(
                     .Match(_ => false, _ => true);
     }
 
-    /// <summary>Whether the conditions and that of the scope are all in Apia's condition language.</summary>
     private static bool AreInLanguage<T>(IReadOnlyList<Expression<Func<T, bool>>> conditions, IScopes scopes) =>
         conditions
             .Append(
@@ -51,15 +49,13 @@ public sealed class PostgresEntityCounts(
                 ).Holds()
             );
 
-    /// <summary>Number of rows in the scopes that satisfy the conditions.</summary>
-    private static async Task<int> RowCount<T>(
+    private static async Task<int> MatchingRowCount<T>(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
         IReadOnlyList<Expression<Func<T, bool>>> conditions,
         IScopes scopes
     )
     {
-        // A replica cannot create a table, so the primary creates it if it is missing.
         await memorizingDocuments.Storage.Database.EnsureStorageExistsAsync(typeof(T));
         return await new PostgresNumber(
             recallDocuments,

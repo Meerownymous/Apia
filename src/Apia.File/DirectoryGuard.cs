@@ -12,7 +12,7 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
             await gate.WaitAsync();
             try
             {
-                await using var held = await Held(directory, name);
+                await using var held = await LockFileOrThrow(directory, name);
                 await work();
             }
             finally
@@ -25,15 +25,14 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
     private const int LONGEST_WAIT_SECONDS = 30;
     private const int MILLISECONDS_BETWEEN_TRIES = 5;
 
-    /// <summary>Lock file of the turn, open once no other caller has it.</summary>
-    private static async Task<FileStream> Held(string directory, string name)
+    private static async Task<FileStream> LockFileOrThrow(string directory, string name)
     {
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, name);
         var waitedTime = TimeSpan.Zero;
         while (true)
         {
-            if (Opened(path) is { Value: FileStream held })
+            if (LockFileOrNone(path) is { Value: FileStream held })
                 return held;
             if (waitedTime.TotalSeconds >= LONGEST_WAIT_SECONDS)
                 throw new TimeoutException(
@@ -45,8 +44,7 @@ public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim 
         }
     }
 
-    /// <summary>Lock file, opened for this caller only, or None while another has it.</summary>
-    private static OneOf<FileStream, None> Opened(string path)
+    private static OneOf<FileStream, None> LockFileOrNone(string path)
     {
         OneOf<FileStream, None> stream;
         try

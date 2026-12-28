@@ -25,9 +25,6 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
         ).Run(wish)
     )
 {
-    /// <summary>
-    /// Scopes that let the owner see and change only their own timelines, posts, tags, images and videos.
-    /// </summary>
     private static IScopes OwnerScopes(Guid ownerId) =>
         new JoinedScopes(
             new OwnerScopes<Timeline>(timeline => timeline.OwnerId, ownerId),

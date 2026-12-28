@@ -14,7 +14,7 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
     public EntityIdentities(Expression<Func<TEntity, Guid>> member)
         : this(() =>
             CompiledId(
-                OwnMember(member)
+                OwnMemberOrThrow(member)
             )
         )
     {
@@ -32,8 +32,7 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
 
     private static EntityId<TEntity> CompiledId(Expression<Func<TEntity, Guid>> member) => new(member, member.Compile());
 
-    /// <summary>Expression, refused if it reads no member of the entity itself.</summary>
-    private static Expression<Func<TEntity, Guid>> OwnMember(Expression<Func<TEntity, Guid>> member) =>
+    private static Expression<Func<TEntity, Guid>> OwnMemberOrThrow(Expression<Func<TEntity, Guid>> member) =>
         new IsEntityMember(member.Body)
             .Holds()
                 ? member

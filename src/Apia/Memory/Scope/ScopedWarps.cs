@@ -22,7 +22,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         ).Match(
             results =>
                 OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                    Answered(
+                    WarpOrQueryAnswer(
                         results,
                         unconditionedEntities,
                         query.Results(recall)
@@ -45,24 +45,21 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         ).Match(
             result =>
                 OneOf<Task<T>, None>.FromT0(
-                    Answered(result, unconditionedEntities, () => query.Result(recall))
+                    WarpOrQueryAnswer(result, unconditionedEntities, () => query.Result(recall))
                 ),
             none => none
         );
     }
 
-    /// <summary>Results of the warp, or of the query if a scope has no condition.</summary>
-    private static async IAsyncEnumerable<T> Answered<T>(
+    private static async IAsyncEnumerable<T> WarpOrQueryAnswer<T>(
         IAsyncEnumerable<T> warpResults,
         IReadOnlyDictionary<Type, bool> unconditionedEntities,
         IAsyncEnumerable<T> queryResults
     )
     {
-        // Once the warp's results are there, it has asked for all its scopes. So the results are read before the
-        // choice.
         await foreach (var result in
-            Answered(
-                await warpResults.ToListAsync(),
+            WarpOrQueryAnswer(
+                await ResultsAfterAskingScopes(warpResults),
                 unconditionedEntities,
                 queryResults
             )
@@ -70,8 +67,9 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             yield return result;
     }
 
-    /// <summary>Results of the warp, or of the query if a scope has no condition.</summary>
-    private static IAsyncEnumerable<T> Answered<T>(
+    private static ValueTask<List<T>> ResultsAfterAskingScopes<T>(IAsyncEnumerable<T> warpResults) => warpResults.ToListAsync();
+
+    private static IAsyncEnumerable<T> WarpOrQueryAnswer<T>(
         IReadOnlyList<T> warpResults,
         IReadOnlyDictionary<Type, bool> unconditionedEntities,
         IAsyncEnumerable<T> queryResults
@@ -80,8 +78,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             ? warpResults.ToAsyncEnumerable()
             : queryResults;
 
-    /// <summary>Result of the warp, or of the query if a scope has no condition.</summary>
-    private static async Task<T> Answered<T>(
+    private static async Task<T> WarpOrQueryAnswer<T>(
         Task<T> warpResult,
         IReadOnlyDictionary<Type, bool> unconditionedEntities,
         Func<Task<T>> queryResult
@@ -97,16 +94,14 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         public OneOf<IScope<T>, None> Scope<T>() =>
             first.Scope<T>()
                 .Match(
-                    // C# does not convert an interface to a union by itself, so FromT0 does it.
                     firstScope =>
                         OneOf<IScope<T>, None>.FromT0(
-                            Joined(firstScope, second)
+                            JoinedIfCovered(firstScope, second)
                         ),
                     _ => second.Scope<T>()
                 );
 
-        /// <summary>First scope, joined with the second if that covers the entity.</summary>
-        private static IScope<T> Joined<T>(IScope<T> firstScope, IScopes second) =>
+        private static IScope<T> JoinedIfCovered<T>(IScope<T> firstScope, IScopes second) =>
             second.Scope<T>() is { Value: IScope<T> secondScope }
                 ? new JoinedScope<T>(firstScope, secondScope)
                 : firstScope;
@@ -133,15 +128,13 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             {
             }
 
-            /// <summary>Condition of both scopes together, or None if one has none.</summary>
-            // A scope that includes no entity decides alone.
             private static OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> JoinedCondition(
                 IScope<T> first,
                 IScope<T> second
             ) =>
                 first.Condition()
                     .Match(
-                        condition => Narrowed(condition, second),
+                        condition => NarrowedByScope(condition, second),
                         _ => second.Condition(),
                         noneIncluded => noneIncluded,
                         none =>
@@ -150,14 +143,12 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                                 : OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT3(none)
                     );
 
-            /// <summary>Condition, joined with that of the scope.</summary>
-            private static OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Narrowed(
+            private static OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> NarrowedByScope(
                 ICondition<T> condition,
                 IScope<T> scope
             ) =>
                 scope.Condition()
                     .Match(
-                        // C# does not convert an interface to a union by itself, so FromT0 does it.
                         narrowing =>
                             OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(
                                 new AsCondition<T>(
@@ -172,7 +163,6 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                         none => none
                     );
 
-            /// <summary>Both statements joined by &amp;&amp;.</summary>
             private static Expression<Func<T, bool>> Conjunction(
                 Expression<Func<T, bool>> firstStatement,
                 Expression<Func<T, bool>> secondStatement
@@ -212,17 +202,13 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                                 _ => OneOf<IScope<T>, None>.FromT0(scope),
                                 _ => OneOf<IScope<T>, None>.FromT0(scope),
                                 _ => OneOf<IScope<T>, None>.FromT0(scope),
-                                _ => Forbidding<T>(unconditionedEntities)
+                                _ =>
+                                {
+                                    unconditionedEntities.TryAdd(typeof(T), true);
+                                    return OneOf<IScope<T>, None>.FromT0(new ForbiddingScope<T>());
+                                }
                             ),
                     none => none
                 );
-
-        /// <summary>Scope that includes no entity, once its entity is noted.</summary>
-        private static OneOf<IScope<T>, None> Forbidding<T>(ConcurrentDictionary<Type, bool> unconditionedEntities)
-        {
-            // The warp then reads nothing of this entity, and the answer of the query replaces that of the warp.
-            unconditionedEntities.TryAdd(typeof(T), true);
-            return new ForbiddingScope<T>();
-        }
     }
 }

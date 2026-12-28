@@ -35,8 +35,6 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
     /// <summary>Wish to delete a timeline.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId);
 
-    /// <summary>Deletes every post of the timeline with its tags.</summary>
-    // Images and videos go too, unless another post shows them.
     private static async Task DeletePostsAndBelongings(IBranch branch, Guid timelineId)
     {
         var posts = await Posts(branch.Recall(), timelineId);
@@ -63,10 +61,8 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             await branch.Delete<Tag>(tag.TagId);
     }
 
-    /// <summary>Deletes the images and videos of these posts that no other post shows.</summary>
     private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> posts)
     {
-        // The posts are already deleted in the branch, so the query sees only the remaining ones.
         await foreach (var content in
             branch.Aggregate(new UnshownContentsQuery(posts))
         )

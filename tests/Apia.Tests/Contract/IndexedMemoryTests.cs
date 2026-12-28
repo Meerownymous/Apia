@@ -14,8 +14,6 @@ public sealed class IndexedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Matching_AnswersAsAScanDoes_ThroughAnIndexOfOneMemberAndOfTwo(ITheoryMemory memories)
     {
-        // These are more saves than the log of File may have. So its index has the first commit and its log the later
-        // ones.
         const int SEEDED_POSTS = 300;
         const int AUTHORS = 7;
         var memory = memories.Memory(
@@ -42,11 +40,9 @@ public sealed class IndexedMemoryTests
             ).ToArray();
         await new Seeds<Post>(posts)
             .Plant(memory);
-        // This read comes before the later commits, so an index that remembers what it found does so now.
         await memory.Entities<Post>()
             .Matching(post => post.AuthorId == authors[0])
             .ToListAsync();
-        // Some posts change their author and content, and some are removed.
         await new Seeds<Post>(
             [
                 .. posts.Take(20)
@@ -61,23 +57,24 @@ public sealed class IndexedMemoryTests
             )
                 await branch.Delete<Post>(post.PostId);
         });
-        var conditions = new List<Expression<Func<Post, bool>>>
-        {
-            post => post.AuthorId == authors[0],
-            post => post.AuthorId == authors[AUTHORS - 1],
-            post =>
-                authors.Take(3)
-                    .ToList()
-                    .Contains(post.AuthorId),
-            post => post.Content == "even" && post.LikeCount == 4,
-            post =>
-                new[] { "odd", "moved" }
-                    .Contains(post.Content),
-            post => post.Content == "nowhere"
-        };
         var scannedIds = new List<IReadOnlyList<Guid>>();
         var foundIds = new List<IReadOnlyList<Guid>>();
-        foreach (var condition in conditions)
+        foreach (var condition in
+            new List<Expression<Func<Post, bool>>>
+            {
+                post => post.AuthorId == authors[0],
+                post => post.AuthorId == authors[AUTHORS - 1],
+                post =>
+                    authors.Take(3)
+                        .ToList()
+                        .Contains(post.AuthorId),
+                post => post.Content == "even" && post.LikeCount == 4,
+                post =>
+                    new[] { "odd", "moved" }
+                        .Contains(post.Content),
+                post => post.Content == "nowhere"
+            }
+        )
         {
             scannedIds.Add(
                 await memory.Entities<Post>()

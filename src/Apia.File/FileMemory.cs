@@ -25,7 +25,7 @@ public sealed class FileMemory(
                 Path.Combine(directory, CONTENTS_DIRECTORY_NAME)
             ),
             (identities, indexes) =>
-                StoreMemory(
+                MemoryInDirectory(
                     directory,
                     identities,
                     indexes,
@@ -52,8 +52,7 @@ public sealed class FileMemory(
     {
     }
 
-    /// <summary>Memory made of the stores in the directory.</summary>
-    private static IMemory StoreMemory(
+    private static IMemory MemoryInDirectory(
         string directory,
         IIdentities identities,
         IIndexes indexes,
@@ -69,8 +68,6 @@ public sealed class FileMemory(
         var log = new FileCommitLog(directory);
         var arrivals = new SemaphoreSlim(1, 1);
         var room = new SemaphoreSlim(1, 1);
-        // A publication keeps the arrivals while it waits for the room. So reads that arrive after it wait until it is
-        // done.
         var changeSet = new DirectoryFileChangeSet(
             directory,
             new JoinedGuard(
@@ -91,49 +88,25 @@ public sealed class FileMemory(
             new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME)
         );
         var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(new PublicationFinishingStagingStores(changeStagingStores, readers));
-        var readStores = new IdentityVerifyingStores(
-            identities,
-            new OwnAndAddedStores<IFileChangeSet>(
-                new FileStores(directory, identities, indexes, changeSet, readers),
-                addedStores,
-                changeSet
-            )
-        );
-        // A commit has the directory for itself, and every publication runs inside a commit. So the stores of a commit
-        // need no turn of the readers and get a guard of their own.
-        var commitStores = new OwnAndAddedStores<IFileChangeSet>(
-            new FileStores(
-                directory,
-                identities,
-                indexes,
-                changeSet,
-                new ProcessGuard(new SemaphoreSlim(1, 1))
-            ),
-            addedStores,
-            changeSet
-        );
-        var readCounts = new StoreCommitCounts(
-            CountStore(directory, changeSet, readers)
-        );
-        var commitCounts = new StoreCommitCounts(
-            CountStore(
-                directory,
-                changeSet,
-                new ProcessGuard(new SemaphoreSlim(1, 1))
-            )
-        );
-        // A read writes nothing, so its counts are never raised.
         var verifyingStores = new ImprintedStores(
             blueprint,
-            readStores,
-            readCounts
+            new IdentityVerifyingStores(
+                identities,
+                new OwnAndAddedStores<IFileChangeSet>(
+                    new FileStores(directory, identities, indexes, changeSet, readers),
+                    addedStores,
+                    changeSet
+                )
+            ),
+            new StoreCommitCounts(
+                CountStore(directory, changeSet, readers)
+            )
         );
         return new AsMemory(
             new AsRecall(new AllStoredEntities(verifyingStores)),
             new StoreMemorizing(
                 verifyingStores,
                 identities,
-                // The flush waits for its turn behind the commits that already wait, so they can share one flush.
                 new LogFlushingCommit(
                     new FlushSharingCommitLog(
                         commits,
@@ -144,12 +117,26 @@ public sealed class FileMemory(
                         new FilePublishingCommit(
                             changeSet,
                             new StoreCommit(
-                                // The store of a seldom written entity raises its count in the same change set as the
-                                // commit.
                                 new ImprintedStores(
                                     blueprint,
-                                    commitStores,
-                                    commitCounts
+                                    new OwnAndAddedStores<IFileChangeSet>(
+                                        new FileStores(
+                                            directory,
+                                            identities,
+                                            indexes,
+                                            changeSet,
+                                            GuardInsideCommit()
+                                        ),
+                                        addedStores,
+                                        changeSet
+                                    ),
+                                    new StoreCommitCounts(
+                                        CountStore(
+                                            directory,
+                                            changeSet,
+                                            GuardInsideCommit()
+                                        )
+                                    )
                                 )
                             )
                         )
@@ -158,6 +145,8 @@ public sealed class FileMemory(
             )
         );
     }
+
+    private static ProcessGuard GuardInsideCommit() => new(new SemaphoreSlim(1, 1));
 
     private static IStore<CommitCount> CountStore(string directory, IFileChangeSet changeSet, IGuard guard) =>
         new FileStore<CommitCount>(

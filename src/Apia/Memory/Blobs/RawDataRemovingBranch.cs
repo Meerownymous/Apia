@@ -22,12 +22,11 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public async Task Save<T>(T entity)
     {
         await inner.Save(entity);
-        // The method takes any entity and this class handles one, so only the type tells whether it fits.
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         if (entity is BlobLocation<TDetails> location)
             lock (saved)
                 saved[location.Id] = location.Location;
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
     }
 
     public Task Delete<T>(Guid id) => inner.Delete<T>(id);
@@ -36,17 +35,14 @@ public sealed class RawDataRemovingBranch<TDetails>(
 
     public async Task<OneOf<Committed, Stale>> Commit()
     {
-        var outcome = await CommitInner();
-        // Removed after the outcome is known, so a removal that fails cannot change the outcome.
-        await Remove(
+        var outcome = await CommitOrCleanUp();
+        await RemoveIgnoringFailure(
             outcome.Match(_ => unnamedLocations, _ => writtenLocations)
         );
         return outcome;
     }
 
-    /// <summary>Outcome of the inner commit.</summary>
-    // If it throws, unused raw data is removed.
-    private async Task<OneOf<Committed, Stale>> CommitInner()
+    private async Task<OneOf<Committed, Stale>> CommitOrCleanUp()
     {
         try
         {
@@ -54,27 +50,24 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
         catch
         {
-            // A commit that throws may still have been written. The committed blobs show whether it was.
-            await RemoveAfterThrow();
+            await RemoveUnlessCommittedAnyway();
             throw;
         }
     }
 
-    /// <summary>Removes unused raw data after a commit that threw.</summary>
-    // If the committed blobs cannot be read, all raw data stays.
-    private async Task RemoveAfterThrow()
+    private async Task RemoveUnlessCommittedAnyway()
     {
         try
         {
-            await Remove(await Stands() ? unnamedLocations : writtenLocations);
+            var isCommitted = await HasCommittedBlob();
+            await RemoveIgnoringFailure(isCommitted ? unnamedLocations : writtenLocations);
         }
         catch (Exception)
         {
         }
     }
 
-    /// <summary>Removes the raw data, ignores a failure.</summary>
-    private async Task Remove(IReadOnlyCollection<Guid> locations)
+    private async Task RemoveIgnoringFailure(IReadOnlyCollection<Guid> locations)
     {
         try
         {
@@ -86,8 +79,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
     }
 
-    /// <summary>Whether a blob saved here is committed.</summary>
-    private async Task<bool> Stands()
+    private async Task<bool> HasCommittedBlob()
     {
         var stands = false;
         foreach (var (id, location) in saved)

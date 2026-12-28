@@ -5,6 +5,5 @@ namespace Apia.Postgres;
 /// <summary>Whether Marten only marks a deleted document and keeps its row.</summary>
 public sealed class KeepsDeletedRows(IDocumentType mapping)
     : FactEnvelope(() =>
-        // Only the class of Marten's mapping tells how it deletes.
         mapping is DocumentMapping { DeleteStyle: DeleteStyle.SoftDelete }
     );

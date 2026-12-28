@@ -7,11 +7,9 @@ namespace Apia.Postgres;
 /// <summary>Whether a <see cref="DirectUpsertOperation"/> writes the same row for a document as Marten.</summary>
 public sealed class IsUpsertedDirectly(IDocumentType mapping)
     : FactEnvelope(() =>
-        // Only the class of Marten's mapping tells whether there are partitions and revisions.
         mapping is DocumentMapping { UseNumericRevisions: false, UseOptimisticConcurrency: false } document
-            && !SplitsDeletedRows(document)
-            && FillsMetadata(mapping.Metadata)
-            // Marten converts times, enums and collections in its own way.
+            && !MaySplitDeletedRows(document)
+            && HasOnlyUpsertedMetadata(mapping.Metadata)
             && mapping.DuplicatedFields.All(field =>
                 !field.OnlyForSearching
                     && new IsKeptInColumn(field.Members[^1])
@@ -19,9 +17,7 @@ public sealed class IsUpsertedDirectly(IDocumentType mapping)
             )
     )
 {
-    /// <summary>Whether a deleted row may be in another partition than a saved one.</summary>
-    private static bool SplitsDeletedRows(DocumentMapping mapping) =>
-        // Marten gives null for the partitions of a table that has none.
+    private static bool MaySplitDeletedRows(DocumentMapping mapping) =>
         new NullFallback<object, bool>(
             mapping.Partitioning,
             _ =>
@@ -30,10 +26,7 @@ public sealed class IsUpsertedDirectly(IDocumentType mapping)
             () => false
         ).Value();
 
-    /// <summary>
-    /// Whether the table has exactly the metadata columns an upsert fills, and no document member reads them.
-    /// </summary>
-    private static bool FillsMetadata(DocumentMetadataCollection metadata) =>
+    private static bool HasOnlyUpsertedMetadata(DocumentMetadataCollection metadata) =>
         metadata is
         {
             Version.Enabled: true,
@@ -45,7 +38,6 @@ public sealed class IsUpsertedDirectly(IDocumentType mapping)
             LastModifiedBy.Enabled: false,
             Headers.Enabled: false
         }
-            // Marten gives null for a member the document does not have.
             && !new[] { metadata.Version.Member, metadata.DocumentType.Member, metadata.TenantId.Member }
                 .OfType<MemberInfo>()
                 .Any();

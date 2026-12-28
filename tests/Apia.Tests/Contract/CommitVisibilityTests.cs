@@ -26,7 +26,6 @@ public sealed class CommitVisibilityTests
             await writingBranch.Save(new User(userId, name));
             await writingBranch.Save(new Post(postId, userId, name, round, DateTime.UnixEpoch));
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Both tasks are started and wait before the gate opens, so the reads run during the commits.
             var commits = Task.Run(async () =>
             {
                 await release.Task;
@@ -37,15 +36,16 @@ public sealed class CommitVisibilityTests
                 await release.Task;
                 var seen = false;
                 foreach (var look in Enumerable.Range(0, 100))
-                    // The user is read first. If it is already changed, the commit is visible. The post, read
-                    // afterwards, can then be unchanged only if the commit became visible in parts.
+                {
+                    var isUserRenamed = await memory.Entities<User>()
+                        .Entity(userId)
+                        .Match(found => found.Username == name, _ => false);
                     seen |=
-                        await memory.Entities<User>()
-                            .Entity(userId)
-                            .Match(found => found.Username == name, _ => false)
+                        isUserRenamed
                         && await memory.Entities<Post>()
                             .Entity(postId)
                             .Match(found => found.Content != name, notFound => true);
+                }
                 return seen;
             });
             release.SetResult();

@@ -10,8 +10,6 @@ namespace Apia.Tests.Query;
 public sealed class StatementPostCountWarp(IDocumentStore documents) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
     async (terms, _, scopes) =>
     {
-        // The statement reads posts, so the warp asks for their scope. It ignores the condition, so it answers
-        // correctly only without one.
         new IsInScope<Post>(scopes)
             .Statement();
         await using var connection = documents.Storage.Database.CreateConnection();

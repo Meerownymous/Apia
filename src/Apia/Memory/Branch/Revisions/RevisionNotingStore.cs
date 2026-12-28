@@ -8,7 +8,7 @@ public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
     public RevisionNotingStore(IStore<T> inner, IStore<Revision<T>> revisions, IStaging<Revision<T>> staging)
         : this(
             inner,
-            new Lazy<Task>(() => RevisionNoting(revisions, staging))
+            new Lazy<Task>(() => NoteAllRevisions(revisions, staging))
         )
     {
     }
@@ -22,9 +22,9 @@ public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
                 return await inner.Entity(id);
             },
             inner.Versions,
-            () => Begun(revisionNoting, inner.All()),
+            () => EntitiesAfterNoting(revisionNoting, inner.All()),
             conditions =>
-                Begun(
+                EntitiesAfterNoting(
                     revisionNoting,
                     inner.Matching(conditions)
                 ),
@@ -33,16 +33,14 @@ public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
     {
     }
 
-    /// <summary>Entities, streamed once the revisions are noted.</summary>
-    private static async IAsyncEnumerable<T> Begun(Lazy<Task> revisionNoting, IAsyncEnumerable<T> entities)
+    private static async IAsyncEnumerable<T> EntitiesAfterNoting(Lazy<Task> revisionNoting, IAsyncEnumerable<T> entities)
     {
         await revisionNoting.Value;
         await foreach (var entity in entities)
             yield return entity;
     }
 
-    /// <summary>Notes every revision as read, stored or not.</summary>
-    private static async Task RevisionNoting(IStore<Revision<T>> revisions, IStaging<Revision<T>> staging)
+    private static async Task NoteAllRevisions(IStore<Revision<T>> revisions, IStaging<Revision<T>> staging)
     {
         var entities = staging.Entities(new RevisionStore<T>(revisions));
         foreach (var id in new RevisionIds())

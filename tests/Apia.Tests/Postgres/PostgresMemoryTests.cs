@@ -408,7 +408,6 @@ public sealed class PostgresMemoryTests
                 questionnaire => new { questionnaire.ResponsibleDepartmentId, questionnaire.QuestionnaireId }
             )
         );
-        // The second memory finds the table and the indexes that the first one created.
         foreach (var memory in new[] { blueprint.In(backend), blueprint.In(backend) })
             await memory.CommitOrThrow(branch =>
                 branch.Save(new InternationalTelecommunicationInfrastructureQuestionnaire(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()))
@@ -485,7 +484,6 @@ public sealed class PostgresMemoryTests
         await branch.Save(new Post(id, Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch));
         await branch.CommitOrThrow();
         await using var database = NpgsqlDataSource.Create(connection);
-        // The document now names another id than its row, so only a search by the key of the row finds it.
         await using var command = database.CreateCommand(
             $"update {schema}.mt_doc_post_ab04df70 set data = jsonb_set(data, '{{PostId}}', "
             + "to_jsonb(gen_random_uuid()))"
@@ -852,7 +850,6 @@ public sealed class PostgresMemoryTests
         foreach (var user in new[] { formerUser, leavingUser, refusedUser })
             await seedingBranch.Save(user);
         await seedingBranch.CommitOrThrow();
-        // Npgsql prepares the statement at the second deletion.
         var warmingBranch = memorizing.NewBranch();
         await warmingBranch.Delete<User>(formerUser.UserId);
         await warmingBranch.CommitOrThrow();
@@ -862,7 +859,6 @@ public sealed class PostgresMemoryTests
         await branch.Entities<User>()
             .Entity(refusedUser.UserId);
         await branch.Delete<User>(leavingUser.UserId);
-        // The view replaces the table. At the first read, it gives the row of one user and throws for the other one.
         await using (var session = store.LightweightSession())
             await session.ExecuteAsync(
                 new NpgsqlCommand(
@@ -928,13 +924,14 @@ public sealed class PostgresMemoryTests
         await new Seed<Post>(post)
             .Plant(new ExamplePostgresMemory(recallDocuments, memorizingDocuments));
 
+        var isMemorized = await new ExamplePostgresMemory(memorizingDocuments)
+            .Entities<Post>()
+            .Entity(post.PostId)
+            .Match(_ => true, _ => false);
         Assert.Equal(
             (true, false),
             (
-                await new ExamplePostgresMemory(memorizingDocuments)
-                    .Entities<Post>()
-                    .Entity(post.PostId)
-                    .Match(_ => true, _ => false),
+                isMemorized,
                 await new ExamplePostgresMemory(recallDocuments)
                     .Entities<Post>()
                     .Entity(post.PostId)

@@ -19,7 +19,6 @@ public sealed class FollowerScopes : ScopesEnvelope
         : this(
             memberId,
             seenByMember,
-            // The condition is interpreted, for a scope tests only a few posts, and compiling it would take longer.
             new Lazy<Func<Post, bool>>(() => seenByMember.Compile(preferInterpretation: true))
         )
     {
@@ -37,7 +36,6 @@ public sealed class FollowerScopes : ScopesEnvelope
     {
     }
 
-    /// <summary>Condition for the posts a member sees who follows these authors.</summary>
     private static Expression<Func<Post, bool>> SeenByMemberStatement(Guid memberId, IReadOnlyCollection<Guid> followedIds) =>
         post => post.Audience == Audience.Everyone || post.AuthorId == memberId || followedIds.Contains(post.AuthorId);
 }

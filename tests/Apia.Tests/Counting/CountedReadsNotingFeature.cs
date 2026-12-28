@@ -16,7 +16,6 @@ public sealed class CountedReadsNotingFeature(List<ICountedReads> notedReads) : 
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts)
     {
-        // Several commits may imprint their stores at the same time, but a list can take only one addition at a time.
         lock (notedReads)
             notedReads.Add(reads);
         return store;

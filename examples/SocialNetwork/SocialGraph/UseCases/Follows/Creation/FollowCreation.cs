@@ -28,7 +28,6 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             .Then(async () =>
             {
                 await branch.Save(follow);
-                // A member is never deleted, so a stale commit means that someone else has saved the same follow.
                 return await branch.Commit()
                     .Match(_ => false, stale => true)
                         ? new AlreadyFollowed(wish.FollowedId)

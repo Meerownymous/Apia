@@ -9,8 +9,8 @@ Amended by [ADR-0088](0088-a-query-without-values-names-itself.md): a class may 
 ## Decision
 
 A type argument is an interface or a record. A generic names an object by its interface and data by its record. This
-holds for every class of the code, abstract ones included. The classes of packages and of the SDK pass. STRICT1019 holds
-the build to it.
+holds for every class of the code, abstract ones included. The classes of packages and of the SDK pass.
+SNIP1019_ClassArgument holds the build to it.
 
 ```csharp
 var found = await recall.Entities<IBlob<Poster>>().Entity(posterId);   // where AsBlob<Poster> stood

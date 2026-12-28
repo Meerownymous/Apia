@@ -7,7 +7,6 @@ public sealed class ChangeSettlingCommitLog(IFileChangeSet changeSet, ICommitLog
         async () =>
         {
             await inner.Flush();
-            // Publishing an empty change set carries out what earlier publications left waiting.
             await changeSet.Publish();
         }
     );

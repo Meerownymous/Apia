@@ -23,7 +23,7 @@ namespace Timelines.Web.Routes;
 /// <summary>Web addresses for the timelines of a visitor and what is posted into them.</summary>
 public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     : RoutesEnvelope(application =>
-        Mapped(
+        MapRoutes(
             application.MapGroup("/people/{person}/timelines"),
             memory,
             now
@@ -33,15 +33,15 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     private const long GIBIBYTE_BYTES = 1024L * 1024 * 1024;
     private const long MAX_UPLOAD_BYTES = 4 * GIBIBYTE_BYTES;
 
-    private static void Mapped(RouteGroupBuilder timelines, IMemory memory, Func<DateTime> now)
+    private static void MapRoutes(RouteGroupBuilder timelines, IMemory memory, Func<DateTime> now)
     {
         timelines.MapGet("", (string person) => Owned(memory, person));
-        timelines.MapPost("", (string person, NewTimeline timeline) => Started(memory, person, timeline));
+        timelines.MapPost("", (string person, NewTimeline timeline) => CreateTimeline(memory, person, timeline));
         timelines.MapGet("/{timelineId:guid}/posts", (string person, Guid timelineId) => Listed(memory, person, timelineId));
-        timelines.MapPost("/{timelineId:guid}/posts", (string person, Guid timelineId, NewPost post) => Posted(memory, now, person, timelineId, post));
-        timelines.MapPost("/{timelineId:guid}/images", [RequestSizeLimit(MAX_UPLOAD_BYTES)] (string person, Guid timelineId, string caption, HttpRequest request) => ImagePosted(memory, now, person, timelineId, caption, request));
-        timelines.MapPost("/{timelineId:guid}/videos", [RequestSizeLimit(MAX_UPLOAD_BYTES)] (string person, Guid timelineId, string caption, HttpRequest request) => VideoPosted(memory, now, person, timelineId, caption, request));
-        timelines.MapDelete("/{timelineId:guid}", (string person, Guid timelineId) => Forgotten(memory, person, timelineId));
+        timelines.MapPost("/{timelineId:guid}/posts", (string person, Guid timelineId, NewPost post) => AddPost(memory, now, person, timelineId, post));
+        timelines.MapPost("/{timelineId:guid}/images", [RequestSizeLimit(MAX_UPLOAD_BYTES)] (string person, Guid timelineId, string caption, HttpRequest request) => AddImagePost(memory, now, person, timelineId, caption, request));
+        timelines.MapPost("/{timelineId:guid}/videos", [RequestSizeLimit(MAX_UPLOAD_BYTES)] (string person, Guid timelineId, string caption, HttpRequest request) => AddVideoPost(memory, now, person, timelineId, caption, request));
+        timelines.MapDelete("/{timelineId:guid}", (string person, Guid timelineId) => DeleteTimeline(memory, person, timelineId));
     }
 
     private static Task<IReadOnlyList<Timeline>> Owned(IMemory memory, string person) =>
@@ -54,7 +54,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             )
         );
 
-    private static Task<IResult> Started(IMemory memory, string person, NewTimeline timeline) =>
+    private static Task<IResult> CreateTimeline(IMemory memory, string person, NewTimeline timeline) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineCreation(owned.Memorizing())
@@ -83,7 +83,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.NotFound()
         );
 
-    private static Task<IResult> Posted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, NewPost post) =>
+    private static Task<IResult> AddPost(IMemory memory, Func<DateTime> now, string person, Guid timelineId, NewPost post) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelinePosting(owned.Memorizing(), now)
@@ -101,8 +101,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    /// <summary>New image from the request body, streamed into the memory while it arrives.</summary>
-    private static Task<IResult> ImagePosted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
+    private static Task<IResult> AddImagePost(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned =>
@@ -125,8 +124,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    /// <summary>New video from the request body, streamed into the memory while it arrives.</summary>
-    private static Task<IResult> VideoPosted(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
+    private static Task<IResult> AddVideoPost(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned =>
@@ -149,7 +147,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    private static Task<IResult> Forgotten(IMemory memory, string person, Guid timelineId) =>
+    private static Task<IResult> DeleteTimeline(IMemory memory, string person, Guid timelineId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineDeletion(owned.Memorizing())

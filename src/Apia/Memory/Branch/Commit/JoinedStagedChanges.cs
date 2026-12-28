@@ -5,7 +5,6 @@ public sealed class JoinedStagedChanges(IReadOnlyCollection<IStagedChanges> chan
     : StagedChangesEnvelope(
         async () =>
         {
-            // All of them are asked, so the answer names everything that changed.
             var stale = new List<Changed>();
             foreach (var staged in changes)
                 stale.AddRange(await staged.StaleReads());

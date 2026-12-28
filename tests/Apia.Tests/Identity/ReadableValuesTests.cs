@@ -9,7 +9,6 @@ public sealed class ReadableValuesTests
     public void Bytes_AllocatesLessThanHalf_OnceTheClassIsKnown()
     {
         var knowing = new ReadableValues();
-        // The first call also fills caches of .NET for the whole process, so it is not counted.
         knowing.Bytes(
             new RatedPicture(1, 4),
             (_, _) => Guid.NewGuid()

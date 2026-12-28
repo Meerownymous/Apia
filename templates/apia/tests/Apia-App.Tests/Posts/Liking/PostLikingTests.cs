@@ -57,7 +57,6 @@ public sealed class PostLikingTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "Hello");
         var memory = await MemoryWith(post);
         await new PostLiking(
-            // Bob's like runs whole between the reads and the commit of Ada's.
             new CommitDelayingMemorizing(
                 memory.Memorizing(),
                 () =>

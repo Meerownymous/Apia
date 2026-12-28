@@ -23,15 +23,14 @@ public sealed class PostgresRowsTests
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
-        var adaRows = new PostgresRows<Post>(
-            documents,
-            new AsCondition<Post>(post => post.AuthorId == ada)
-        );
         var hisRows = new PostgresRows<Post>(
             documents,
             new AsCondition<Post>(post => post.Content == "his")
         );
-        var adaSource = await adaRows.Source(command.Parameters);
+        var adaSource = await new PostgresRows<Post>(
+            documents,
+            new AsCondition<Post>(post => post.AuthorId == ada)
+        ).Source(command.Parameters);
         command.CommandText =
             $"select string_agg(a.data ->> 'Content' || ' ' || (h.data ->> 'Content'), ',') from {adaSource} a cross join {await hisRows.Source(command.Parameters)} h";
 

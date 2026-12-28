@@ -7,8 +7,10 @@ namespace Apia.Tests.Query;
 // Asks <see cref="MeasurementCountQuery"/> for the measurements.
 public sealed class TotalCountQuery() : ProjectionQueryEnvelope<int>(
     new UntermedProjectionQuery<TotalCountQuery, int>(async recall =>
-        await recall.Entities<Post>()
+    {
+        var postCount = await recall.Entities<Post>()
             .All()
-            .CountAsync() + await recall.Projection(new MeasurementCountQuery())
-    )
+            .CountAsync();
+        return postCount + await recall.Projection(new MeasurementCountQuery());
+    })
 );

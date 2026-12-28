@@ -5,11 +5,9 @@ namespace Apia.Postgres;
 
 /// <summary>Whether a column of its own can keep the exact value of the member.</summary>
 public sealed class IsKeptInColumn(MemberInfo member)
-    : FactEnvelope(() => HoldsItsText(member))
+    : FactEnvelope(() => RoundTripsAsText(member))
 {
-    /// <summary>Whether Postgres reads the member from its text without loss.</summary>
-    // Postgres rounds a time to microseconds. An enum may be stored as number or text.
-    private static bool HoldsItsText(MemberInfo member)
+    private static bool RoundTripsAsText(MemberInfo member)
     {
         var named = member.GetRawMemberType();
         return named == typeof(Guid)

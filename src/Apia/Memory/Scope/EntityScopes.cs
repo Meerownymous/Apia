@@ -46,34 +46,27 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     }
 
     public OneOf<IScope<T>, None> Scope<T>() =>
-        // Scopes are made for each request, so a map for this one value would cost more than it saves.
         typeof(T) == typeof(TEntity)
-            // C# does not convert an interface to a union by itself, so FromT0 does it.
             ? OneOf<IScope<T>, None>.FromT0(OwnScope<T>())
-            : BlobsScope<T>();
+            : BlobScopeOrNone<T>();
 
-    /// <summary>Scope of the entity, typed as the caller asks.</summary>
     private IScope<T> OwnScope<T>() =>
-        // The method takes any entity and this class handles one, so only the type links the two.
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
         (IScope<T>)scope;
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
 
-    /// <summary>Scope of the entity's blobs, or None for anything else.</summary>
-    private OneOf<IScope<T>, None> BlobsScope<T>() =>
+    private OneOf<IScope<T>, None> BlobScopeOrNone<T>() =>
         typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
             ? DetailsScope<T>(scope)
             : new None(typeof(T));
 
-    /// <summary>Scope of a blob that allows what the scope of its details allows.</summary>
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>
         new(
-            // The method takes any entity and this class handles one, so only the type links the two.
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
             entity => entity is IBlob<TEntity> blob && details.CanRead(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanWrite(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanDelete(blob.Details())
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
         );
 
     private sealed class GivenScope : ScopeEnvelope<TEntity>

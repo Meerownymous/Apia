@@ -16,29 +16,28 @@ public sealed class FileContents(string directory)
     {
         Directory.CreateDirectory(directory);
         var chunk = new byte[CHUNK_BYTES];
-        var filledBytes = await Filled(raw, chunk);
-        // Raw data that fits in one chunk is written straight to the drive, and the next flush of any file also empties
-        // the drive's cache.
-        // Longer raw data is flushed once, after its last chunk.
-        var through = filledBytes is > 0 and < CHUNK_BYTES;
+        var filledBytes = await FilledLength(raw, chunk);
+        var skipsDriveCache = FitsInOneChunk(filledBytes);
         await using var file = new FileStream(
             Placed(directory, location),
             FileMode.CreateNew,
             FileAccess.Write,
             FileShare.None,
             0,
-            through ? FileOptions.Asynchronous | FileOptions.WriteThrough : FileOptions.Asynchronous
+            skipsDriveCache ? FileOptions.Asynchronous | FileOptions.WriteThrough : FileOptions.Asynchronous
         );
         while (filledBytes > 0)
         {
             await file.WriteAsync(
                 chunk.AsMemory(0, filledBytes)
             );
-            filledBytes = filledBytes == CHUNK_BYTES ? await Filled(raw, chunk) : 0;
+            filledBytes = filledBytes == CHUNK_BYTES ? await FilledLength(raw, chunk) : 0;
         }
-        if (!through)
+        if (!skipsDriveCache)
             file.Flush(flushToDisk: true);
     }
+
+    private static bool FitsInOneChunk(int filledBytes) => filledBytes is > 0 and < CHUNK_BYTES;
 
     private static Task<Stream> Stream(string directory, Guid location)
     {
@@ -57,16 +56,15 @@ public sealed class FileContents(string directory)
         }
         catch (FileNotFoundException exception)
         {
-            throw Refusal(location, exception);
+            throw MissingRawDataException(location, exception);
         }
         catch (DirectoryNotFoundException exception)
         {
-            throw Refusal(location, exception);
+            throw MissingRawDataException(location, exception);
         }
     }
 
-    /// <summary>Exception for raw data that no longer exists.</summary>
-    private static InvalidOperationException Refusal(Guid location, Exception exception) =>
+    private static InvalidOperationException MissingRawDataException(Guid location, Exception exception) =>
         new(
             $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
             + "since that blob was read. Read the blob again.",
@@ -98,7 +96,6 @@ public sealed class FileContents(string directory)
         }
     }
 
-    /// <summary>Number of bytes read into the chunk, less than a full chunk only at the end.</summary>
-    private static ValueTask<int> Filled(Stream raw, byte[] chunk) =>
+    private static ValueTask<int> FilledLength(Stream raw, byte[] chunk) =>
         raw.ReadAtLeastAsync(chunk, CHUNK_BYTES, throwOnEndOfStream: false);
 }

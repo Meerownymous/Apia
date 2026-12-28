@@ -17,18 +17,17 @@ public sealed class BlobEntities<TDetails>(
     : EntitiesEnvelope<IBlob<TDetails>>(
         async id =>
         {
-            // A caller who reads one blob by id mostly opens it, so its location is read at the same time.
             var located = locations.Entity(id);
             return await details.Entity(id) is { Value: TDetails found }
                 ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
-                    Blob(id, found, () => located, locations, contents)
+                    BlobAtLocation(id, found, () => located, locations, contents)
                 )
                 : new NotFound(id);
         },
         () =>
             details.All()
                 .Select(found =>
-                    Blob(
+                    BlobAtLocation(
                         identity.Of(found),
                         found,
                         () =>
@@ -39,11 +38,10 @@ public sealed class BlobEntities<TDetails>(
                         contents
                     )
                 ),
-        _ => throw Refusal()
+        _ => throw ForbiddenConditionException()
     )
 {
-    /// <summary>Blob with raw data at the location the function reads.</summary>
-    private static IBlob<TDetails> Blob(
+    private static IBlob<TDetails> BlobAtLocation(
         Guid id,
         TDetails found,
         Func<Task<OneOf<BlobLocation<TDetails>, NotFound>>> location,
@@ -55,8 +53,7 @@ public sealed class BlobEntities<TDetails>(
             new LocatedContent<TDetails>(id, found, location, locations, contents)
         );
 
-    /// <summary>Exception for a read by condition.</summary>
-    private static InvalidOperationException Refusal() =>
+    private static InvalidOperationException ForbiddenConditionException() =>
         new(
             $"IBlob<{typeof(TDetails).Name}> was read with a condition. A blob is read by id or as a whole: read "
             + $"its details by condition with Matching<{typeof(TDetails).Name}>, and each blob by their id."

@@ -1140,13 +1140,14 @@ public sealed class BlobTests
             await memory.Recall()
                 .Projection(
                     new AsProjectionQuery<bool>(async recall =>
-                        await recall.Entities<IBlob<Poster>>()
+                    {
+                        var hasPoster = await recall.Entities<IBlob<Poster>>()
                             .Entity(id)
-                            .Match(blob => true, _ => false)
-                        && await recall.Entities<IBlob<Scan>>()
+                            .Match(blob => true, _ => false);
+                        return hasPoster && await recall.Entities<IBlob<Scan>>()
                             .Entity(id)
-                            .Match(blob => true, _ => false)
-                    )
+                            .Match(blob => true, _ => false);
+                    })
                 )
         );
     }
@@ -1193,7 +1194,6 @@ public sealed class BlobTests
                 new GivenContent(new MemoryStream([1, 2, 3]))
             )
         );
-        // The second save replaces the raw data of the first, which the commit then removes.
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
@@ -1232,7 +1232,6 @@ public sealed class BlobTests
                 new GivenContent(new MemoryStream([1, 2, 3]))
             )
         );
-        // The second save replaces the raw data of the first, which the commit then removes.
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),

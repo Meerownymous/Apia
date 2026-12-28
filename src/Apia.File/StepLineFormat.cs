@@ -11,7 +11,7 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
             ),
         line =>
             fieldsFormat.Value(line)
-                .Match(Step, none => none)
+                .Match(StepOrNone, none => none)
     )
 {
     /// <summary>Steps as lines of escaped fields.</summary>
@@ -24,8 +24,7 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
             leftover => ["L", leftover.File, leftover.Waiting.Directory, leftover.Waiting.Name, $"{leftover.Waiting.Generation}"]
         );
 
-    /// <summary>Step that the fields name, or None.</summary>
-    private static OneOf<OneOf<PendingMove, Erasure, Leftover>, None> Step(IReadOnlyList<string> fields) =>
+    private static OneOf<OneOf<PendingMove, Erasure, Leftover>, None> StepOrNone(IReadOnlyList<string> fields) =>
         fields switch
         {
             ["M", var pending, var target] =>

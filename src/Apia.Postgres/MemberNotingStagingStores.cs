@@ -16,14 +16,12 @@ public sealed class MemberNotingStagingStores(
     public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
     {
         identities.Identity<T>()
-            .Switch(Note, _ => { });
+            .Switch(NoteIdMember, _ => { });
         return inner.Store<T>(session);
     }
 
-    /// <summary>Notes the member the identity names, if any.</summary>
-    private void Note<T>(EntityId<T> id)
+    private void NoteIdMember<T>(EntityId<T> id)
     {
-        // Reading first avoids the lock that each write takes. Writing twice does no harm, for the member is the same.
         if (!members.ContainsKey(typeof(T)))
             foreach (var member in new EntityMembers(id.Expression.Body))
                 members[typeof(T)] = member;

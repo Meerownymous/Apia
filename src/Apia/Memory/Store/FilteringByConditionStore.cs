@@ -10,10 +10,10 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
         inner.Versions,
         inner.All,
         conditions =>
-            Filtered(
+            FilteredByConditions(
                 inner,
                 conditions,
-                Parts(conditions)
+                ConditionsSplitAtAnd(conditions)
                     .ToLookup(part =>
                         new IsInLanguage<T>(part)
                             .Holds()
@@ -22,15 +22,13 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
         inner.Write
     )
 {
-    /// <summary>Entities that satisfy every condition.</summary>
-    // The parts in the language narrow the read, the app tests the others.
-    private static IAsyncEnumerable<T> Filtered(
+    private static IAsyncEnumerable<T> FilteredByConditions(
         IStore<T> inner,
         Expression<Func<T, bool>>[] conditions,
         ILookup<bool, Expression<Func<T, bool>>> partsByLanguage
     ) =>
         partsByLanguage[false].Any()
-            ? Tested(
+            ? FilteredInApp(
                 partsByLanguage[true].Any()
                     ? inner.Matching(partsByLanguage[true].ToArray())
                     : inner.All(),
@@ -38,8 +36,7 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
             )
             : inner.Matching(conditions);
 
-    /// <summary>Entities that satisfy all conditions, each tested in the app.</summary>
-    private static IAsyncEnumerable<T> Tested(
+    private static IAsyncEnumerable<T> FilteredInApp(
         IAsyncEnumerable<T> entities, IEnumerable<Expression<Func<T, bool>>> conditions
     )
     {
@@ -48,12 +45,11 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
         return entities.Where(entity => tests.All(test => test(entity)));
     }
 
-    /// <summary>Conditions, split at each outer &amp;&amp;.</summary>
-    private static IEnumerable<Expression<Func<T, bool>>> Parts(
+    private static IEnumerable<Expression<Func<T, bool>>> ConditionsSplitAtAnd(
         Expression<Func<T, bool>>[] conditions
     ) =>
         conditions.SelectMany(condition =>
-            PartBodies(condition.Body)
+            PartsSplitAtAnd(condition.Body)
                 .Select(part =>
                     part == condition.Body
                         ? condition
@@ -61,12 +57,11 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
                 )
         );
 
-    /// <summary>Parts joined by an outer &amp;&amp;, or the body itself.</summary>
-    private static IEnumerable<Expression> PartBodies(Expression body) =>
+    private static IEnumerable<Expression> PartsSplitAtAnd(Expression body) =>
         body is BinaryExpression { NodeType: ExpressionType.AndAlso } both
-            ? PartBodies(both.Left)
+            ? PartsSplitAtAnd(both.Left)
                 .Concat(
-                    PartBodies(both.Right)
+                    PartsSplitAtAnd(both.Right)
                 )
             : [body];
 }

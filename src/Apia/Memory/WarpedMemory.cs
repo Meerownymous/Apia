@@ -4,10 +4,7 @@ using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
 using OneOf;
-using EntityReads = System.Collections.Concurrent.ConcurrentDictionary<
-    System.Type,
-    System.Func<Apia.Memory.IRecall, System.Threading.Tasks.Task>
->;
+using EntityReads = System.Collections.Concurrent.ConcurrentDictionary<System.Type, System.Func<Apia.Memory.IRecall, System.Threading.Tasks.Task>>;
 
 namespace Apia.Memory;
 
@@ -25,7 +22,6 @@ public sealed class WarpedMemory : MemoryEnvelope
     {
     }
 
-    // A scoped memory is made for each request, so it shares what is known of the warps.
     private WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory inner, ConcurrentDictionary<Type, EntityReads> knownReads)
         : base(
             () => new WarpedRecall(recallWarps, inner.Recall()),
@@ -72,7 +68,6 @@ public sealed class WarpedMemory : MemoryEnvelope
             IRecall recall,
             IScopes precedingScopes
         ) =>
-            // If a memory beneath this one has a warp for the query, that warp answers within the scopes given here.
             query.Results(
                 warp,
                 new WarpedRecall(warps, recall),
@@ -106,7 +101,6 @@ public sealed class WarpedMemory : MemoryEnvelope
             IRecall recall,
             IScopes precedingScopes
         ) =>
-            // If a memory beneath this one has a warp for the query, that warp answers within the scopes given here.
             query.Result(
                 warp,
                 new WarpedRecall(warps, recall),
@@ -149,7 +143,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         {
             var firstReads = new EntityReads();
             return knownReads.TryGetValue(
-                Kind(query),
+                ClassOfQuery(query),
                 out var reads
             )
                 ? OneOf<IAsyncEnumerable<T>, None>.FromT0(
@@ -160,14 +154,14 @@ public sealed class WarpedMemory : MemoryEnvelope
                         results =>
                             OneOf<IAsyncEnumerable<T>, None>.FromT0(
                                 Streamed(() =>
-                                    LearnedAnswer(
-                                        ResultsRead(
+                                    LearnAnswer(
+                                        ResultsWithNotedScope(
                                             results,
                                             new ReadNotingScopes(scopes, firstReads)
                                         ),
                                         firstReads,
                                         Answer,
-                                        Kind(query),
+                                        ClassOfQuery(query),
                                         recall,
                                         scopes
                                     )
@@ -177,7 +171,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                     );
 
             async Task<List<T>> Answer(IScopes notingScopes) => await
-                ResultsRead(
+                ResultsWithNotedScope(
                     inner.Results(query, recall, notingScopes)
                         .Match(results => results, _ => query.Results(recall)),
                     notingScopes
@@ -188,7 +182,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         {
             var firstReads = new EntityReads();
             return knownReads.TryGetValue(
-                Kind(query),
+                ClassOfQuery(query),
                 out var reads
             )
                 ? OneOf<Task<T>, None>.FromT0(
@@ -198,11 +192,11 @@ public sealed class WarpedMemory : MemoryEnvelope
                     .Match(
                         result =>
                             OneOf<Task<T>, None>.FromT0(
-                                LearnedAnswer(
+                                LearnAnswer(
                                     result,
                                     firstReads,
                                     Answer,
-                                    Kind(query),
+                                    ClassOfQuery(query),
                                     recall,
                                     scopes
                                 )
@@ -215,9 +209,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                     .Match(result => result, _ => query.Result(recall));
         }
 
-        /// <summary>Results of an aggregate, their scope asked for.</summary>
-        // The results are entities that are read too, even if the warp never asks for their scope.
-        private static async Task<List<T>> ResultsRead<T>(IAsyncEnumerable<T> results, IScopes notingScopes)
+        private static async Task<List<T>> ResultsWithNotedScope<T>(IAsyncEnumerable<T> results, IScopes notingScopes)
         {
             _ = notingScopes.Scope<T>();
             return await results.ToListAsync();
@@ -229,8 +221,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                 yield return result;
         }
 
-        /// <summary>Answer of a warp whose reads were unknown.</summary>
-        private async Task<TAnswer> LearnedAnswer<TAnswer>(
+        private async Task<TAnswer> LearnAnswer<TAnswer>(
             Task<TAnswer> firstAnswer,
             EntityReads firstReads,
             Func<IScopes, Task<TAnswer>> scopesAsAnswer,
@@ -239,10 +230,8 @@ public sealed class WarpedMemory : MemoryEnvelope
             IScopes scopes
         )
         {
-            // Waits without throwing. A warp that failed fails again below, once its reads are noted.
-            await Task.WhenAny(firstAnswer);
+            await WaitWithoutThrowing(firstAnswer);
             var reads = knownReads.GetOrAdd(queryKind, firstReads);
-            // A warp that asked for no scope read through its recall alone, which has noted that already.
             return await (
                 firstAnswer.IsCompletedSuccessfully && firstReads.IsEmpty
                     ? firstAnswer
@@ -250,7 +239,6 @@ public sealed class WarpedMemory : MemoryEnvelope
             );
         }
 
-        /// <summary>Answer as it is once every read is noted.</summary>
         private static async Task<TAnswer> CurrentAnswer<TAnswer>(
             Func<IScopes, Task<TAnswer>> scopesAsAnswer,
             IRecall recall,
@@ -262,23 +250,21 @@ public sealed class WarpedMemory : MemoryEnvelope
             int notedCount;
             do
             {
-                notedCount = await NoteReads(reads, recall);
+                notedCount = await RepeatReads(reads, recall);
                 answer = scopesAsAnswer(new ReadNotingScopes(scopes, reads));
-                // Waits without throwing, for a failure depends on what the warp read too.
-                await Task.WhenAny(answer);
+                await WaitWithoutThrowing(answer);
             } while (reads.Count > notedCount);
             return await answer;
         }
 
-        /// <summary>Class of the query.</summary>
-        // Queries of one class have the same warp. Inside another memory they arrive wrapped, and then share a class
-        // with every query of the same result.
-#pragma warning disable STRICT1022
-        private static Type Kind(object query) => query.GetType();
-#pragma warning restore STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
+        private static Type ClassOfQuery(object query) =>
+            query.GetType();
+#pragma warning restore SNIP1022_ClassQuestion
 
-        /// <summary>Reads each entity through the recall and gives their number.</summary>
-        private static async Task<int> NoteReads(EntityReads reads, IRecall recall)
+        private static Task WaitWithoutThrowing(Task answer) => Task.WhenAny(answer);
+
+        private static async Task<int> RepeatReads(EntityReads reads, IRecall recall)
         {
             var entityReads = reads.Values.ToList();
             foreach (var read in entityReads)
@@ -292,7 +278,6 @@ public sealed class WarpedMemory : MemoryEnvelope
     {
         public OneOf<IScope<T>, None> Scope<T>()
         {
-            // No entity has an id of all zeroes, so this counts as a read of the entities and fetches none.
             reads.TryAdd(typeof(T), recall =>
                 recall.Entities<T>()
                     .Entity(Guid.Empty)

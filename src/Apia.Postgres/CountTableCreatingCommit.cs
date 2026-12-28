@@ -13,8 +13,6 @@ public sealed class CountTableCreatingCommit(ICountTable table, ICommit inner)
         {
             outcome = await inner.Write(staged);
         }
-        // Only a memory with a seldom written entity needs the table. It is created after the failed commit, for that
-        // commit may have the last connection of a small pool.
         catch (Exception exception) when (MissesATable(exception))
         {
             await table.Create();
@@ -23,7 +21,6 @@ public sealed class CountTableCreatingCommit(ICountTable table, ICommit inner)
         return outcome;
     })
 {
-    /// <summary>Whether the exception, or an inner one, reports a missing table.</summary>
     private static bool MissesATable(Exception exception) =>
         new ExceptionChain(exception)
             .OfType<PostgresException>()

@@ -13,7 +13,6 @@ public sealed class EntityMembers(Expression expression)
         named switch
         {
             MemberExpression { Expression: ParameterExpression } member => [member.Member],
-            // C# adds a conversion where the expression has to give an object. One to a value may compute it.
             UnaryExpression { NodeType: ExpressionType.Convert, Type.IsValueType: false, Operand: not UnaryExpression } conversion =>
                 Named(conversion.Operand),
             NewExpression { Members.Count: > 0 } anonymous when anonymous.Arguments.All(NamesOwnMember) =>

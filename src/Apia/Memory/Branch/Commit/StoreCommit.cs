@@ -9,7 +9,6 @@ public sealed class StoreCommit(IStores stores)
     : CommitEnvelope(async staged =>
     {
         var changes = staged.Changes(stores);
-        // The writes are named first, so an entity without a usable id throws before anything is written.
         var writes = changes.Writes();
         OneOf<Committed, Stale> outcome;
         try

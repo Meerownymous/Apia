@@ -60,12 +60,11 @@ public sealed class RacingUseCase<TWish, TOutcome>(
         }
 
         private CommitHoldingMemorizing(IMemorizing inner, int count, TaskCompletionSource gate, StrongBox<int> arrivals)
-            : base(new CommitDelayingMemorizing(inner, () => Arrival(count, gate, arrivals)))
+            : base(new CommitDelayingMemorizing(inner, () => AwaitAllArrivals(count, gate, arrivals)))
         {
         }
 
-        /// <summary>Counts one more commit, and completes once all have arrived.</summary>
-        private static Task Arrival(int count, TaskCompletionSource gate, StrongBox<int> arrivals)
+        private static Task AwaitAllArrivals(int count, TaskCompletionSource gate, StrongBox<int> arrivals)
         {
             if (Interlocked.Increment(ref arrivals.Value) == count)
                 gate.SetResult();

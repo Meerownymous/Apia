@@ -12,12 +12,12 @@ namespace Apia.Postgres;
 /// <summary>Operation that turns a deadlock of its batch into a <see cref="DBConcurrencyException"/>.</summary>
 // It reads and writes nothing.
 // Marten asks the operation itself to translate its failure, and offers no other way.
-#pragma warning disable STRICT1002
+#pragma warning disable SNIP1002_InterfaceCount
 public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTransform
-#pragma warning restore STRICT1002
+#pragma warning restore SNIP1002_InterfaceCount
 {
-    // Marten's interface asks for a document type. StorageFeatures stands for an operation that has none.
-    public Type DocumentType => typeof(StorageFeatures);
+    public Type DocumentType =>
+        typeof(StorageFeatures);
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session) => builder.Append("select 1");
 
@@ -37,7 +37,6 @@ public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTr
     }
 
     private static bool IsDeadlock(Exception exception) =>
-        // A DBConcurrencyException is translated already.
         !new ExceptionChain(exception)
             .OfType<DBConcurrencyException>()
             .Any()

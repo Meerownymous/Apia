@@ -34,7 +34,6 @@ public sealed class PostStoreFileMemories : IFreshMemories
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) => ExampleMemory(Fresh(), warps, new BlobFeature(), posts => posts, postFeatures);
 
-    /// <summary>Memory in this directory, whose added stores the function makes from the post store.</summary>
     private static IMemory ExampleMemory(
         string directory,
         IWarps warps,

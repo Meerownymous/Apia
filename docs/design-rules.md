@@ -4,7 +4,7 @@ The general rules of this repo live in the Home repo of its maintainer, which is
 `csharp-design.md`, `csharp-stack.md`, `writing.md` and `workflow.md`. This file keeps what Apia adds to them or does
 differently.
 
-[Strictify](https://github.com/Meerownymous/Strictify) holds the build to the general rules, and its message links to the
+[Snippers](https://github.com/Meerownymous/Snippers) holds the build to the general rules, and its message links to the
 page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and what it lets pass.
 
 `CLAUDE.md` states the same rules under the same headings for agents, so a change to a rule changes both files.
@@ -13,7 +13,7 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 
 - A type argument is an interface or a record. A class of the code, abstract or not, is named by the interface it
   implements: `IEntities<IBlob<Poster>>`, where `AsBlob<Poster>` stood
-  ([STRICT1019](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1019.md)).
+  ([SNIP1019_ClassArgument](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1019_ClassArgument.md)).
 - A branch and the parts it stages through, such as `KeyedStaging` and `LocationNotingContents`, add to their
   collections after construction ([ADR-0034](adr/0034-several-tasks-may-use-one-branch-at-once.md)). They are the
   exception to the Home rule that nothing changes after it is built.
@@ -24,8 +24,8 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
   over. A source for anything by design may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
 - Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner
   exceptions of a failure. `PostgresCommit` alone walks an `AggregateException` itself.
-- STRICT1022 gives way where a platform tells things apart by class alone, or where an interface or a map
-  serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes STRICT1022 by itself:
+- SNIP1022_ClassQuestion gives way where a platform tells things apart by class alone, or where an interface or a map
+  serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes SNIP1022_ClassQuestion by itself:
   `is { Value: Stale stale }`.
 
 ### Interfaces
@@ -36,10 +36,10 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 
 - Null stays at the border of a third-party API, and is replaced there at once. What the API answers goes through
   `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which throws where it is missing.
-  `NullFallback` alone compares with null, and these two alone take a `?`. A comment names the API:
-  `IndexedValues.Underlying`.
+  `NullFallback` alone compares with null, and these two alone take a `?`:
+  `IndexedValues.WithoutNullable`.
 - What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle
-  it. A signature carries no `?` (STRICT1026).
+  it. A signature carries no `?` (SNIP1026_NullableSignature).
 - Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
 - `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it.
@@ -51,8 +51,8 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
   lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses.
 - A participle names its doer by the verb, which belongs to one pillar alone: blueprints imprint, warps warp, scopes
   scope. So `ImprintedMemory` stands beside `WarpedMemory` and `ScopedMemory`.
-- STRICT4001 to STRICT4010 hold the build to the names. The classes of `ICondition`, `IFact` and `IUseCase` leave the
-  noun out, as [Exceptions to Strictify](#exceptions-to-strictify) says.
+- SNIP4001 to SNIP4010 hold the build to the names. The classes of `ICondition`, `IFact` and `IUseCase` leave the
+  noun out, as [Exceptions to Snippers](#exceptions-to-snippers) says.
 
 ### Words
 
@@ -94,7 +94,7 @@ the words for what objects do. The first four are standing adjectives:
 ### Envelope
 
 - A lambda states no generic member. So a class whose interface has one, such as `IRecall` or `IStores`, implements it
-  by itself ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)). STRICT1020 holds the build to the
+  by itself ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)). SNIP1020_Envelope holds the build to the
   envelope.
 - The scopes of an entity state their rule once, as an expression, where it holds for reading, saving and removing:
   `ScopesEnvelope(new EntityScopes<Post>(post => post.AuthorId == authorId))`.
@@ -233,13 +233,13 @@ await new Seed<Timeline>(
 - Where `Match` cannot infer its result from its cases, a conditional takes its place and is typed by its target:
   `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
 - A local is declared where it is read twice, or where its value cannot stand where it is read.
-  [STRICT3002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT3002.md) warns of every other
+  [SNIP3002_SingleUseLocal](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP3002_SingleUseLocal.md) warns of every other
   one, and its page lists where a local stays.
 
 ### Layout
 
-STRICT2001 to STRICT2006 check the layout in every file, tests and examples included. Their
-[pages](https://github.com/Meerownymous/Strictify/tree/main/docs/rules) show each detail.
+SNIP2001 to SNIP2006 check the layout in every file, tests and examples included. Their
+[pages](https://github.com/Meerownymous/Snippers/tree/main/docs/rules) show each detail.
 
 ```csharp
 await recall
@@ -253,18 +253,18 @@ await recall
 ## Prose
 
 [`docs/writing.md`](writing.md) holds the forms and the limits that Apia's checks hold a text to.
-`scripts/prose-check` and STRICT4008 hold the build to it.
+`scripts/prose-check` and SNIP4008_OneSentenceComment hold the build to it.
 
 ## Working on a change
 
 - A rule of Apia is written here and in `CLAUDE.md`. A rule for every repo goes to the Home repo, and its analyzer
-  to Strictify.
+  to Snippers.
 
 ## Analyzers
 
-`Strictify.Harsh` runs on every project of the solution and holds it to the general rules, STRICT1001 to STRICT5002. Each
+`Snippers.Harsh` runs on every project of the solution and holds it to the general rules, SNIP1001 to SNIP5002. Each
 rule has a page with its reason, an example and its severity:
-[docs/rules](https://github.com/Meerownymous/Strictify/tree/main/docs/rules).
+[docs/rules](https://github.com/Meerownymous/Snippers/tree/main/docs/rules).
 
 `Apia.Rules` runs on every project of the solution but itself, and holds the rules for queries and warps:
 
@@ -282,31 +282,33 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | APIA7001 | warns | A saved entity gets no number and no collection made from its own old value. |
 | APIA7002 | warns | The outcome of a commit is read. |
 
-### Exceptions to Strictify
+### Exceptions to Snippers
 
 `.editorconfig` names what passes a rule everywhere or in a whole project:
 
 | Rule | What passes | Why |
 | --- | --- | --- |
-| [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
+| [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
 
-A single place passes behind a pragma, and a comment above it gives the reason:
+A single place passes behind a pragma, and this table gives the reason:
 
 | Rule | What passes | Why |
 | --- | --- | --- |
-| [STRICT1008](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1008.md) | `NoTerms` | The query it names tells its terms from those of every other query. |
-| [STRICT1002](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1002.md) | an operation of Marten that translates failures too | Marten asks the operation itself, and offers no other way. The class stays at that border and does nothing else. |
-| [STRICT1003](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1003.md), [STRICT1009](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1009.md), [STRICT1010](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1010.md) | the results in `tests/Apia.Tests/Foreign` | Each stands for a result of an app without Strictify, and is no model for our code. |
-| [STRICT1016](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1016.md) | `NullFallback` | A third-party API answers null, and this class alone takes it: [Null](#null). |
-| [STRICT1026](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1026.md) | `NullFallback` and `NoNull` | A third-party API answers null, and these two alone take it: [Null](#null). |
-| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the object that `StickyObjectSource` keeps under its type, and the own scope that `EntityScopes` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one, and both are sources for anything by design. Scopes are made for each request, and a map in each made an ask 28 % slower. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
-| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md) | the statement that takes over a value of Marten or Roslyn | The API hands it over as an object or as a base interface. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | a value that .NET, Marten or an expression hands over as an object | Its class alone tells what it is. |
-| [STRICT1021](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1021.md), [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the values that `ReadableValues` writes | It writes values of any class by design. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the terms of a query and its warp, and the class of a query in `WarpedMemory` | A query meets every warp by design, and the warp of a class of queries reads the same entities. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
-| [STRICT1022](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1022.md) | the class of a document, in `DirectUpsertOperation` | Marten records it beside each document, and a store is open to any entity. |
-| [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods of `OutcomeSmarts` and `CommitSmarts` | They answer a `Task`, and no class of ours is one. |
-| [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | `CommitOrThrow` in `BranchSmarts`, `EntityOrThrow` in `EntitySmarts` | They answer a `Task`, and no class of ours is one. |
-| [STRICT1025](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1025.md) | the extension methods that add a feature to a blueprint, such as `.SeldomWritten()` | They answer an `EntityBlueprint`, so that the next one can follow. |
+| [SNIP1008_EmptyObject](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1008_EmptyObject.md) | `NoTerms` | The query it names tells its terms from those of every other query. |
+| [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) | an operation of Marten that translates failures too | Marten asks the operation itself, and offers no other way. The class stays at that border and does nothing else. |
+| [SNIP1003_InterfaceRequired](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1003_InterfaceRequired.md), [SNIP1009_RecordBehaviour](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1009_RecordBehaviour.md), [SNIP1010_PublicMember](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1010_PublicMember.md) | the results in `tests/Apia.Tests/Foreign` | Each stands for a result of an app without Snippers, and is no model for our code. |
+| [SNIP1016_NullLiteral](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md) | `NullFallback` | A third-party API answers null, and this class alone takes it: [Null](#null). |
+| [SNIP1026_NullableSignature](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1026_NullableSignature.md) | `NullFallback` and `NoNull` | A third-party API answers null, and these two alone take it: [Null](#null). |
+| [SNIP1021_Cast](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1021_Cast.md) | the object that `StickyObjectSource` keeps under its type, and the own scope that `EntityScopes` hands over as the kind asked | C# ties neither the key of a map to its value nor an interface open to any entity to one, and both are sources for anything by design. Scopes are made for each request, and a map in each made an ask 28 % slower. |
+| [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | an object made for one entity behind an interface open to any | The type alone links the two. |
+| [SNIP1021_Cast](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1021_Cast.md) | the statement that takes over a value of Marten or Roslyn | The API hands it over as an object or as a base interface. |
+| [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | a value that .NET, Marten or an expression hands over as an object | Its class alone tells what it is. |
+| [SNIP1021_Cast](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1021_Cast.md), [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the values that `ReadableValues` writes | It writes values of any class by design. |
+| [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the terms of a query and its warp, and the class of a query in `WarpedMemory` | A query meets every warp by design, and the warp of a class of queries reads the same entities. |
+| [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` answers both as an `IScope<T>`, which names no origin, so its class alone tells the scope of the details from a given one. |
+| [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the class of a document, in `DirectUpsertOperation` | Marten records it beside each document, and a store is open to any entity. |
+| [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | the extension methods of `OutcomeSmarts` and `CommitSmarts` | They answer a `Task`, and no class of ours is one. |
+| [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | `CommitOrThrow` in `BranchSmarts`, `EntityOrThrow` in `EntitySmarts` | They answer a `Task`, and no class of ours is one. |
+| [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | the extension methods that add a feature to a blueprint, such as `.SeldomWritten()` | They answer an `EntityBlueprint`, so that the next one can follow. |
+| [SNIP1030_MutableState](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1030_MutableState.md) | the refusals in `BatchCommittingTransformOperation`, and the position in the raw data stream of `PostgresContents` | Marten hands over its refusals after the operation is built, and a `Stream` of .NET keeps its position. |
+| [SNIP1030_MutableState](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1030_MutableState.md) | `BlobBranch`, `RememberingBranch` and `RotatedRevisionIds` | Each keeps what a later call depends on: whether a read has ended, what is remembered since the last write, and whose turn it is. |

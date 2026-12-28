@@ -182,7 +182,6 @@ public sealed class PostgresRowAgreementTests
             {
                 options.Schema.For<Post>()
                     .Duplicate(post => post.AuthorId);
-                // Marten looks for the member under its .NET name.
                 options.UseSystemTextJsonForSerialization(configure: json => json.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
             }
         );

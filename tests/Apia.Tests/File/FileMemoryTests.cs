@@ -42,7 +42,6 @@ public sealed class FileMemoryTests
         var directory = Directory.CreateDirectory(
             Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
         ).FullName;
-        // This is the head of an index without entities.
         await System.IO.File.WriteAllTextAsync(
             Path.Combine(directory, file),
             $"{0:D19} {0:D19} {0:D19} {1:D19}\n"
@@ -61,7 +60,6 @@ public sealed class FileMemoryTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var id = Guid.NewGuid();
         IMemory memory = new FileMemory(directory, new SharedNameBlueprint());
-        // A commit of more than 1024 entities merges the log into the files of the entities.
         await memory.CommitOrThrow(async branch =>
         {
             await branch.Save(new Entities.Sales.Customer(id, "Ada"));
@@ -158,14 +156,14 @@ public sealed class FileMemoryTests
         await seedingBranch.Save(touchedUser);
         await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
         await seedingBranch.CommitOrThrow();
-        // The bytes of the entity that no commit changes are damaged in place. A commit that rewrote them would have to
-        // parse them and fail, or would remove the damage.
         foreach (var stored in Directory.EnumerateFiles(directory))
+        {
+            var storedText = await System.IO.File.ReadAllTextAsync(stored);
             await System.IO.File.WriteAllTextAsync(
                 stored,
-                (await System.IO.File.ReadAllTextAsync(stored))
-                    .Replace("\"untouched\"", "###########")
+                storedText.Replace("\"untouched\"", "###########")
             );
+        }
         var touchingBranch = memory.NewBranch();
         await touchingBranch.Save(touchedUser with { Username = "touched again" });
         await touchingBranch.CommitOrThrow();
@@ -192,14 +190,13 @@ public sealed class FileMemoryTests
         await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
         await seedingBranch.CommitOrThrow();
         foreach (var stored in Directory.EnumerateFiles(directory))
+        {
+            var storedText = await System.IO.File.ReadAllTextAsync(stored);
             await System.IO.File.WriteAllTextAsync(
                 stored,
-                (await System.IO.File.ReadAllTextAsync(stored))
-                    .Replace("\"untouched\"", "###########")
+                storedText.Replace("\"untouched\"", "###########")
             );
-        // Every rewrite leaves the old bytes behind. So these commits make the file many times larger than its current
-        // entities, and it is compacted on the way.
-        // Each commit changes more entities than the log may have, so each one is merged into the index.
+        }
         var otherIds = Enumerable.Range(0, 1100)
             .Select(_ => Guid.NewGuid())
             .ToList();
@@ -231,7 +228,6 @@ public sealed class FileMemoryTests
         var deletedUser = new User(Guid.NewGuid(), "a name to forget");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(deletedUser);
-        // The remaining entities take more bytes than the deleted one, so their file is not copied.
         foreach (var number in Enumerable.Range(0, 10))
             await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
         await seedingBranch.CommitOrThrow();
@@ -258,7 +254,6 @@ public sealed class FileMemoryTests
         var changedUser = new User(Guid.NewGuid(), "a name to forget");
         var seedingBranch = memory.NewBranch();
         await seedingBranch.Save(changedUser);
-        // The remaining entities take more bytes than the old state, so their file is not copied.
         foreach (var number in Enumerable.Range(0, 10))
             await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
         await seedingBranch.CommitOrThrow();
@@ -312,8 +307,6 @@ public sealed class FileMemoryTests
                 new ExampleBlueprint()
             )
         );
-        // These are ten thousand even ids in the order of the index. So the index is longer than two blocks of 4096
-        // lines, and each odd id falls between two of them.
         var users = Enumerable.Range(0, 10_000)
             .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"seeded {index}");
         var seedingBranch = memory.NewBranch();
@@ -372,8 +365,6 @@ public sealed class FileMemoryTests
                 new ExampleBlueprint()
             )
         );
-        // These are ten thousand even ids in the order of the index. So the index is longer than two blocks of 4096
-        // lines, and each odd id falls between two of them.
         var users = Enumerable.Range(0, 10_000)
             .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"seeded {index}");
         var seedingBranch = memory.NewBranch();
@@ -411,8 +402,6 @@ public sealed class FileMemoryTests
             );
         }
         await changingBranch.CommitOrThrow();
-        // These are more changes than the log may have, so this commit merges the log into the index. The changes at
-        // the borders of the blocks are among them.
         var mergingBranch = memory.NewBranch();
         foreach (var index in Enumerable.Range(1000, 1100))
         {
@@ -448,8 +437,6 @@ public sealed class FileMemoryTests
         );
         var users = Enumerable.Range(0, 10_000)
             .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"short {index}");
-        // Every entity is written with a long text and then with a short one. So less than half of the bytes are
-        // current, and the next merge compacts the file.
         foreach (var round in new[] { "seeded with a name long enough to outweigh the short one", "" })
         {
             var writingBranch = memory.NewBranch();
@@ -488,8 +475,6 @@ public sealed class FileMemoryTests
             );
         }
         await changingBranch.CommitOrThrow();
-        // These are more changes than the log may have, so this commit merges the log into the index. The changes at
-        // the borders of the blocks are among them.
         var mergingBranch = memory.NewBranch();
         foreach (var index in Enumerable.Range(1000, 1100))
         {
@@ -528,13 +513,14 @@ public sealed class FileMemoryTests
                 )
             );
         await seedingBranch.CommitOrThrow();
-        // The last entity in the index is damaged in place, so it cannot be parsed and everything else stays as it is.
         foreach (var stored in Directory.EnumerateFiles(directory))
+        {
+            var storedText = await System.IO.File.ReadAllTextAsync(stored);
             await System.IO.File.WriteAllTextAsync(
                 stored,
-                (await System.IO.File.ReadAllTextAsync(stored))
-                    .Replace("\"third\"}", "\"third\",")
+                storedText.Replace("\"third\"}", "\"third\",")
             );
+        }
         var count = 0;
         try
         {
@@ -619,7 +605,6 @@ public sealed class FileMemoryTests
         {
             await reading.MoveNextAsync();
             readUsers.Add(reading.Current);
-            // The reader has already passed both entities, but their old bytes must stay until it ends.
             var changingBranch = memory.NewBranch();
             await changingBranch.Save(seededUsers[4] with { Username = "changed" });
             await changingBranch.Delete<User>(seededUsers[9].UserId);
@@ -691,7 +676,6 @@ public sealed class FileMemoryTests
             await deletingBranch.Delete<User>(deletedUser.UserId);
             await deletingBranch.CommitOrThrow();
         }
-        // A new memory knows nothing of the first one, so it finds the waiting erasure only in the directory.
         var next = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await next.Save(new User(Guid.NewGuid(), "a later entity"));
@@ -720,7 +704,6 @@ public sealed class FileMemoryTests
         var earlierBranch = memory.NewBranch();
         await earlierBranch.Save(new User(Guid.NewGuid(), "before"));
         await earlierBranch.CommitOrThrow();
-        // The commit writes a user first, and then fails at a measurement that cannot be written as JSON.
         var failingBranch = memory.NewBranch();
         await failingBranch.Save(new User(Guid.NewGuid(), "failed"));
         await failingBranch.Save(new Measurement(Guid.NewGuid(), double.NaN));
@@ -764,9 +747,7 @@ public sealed class FileMemoryTests
                 await branch.Save(user with { Username = $"round-{round}" });
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -774,7 +755,7 @@ public sealed class FileMemoryTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -791,7 +772,6 @@ public sealed class FileMemoryTests
         var earlyBranch = idleMemory.NewBranch();
         await earlyBranch.Save(new User(Guid.NewGuid(), "early"));
         await earlyBranch.CommitOrThrow();
-        // A commit of more than 1024 entities merges the log at once, so each round starts a log of its own.
         foreach (var round in Enumerable.Range(0, 2))
         {
             var mergingBranch = busyMemory.NewBranch();
@@ -865,7 +845,6 @@ public sealed class FileMemoryTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}", folder);
         var memory = new FileMemory(directory, new ExampleBlueprint());
         var counts = new List<int>();
-        // The second commit is too large for the log and merges it, and the third one starts with a new log.
         foreach (var userCount in new[] { 10, 1100, 10 })
         {
             await memory.CommitOrThrow(async branch =>

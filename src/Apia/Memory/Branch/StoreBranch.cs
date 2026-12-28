@@ -29,12 +29,9 @@ public sealed class StoreBranch(
 )
     : IBranch
 {
-    // A branch lives for one request, so its collections start as small as possible.
     private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, identities, revisions);
     private readonly ConcurrentStack<AskedQuestion> questions = new();
     private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new(1, 2);
-    // Branches take the revisions in turn. So two of them renew the same one at once only if more commits run than
-    // there are revisions.
     private readonly Lazy<Guid> revisionId = new(revisionIds.First);
 
     /// <summary>Branch that starts empty and renews a random revision.</summary>
@@ -102,7 +99,7 @@ public sealed class StoreBranch(
     {
         staged.Staging<T>()
             .Save(entity);
-        Renew<T>();
+        RenewRevisionAtCommit<T>();
         return Task.CompletedTask;
     }
 
@@ -112,7 +109,7 @@ public sealed class StoreBranch(
             .Statement();
         staged.Staging<T>()
             .Delete(id);
-        Renew<T>();
+        RenewRevisionAtCommit<T>();
         return Task.CompletedTask;
     }
 
@@ -122,7 +119,7 @@ public sealed class StoreBranch(
 
     public async Task<OneOf<Committed, Stale>> Commit()
     {
-        var outcome = await Outcome(revisions);
+        var outcome = await WriteChanges(revisions);
         return await outcome.Match(
             committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
             stale =>
@@ -137,10 +134,7 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>Notes that the commit saves a new revision for this kind of entity.</summary>
-    private void Renew<T>() =>
-        // The revision is staged at the commit. If it was staged earlier, a question would read the staged one, and its
-        // stored version would not be noted.
+    private void RenewRevisionAtCommit<T>() =>
         renewals.TryAdd(
             typeof(T),
             stagings =>
@@ -148,9 +142,7 @@ public sealed class StoreBranch(
                     .Save(new Revision<T>(revisionId.Value))
         );
 
-    /// <summary>Outcome of writing what is staged, if the revisions still hold.</summary>
-    // It does not name the revisions.
-    private async Task<OneOf<Committed, Stale>> Outcome(IStagings revisionReads)
+    private async Task<OneOf<Committed, Stale>> WriteChanges(IStagings revisionReads)
     {
         foreach (var renewal in renewals.Values)
             renewal(revisionReads);
@@ -167,20 +159,18 @@ public sealed class StoreBranch(
             );
     }
 
-    /// <summary>Outcome of a commit that depends on these revisions, checked again if Stale.</summary>
-    private async Task<OneOf<Committed, Stale>> RepeatedOutcome(
+    private async Task<OneOf<Committed, Stale>> OutcomeConfirmedIfStale(
         IStagings revisionReads,
         IReadOnlyCollection<AskedQuestion> askedQuestions
     )
     {
-        var outcome = await Outcome(revisionReads);
+        var outcome = await WriteChanges(revisionReads);
         return await outcome.Match(
             committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
             stale => ConfirmedOutcome(stale, revisionReads, askedQuestions)
         );
     }
 
-    /// <summary>Stale outcome with every changed answer, or a new try if nothing read has changed.</summary>
     private async Task<OneOf<Committed, Stale>> ConfirmedOutcome(
         Stale stale,
         IStagings revisionReads,
@@ -192,21 +182,15 @@ public sealed class StoreBranch(
                 .StaleReads()
         ).Select(read => read.Entity)
             .ToHashSet();
-        // A question that is not asked again still depends on the revisions it was last answered with. They stay noted,
-        // even if a question asked again reads the same entities.
-        var nextReads = revisionReads.SharedStagings(
-            askedQuestions.Where(question => !IsAffected(question, movedRevisions))
-                .SelectMany(question => question.ReadRevisions.Keys)
-                .ToHashSet()
-        );
+        var nextReads = ReadsOfUnmovedQuestions(revisionReads, askedQuestions, movedRevisions);
         var comparedQuestions = await ComparedQuestions(askedQuestions, movedRevisions, nextReads);
         var changedAnswers = comparedQuestions.Where(compared => !compared.Same)
             .Select(compared => new ChangedAnswer($"{compared.Question.Query}"))
             .ToList();
         return await (
             stale.Changes.Count + changedAnswers.Count > 0
-                ? StaleOutcome(stale, changedAnswers)
-                : RepeatedOutcome(
+                ? StaleWithChangedAnswers(stale, changedAnswers)
+                : OutcomeConfirmedIfStale(
                     nextReads,
                     comparedQuestions.Select(compared => compared.Question)
                         .ToList()
@@ -214,8 +198,18 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>Stale outcome with these changed answers and every changed read.</summary>
-    private async Task<OneOf<Committed, Stale>> StaleOutcome(Stale stale, IReadOnlyCollection<ChangedAnswer> changedAnswers) =>
+    private static IStagings ReadsOfUnmovedQuestions(
+        IStagings revisionReads,
+        IReadOnlyCollection<AskedQuestion> askedQuestions,
+        IReadOnlySet<Type> movedRevisions
+    ) =>
+        revisionReads.SharedStagings(
+            askedQuestions.Where(question => !ReadAnyOf(question, movedRevisions))
+                .SelectMany(question => question.ReadRevisions.Keys)
+                .ToHashSet()
+        );
+
+    private async Task<OneOf<Committed, Stale>> StaleWithChangedAnswers(Stale stale, IReadOnlyCollection<ChangedAnswer> changedAnswers) =>
         changedAnswers.Count == 0
             ? stale
             : new Stale(
@@ -224,8 +218,6 @@ public sealed class StoreBranch(
                 changedAnswers
             );
 
-    /// <summary>Every question, and whether its answer is still the same.</summary>
-    // Asks only questions whose entities were written.
     private async Task<IReadOnlyCollection<(AskedQuestion Question, bool Same)>> ComparedQuestions(
         IReadOnlyCollection<AskedQuestion> askedQuestions,
         IReadOnlySet<Type> movedRevisions,
@@ -236,20 +228,18 @@ public sealed class StoreBranch(
         var currentStores = new RevisionNotingStores(stores, identities, revisionReads);
         foreach (var question in askedQuestions)
             comparedQuestions.Add(
-                IsAffected(question, movedRevisions)
+                ReadAnyOf(question, movedRevisions)
                     ? await RepeatedQuestion(question, currentStores)
                     : (question, true)
             );
         return comparedQuestions;
     }
 
-    /// <summary>Question asked again, and whether its answer is still the same.</summary>
     private static async Task<(AskedQuestion Question, bool Same)> RepeatedQuestion(
         AskedQuestion question,
         IStores currentStores
     )
     {
-        // Asked again, a query may read other entities than before.
         var readRevisions = new ConcurrentDictionary<Type, bool>(1, 2);
         return (
             (question.Query, question.Snapshot, readRevisions),
@@ -264,8 +254,7 @@ public sealed class StoreBranch(
         );
     }
 
-    /// <summary>Whether the question read one of these revisions.</summary>
-    private static bool IsAffected(AskedQuestion question, IReadOnlySet<Type> movedRevisions) =>
+    private static bool ReadAnyOf(AskedQuestion question, IReadOnlySet<Type> movedRevisions) =>
         question.ReadRevisions.Keys.Any(movedRevisions.Contains);
 
     private static IReadOnlyCollection<Changed> WithoutRevisions(IReadOnlyCollection<Changed> changes) =>

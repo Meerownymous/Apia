@@ -8,7 +8,6 @@ namespace Apia.Tests.Query;
 public sealed class AskCountWarp(List<int> askings) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
     (_, _, scopes) =>
     {
-        // It stands for a statement that reads posts, so it asks for their scope.
         new IsInScope<Post>(scopes)
             .Statement();
         askings.Add(askings.Count + 1);

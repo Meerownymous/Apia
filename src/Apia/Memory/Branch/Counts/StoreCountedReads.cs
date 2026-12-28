@@ -9,11 +9,12 @@ public sealed class StoreCountedReads(IStores stores, ICommitCounts counts) : IC
     {
         await foreach (var entity in
             entities(
-                // The count is read before the entities, so they are never older than their count.
-                await counts.Count<T>(),
+                await CountBeforeEntities<T>(),
                 stores.Store<T>()
             )
         )
             yield return entity;
     }
+
+    private Task<long> CountBeforeEntities<T>() => counts.Count<T>();
 }

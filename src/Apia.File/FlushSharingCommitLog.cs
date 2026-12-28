@@ -18,7 +18,6 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
     {
     }
 
-    // A private constructor, so the state of the shared flush does not show in the public one.
     private FlushSharingCommitLog(
         IGuard guard, ICommitLog inner, object turn, Task[] sharedFlush, StrongBox<bool> waiting
     )
@@ -31,7 +30,7 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
                     if (!waiting.Value)
                     {
                         waiting.Value = true;
-                        sharedFlush[0] = Task.Run(() => NextFlush(guard, inner, turn, waiting));
+                        sharedFlush[0] = Task.Run(() => FlushInTurn(guard, inner, turn, waiting));
                     }
                     return sharedFlush[0];
                 }
@@ -40,16 +39,17 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
     {
     }
 
-    /// <summary>Flush for everyone who waits when it starts.</summary>
-    private static Task<bool> NextFlush(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
-        // It waits for its turn behind the commits that already wait, so one flush writes all their frames to the
-        // disk.
+    private static Task<bool> FlushInTurn(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
         guard.Run(async () =>
         {
-            // Whoever asks from now on may have appended after this flush started, and shares the next one.
-            lock (turn)
-                waiting.Value = false;
+            StopSharingStartedFlush(turn, waiting);
             await inner.Flush();
             return true;
         });
+
+    private static void StopSharingStartedFlush(object turn, StrongBox<bool> waiting)
+    {
+        lock (turn)
+            waiting.Value = false;
+    }
 }

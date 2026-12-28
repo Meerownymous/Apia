@@ -30,8 +30,6 @@ public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now
                 () => new Unacceptable("Only a post that shows an image or a video can be posted again.")
             ).Then(async () =>
             {
-                // The commit depends on the read of the source post. If that post is deleted in the meantime, its
-                // images and videos may be deleted with it, so this commit is Stale.
                 await branch.Save(post);
                 return await branch.Commit() is { Value: Stale stale } ? stale : post;
             });

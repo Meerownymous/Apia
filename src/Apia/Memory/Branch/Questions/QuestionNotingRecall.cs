@@ -25,10 +25,10 @@ public sealed class QuestionNotingRecall(
         var readRevisions = NoRevisions();
         var results = await query
             .Results(
-                Recall(snapshot, readRevisions)
+                RecallWithNotedRevisions(snapshot, readRevisions)
             ).ToListAsync();
         var identity = new ShownValuesIdentity<T>(shownValues);
-        await Note(
+        await NoteWithAnswer(
             new AggregateFingerprintQuery<T>(query, identity),
             new AggregateFingerprintQuery<T>(
                 new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable()),
@@ -46,10 +46,10 @@ public sealed class QuestionNotingRecall(
         var snapshot = staged.Snapshot();
         var readRevisions = NoRevisions();
         var result = await query.Result(
-            Recall(snapshot, readRevisions)
+            RecallWithNotedRevisions(snapshot, readRevisions)
         );
         var identity = new ShownValuesIdentity<T>(shownValues);
-        await Note(
+        await NoteWithAnswer(
             new ProjectionFingerprintQuery<T>(query, identity),
             new ProjectionFingerprintQuery<T>(
                 new AsProjectionQuery<T>(_ => Task.FromResult(result)),
@@ -69,8 +69,7 @@ public sealed class QuestionNotingRecall(
             )
         );
 
-    /// <summary>Notes a query with its answer.</summary>
-    private async Task Note(
+    private async Task NoteWithAnswer(
         IProjectionQuery<UInt128> query,
         IProjectionQuery<UInt128> answeredQuery,
         IStagings snapshot,
@@ -80,19 +79,17 @@ public sealed class QuestionNotingRecall(
             new IsAnswerSameQuery<UInt128>(
                 query,
                 await answeredQuery.Result(
-                    Recall(snapshot, readRevisions)
+                    RecallWithNotedRevisions(snapshot, readRevisions)
                 )
             ),
             snapshot,
             readRevisions
         );
 
-    /// <summary>Read revisions, none yet.</summary>
-    // Only the keys count. A query reads few revisions, so there is room for two at first.
-    private static ConcurrentDictionary<Type, bool> NoRevisions() => new(1, 2);
+    private static ConcurrentDictionary<Type, bool> NoRevisions() =>
+        new(1, 2);
 
-    /// <summary>Recall of the stores with staged changes applied, which notes the revisions read.</summary>
-    private IRecall Recall(IStagings snapshot, ConcurrentDictionary<Type, bool> readRevisions) =>
+    private IRecall RecallWithNotedRevisions(IStagings snapshot, ConcurrentDictionary<Type, bool> readRevisions) =>
         new AsRecall(
             new AllStoredStagedEntities(
                 new ReadRevisionNotingStores(stores, revision => readRevisions.TryAdd(revision, true)),

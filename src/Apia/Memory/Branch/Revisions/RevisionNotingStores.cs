@@ -8,7 +8,6 @@ namespace Apia.Memory.Branch.Revisions;
 // An entity without an identity has no revision.
 public sealed class RevisionNotingStores(IStores inner, IIdentities identities, IStagings stagings) : IStores
 {
-    // They are made for each branch, and a branch reads few kinds of entities.
     private readonly StickyObjectSource notingStores = new();
 
     public IStore<T> Store<T>() =>

@@ -6,8 +6,8 @@ public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner)
     : StoreEnvelope<T>(
         id => guard.Run(() => inner.Entity(id)),
         ids => guard.Run(() => inner.Versions(ids)),
-        () => Settled(guard, inner.All),
-        conditions => Settled(guard, () => inner.Matching(conditions)),
+        () => ReadInOneTurn(guard, inner.All),
+        conditions => ReadInOneTurn(guard, () => inner.Matching(conditions)),
         (saved, removed, reads) =>
             guard.Run(async () =>
             {
@@ -16,18 +16,17 @@ public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner)
             })
     )
 {
-    /// <summary>Entities, all read within one turn.</summary>
-    private static async IAsyncEnumerable<T> Settled(IGuard guard, Func<IAsyncEnumerable<T>> entities)
+    private static async IAsyncEnumerable<T> ReadInOneTurn(IGuard guard, Func<IAsyncEnumerable<T>> entities)
     {
         foreach (var entity in
             await guard.Run(() =>
-                Settled(entities())
+                BufferedEntities(entities())
             )
         )
             yield return entity;
     }
 
-    private static async Task<IReadOnlyCollection<T>> Settled(IAsyncEnumerable<T> entities)
+    private static async Task<IReadOnlyCollection<T>> BufferedEntities(IAsyncEnumerable<T> entities)
     {
         var settledEntities = new List<T>();
         await foreach (var entity in entities)

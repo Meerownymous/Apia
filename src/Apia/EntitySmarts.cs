@@ -15,12 +15,12 @@ public static class EntitySmarts
 
     /// <summary>Entity with this id, or KeyNotFoundException.</summary>
     // It answers a Task, which no class of ours is.
-#pragma warning disable STRICT1025
+#pragma warning disable SNIP1025_InstantiatingSmart
     public static Task<T> EntityOrThrow<T>(this IEntities<T> entities, Guid id) =>
         entities.Entity(id)
             .Match(
                 entity => entity,
                 missing => throw new KeyNotFoundException($"There is no {typeof(T).Name} with the id {missing.Id}.")
             );
-#pragma warning restore STRICT1025
+#pragma warning restore SNIP1025_InstantiatingSmart
 }

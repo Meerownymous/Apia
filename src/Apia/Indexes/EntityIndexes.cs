@@ -15,7 +15,7 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
         new Lazy<IReadOnlyList<EntityIndex<TEntity>>>(() =>
             indexes.Select(index =>
                 new EntityIndex<TEntity>(
-                    Members(index)
+                    MembersOrThrow(index)
                 )
             ).ToList()
         )
@@ -25,16 +25,14 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
         ownIndexes.Object<Lazy<IReadOnlyList<EntityIndex<T>>>>()
             .Match(entityIndexes => entityIndexes.Value, _ => []);
 
-    /// <summary>Members of the index, in the order it names them.</summary>
-    private static IReadOnlyList<MemberInfo> Members(Expression<Func<TEntity, object>> index)
+    private static IReadOnlyList<MemberInfo> MembersOrThrow(Expression<Func<TEntity, object>> index)
     {
         var members = new EntityMembers(index.Body)
             .ToList();
-        return members.Count > 0 ? members : throw Refusal(index);
+        return members.Count > 0 ? members : throw InvalidIndexException(index);
     }
 
-    /// <summary>Exception for an index that is neither a member nor an anonymous object of members.</summary>
-    private static ArgumentException Refusal(Expression<Func<TEntity, object>> index) =>
+    private static ArgumentException InvalidIndexException(Expression<Func<TEntity, object>> index) =>
         new(
             $"An index of {typeof(TEntity).Name} is given by {index}, which is neither a member of the entity itself "
             + "nor an anonymous object of such members. Name the member, or several as new { entity.First, entity.Second }.",

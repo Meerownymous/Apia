@@ -19,7 +19,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
             warps,
             new RamContents(),
             (identities, indexes) =>
-                StoreMemory(
+                MemoryInProcess(
                     identities,
                     indexes,
                     changeStagingStores,
@@ -40,9 +40,7 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
     {
     }
 
-    /// <summary>Memory made of stores in this process.</summary>
-    // A read waits only while a publication runs.
-    private static IMemory StoreMemory(
+    private static IMemory MemoryInProcess(
         IIdentities identities,
         IIndexes indexes,
         IChangeStagingStores<IWritingChangeSet> changeStagingStores,
@@ -56,37 +54,30 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         );
         var ownStores = new RamStores(identities, indexes, changeSet);
         var addedStores = new RememberingChangeStagingStores<IWritingChangeSet>(changeStagingStores);
-        var commitStores = new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet);
         var commits = new ProcessGuard(new SemaphoreSlim(1, 1));
         var countStore = new RamStore<CommitCount>(
             new AsIdentity<CommitCount>(count => count.Id),
             changeSet
         );
-        // The stores of the memory itself change only in a publication. An added store may change at any point of a
-        // commit, so its reads wait for the turn of the commits.
-        var readStores = new IdentityVerifyingStores(
-            identities,
-            new OwnAndAddedStores<IWritingChangeSet>(
-                new TurnTakingStores(
-                    new PublicationAwaitingGuard(publication),
-                    ownStores
-                ),
-                new TurnTakingStagingStores<IWritingChangeSet>(commits, addedStores),
-                changeSet
-            )
-        );
-        var readCounts = new StoreCommitCounts(
-            new TurnTakingStore<CommitCount>(
-                new PublicationAwaitingGuard(publication),
-                countStore
-            )
-        );
-        var commitCounts = new StoreCommitCounts(countStore);
-        // A read writes nothing, so its counts are never raised.
         var verifyingStores = new ImprintedStores(
             blueprint,
-            readStores,
-            readCounts
+            new IdentityVerifyingStores(
+                identities,
+                new OwnAndAddedStores<IWritingChangeSet>(
+                    new TurnTakingStores(
+                        new PublicationAwaitingGuard(publication),
+                        ownStores
+                    ),
+                    new TurnTakingStagingStores<IWritingChangeSet>(commits, addedStores),
+                    changeSet
+                )
+            ),
+            new StoreCommitCounts(
+                new TurnTakingStore<CommitCount>(
+                    new PublicationAwaitingGuard(publication),
+                    countStore
+                )
+            )
         );
         return new AsMemory(
             new AsRecall(new AllStoredEntities(verifyingStores)),
@@ -98,11 +89,10 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                     new WritingPublishingCommit(
                         changeSet,
                         new StoreCommit(
-                            // The stores of a seldom written entity raise its count in the change set of the commit.
                             new ImprintedStores(
                                 blueprint,
-                                commitStores,
-                                commitCounts
+                                new OwnAndAddedStores<IWritingChangeSet>(ownStores, addedStores, changeSet),
+                                new StoreCommitCounts(countStore)
                             )
                         )
                     )

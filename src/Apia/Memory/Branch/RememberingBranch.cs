@@ -12,7 +12,9 @@ namespace Apia.Memory.Branch;
 /// <summary>Branch that remembers each entity read by id until it saves or deletes.</summary>
 public sealed class RememberingBranch(IBranch inner) : IBranch
 {
+#pragma warning disable SNIP1030_MutableState
     private Lazy<IRecall> recall = new(() => new RememberingRecall(inner.Recall()));
+#pragma warning restore SNIP1030_MutableState
 
     public IRecall Recall() => recall.Value;
 
@@ -35,7 +37,6 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
     /// <summary>Recall that remembers each entity read by id.</summary>
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
-        // There is one for each branch, and a branch reads few kinds of entities.
         private readonly StickyObjectSource entities = new();
 
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => inner.Aggregate(query);

@@ -16,7 +16,6 @@ public sealed class SharedProcessGuardTests
         var secondAtWork = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var first = guard.Run(async () =>
         {
-            // The first caller leaves only once the second one works at the same time.
             await secondAtWork.Task;
             return 1;
         });
@@ -89,7 +88,6 @@ public sealed class SharedProcessGuardTests
             order.Add("sole");
             return Task.FromResult(0);
         });
-        // By now, the caller that needs the turn alone keeps the arrivals and waits for the room.
         await Task.Delay(100);
         var laterSharer = sharers.Run(() =>
         {

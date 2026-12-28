@@ -13,10 +13,9 @@ public sealed class WarpsOfProjection<TTerms, TResult>(IProjectionWarp<TTerms, T
         noWarps.Results(query, recall, scopes);
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
-        // A query is offered every warp, and only the types of the terms and results tell which one fits.
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         warp is IProjectionWarp<TTerms, T> fittingWarp
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
             ? query.Result(fittingWarp, recall, scopes)
             : noWarps.Result(query, recall, scopes);
 }

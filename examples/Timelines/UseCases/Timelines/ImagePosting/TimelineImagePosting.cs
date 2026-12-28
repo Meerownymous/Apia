@@ -22,7 +22,7 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
         var post = NewPost(wish, image.Details().ImageId, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Require(
-                Acceptable(wish),
+                IsSafeImage(wish),
                 () => Refusal(wish)
             ).Then(async () =>
             {
@@ -55,7 +55,6 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
             picture
         );
 
-    /// <summary>Whether the media type is a picture a browser shows without running code.</summary>
-    private static bool Acceptable(Wish wish) =>
+    private static bool IsSafeImage(Wish wish) =>
         wish.MediaType is "image/jpeg" or "image/png" or "image/gif" or "image/webp" or "image/avif";
 }

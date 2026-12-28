@@ -16,8 +16,6 @@ public sealed class IndexNotingStagingStores(
 {
     public OneOf<IStore<T>, None> Store<T>(IDocumentSession session)
     {
-        // Reading first avoids the lock that each write takes. Writing twice does no harm, for the members are the
-        // same.
         if (!members.ContainsKey(typeof(T)))
             members[typeof(T)] = indexes.Of<T>()
                 .Select(index => index.Members)

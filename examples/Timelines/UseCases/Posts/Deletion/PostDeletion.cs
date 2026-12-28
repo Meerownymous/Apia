@@ -45,10 +45,8 @@ public sealed class PostDeletion(IMemorizing memorizing)
             await branch.Delete<Tag>(tag.TagId);
     }
 
-    /// <summary>Deletes the images and videos of these posts that no other post shows.</summary>
     private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> forgottenPosts)
     {
-        // The posts are already deleted in the branch, so the query sees only the remaining ones.
         await foreach (var content in
             branch.Aggregate(new UnshownContentsQuery(forgottenPosts))
         )

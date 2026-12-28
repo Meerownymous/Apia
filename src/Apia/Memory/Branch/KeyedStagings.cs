@@ -9,7 +9,6 @@ namespace Apia.Memory.Branch;
 public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
     private readonly StickyObjectSource stagings = new();
-    // How to get the changes of each staging, copy it and share it, for these are asked of several stagings together.
     private readonly Dictionary<Type, (StagingChanges Changes, StagingTransfer Copy, StagingTransfer Share)> stagingFunctions = new();
 
     /// <summary>Gives the changes of one staging.</summary>
@@ -20,12 +19,11 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
 
     public IStaging<T> Staging<T>()
     {
-        // Every call holds this lock, so each staging is made once and noted once.
         lock (stagingFunctions)
             return stagings.Object(
                 (identities, stagingFunctions),
                 static parts =>
-                    Noted(
+                    AddStaging(
                         parts.stagingFunctions,
                         new KeyedStaging<T>(new IdVerifyingIdentity<T>(parts.identities))
                     )
@@ -57,18 +55,16 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         return shared;
     }
 
-    /// <summary>Staging, now kept here.</summary>
-    private IStaging<T> Kept<T>(IStaging<T> staging)
+    private void AddMissingStaging<T>(IStaging<T> staging)
     {
         lock (stagingFunctions)
-            return stagings.Object(
+            stagings.Object(
                 (stagingFunctions, staging),
-                static kept => Noted(kept.stagingFunctions, kept.staging)
+                static kept => AddStaging(kept.stagingFunctions, kept.staging)
             );
     }
 
-    /// <summary>Staging, now noted.</summary>
-    private static IStaging<T> Noted<T>(
+    private static IStaging<T> AddStaging<T>(
         Dictionary<Type, (StagingChanges Changes, StagingTransfer Copy, StagingTransfer Share)> noted,
         IStaging<T> staging
     )
@@ -76,8 +72,8 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
         noted[typeof(T)] =
         (
             stores => staging.Changes(stores.Store<T>()),
-            copy => copy.Kept(staging.Snapshot()),
-            shared => shared.Kept(staging)
+            copy => copy.AddMissingStaging(staging.Snapshot()),
+            shared => shared.AddMissingStaging(staging)
         );
         return staging;
     }

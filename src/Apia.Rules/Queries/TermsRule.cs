@@ -54,34 +54,31 @@ public sealed class TermsRule : DiagnosticAnalyzer
                     .SelectMany(name => started.Compilation.GetTypesByMetadataName(name))
                     .ToImmutableHashSet<ISymbol>(SymbolEqualityComparer.Default);
                 started.RegisterSymbolStartAction(
-                    // Roslyn hands over each symbol as its base interface.
-#pragma warning disable STRICT1021
-                    symbol => Analyze(symbol, (INamedTypeSymbol)symbol.Symbol, termedQueries),
-#pragma warning restore STRICT1021
+#pragma warning disable SNIP1021_Cast
+                    symbol => ReportMisusedTerms(symbol, (INamedTypeSymbol)symbol.Symbol, termedQueries),
+#pragma warning restore SNIP1021_Cast
                     SymbolKind.NamedType
                 );
             }
         );
     }
 
-    /// <summary>Reports terms of another class, and own Terms passed to no query.</summary>
-    private void Analyze(SymbolStartAnalysisContext context, INamedTypeSymbol declared, ImmutableHashSet<ISymbol> termedQueries)
+    private void ReportMisusedTerms(SymbolStartAnalysisContext context, INamedTypeSymbol declared, ImmutableHashSet<ISymbol> termedQueries)
     {
         var handed = 0;
         context.RegisterOperationAction(
             operation =>
             {
-                // Roslyn hands over each operation as its base interface.
-#pragma warning disable STRICT1021
-                foreach (var terms in TermsOfMade((IObjectCreationOperation)operation.Operation, termedQueries))
-#pragma warning restore STRICT1021
+#pragma warning disable SNIP1021_Cast
+                foreach (var terms in TermsOfCreatedQuery((IObjectCreationOperation)operation.Operation, termedQueries))
+#pragma warning restore SNIP1021_Cast
                     if (
                         new IsNestedTerms(terms)
                             .Holds()
                         && SymbolEqualityComparer.Default.Equals(terms.ContainingType, declared)
                     )
                         System.Threading.Interlocked.Increment(ref handed);
-                    else if (!Names(terms, declared))
+                    else if (!NameClassOrParameter(terms, declared))
                         operation.ReportDiagnostic(
                             Diagnostic.Create(
                                 foreignTerms,
@@ -110,17 +107,15 @@ public sealed class TermsRule : DiagnosticAnalyzer
         );
     }
 
-    /// <summary>Whether the terms name the class itself or a parameter that it leaves open.</summary>
-    private static bool Names(ITypeSymbol terms, INamedTypeSymbol declared) =>
+    private static bool NameClassOrParameter(ITypeSymbol terms, INamedTypeSymbol declared) =>
         SymbolEqualityComparer.Default.Equals(terms, declared) ||
         declared.TypeParameters.Contains(terms, SymbolEqualityComparer.Default) ||
         terms is INamedTypeSymbol { TypeArguments: { Length: 1 } queries } &&
         new IsNoTerms(terms)
             .Holds() &&
-        Names(queries[0], declared);
+        NameClassOrParameter(queries[0], declared);
 
-    /// <summary>Terms or the name of the created query, or nothing if something else is created.</summary>
-    private static IEnumerable<ITypeSymbol> TermsOfMade(
+    private static IEnumerable<ITypeSymbol> TermsOfCreatedQuery(
         IObjectCreationOperation creation,
         ImmutableHashSet<ISymbol> termedQueries
     ) =>

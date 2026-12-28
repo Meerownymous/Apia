@@ -17,14 +17,14 @@ public sealed class IndexedEntityFilesTests
         var users = Enumerable.Range(0, 1100)
             .Select(index => new User(Guid.NewGuid(), $"user-{index}"))
             .ToList();
-        // These are more changes than the log may have, so the commit is merged and the entities are next to each other
-        // in one file.
         var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         foreach (var user in users)
             await seedingBranch.Save(user);
         await seedingBranch.CommitOrThrow();
 
+        var logState = await new FileCommitLog(directory)
+            .State();
         Assert.Equal(
             1,
             (
@@ -33,8 +33,7 @@ public sealed class IndexedEntityFilesTests
                         new Dictionary<Guid, Versioned<User>>(),
                         users.Select(user => user.UserId)
                             .ToList(),
-                        await new FileCommitLog(directory)
-                            .State()
+                        logState
                     )
             ).Count(step => step.Match(_ => false, erasure => true, _ => false, _ => false, _ => false))
         );

@@ -14,7 +14,6 @@ public sealed class DeadlockCount(
 {
     private const int COMMIT_PAIRS = 10;
 
-    /// <summary>Longest wait until Postgres has ended the processes of closed connections.</summary>
     private const int MAX_BACKEND_EXIT_MS = 10_000;
 
     public async Task<long> Number()
@@ -30,8 +29,7 @@ public sealed class DeadlockCount(
         try
         {
             var raced = $"{new EnvironmentVariables().GetValueOrDefault(variable, "")};Pooling=false";
-            var deadlocksBefore = await Deadlocks(raced);
-            // Without a pool, Postgres ends the process of a connection as soon as the store closes it.
+            var deadlocksBefore = await DeadlocksInDatabase(raced);
             using (var documents = new ExampleDocumentStore(raced))
             {
                 var memory = new ExamplePostgresMemory(documents);
@@ -44,7 +42,7 @@ public sealed class DeadlockCount(
                     );
                 }
             }
-            return await Deadlocks(raced) - deadlocksBefore;
+            return await DeadlocksInDatabase(raced) - deadlocksBefore;
         }
         finally
         {
@@ -52,9 +50,7 @@ public sealed class DeadlockCount(
         }
     }
 
-    /// <summary>Number of deadlocks Postgres counted in the database.</summary>
-    // Read once all other connections have ended, for each reports its deadlocks by then.
-    private static async Task<long> Deadlocks(string connection)
+    private static async Task<long> DeadlocksInDatabase(string connection)
     {
         await using var source = NpgsqlDataSource.Create(connection);
         var patience = Stopwatch.StartNew();

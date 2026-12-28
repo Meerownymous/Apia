@@ -15,7 +15,6 @@ public sealed class MartenFilterClauses(IDocumentType mapping, Type entity) : Re
         ).ToArray()
 )
 {
-    /// <summary>Clause that leaves out soft deleted documents, or none if Marten deletes the rows.</summary>
     private static string[] UndeletedRowClauses(IDocumentType mapping) =>
         new KeepsDeletedRows(mapping)
             .Holds()

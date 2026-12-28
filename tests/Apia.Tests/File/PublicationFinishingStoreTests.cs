@@ -16,8 +16,6 @@ public sealed class PublicationFinishingStoreTests
     public async Task Entities_Entity_ReturnsTheEntity_WhenACommitRecordsItsPublicationDuringTheRead()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        // The gate opens once a commit has recorded its moves. The commit then waits for this read to end its turn, and
-        // the added store is read inside that turn.
         var recording = Task.Run(async () =>
         {
             while (!System.IO.File.Exists(
@@ -55,7 +53,6 @@ public sealed class PublicationFinishingStoreTests
         await seedingBranch.CommitOrThrow();
         var reading = memory.Entities<Post>()
             .Entity(post.PostId);
-        // These are more users than the log may have, so the commit merges them into the index and records its moves.
         var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 1100))
             await mergingBranch.Save(new User(Guid.NewGuid(), $"user {number}"));
@@ -105,7 +102,6 @@ public sealed class PublicationFinishingStoreTests
         foreach (var number in Enumerable.Range(0, 2))
             await seedingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"seeded {number}", 0, DateTime.UnixEpoch));
         await seedingBranch.CommitOrThrow();
-        // The read stops at its first post and continues only after the commit is published.
         var reading = memory.Entities<Post>()
             .All()
             .ToListAsync()
@@ -113,8 +109,6 @@ public sealed class PublicationFinishingStoreTests
         await begun.Task.WaitAsync(
             TimeSpan.FromSeconds(30)
         );
-        // These are more users than the log may have, so the commit merges them into the index and moves files while
-        // readers wait.
         var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 1100))
             await mergingBranch.Save(new User(Guid.NewGuid(), $"user {number}"));

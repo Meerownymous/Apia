@@ -14,15 +14,16 @@ namespace Apia.Postgres;
 // Throws DBConcurrencyException if a read has moved, with the moved reads in its data under <c>typeof(Changed)</c>.
 public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, Reads reads) : IStorageOperation
 {
-    // BatchCommittingTransformOperation reads this setting, which stays at yes until the transaction ends.
     private const string MOVED_READ_SETTING = "apia.moved_read";
+    private const string ALWAYS_ONE_ROW =
+        ") select coalesce(array_agg(r.id), '{}'), "
+        + $"case when count(*) > 0 then set_config('{MOVED_READ_SETTING}', 'yes', true) end from unnest(";
 
-    // Marten's interface asks for the document type whose table is read.
-    public Type DocumentType => mapping.DocumentType;
+    public Type DocumentType =>
+        mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
-        // The stored rows are read by key before they are compared, so the transaction depends only on them.
         builder.Append(
             $"with stored as materialized (select d.id, d.{mapping.Metadata.Version.Name} as version "
             + $"from {mapping.TableName.QualifiedName} d where d.id = any("
@@ -40,17 +41,12 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
         builder.Append(
             string.Concat(new MartenFilterClauses(mapping, entity))
         );
-        // The result is always one row. If a batch fails between two rows, Npgsql gets its prepared statements wrong.
-        builder.Append(
-            ") select coalesce(array_agg(r.id), '{}'), "
-            + $"case when count(*) > 0 then set_config('{MOVED_READ_SETTING}', 'yes', true) end from unnest("
-        );
+        builder.Append(ALWAYS_ONE_ROW);
         builder.AppendParameter(
             reads.Found.Keys.Concat(reads.Absent)
                 .ToArray()
         );
         builder.Append(", ");
-        // A version of only zeroes stands for an entity that was absent.
         builder.AppendParameter(
             reads.Found.Values.Concat(
                 reads.Absent.Select(_ => Guid.Empty)
@@ -65,7 +61,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
     {
         reader.Read();
-        Report(
+        ReportStaleReads(
             reader.GetFieldValue<Guid[]>(0),
             exceptions
         );
@@ -74,7 +70,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
     public async Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token)
     {
         await reader.ReadAsync(token);
-        Report(
+        ReportStaleReads(
             await reader.GetFieldValueAsync<Guid[]>(0, token),
             exceptions
         );
@@ -82,8 +78,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
 
     public OperationRole Role() => OperationRole.Other;
 
-    /// <summary>Adds a DBConcurrencyException to the exceptions if a read has moved.</summary>
-    private void Report(Guid[] movedIds, IList<Exception> exceptions)
+    private void ReportStaleReads(Guid[] movedIds, IList<Exception> exceptions)
     {
         if (movedIds.Length > 0)
             exceptions.Add(

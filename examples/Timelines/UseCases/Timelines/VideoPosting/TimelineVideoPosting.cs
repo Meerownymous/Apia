@@ -22,7 +22,7 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
         var post = NewPost(wish, video.Details().VideoId, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Require(
-                Acceptable(wish),
+                IsSafeVideo(wish),
                 () => Refusal(wish)
             ).Then(async () =>
             {
@@ -55,7 +55,6 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
             footage
         );
 
-    /// <summary>Whether the media type is a video a browser plays without running code.</summary>
-    private static bool Acceptable(Wish wish) =>
+    private static bool IsSafeVideo(Wish wish) =>
         wish.MediaType is "video/mp4" or "video/webm" or "video/ogg" or "video/quicktime";
 }

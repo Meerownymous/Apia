@@ -32,9 +32,7 @@ public sealed class RacingCommitTests
                 await branch.Save(user with { Username = "racer" });
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -42,7 +40,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -70,9 +68,7 @@ public sealed class RacingCommitTests
                 await branch.Save(user);
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -80,7 +76,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -102,9 +98,7 @@ public sealed class RacingCommitTests
             foreach (var branch in racingMemorizing)
                 await branch.Save(new User(Guid.NewGuid(), $"round-{round}"));
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -112,7 +106,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -142,9 +136,7 @@ public sealed class RacingCommitTests
                 await branch.Save(user);
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -152,7 +144,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -186,9 +178,7 @@ public sealed class RacingCommitTests
                 await branch.Save(user with { Username = "racer" });
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(racer => Task.Run(async () =>
                 {
                     await release.Task;
@@ -196,7 +186,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -227,9 +217,7 @@ public sealed class RacingCommitTests
                 .Entity(secondUser.UserId);
             await readingSecond.Save(firstUser with { Username = "skewed" });
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = new[] { readingFirst, readingSecond }
+            var scheduledCommits = new[] { readingFirst, readingSecond }
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -237,7 +225,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -257,7 +245,6 @@ public sealed class RacingCommitTests
             var seedingBranch = memory.NewBranch();
             await seedingBranch.Save(contestedUser);
             await seedingBranch.CommitOrThrow();
-            // Half of the branches also compete for one entity, so some of them are Stale for a real reason.
             var racingMemorizing = Enumerable.Range(0, 8)
                 .Select(index => (
                     Branch: memory.NewBranch(),
@@ -276,9 +263,7 @@ public sealed class RacingCommitTests
                 await branch.Save(contestedUser with { Username = "racer" });
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(racer => Task.Run(async () =>
                 {
                     await release.Task;
@@ -286,7 +271,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             foreach (var (own, _) in
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Where(raced => raced.Outcome.Match(_ => false, stale => true))
             )
                 await memory.Entities<User>()
@@ -323,9 +308,7 @@ public sealed class RacingCommitTests
                     await branch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow));
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -333,7 +316,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -372,9 +355,7 @@ public sealed class RacingCommitTests
                     await branch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 3", 0, DateTime.UtcNow));
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -382,7 +363,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -416,9 +397,7 @@ public sealed class RacingCommitTests
             foreach (var user in Enumerable.Reverse(users))
                 await racingMemorizing[1].Save(user);
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -426,7 +405,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }
@@ -469,9 +448,7 @@ public sealed class RacingCommitTests
                 await racingMemorizing[1].Save(user);
             }
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Held in a variable: the commits have to be scheduled and waiting
-            // before the gate opens, or they start one after another and never race at all.
-            var commits = racingMemorizing
+            var scheduledCommits = racingMemorizing
                 .Select(branch => Task.Run(async () =>
                 {
                     await release.Task;
@@ -479,7 +456,7 @@ public sealed class RacingCommitTests
                 })).ToList();
             release.SetResult();
             commitCounts.Add(
-                (await Task.WhenAll(commits))
+                (await Task.WhenAll(scheduledCommits))
                     .Count(outcome => outcome.Match(committed => true, _ => false))
             );
         }

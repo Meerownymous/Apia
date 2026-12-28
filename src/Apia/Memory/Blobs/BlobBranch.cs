@@ -17,15 +17,16 @@ public sealed class BlobBranch<TDetails>(
 )
     : IBranch
 {
+#pragma warning disable SNIP1030_MutableState
     private bool hasRead;
+#pragma warning restore SNIP1030_MutableState
 
     public IRecall Recall() => recallAsBlobRecall(inner.Recall());
 
     public Task Save<T>(T entity) =>
-        // The method takes any entity and this class handles one, so only the type tells whether it fits.
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         entity is IBlob<TDetails> blob
-            ? Keep(
+            ? SaveWithRawData(
                 blob,
                 new BlobLocation<TDetails>(
                     identity.Of(blob.Details()),
@@ -35,9 +36,9 @@ public sealed class BlobBranch<TDetails>(
                 )
             )
             : entity is TDetails details
-                ? Restamped(details)
+                ? SaveKeepingRawData(details)
                 : inner.Save(entity);
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     public Task Delete<T>(Guid id) =>
         typeof(T) == typeof(IBlob<TDetails>) || typeof(T) == typeof(TDetails)
@@ -45,12 +46,11 @@ public sealed class BlobBranch<TDetails>(
             : inner.Delete<T>(id);
 
     public Guid Id<T>(T entity) =>
-        // The method takes any entity and this class handles one, so only the type tells whether it fits.
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
         entity is IBlob<TDetails> blob
             ? identity.Of(blob.Details())
             : inner.Id(entity);
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
     public Task<OneOf<Committed, Stale>> Commit() =>
         inner.Commit()
@@ -66,24 +66,20 @@ public sealed class BlobBranch<TDetails>(
                     )
             );
 
-    /// <summary>Saves a blob, or removes its raw data again if that fails.</summary>
-    private async Task Keep(IBlob<TDetails> blob, BlobLocation<TDetails> location)
+    private async Task SaveWithRawData(IBlob<TDetails> blob, BlobLocation<TDetails> location)
     {
         try
         {
-            var reading = Located(location.Id);
-            // The first read creates the schema of a new database, so it has to end before the writing begins.
-            if (!hasRead)
-                await reading;
-            hasRead = true;
+            var reading = RawDataLocations(location.Id);
+            await WaitForCreatedSchema(reading);
             await Task.WhenAll(
                 Write(blob, location.Location),
                 reading
             );
-            // The location is saved first, so a branch beneath that also keeps blobs finds the blob of the details.
             await inner.Save(location);
             await inner.Save(blob.Details());
-            await contents.Remove(await reading);
+            var replacedLocations = await reading;
+            await contents.Remove(replacedLocations);
         }
         catch
         {
@@ -92,9 +88,16 @@ public sealed class BlobBranch<TDetails>(
         }
     }
 
+    private async Task WaitForCreatedSchema(Task firstRead)
+    {
+        if (!hasRead)
+            await firstRead;
+        hasRead = true;
+    }
+
     private async Task Drop(Guid id)
     {
-        var earlierLocation = await Located(id);
+        var earlierLocation = await RawDataLocations(id);
         await inner.Delete<TDetails>(id);
         await inner.Delete<BlobLocation<TDetails>>(id);
         await contents.Remove(earlierLocation);
@@ -106,8 +109,7 @@ public sealed class BlobBranch<TDetails>(
         await contents.Write(location, raw);
     }
 
-    /// <summary>Saves new details, keeps the raw data.</summary>
-    private async Task Restamped(TDetails details)
+    private async Task SaveKeepingRawData(TDetails details)
     {
         var restamped = await inner.Entities<BlobLocation<TDetails>>()
             .Entity(
@@ -118,32 +120,28 @@ public sealed class BlobBranch<TDetails>(
                     DetailsFingerprint = new JsonIdentity<TDetails>()
                         .Of(details)
                 },
-                _ => throw Unblobbed(details)
+                _ => throw MissingRawDataException(details)
             );
         await inner.Save(restamped);
         await inner.Save(details);
     }
 
-    /// <summary>Location of the blob's raw data, or empty without such a blob.</summary>
-    private async Task<IReadOnlyCollection<Guid>> Located(Guid id) => await
+    private async Task<IReadOnlyCollection<Guid>> RawDataLocations(Guid id) => await
         inner.Entities<BlobLocation<TDetails>>()
             .Entity(id)
             .Match(stored => new[] { stored.Location }, _ => Array.Empty<Guid>());
 
-    /// <summary>Exception for details whose blob was never saved.</summary>
-    private static InvalidOperationException Unblobbed(TDetails details) =>
+    private static InvalidOperationException MissingRawDataException(TDetails details) =>
         new(
             $"{typeof(TDetails).Name} {details} was saved without raw data. Save it with its raw data as "
             + $"IBlob<{typeof(TDetails).Name}> first."
         );
 
-    /// <summary>Changes, with details and location of a blob named as one change.</summary>
     private static IReadOnlyCollection<Changed> NamedAsBlobs(IReadOnlyCollection<Changed> changes) =>
         changes.Select(NamedAsBlob)
             .Distinct()
             .ToList();
 
-    /// <summary>Change, named as one of its blob if it belongs to a blob.</summary>
     private static Changed NamedAsBlob(Changed change) =>
         change.Entity == typeof(BlobLocation<TDetails>) || change.Entity == typeof(TDetails)
             ? new Changed(typeof(IBlob<TDetails>), change.Id)

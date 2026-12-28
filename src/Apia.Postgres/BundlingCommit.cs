@@ -27,12 +27,10 @@ public sealed class BundlingCommit : CommitEnvelope
 {
     private const int MAX_BUNDLE_MEMBERS = 64;
 
-    /// <summary>Most entities one member may save or remove.</summary>
     private const int MAX_MEMBER_WRITES = 64;
 
     private const int MAX_RUNNING_BUNDLES = 3;
 
-    /// <summary>Members that must wait to start a bundle while another is being written.</summary>
     private const int MIN_WAITING_MEMBERS = 3;
 
     /// <summary>Commit that bundles all staged changes, except those of an added store.</summary>
@@ -66,7 +64,6 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>Commit that bundles the queued members while it leads.</summary>
     private BundlingCommit(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -82,12 +79,8 @@ public sealed class BundlingCommit : CommitEnvelope
                 Answer: new TaskCompletionSource<OneOf<Committed, None>>(TaskCreationOptions.RunContinuationsAsynchronously)
             );
             waiting.Enqueue(member);
-            // If no bundle is being written, a commit leads one itself, so a single writer waits for nobody. Otherwise
-            // a bundle starts only once enough members wait.
-            // Interlocked makes sure that the member is in the queue before the bundles are counted, so none is left
-            // waiting.
-            if ((Interlocked.CompareExchange(ref running.Value, 0, 0) == 0 || waiting.Count >= MIN_WAITING_MEMBERS) && lead.Wait(0))
-                await Led(store, changeStagingStores, inner, waiting, lead, running);
+            if ((BundlesAfterEnqueue(running) == 0 || waiting.Count >= MIN_WAITING_MEMBERS) && lead.Wait(0))
+                await LeadBundle(store, changeStagingStores, inner, waiting, lead, running);
             return await member.Answer.Task
                 .Match(
                     committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
@@ -97,8 +90,9 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>Writes the waiting members as one bundle, then starts the next for later ones.</summary>
-    private static async Task Led(
+    private static int BundlesAfterEnqueue(StrongBox<int> running) => Interlocked.CompareExchange(ref running.Value, 0, 0);
+
+    private static async Task LeadBundle(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         ICommit inner,
@@ -110,11 +104,11 @@ public sealed class BundlingCommit : CommitEnvelope
         Interlocked.Increment(ref running.Value);
         try
         {
-            await Bundled(
+            await WriteIndependentMembers(
                 store,
                 changeStagingStores,
                 inner,
-                Taken(waiting)
+                TakeBundleMembers(waiting)
             );
         }
         finally
@@ -122,13 +116,11 @@ public sealed class BundlingCommit : CommitEnvelope
             Interlocked.Decrement(ref running.Value);
             lead.Release();
         }
-        // A member that arrived while the bundle was written could not lead, so a new bundle starts for it.
         if (!waiting.IsEmpty && lead.Wait(0))
-            _ = Task.Run(() => Led(store, changeStagingStores, inner, waiting, lead, running));
+            _ = Task.Run(() => LeadBundle(store, changeStagingStores, inner, waiting, lead, running));
     }
 
-    /// <summary>Waiting members in order of arrival, up to the size of one bundle.</summary>
-    private static IReadOnlyList<Member> Taken(ConcurrentQueue<Member> waiting)
+    private static IReadOnlyList<Member> TakeBundleMembers(ConcurrentQueue<Member> waiting)
     {
         var taken = new List<Member>();
         while (taken.Count < MAX_BUNDLE_MEMBERS && waiting.TryDequeue(out var member))
@@ -136,8 +128,7 @@ public sealed class BundlingCommit : CommitEnvelope
         return taken;
     }
 
-    /// <summary>Writes the independent members as one, and answers None to the others.</summary>
-    private static async Task Bundled(
+    private static async Task WriteIndependentMembers(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         ICommit inner,
@@ -147,27 +138,22 @@ public sealed class BundlingCommit : CommitEnvelope
         try
         {
             var accepted = members.Count > 1
-                ? await Accepted(store, changeStagingStores, members)
+                ? await IndependentMembers(store, changeStagingStores, members)
                 : [];
             if (accepted.Count > 1)
-                await Write(inner, accepted);
+                await WriteAsBundle(inner, accepted);
         }
         catch (Exception)
         {
-            // If a bundle is refused, nobody knows which member caused it. So each commits alone and gets its own
-            // failure.
         }
         finally
         {
-            // A member without an answer gets None here and then commits alone.
             foreach (var member in members)
                 member.Answer.TrySetResult(new None());
         }
     }
 
-    /// <summary>Writes the members as one and answers each.</summary>
-    // If the database is lost during the commit, each gets that failure.
-    private static async Task Write(ICommit inner, IReadOnlyList<Profiled> accepted)
+    private static async Task WriteAsBundle(ICommit inner, IReadOnlyList<Profiled> accepted)
     {
         try
         {
@@ -185,18 +171,19 @@ public sealed class BundlingCommit : CommitEnvelope
                 _ => { }
             );
         }
-        catch (Exception exception) when (LosesTheDatabase(exception))
+        catch (Exception exception) when (IsLostConnection(exception))
         {
-            // The members may be stored already. If one committed again, it would take its own change for that of
-            // another.
-            foreach (var each in accepted)
-                each.Member.Answer.TrySetException(exception);
+            FailWithoutRetry(accepted, exception);
         }
     }
 
-    /// <summary>Whether the connection was lost, so nobody knows if the commit succeeded.</summary>
-    private static bool LosesTheDatabase(Exception exception) =>
-        // An answer of Postgres shows that the connection still stands.
+    private static void FailWithoutRetry(IReadOnlyList<Profiled> accepted, Exception exception)
+    {
+        foreach (var each in accepted)
+            each.Member.Answer.TrySetException(exception);
+    }
+
+    private static bool IsLostConnection(Exception exception) =>
         new ExceptionChain(exception)
             .OfType<NpgsqlException>()
             .Except(
@@ -204,14 +191,10 @@ public sealed class BundlingCommit : CommitEnvelope
                     .OfType<PostgresException>()
             ).Any();
 
-    /// <summary>Members that can be written together, each with its writes, in their order.</summary>
-    // Leaves out a member with an entity of an added store, with too many writes, or that touches what an earlier one
-    // writes.
-    private static async Task<IReadOnlyList<Profiled>> Accepted(
+    private static async Task<IReadOnlyList<Profiled>> IndependentMembers(
         IDocumentStore store, IChangeStagingStores<IDocumentSession> changeStagingStores, IReadOnlyList<Member> members
     )
     {
-        // The session is only used to ask for the added stores, so it opens no connection.
         await using var asking = store.LightweightSession();
         var accepted = new List<Profiled>();
         var written = new HashSet<Changed>();
@@ -222,8 +205,6 @@ public sealed class BundlingCommit : CommitEnvelope
             var changes = member.Staged.Changes(new ReadNotingStores(changeStagingStores, asking, reads, added));
             var writes = changes.Writes();
             await changes.StaleReads();
-            // In one transaction, a member would read what an earlier one wrote. Alone, it would read what was stored
-            // before.
             if (added.Count == 0
                 && writes.Count <= MAX_MEMBER_WRITES
                 && !reads.Concat(writes)

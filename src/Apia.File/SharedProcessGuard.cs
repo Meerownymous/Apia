@@ -17,34 +17,29 @@ public sealed class SharedProcessGuard : GuardEnvelope
     {
     }
 
-    // A private constructor, so the count of the callers does not show in the public one.
     private SharedProcessGuard(SemaphoreSlim arrivals, SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)
         : base(
             new LambdaGuard(async work =>
             {
-                await Entered(arrivals, room, counting, sharers);
+                await Enter(arrivals, room, counting, sharers);
                 try
                 {
                     await work();
                 }
                 finally
                 {
-                    await Left(room, counting, sharers);
+                    await Leave(room, counting, sharers);
                 }
             })
         )
     {
     }
 
-    /// <summary>Lets one more caller in.</summary>
-    // The first one takes the room.
-    private static async Task Entered(
+    private static async Task Enter(
         SemaphoreSlim arrivals, SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers
     )
     {
-        // A caller that has the turn alone keeps the arrivals, so later callers wait here.
-        await arrivals.WaitAsync();
-        arrivals.Release();
+        await WaitForSoleHolder(arrivals);
         await counting.WaitAsync();
         try
         {
@@ -58,9 +53,13 @@ public sealed class SharedProcessGuard : GuardEnvelope
         }
     }
 
-    /// <summary>Lets one caller out.</summary>
-    // The last one gives the room back.
-    private static async Task Left(SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)
+    private static async Task WaitForSoleHolder(SemaphoreSlim arrivals)
+    {
+        await arrivals.WaitAsync();
+        arrivals.Release();
+    }
+
+    private static async Task Leave(SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)
     {
         await counting.WaitAsync();
         try

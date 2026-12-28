@@ -377,7 +377,6 @@ public sealed class TimelineSiteTests
     public async Task Open_StreamsAVideoBeyondTheLimitOfARequestBody(IFreshMemories memories)
     {
         const int MEBIBYTE_BYTES = 1024 * 1024;
-        // More than the 30 MiB that Kestrel accepts in a request body by default.
         const int LONG_VIDEO_BYTES = 40 * MEBIBYTE_BYTES;
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();

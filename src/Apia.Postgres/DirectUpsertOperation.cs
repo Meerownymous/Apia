@@ -12,18 +12,16 @@ namespace Apia.Postgres;
 // Soft deleted entities among them become visible again.
 public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues columnValues, object[] entities, Guid[] ids) : IStorageOperation
 {
-    // Marten's interface asks for the document type whose table is written.
-    public Type DocumentType => mapping.DocumentType;
+    public Type DocumentType =>
+        mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
-        var writtenColumns = Columns(mapping);
-        var keys = Keys(mapping);
-        // Marten's own upsert function does not restore soft deleted documents. It also reads each row back, for which
-        // Postgres refuses commits that run at the same time.
+        var writtenColumns = ColumnsWithRowValues(mapping);
+        var keys = PrimaryKeyColumns(mapping);
         builder.Append(
             $"insert into {mapping.TableName.QualifiedName} "
-            + $"({string.Join(", ", writtenColumns.Select(column => column.Name))}{TenantColumn(mapping)}) "
+            + $"({string.Join(", ", writtenColumns.Select(column => column.Name))}{TenantColumnOrEmpty(mapping)}) "
             + $"select {string.Join(", ", writtenColumns.Select(column => column.Value))}"
         );
         if (mapping.TenancyStyle == TenancyStyle.Conjoined)
@@ -31,7 +29,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
             builder.Append(", ");
             builder.AppendParameter(session.TenantId);
         }
-        AppendEntities(builder, session);
+        AppendEntityRows(builder, session);
         builder.Append(
             $" on conflict ({string.Join(", ", keys)}) do update set "
             + string.Join(
@@ -39,24 +37,21 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
                 writtenColumns.Where(column => !keys.Contains(column.Name))
                     .Select(column => $"{column.Name} = excluded.{column.Name}")
             )
-            // Marten expects one result from each of its operations, so the statement gives one.
             + " returning 1"
         );
     }
 
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
     {
-        // The statement gives a row for each entity, and Marten skips them by itself.
     }
 
     public Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token) =>
         Task.CompletedTask;
 
-    // If tables refer to each other, Marten sorts a batch by the tables that its upserts write.
-    public OperationRole Role() => OperationRole.Upsert;
+    public OperationRole Role() =>
+        OperationRole.Upsert;
 
-    /// <summary>Appends the entities as rows named <c>d</c>, one array per column.</summary>
-    private void AppendEntities(ICommandBuilder builder, IMartenSession session)
+    private void AppendEntityRows(ICommandBuilder builder, IMartenSession session)
     {
         builder.Append(" from unnest(");
         builder.AppendParameter(
@@ -70,7 +65,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
         );
         builder.Append("::varchar[], ");
         builder.AppendParameter(
-            entities.Select(Alias)
+            entities.Select(ClassAliasOrEmpty)
                 .ToArray()
         );
         builder.Append("::varchar[], ");
@@ -98,48 +93,41 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
         );
     }
 
-    /// <summary>Class name Marten stores for the entity, or empty if .NET gives it none.</summary>
-    // Marten stores the class of each document.
-#pragma warning disable STRICT1022
-    private static string ClassName(object entity) => $"{entity.GetType().FullName}";
+#pragma warning disable SNIP1022_ClassQuestion
+    private static string ClassName(object entity) =>
+        $"{entity.GetType().FullName}";
 
-    /// <summary>Name of the entity's class in its hierarchy, or empty if the table has only one class.</summary>
-    private string Alias(object entity) =>
+    private string ClassAliasOrEmpty(object entity) =>
         mapping.IsHierarchy()
             ? mapping.AliasFor(entity.GetType())
             : string.Empty;
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
-    /// <summary>Tenant column, or empty if the documents belong to no tenant.</summary>
-    private static string TenantColumn(IDocumentType mapping) =>
+    private static string TenantColumnOrEmpty(IDocumentType mapping) =>
         mapping.TenancyStyle == TenancyStyle.Conjoined
             ? $", \"{mapping.Metadata.TenantId.Name}\""
             : string.Empty;
 
-    /// <summary>Columns of the primary key, including those that partition the table.</summary>
-    private static HashSet<string> Keys(IDocumentType mapping) =>
+    private static HashSet<string> PrimaryKeyColumns(IDocumentType mapping) =>
         [
             "\"id\"",
             .. mapping.TenancyStyle == TenancyStyle.Conjoined ? [$"\"{mapping.Metadata.TenantId.Name}\""] : Array.Empty<string>(),
-            // Only the class of Marten's mapping tells whether there are partitions.
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
             .. mapping is DocumentMapping { Partitioning: { } partitioning }
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
                 ? partitioning.Columns.Select(column => $"\"{column}\"")
                 : []
         ];
 
-    /// <summary>Each column with the value it takes from a row <c>d</c>.</summary>
-    private static (string Name, string Value)[] Columns(IDocumentType mapping) =>
+    private static (string Name, string Value)[] ColumnsWithRowValues(IDocumentType mapping) =>
         [
-            .. MartenColumns(mapping)
+            .. MartensOwnColumns(mapping)
                 .Concat(
                     mapping.DuplicatedFields.Select((field, index) => (field.ColumnName.ToLowerInvariant(), $"d.m{index}"))
                 ).Select(column => ($"\"{column.Item1}\"", column.Item2))
         ];
 
-    /// <summary>Columns Marten keeps besides the members of the entity.</summary>
-    private static IEnumerable<(string, string)> MartenColumns(IDocumentType mapping) =>
+    private static IEnumerable<(string, string)> MartensOwnColumns(IDocumentType mapping) =>
         [
             ("id", "d.id"),
             ("data", "d.data"),

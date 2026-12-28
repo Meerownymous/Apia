@@ -15,9 +15,9 @@ public sealed class PublicationFinishingStore<T>(IFileChangeSet changeSet, IGuar
             await changeSet.Resume();
             return await guard.Run(() => inner.Versions(ids));
         },
-        () => Begun(changeSet, guard, inner.All()),
+        () => StartedUnderGuard(changeSet, guard, inner.All()),
         conditions =>
-            Begun(
+            StartedUnderGuard(
                 changeSet,
                 guard,
                 inner.Matching(conditions)
@@ -29,8 +29,7 @@ public sealed class PublicationFinishingStore<T>(IFileChangeSet changeSet, IGuar
         }
     )
 {
-    /// <summary>Stream that starts under the guard and goes on after its release.</summary>
-    private static async IAsyncEnumerable<T> Begun(IFileChangeSet changeSet, IGuard guard, IAsyncEnumerable<T> entities)
+    private static async IAsyncEnumerable<T> StartedUnderGuard(IFileChangeSet changeSet, IGuard guard, IAsyncEnumerable<T> entities)
     {
         await changeSet.Resume();
         await using var enumerator = entities.GetAsyncEnumerator();

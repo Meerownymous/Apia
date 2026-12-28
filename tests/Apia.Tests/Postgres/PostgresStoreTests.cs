@@ -214,7 +214,6 @@ public sealed class PostgresStoreTests
         await using var session = documents.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        // After ten saves, the connection keeps the plan of the statement.
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
                 Enumerable.Range(0, 10)
@@ -547,10 +546,13 @@ public sealed class PostgresStoreTests
             );
         await removing.SaveChangesAsync();
 
+        var removingCount = await removing.Query<Comment>()
+            .CountAsync();
         Assert.Equal(
             (0, 100),
-            (await removing.Query<Comment>()
-                .CountAsync(), await session.Query<Comment>()
+            (
+                removingCount,
+                await session.Query<Comment>()
                     .CountAsync()
             )
         );

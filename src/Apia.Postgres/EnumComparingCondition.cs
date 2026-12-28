@@ -9,50 +9,46 @@ namespace Apia.Postgres;
 public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
     () =>
         Expression.Lambda<Func<T, bool>>(
-            Compared(condition.Body),
+            RewrittenEnumComparisons(condition.Body),
             condition.Parameters
         )
 )
 {
-    /// <summary>Part of the condition, with each Contains on an enum member written as comparisons.</summary>
-    private static Expression Compared(Expression piece) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
+    private static Expression RewrittenEnumComparisons(Expression piece) =>
+#pragma warning disable SNIP1022_ClassQuestion
         piece switch
         {
             UnaryExpression unary => unary.Update(
-                Compared(unary.Operand)
+                RewrittenEnumComparisons(unary.Operand)
             ),
             BinaryExpression binary => binary.Update(
-                Compared(binary.Left),
+                RewrittenEnumComparisons(binary.Left),
                 binary.Conversion,
-                Compared(binary.Right)
+                RewrittenEnumComparisons(binary.Right)
             ),
             MethodCallExpression
             {
                 Method.Name: "Contains",
                 Object: ConstantExpression { Value: IEnumerable values },
                 Arguments: [.., MemberExpression { Type.IsEnum: true } member]
-            } => Comparisons(member, values),
+            } => EqualsAnyValue(member, values),
             MethodCallExpression
             {
                 Method: { Name: "Contains", IsStatic: true },
                 Arguments: [ConstantExpression { Value: IEnumerable values }, .., MemberExpression { Type.IsEnum: true } member]
-            } => Comparisons(member, values),
+            } => EqualsAnyValue(member, values),
             _ => piece
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
-    /// <summary>Whether the member equals one of the values, false if there are none.</summary>
-    private static Expression Comparisons(MemberExpression member, IEnumerable values) =>
+    private static Expression EqualsAnyValue(MemberExpression member, IEnumerable values) =>
         values.Cast<object>()
-            .Select(value => Comparison(member, value))
+            .Select(value => EqualsAsNumber(member, value))
             .DefaultIfEmpty(
                 Expression.Constant(false)
             ).Aggregate(Expression.OrElse);
 
-    /// <summary>Whether the member equals the value, compared as numbers.</summary>
-    private static Expression Comparison(MemberExpression member, object value) =>
+    private static Expression EqualsAsNumber(MemberExpression member, object value) =>
         Expression.Equal(
             Expression.Convert(member, typeof(int)),
             Expression.Constant(

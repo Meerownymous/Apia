@@ -35,7 +35,6 @@ public sealed class BundlingCommitTests
             .Outcome();
         await using var session = documents.LightweightSession();
 
-        // One write with two posts and their two revisions shows that both members were in one bundle.
         Assert.Equal(
             ("4", 2L),
             (
@@ -129,14 +128,13 @@ public sealed class BundlingCommitTests
     [SkippableFact]
     public async Task Commit_WritesTwoMembersAlone_WhereBothCountThePostsTheyAddTo()
     {
-        var documents = new ExampleDocumentStore(new PostgresServer());
         var author = Guid.NewGuid();
 
         Assert.Equal(
             ("committed stale", "2"),
             await new SortedBundle(
                 new GatheredBundle(
-                    documents,
+                    new ExampleDocumentStore(new PostgresServer()),
                     new PostAfterCounting(author),
                     new PostAfterCounting(author)
                 )
@@ -147,7 +145,6 @@ public sealed class BundlingCommitTests
     [SkippableFact]
     public async Task Commit_WritesAVeryLargeMemberAlone_AndTheOthersAsOne()
     {
-        // A bundle does not take a member with this many posts.
         const int LARGE_MEMBER_POSTS = 1000;
 
         Assert.Equal(

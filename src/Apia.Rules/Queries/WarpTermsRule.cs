@@ -21,8 +21,6 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    // Each warp interface, with the query interface that its terms belong to. Both have the names that they have in
-    // metadata.
     private readonly ImmutableDictionary<string, string> queryNameByWarp =
         ImmutableDictionary<string, string>.Empty
             .Add("Apia.Query.IAggregateWarp`2", "Apia.Query.IAggregateQuery`1")
@@ -54,18 +52,16 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                         )
                     );
                 started.RegisterSymbolAction(
-                    // Roslyn hands over each symbol as its base interface.
-#pragma warning disable STRICT1021
-                    symbol => Analyze(symbol, (INamedTypeSymbol)symbol.Symbol, queryInterfacesByWarp),
-#pragma warning restore STRICT1021
+#pragma warning disable SNIP1021_Cast
+                    symbol => ReportMisfittingTerms(symbol, (INamedTypeSymbol)symbol.Symbol, queryInterfacesByWarp),
+#pragma warning restore SNIP1021_Cast
                     SymbolKind.NamedType
                 );
             }
         );
     }
 
-    /// <summary>Reports each warp interface of the class whose terms do not fit.</summary>
-    private void Analyze(
+    private void ReportMisfittingTerms(
         SymbolAnalysisContext context,
         INamedTypeSymbol warp,
         ImmutableDictionary<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>> queryInterfacesByWarp
@@ -75,7 +71,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
             if (
                 queryInterfacesByWarp.TryGetValue(worn.OriginalDefinition, out var queryInterfaces) &&
                 !(warp.IsAbstract && worn.TypeArguments[0].TypeKind == TypeKind.TypeParameter) &&
-                Flaw(worn.TypeArguments[0], worn.TypeArguments[1], queryInterfaces) is { Length: > 0 } flaw
+                TermsFlaw(worn.TypeArguments[0], worn.TypeArguments[1], queryInterfaces) is { Length: > 0 } flaw
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
@@ -88,8 +84,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                 );
     }
 
-    /// <summary>What is wrong with the terms for a warp of this result, or an empty text.</summary>
-    private static string Flaw(
+    private static string TermsFlaw(
         ITypeSymbol terms,
         ITypeSymbol result,
         ImmutableHashSet<INamedTypeSymbol> queryInterfaces
@@ -101,7 +96,6 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                     ? ResultFlaw(terms.ContainingType, result, queryInterfaces)
                     : NoTermsFlaw(terms, result, queryInterfaces);
 
-    /// <summary>What is wrong with the terms where a query without values has to be named, or an empty text.</summary>
     private static string NoTermsFlaw(
         ITypeSymbol terms,
         ITypeSymbol result,
@@ -110,11 +104,10 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         terms is INamedTypeSymbol { TypeArguments: { Length: 1 } queries } &&
         new IsNoTerms(terms)
             .Holds()
-                ? OwnTermsFlaw(queries[0], result, queryInterfaces)
+                ? NamedQueryFlaw(queries[0], result, queryInterfaces)
                 : "which is no record named Terms nested in a query";
 
-    /// <summary>What is wrong with the named query, or an empty text.</summary>
-    private static string OwnTermsFlaw(
+    private static string NamedQueryFlaw(
         ITypeSymbol query,
         ITypeSymbol result,
         ImmutableHashSet<INamedTypeSymbol> queryInterfaces
@@ -127,7 +120,6 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                 ? "whose query has terms of its own"
                 : ResultFlaw(query, result, queryInterfaces);
 
-    /// <summary>What is wrong with the query's result, or an empty text if it is the warp's.</summary>
     private static string ResultFlaw(
         ITypeSymbol query,
         ITypeSymbol result,

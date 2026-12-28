@@ -20,7 +20,7 @@ public sealed class JoinedFeature(params IFeature[] given) : IFeature
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         given.Length == 0
             ? store
-            : Imprinted(
+            : ImprintedInOrder(
                 given[^1],
                 new JoinedFeature(given[..^1]),
                 store,
@@ -28,8 +28,7 @@ public sealed class JoinedFeature(params IFeature[] given) : IFeature
                 counts
             );
 
-    /// <summary>Store with the features ahead added first, the last one over them.</summary>
-    private static IStore<T> Imprinted<T>(
+    private static IStore<T> ImprintedInOrder<T>(
         IFeature lastFeature, IFeature featuresAhead, IStore<T> store, ICountedReads reads, ICommitCounts counts
     ) =>
         lastFeature.Imprinted(

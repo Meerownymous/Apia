@@ -21,10 +21,12 @@ public sealed class EnvironmentVariablesTests
     {
         var variables = new EnvironmentVariables();
         var variable = $"APIA_{Guid.NewGuid():N}";
+        var foundBefore = variables.TryGetValue(variable, out _);
         Environment.SetEnvironmentVariable(variable, "set");
 
-        Assert.True(
-            variables.TryGetValue(variable, out _)
+        Assert.Equal(
+            (false, true),
+            (foundBefore, variables.TryGetValue(variable, out _))
         );
     }
 

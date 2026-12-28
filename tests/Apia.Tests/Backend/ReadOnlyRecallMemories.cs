@@ -14,16 +14,12 @@ public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelo
 {
     private const int RECALL_POOL_SIZE = 4;
 
-    /// <summary>
-    /// Marten store with the mapping and schema of the given one, but connections that can only read.
-    /// </summary>
     private static IDocumentStore ReadOnlyDocuments(IServer server, IDocumentStore documents) =>
         DocumentStore.For(options =>
         {
             options.Connection(
                 new NpgsqlConnectionStringBuilder(server.ConnectionString())
                 {
-                    // A replica accepts no writes, so the transactions of these connections refuse them too.
                     Options = "-c default_transaction_read_only=on",
                     MaxPoolSize = RECALL_POOL_SIZE,
                     ConnectionIdleLifetime = 1,

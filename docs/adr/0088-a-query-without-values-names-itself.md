@@ -26,14 +26,14 @@ This amends [ADR-0046](0046-a-warp-is-made-for-the-terms-of-its-query.md) and
 
 ## Why
 
-Each such query declared an empty `Terms` of its own. STRICT1008 reports an empty class, so every app needed an
-exception to it. Now one empty record stands in Apia.
+Each such query declared an empty `Terms` of its own. SNIP1008_EmptyObject reports an empty class, so every app needed
+an exception to it. Now one empty record stands in Apia.
 
 ## Consequences
 
 - APIA6001 reports a query that names another one, for a warp of the other would answer it.
 - APIA6002 reports `NoTerms` of a query that has `Terms`.
-- STRICT1019 passes a class that serves as a name alone.
+- SNIP1019_ClassArgument passes a class that serves as a name alone.
 
 ## Rejected
 

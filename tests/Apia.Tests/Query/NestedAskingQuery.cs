@@ -7,14 +7,14 @@ public sealed class NestedAskingQuery(int depth, List<int> askings) : Projection
     recall =>
         depth == 0
             ? Task.FromResult(
-                LowestAnswerNotingAsk(askings)
+                NoteAsk(askings)
             )
             : recall.Projection(new NestedAskingQuery(depth - 1, askings))
 )
 {
     private const int LOWEST_ANSWER = 0;
 
-    private static int LowestAnswerNotingAsk(List<int> askings)
+    private static int NoteAsk(List<int> askings)
     {
         askings.Add(askings.Count + 1);
         return LOWEST_ANSWER;

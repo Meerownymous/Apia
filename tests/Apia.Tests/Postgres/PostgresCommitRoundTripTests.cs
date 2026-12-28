@@ -213,7 +213,6 @@ public sealed class PostgresCommitRoundTripTests
         statements.Clear();
         await Record.ExceptionAsync(branch.CommitOrThrow);
 
-        // Marten logs the refusal of the batch as a command without text.
         Assert.Equal(new[] { "batch of 7", "" }, statements);
     }
 

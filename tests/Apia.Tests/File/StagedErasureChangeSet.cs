@@ -17,7 +17,7 @@ public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
 
     /// <summary>Change set that publishes in a turn of the given guard.</summary>
     public StagedErasureChangeSet(string directory, IGuard visibilityGuard)
-        : this(new Lazy<IFileChangeSet>(() => Staged(directory, visibilityGuard)))
+        : this(new Lazy<IFileChangeSet>(() => StageErasure(directory, visibilityGuard)))
     {
     }
 
@@ -32,7 +32,7 @@ public sealed class StagedErasureChangeSet : FileChangeSetEnvelope
     {
     }
 
-    private static IFileChangeSet Staged(string directory, IGuard visibilityGuard)
+    private static IFileChangeSet StageErasure(string directory, IGuard visibilityGuard)
     {
         var keptPath = Path.Combine(directory, "kept");
         System.IO.File.WriteAllText(keptPath, "visible secret");

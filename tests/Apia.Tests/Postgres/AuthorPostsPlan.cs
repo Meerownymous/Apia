@@ -24,7 +24,6 @@ public sealed class AuthorPostsPlan(string connection, string schema, Guid autho
                     .DocumentAlias("post_ab04df70");
                 options.Policies.ForAllDocuments(mapping =>
                 {
-                    // Marten applies the policy to its own documents too.
                     if (mapping.DocumentType == typeof(Post))
                         mapping.DuplicateField(nameof(Post.AuthorId))
                             .ColumnName = "member_author_id";

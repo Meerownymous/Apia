@@ -82,7 +82,6 @@ public sealed class PostgresCommitTests
             .ConnectionString();
         const int TURNS = 4;
         var timeouts = new List<string>();
-        // All commits share two connections, and the first commit creates a table on a connection of its own.
         var memory = new PostgresMemory(
             $"{connection};Maximum Pool Size=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
@@ -114,7 +113,6 @@ public sealed class PostgresCommitTests
     {
         var connection = new PostgresServer()
             .ConnectionString();
-        // The reads share a pool of two connections.
         const int TURNS = 4;
         var timeouts = new List<string>();
         var memory = new PostgresMemory(
@@ -164,7 +162,6 @@ public sealed class PostgresCommitTests
         }
         catch (InvalidOperationException)
         {
-            // The test expects this failure, for the store refuses the write.
         }
         await using var database = NpgsqlDataSource.Create(connection);
 

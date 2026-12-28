@@ -22,7 +22,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
         await scopes.Scope<T>()
             .Match(
                 scope => VerifySave(scope, entity),
-                _ => throw Uncovered<T>("save")
+                _ => throw UncoveredEntityException<T>("save")
             );
         await inner.Save(entity);
     }
@@ -32,7 +32,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
         await scopes.Scope<T>()
             .Match(
                 scope => VerifyRemoval(scope, id),
-                _ => throw Uncovered<T>("delete")
+                _ => throw UncoveredEntityException<T>("delete")
             );
         await inner.Delete<T>(id);
     }
@@ -41,7 +41,6 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
-    /// <summary>Throws if the scope forbids saving the entity or replacing the stored one.</summary>
     private async Task VerifySave<T>(IScope<T> scope, T entity)
     {
         if (!scope.CanWrite(entity) || await ForbidsReplacing(scope, entity))
@@ -50,14 +49,12 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
             );
     }
 
-    /// <summary>Whether the scope forbids replacing the stored entity, if there is one.</summary>
     private Task<bool> ForbidsReplacing<T>(IScope<T> scope, T entity) =>
         inner.Entities<T>()
             .Entity(
                 inner.Id(entity)
             ).Match(replaced => !scope.CanWrite(replaced), _ => false);
 
-    /// <summary>Throws if the scope forbids removing the entity with this id.</summary>
     private async Task VerifyRemoval<T>(IScope<T> scope, Guid id)
     {
         if (
@@ -70,8 +67,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
             );
     }
 
-    /// <summary>Exception for a change to an entity no scope covers.</summary>
-    private static UnauthorizedAccessException Uncovered<T>(string change) =>
+    private static UnauthorizedAccessException UncoveredEntityException<T>(string change) =>
         new(
             $"Cannot {change} {typeof(T).Name}: no scope covers it, and a scoped branch changes only what a scope permits."
         );

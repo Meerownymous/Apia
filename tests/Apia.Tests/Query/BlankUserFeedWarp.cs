@@ -8,7 +8,6 @@ namespace Apia.Tests.Query;
 public sealed class BlankUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
     (terms, _, scopes) =>
     {
-        // It stands for a statement that reads users, posts and comments, so it asks for their scopes.
         new IsInScope<User>(scopes)
             .Statement();
         new IsInScope<Post>(scopes)

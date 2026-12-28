@@ -47,10 +47,10 @@ public sealed class FreshPostgresMemories(
     }
 
     public IMemory Memory(IWarps warps) =>
-        ExampleMemory(warps, changeStagingStores, new BlobFeature(), commonPostFeatures);
+        ExampleMemoryInSchema(warps, changeStagingStores, new BlobFeature(), commonPostFeatures);
 
     public IMemory Memory<T>(IWarps warps, IStore<T> store) =>
-        ExampleMemory(
+        ExampleMemoryInSchema(
             warps,
             new JoinedChangeStagingStores<IDocumentSession>(
                 changeStagingStores,
@@ -61,24 +61,23 @@ public sealed class FreshPostgresMemories(
         );
 
     public IMemory Memory(IWarps warps, IContents contents) =>
-        ExampleMemory(warps, changeStagingStores, new BlobFeature(contents), commonPostFeatures);
+        ExampleMemoryInSchema(warps, changeStagingStores, new BlobFeature(contents), commonPostFeatures);
 
     public IMemory Memory(IWarps warps, IFeature[] postFeatures) =>
-        ExampleMemory(
+        ExampleMemoryInSchema(
             warps,
             changeStagingStores,
             new BlobFeature(),
             [.. commonPostFeatures, .. postFeatures]
         );
 
-    /// <summary>Memory of the example entities in a new schema.</summary>
-    private IMemory ExampleMemory(
+    private IMemory ExampleMemoryInSchema(
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IFeature blobs,
         IFeature[] postFeatures
     ) =>
-        ExampleMemory(
+        ExampleMemoryInStore(
             Documents(),
             warps,
             changeStagingStores,
@@ -86,8 +85,7 @@ public sealed class FreshPostgresMemories(
             postFeatures
         );
 
-    /// <summary>Memory of the example entities in this Marten store.</summary>
-    private IMemory ExampleMemory(
+    private IMemory ExampleMemoryInStore(
         IDocumentStore documents,
         IWarps warps,
         IChangeStagingStores<IDocumentSession> changeStagingStores,

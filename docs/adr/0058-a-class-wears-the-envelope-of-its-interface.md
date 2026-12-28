@@ -6,8 +6,8 @@ status: accepted
 
 ## Decision
 
-A class derives from the envelope of its interface and hands it lambdas or a composed object. STRICT1020 holds the build
-to it.
+A class derives from the envelope of its interface and hands it lambdas or a composed object. SNIP1020_Envelope holds
+the build to it.
 
 - The envelope itself passes: it is abstract and named for the interface, `StoreEnvelope` for `IStore`.
 - A class whose interface has a generic member passes, such as one of `IRecall` or `IStores`.

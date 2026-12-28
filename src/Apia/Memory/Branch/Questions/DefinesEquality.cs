@@ -9,25 +9,21 @@ public sealed class DefinesEquality(Type holder)
     : FactEnvelope(() =>
         new IsWrittenByHand(holder)
             .Holds()
-            && Equalities(holder)
-                .Any(method => ComparesTo(typeof(object), method))
-            && Equalities(holder)
-                .Any(IsWrittenOut)
+            && DeclaredEqualsMethods(holder)
+                .Any(method => TakesOnly(typeof(object), method))
+            && DeclaredEqualsMethods(holder)
+                .Any(IsWrittenInSource)
     )
 {
-    /// <summary>Equals methods the class declares.</summary>
-    private static IEnumerable<MethodInfo> Equalities(Type holder) =>
+    private static IEnumerable<MethodInfo> DeclaredEqualsMethods(Type holder) =>
         holder
             .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
             .Where(method => method.Name == nameof(Equals))
-            .Where(method => ComparesTo(typeof(object), method) || ComparesTo(holder, method));
+            .Where(method => TakesOnly(typeof(object), method) || TakesOnly(holder, method));
 
-    /// <summary>Whether the method compares to an object of this class only.</summary>
-    private static bool ComparesTo(Type other, MethodInfo method) =>
+    private static bool TakesOnly(Type other, MethodInfo method) =>
         method.GetParameters() is [var parameter] && parameter.ParameterType == other;
 
-    /// <summary>Whether the method is written in the source.</summary>
-    // The compiler marks the ones it adds to a record.
-    private static bool IsWrittenOut(MethodInfo method) =>
+    private static bool IsWrittenInSource(MethodInfo method) =>
         !method.IsDefined(typeof(CompilerGeneratedAttribute));
 }

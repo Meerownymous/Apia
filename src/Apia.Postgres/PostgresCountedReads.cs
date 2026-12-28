@@ -16,7 +16,6 @@ public sealed class PostgresCountedReads(
     public IAsyncEnumerable<T> Entities<T>(Func<long, IStore<T>, IAsyncEnumerable<T>> entities) =>
         EntitiesInTransaction(documents, sessionAsStores, table, entities);
 
-    /// <summary>Entities, read in one transaction with their commit count.</summary>
     private static async IAsyncEnumerable<T> EntitiesInTransaction<T>(
         IDocumentStore documents,
         Func<IDocumentSession, IStores> sessionAsStores,
@@ -26,8 +25,6 @@ public sealed class PostgresCountedReads(
     {
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync();
-        // Two connections may go to two replicas with different states, so the count and the entities are read in one
-        // transaction.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead);
         await using var session = documents.LightweightSession(
             SessionOptions.ForTransaction(transaction)

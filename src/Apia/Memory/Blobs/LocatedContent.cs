@@ -19,44 +19,31 @@ public sealed class LocatedContent<TDetails>(
         Stream opened;
         try
         {
-            opened = await Opened(
-                id,
-                details,
-                contents,
-                await location()
-            );
+            var located = await location();
+            opened = await RawDataOrThrow(id, details, contents, located);
         }
         catch (InvalidOperationException)
         {
-            // A commit may have given the blob new raw data under the same details, so its location is read again.
-            opened = await Opened(
-                id,
-                details,
-                contents,
-                await locations.Entity(id)
-            );
+            var located = await locations.Entity(id);
+            opened = await RawDataOrThrow(id, details, contents, located);
         }
         return opened;
     })
 {
-    /// <summary>Raw data at the location, refused if it was saved with other details.</summary>
-    private static Task<Stream> Opened(
+    private static Task<Stream> RawDataOrThrow(
         Guid id, TDetails details, IContents contents, OneOf<BlobLocation<TDetails>, NotFound> located
     ) =>
         located.Match(
-            // A location with other details belongs to a blob that was committed after these details were read.
             location => location.DetailsFingerprint == Fingerprint(details)
                 ? contents.Stream(location.Location)
-                : throw Outdated(id),
-            _ => throw Outdated(id)
+                : throw OutdatedBlobException(id),
+            _ => throw OutdatedBlobException(id)
         );
 
-    /// <summary>Fingerprint of the details.</summary>
     private static Guid Fingerprint(TDetails details) =>
         new JsonIdentity<TDetails>()
             .Of(details);
 
-    /// <summary>Exception for a blob replaced or deleted since it was read.</summary>
-    private static InvalidOperationException Outdated(Guid id) =>
+    private static InvalidOperationException OutdatedBlobException(Guid id) =>
         new($"The blob {id} was replaced or deleted by a commit since it was read. Read the blob again.");
 }

@@ -14,17 +14,12 @@ public sealed class JoinedScopes(params IScopes[] given) : IScopes
         foreach (var scopes in given)
         {
             var answer = scopes.Scope<T>();
-            // Match reads the union without boxing a None.
-            // Only its class tells the scope that a blob takes from its details from a scope given for the blob itself.
-#pragma warning disable STRICT1022
+#pragma warning disable SNIP1022_ClassQuestion
             var direct = answer.Match(scope => scope is not BlobScope<T>, _ => false);
-#pragma warning restore STRICT1022
-            // A scope given for the blob itself wins over the one taken from its details, wherever the two are in the
-            // list.
+#pragma warning restore SNIP1022_ClassQuestion
             chosen = direct || Covers(answer) && !Covers(chosen)
                 ? answer
                 : chosen;
-            // A scope given for the entity itself decides, so the others are not asked.
             if (direct)
                 break;
         }

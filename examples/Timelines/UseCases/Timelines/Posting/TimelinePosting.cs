@@ -16,10 +16,10 @@ public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
             .Entities<Timeline>()
             .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
-        var post = NewPost(wish, now);
+        var post = PostWithoutMedia(wish, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Require(
-                Acceptable(wish),
+                TextFitsKind(wish),
                 () => Refusal(wish)
             ).Then(async () =>
             {
@@ -34,12 +34,10 @@ public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
     private static Unacceptable Refusal(Wish wish) =>
         new($"A {wish.Kind} cannot be remembered from \"{wish.Text}\".");
 
-    /// <summary>Post without images or videos.</summary>
-    private static Post NewPost(Wish wish, Func<DateTime> now) =>
+    private static Post PostWithoutMedia(Wish wish, Func<DateTime> now) =>
         new(Guid.NewGuid(), wish.TimelineId, wish.OwnerId, wish.Kind, wish.Text, now());
 
-    /// <summary>Whether the text fits its kind: a web address for a link, not empty for a place or a text.</summary>
-    private static bool Acceptable(Wish wish) =>
+    private static bool TextFitsKind(Wish wish) =>
         wish.Kind == PostKind.Link
             ? Uri.TryCreate(wish.Text, UriKind.Absolute, out var address)
                 && address.Scheme is "http" or "https"

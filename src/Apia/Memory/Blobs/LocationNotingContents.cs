@@ -6,7 +6,6 @@ public sealed class LocationNotingContents(IContents inner, ICollection<Guid> wr
     : ContentsEnvelope(
         (location, raw) =>
         {
-            // Noted before the write, so a write that fails halfway is noted too.
             lock (writtenLocations)
                 writtenLocations.Add(location);
             return inner.Write(location, raw);

@@ -12,7 +12,7 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
     public PostgresTheoryMemory(IServer server)
         : this(
             server,
-            new Lazy<string>(Fresh)
+            new Lazy<string>(NewSchemaName)
         )
     {
     }
@@ -20,7 +20,7 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
     public PostgresTheoryMemory(IServer server, IWarps warps)
         : this(
             server,
-            new Lazy<string>(Fresh),
+            new Lazy<string>(NewSchemaName),
             warps
         )
     {
@@ -30,7 +30,7 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
         : base(blueprints =>
             new DeterminismVerifyingMemory(
                 new PostgresMemory(
-                    Pooled(server.ConnectionString()),
+                    WithShortLivedPool(server.ConnectionString()),
                     schema.Value,
                     blueprints
                 )
@@ -43,7 +43,7 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
         : base(blueprints =>
             new DeterminismVerifyingMemory(
                 new PostgresMemory(
-                    Pooled(server.ConnectionString()),
+                    WithShortLivedPool(server.ConnectionString()),
                     schema.Value,
                     warps,
                     blueprints
@@ -53,10 +53,8 @@ public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
     {
     }
 
-    /// <summary>Connection string with a small pool that closes idle connections after one second.</summary>
-    private static string Pooled(string connection) =>
+    private static string WithShortLivedPool(string connection) =>
         $"{connection};Maximum Pool Size=4;Connection Idle Lifetime=1;Connection Pruning Interval=1";
 
-    /// <summary>Name of a new schema.</summary>
-    private static string Fresh() => $"apia_{Guid.NewGuid():N}";
+    private static string NewSchemaName() => $"apia_{Guid.NewGuid():N}";
 }

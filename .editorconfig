@@ -2,4 +2,4 @@ root = true
 
 [*.cs]
 # A condition and a fact are named for what they state, and a use case for what it does.
-strictify.interfaces_without_noun = ICondition, IFact, IUseCase
+snippers.interfaces_without_noun = ICondition, IFact, IUseCase

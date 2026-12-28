@@ -8,7 +8,6 @@ namespace Apia.Tests.Postgres;
 public sealed class IsDirectForPost(Action<StoreOptions> configured)
     : FactEnvelope(() =>
         new IsUpsertedDirectly(
-            // The session is never used, so it needs no database.
             new ExampleDocumentStore("Host=localhost", "public", configured)
                 .LightweightSession()
                 .DocumentStore

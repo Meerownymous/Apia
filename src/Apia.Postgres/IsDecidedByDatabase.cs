@@ -8,18 +8,15 @@ namespace Apia.Postgres;
 /// <summary>Whether only the database can still refuse the queued operations of the session.</summary>
 public sealed class IsDecidedByDatabase(IDocumentSession session)
     : FactEnvelope(() =>
-        // A listener may queue more operations at the end, and an event stream adds some of its own.
         session.Listeners.Count == 0
             && !session.PendingChanges.Streams()
                 .Any()
             && session.PendingChanges.Operations()
-                .All(operation => Decided(session, operation))
+                .All(operation => RunsAsIs(session, operation))
     )
 {
-    /// <summary>Whether Marten keeps the operation in its place and checks nothing after it ran.</summary>
-    private static bool Decided(IDocumentSession session, IStorageOperation operation) =>
-        // Marten tells its operations apart by their class alone.
-#pragma warning disable STRICT1022
+    private static bool RunsAsIs(IDocumentSession session, IStorageOperation operation) =>
+#pragma warning disable SNIP1022_ClassQuestion
         operation switch
         {
             ReadVerifyingOperation or RowLockingOperation or RowRestoringOperation or DirectUpsertOperation
@@ -29,9 +26,8 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
                 ),
             _ => operation is NoDataReturnedCall
         };
-#pragma warning restore STRICT1022
+#pragma warning restore SNIP1022_ClassQuestion
 
-    /// <summary>Whether the documents refer to no other table and have no version Marten compares.</summary>
     private static bool StandsAlone(IDocumentType mapping) =>
         mapping is { UseOptimisticConcurrency: false, ForeignKeys.Count: 0, Metadata.Revision.Enabled: false };
 }

@@ -205,10 +205,13 @@ public sealed class PostgresReadAgreementTests
             );
         await restoring.SaveChangesAsync();
 
+        var restoredCount = await restoring.Query<Post>()
+            .CountAsync();
         Assert.Equal(
             (1, 0),
-            (await restoring.Query<Post>()
-                .CountAsync(), await other.Query<Post>()
+            (
+                restoredCount,
+                await other.Query<Post>()
                     .CountAsync()
             )
         );
@@ -357,7 +360,6 @@ public sealed class PostgresReadAgreementTests
                 options.Schema.For<Post>()
                     .SoftDeletedWithPartitioning()
         );
-        var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await using (var duplicating = documents.LightweightSession())
         {
@@ -369,7 +371,9 @@ public sealed class PostgresReadAgreementTests
             await duplicating.SaveChangesAsync();
         }
         await new Seed<Post>(post with { Content = "rewritten" })
-            .Plant(memory);
+            .Plant(
+                new ExamplePostgresMemory(documents)
+            );
         await using var session = documents.LightweightSession();
 
         Assert.Equal(
@@ -533,7 +537,6 @@ public sealed class PostgresReadAgreementTests
                     .SoftDeleted()
                     .Duplicate(post => post.CreatedAt)
         );
-        // Postgres rounds a time with more digits to the next microsecond, while Npgsql cuts it off.
         var createdAt = new DateTime(2026, 1, 1)
             .AddTicks(7);
         var changed = Enumerable.Range(0, savedCount)

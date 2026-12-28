@@ -20,9 +20,6 @@ public sealed class PostgresFeedWarp(IDocumentStore documents)
                     $"select p.data from {posts} p where p.member_author_id in "
                     + $"(select f.member_followed_id from {follows} f where f.member_follower_id = @member)",
                 new NpgsqlParameter("member", terms.MemberId)
-            )
-                // A time has no column of its own in Postgres, and its text sorts in another order. So the posts are
-                // sorted here.
-                .OrderByDescending(post => post.PostedAt)
+            ).OrderByDescending(post => post.PostedAt)
                 .ThenBy(post => post.PostId)
     );

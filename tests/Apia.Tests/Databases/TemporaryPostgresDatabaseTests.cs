@@ -9,10 +9,12 @@ public sealed class TemporaryPostgresDatabaseTests
     [SkippableFact]
     public void IsReachableOnceCreated()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
         var variable = $"APIA_{Guid.NewGuid():N}";
-        Environment.SetEnvironmentVariable(variable, connection);
+        Environment.SetEnvironmentVariable(
+            variable,
+            new PostgresServer()
+                .ConnectionString()
+        );
         var database = new TemporaryPostgresDatabase(variable);
         database.Create();
         using var source = NpgsqlDataSource.Create(

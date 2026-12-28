@@ -9,7 +9,7 @@ public sealed class SharedDirectoryGuard(string directory, string name)
     : GuardEnvelope(
         new LambdaGuard(async work =>
         {
-            await using var held = await Held(directory, name);
+            await using var held = await SharedFileOrThrow(directory, name);
             await work();
         })
     )
@@ -17,15 +17,14 @@ public sealed class SharedDirectoryGuard(string directory, string name)
     private const int LONGEST_WAIT_SECONDS = 30;
     private const int MILLISECONDS_BETWEEN_TRIES = 5;
 
-    /// <summary>Lock file of the turn, open once no caller has it alone.</summary>
-    private static async Task<FileStream> Held(string directory, string name)
+    private static async Task<FileStream> SharedFileOrThrow(string directory, string name)
     {
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, name);
         var waitedTime = TimeSpan.Zero;
         while (true)
         {
-            if (Opened(path) is { Value: FileStream held })
+            if (SharedFileOrNone(path) is { Value: FileStream held })
                 return held;
             if (waitedTime.TotalSeconds >= LONGEST_WAIT_SECONDS)
                 throw new TimeoutException(
@@ -37,8 +36,7 @@ public sealed class SharedDirectoryGuard(string directory, string name)
         }
     }
 
-    /// <summary>Lock file, shared with other callers, or None while one has it alone.</summary>
-    private static OneOf<FileStream, None> Opened(string path)
+    private static OneOf<FileStream, None> SharedFileOrNone(string path)
     {
         OneOf<FileStream, None> stream;
         try

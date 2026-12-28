@@ -22,19 +22,19 @@ public sealed class FileStore<T>(
         async id =>
         {
             await changeSet.Resume();
-            return await guard.Run(async () => await files.Entity(id, await changeSet.LogState()));
+            return await AnswerAtLogState(guard, changeSet, state => files.Entity(id, state));
         },
         async ids =>
         {
             await changeSet.Resume();
-            return await guard.Run(async () => await files.Versions(ids, await changeSet.LogState()));
+            return await AnswerAtLogState(guard, changeSet, state => files.Versions(ids, state));
         },
-        () => All(changeSet, guard, files),
+        () => SnapshotEntities(changeSet, guard, files),
         conditions =>
             conditions.Any(condition => condition.Body is ConstantExpression { Value: false })
                 ? AsyncEnumerable.Empty<T>()
-                : Indexed(indexes, changeSet, guard, files, compiledConditions, conditions),
-        (saved, removed, reads) => Write(identity, changeSet, guard, files, saved, removed, reads)
+                : NarrowedThroughIndex(indexes, changeSet, guard, files, compiledConditions, conditions),
+        (saved, removed, reads) => StageOrThrow(identity, changeSet, guard, files, saved, removed, reads)
     )
 {
     /// <summary>Store without indexes.</summary>
@@ -55,19 +55,21 @@ public sealed class FileStore<T>(
     {
     }
 
-    /// <summary>All entities of one state.</summary>
-    private static async IAsyncEnumerable<T> All(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
+    private static Task<TAnswer> AnswerAtLogState<TAnswer>(IGuard guard, IFileChangeSet changeSet, Func<LogState, Task<TAnswer>> logStateAsAnswer) =>
+        guard.Run(async () =>
+        {
+            var state = await changeSet.LogState();
+            return await logStateAsAnswer(state);
+        });
+
+    private static async IAsyncEnumerable<T> SnapshotEntities(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
     {
         await changeSet.Resume();
-        // The state is taken under the guard, and the stream goes on reading it after the guard is released.
-        await foreach (var stored in await guard.Run(async () => await files.Entities(await changeSet.LogState())))
+        await foreach (var stored in await AnswerAtLogState(guard, changeSet, files.Entities))
             yield return stored.Entity;
     }
 
-    /// <summary>
-    /// Entities that satisfy every condition, read through the first index that fits, or from all entities.
-    /// </summary>
-    private static IAsyncEnumerable<T> Indexed(
+    private static IAsyncEnumerable<T> NarrowedThroughIndex(
         IReadOnlyList<EntityIndex<T>> indexes,
         IFileChangeSet changeSet,
         IGuard guard,
@@ -78,60 +80,55 @@ public sealed class FileStore<T>(
         new IndexedValues<T>(indexes, conditions)
             .Select(asked =>
                 (Func<IAsyncEnumerable<T>>)(() =>
-                    Narrowed(
-                        Holding(changeSet, guard, files, asked),
+                    FilteredByConditions(
+                        EntitiesHoldingValues(changeSet, guard, files, asked),
                         conditions,
-                        // For the few entities that an index gives, interpreting a condition costs less than compiling
-                        // it.
                         condition => condition.Compile(true)
                     )
                 )
             ).Append(() =>
-                Narrowed(
-                    All(changeSet, guard, files),
+                FilteredByConditions(
+                    SnapshotEntities(changeSet, guard, files),
                     conditions,
-                    // A read of all entities tests many, so it compiles each shape of condition once.
                     compiledConditions.Compiled
                 )
             ).First()();
 
-    /// <summary>Stages the write, or throws if a version that was read has changed.</summary>
-    private static async Task Write(IIdentity<T> identity, IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
+    private static async Task StageOrThrow(IIdentity<T> identity, IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads)
     {
         await changeSet.Resume();
-        Refuse(
+        ThrowIfStale(
             reads,
-            await guard.Run(async () =>
-                await files.Versions(
-                    new ReadIds(reads),
-                    await changeSet.LogState()
-                )
+            await AnswerAtLogState(
+                guard,
+                changeSet,
+                state => files.Versions(new ReadIds(reads), state)
             )
         );
         if (saved.Count == 0 && removed.Count == 0)
             return;
         changeSet.Stage(
-            await guard.Run(async () =>
-                await files.Changes(
-                    Stamped(identity, saved),
-                    removed,
-                    await changeSet.LogState()
-                )
+            await AnswerAtLogState(
+                guard,
+                changeSet,
+                state =>
+                    files.Changes(
+                        WithNewVersions(identity, saved),
+                        removed,
+                        state
+                    )
             )
         );
     }
 
-    /// <summary>Entities of one state whose member has one of the values.</summary>
-    private static async IAsyncEnumerable<T> Holding(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, MemberValues asked)
+    private static async IAsyncEnumerable<T> EntitiesHoldingValues(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, MemberValues asked)
     {
         await changeSet.Resume();
-        // As with All, the stream goes on reading its state after the guard is released.
-        await foreach (var stored in await guard.Run(async () => await files.Holding(asked, await changeSet.LogState())))
+        await foreach (var stored in await AnswerAtLogState(guard, changeSet, state => files.Holding(asked, state)))
             yield return stored.Entity;
     }
 
-    /// <summary>Entities that satisfy every condition.</summary>
-    private static IAsyncEnumerable<T> Narrowed(
+    private static IAsyncEnumerable<T> FilteredByConditions(
         IAsyncEnumerable<T> entities,
         IEnumerable<Expression<Func<T, bool>>> conditions,
         Func<Expression<Func<T, bool>>, Func<T, bool>> conditionAsDelegate
@@ -144,8 +141,7 @@ public sealed class FileStore<T>(
                 )
         );
 
-    /// <summary>Throws if a stored version differs from what was read.</summary>
-    private static void Refuse(Reads reads, IReadOnlyDictionary<Guid, Guid> stored)
+    private static void ThrowIfStale(Reads reads, IReadOnlyDictionary<Guid, Guid> stored)
     {
         if (new StaleIds(reads, stored)
             .Any()
@@ -153,9 +149,7 @@ public sealed class FileStore<T>(
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
     }
 
-    /// <summary>Saved entities by id, each with a new version.</summary>
-    // Of two with the same id, the later one wins.
-    private static Dictionary<Guid, Versioned<T>> Stamped(IIdentity<T> identity, IEnumerable<T> saved)
+    private static Dictionary<Guid, Versioned<T>> WithNewVersions(IIdentity<T> identity, IEnumerable<T> saved)
     {
         var versionedEntities = new Dictionary<Guid, Versioned<T>>();
         foreach (var entity in saved)

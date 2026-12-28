@@ -6,7 +6,6 @@ namespace Apia.Memory.Store;
 /// <summary>Store that remembers all its entities until a commit changes one.</summary>
 public sealed class RememberingStore<T> : StoreEnvelope<T>
 {
-    /// <summary>Below every real commit count.</summary>
     private const long NO_COUNT = -1;
 
     public RememberingStore(IStore<T> inner, ICountedReads reads, ICommitCounts counts)
@@ -29,8 +28,8 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             inner.Versions,
             () =>
                 reads.Entities<T>((count, store) =>
-                    All(
-                        Renewed(rememberedEntities, count),
+                    RememberedOrStored(
+                        RememberCount(rememberedEntities, count),
                         store,
                         rememberedEntities
                     )
@@ -39,8 +38,6 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             async (saved, removed, writeReads) =>
             {
                 await inner.Write(saved, removed, writeReads);
-                // The count is raised in the same commit, so it moves together with the entities, and only if something
-                // was written.
                 if (saved.Count + removed.Count > 0)
                     await counts.Raise<T>();
             }
@@ -48,17 +45,15 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     {
     }
 
-    /// <summary>All entities, remembered or else from the store.</summary>
-    private static IAsyncEnumerable<T> All(
+    private static IAsyncEnumerable<T> RememberedOrStored(
         RememberedEntities remembered, IStore<T> store, IReplaceableValue<RememberedEntities> rememberedEntities
     ) =>
         remembered.All.Match(
             entities => entities.ToAsyncEnumerable(),
-            _ => Remembered(store.All(), rememberedEntities, remembered)
+            _ => RememberWhileReading(store.All(), rememberedEntities, remembered)
         );
 
-    /// <summary>Entities, remembered once read to the end.</summary>
-    private static async IAsyncEnumerable<T> Remembered(
+    private static async IAsyncEnumerable<T> RememberWhileReading(
         IAsyncEnumerable<T> entities, IReplaceableValue<RememberedEntities> rememberedEntities, RememberedEntities remembered
     )
     {
@@ -70,15 +65,12 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         }
         lock (rememberedEntities)
         {
-            // If the count has moved meanwhile, these entities belong to the old count and are not remembered.
             if (ReferenceEquals(rememberedEntities.Value(), remembered))
                 rememberedEntities.Replace(remembered with { All = readEntities });
         }
     }
 
-    /// <summary>What is remembered for this count, nothing if the count has moved.</summary>
-    // A lower count comes from older data and leaves what is remembered in place.
-    private static RememberedEntities Renewed(IReplaceableValue<RememberedEntities> rememberedEntities, long count)
+    private static RememberedEntities RememberCount(IReplaceableValue<RememberedEntities> rememberedEntities, long count)
     {
         RememberedEntities remembered;
         lock (rememberedEntities)

@@ -8,13 +8,12 @@ namespace ResourcePlanning.UseCases;
 public sealed class ManagerScopes(IReadOnlyCollection<Team> teams) : ScopesEnvelope(
     new EntityScopes<Allocation>(
         _ => true,
-        allocation => Covers(teams, allocation),
-        allocation => Covers(teams, allocation),
+        allocation => IsForTeamMember(teams, allocation),
+        allocation => IsForTeamMember(teams, allocation),
         () => new AllIncluded(typeof(Allocation))
     )
 )
 {
-    /// <summary>Whether the allocation is for a member of these teams.</summary>
-    private static bool Covers(IReadOnlyCollection<Team> teams, Allocation allocation) =>
+    private static bool IsForTeamMember(IReadOnlyCollection<Team> teams, Allocation allocation) =>
         teams.Any(team => team.MemberIds.Contains(allocation.EmployeeId));
 }
