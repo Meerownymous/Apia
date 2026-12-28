@@ -57,17 +57,17 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         IAsyncEnumerable<T> queryResults
     )
     {
-        // Once the warp's results are there, it has asked for all its scopes. So the results are read before the
-        // choice.
         await foreach (var result in
             WarpOrQueryAnswer(
-                await warpResults.ToListAsync(),
+                await ResultsAfterAskingScopes(warpResults),
                 unconditionedEntities,
                 queryResults
             )
         )
             yield return result;
     }
+
+    private static ValueTask<List<T>> ResultsAfterAskingScopes<T>(IAsyncEnumerable<T> warpResults) => warpResults.ToListAsync();
 
     private static IAsyncEnumerable<T> WarpOrQueryAnswer<T>(
         IReadOnlyList<T> warpResults,

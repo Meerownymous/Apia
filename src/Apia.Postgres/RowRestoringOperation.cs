@@ -17,10 +17,8 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
-        // Written like this, the condition does not use the index of the deletion mark, which would read every deleted
-        // row.
         builder.Append(
-            $"with restored as ({RestoreStatement(mapping)} where d.{mapping.Metadata.IsSoftDeleted.Name} is distinct from false "
+            $"with restored as ({RestoreStatement(mapping)} where {DeletedConditionWithoutIndex(mapping)} "
             + "and d.id = any("
         );
         builder.AppendParameter(ids);
@@ -47,6 +45,9 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
             ? $"delete from {mapping.TableName.QualifiedName} d"
             : $"update {mapping.TableName.QualifiedName} d set {mapping.Metadata.IsSoftDeleted.Name} = false, "
                 + $"{mapping.Metadata.SoftDeletedAt.Name} = null";
+
+    private static string DeletedConditionWithoutIndex(IDocumentType mapping) =>
+        $"d.{mapping.Metadata.IsSoftDeleted.Name} is distinct from false";
 
     private static bool IsPartitionedByDeletion(IDocumentType mapping) =>
         mapping is DocumentMapping { Partitioning: { } partitioning }

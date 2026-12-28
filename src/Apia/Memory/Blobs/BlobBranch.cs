@@ -71,10 +71,7 @@ public sealed class BlobBranch<TDetails>(
         try
         {
             var reading = RawDataLocations(location.Id);
-            // The first read creates the schema of a new database, so it has to end before the writing begins.
-            if (!hasRead)
-                await reading;
-            hasRead = true;
+            await WaitForCreatedSchema(reading);
             await Task.WhenAll(
                 Write(blob, location.Location),
                 reading
@@ -89,6 +86,13 @@ public sealed class BlobBranch<TDetails>(
             await contents.Remove([location.Location]);
             throw;
         }
+    }
+
+    private async Task WaitForCreatedSchema(Task firstRead)
+    {
+        if (!hasRead)
+            await firstRead;
+        hasRead = true;
     }
 
     private async Task Drop(Guid id)

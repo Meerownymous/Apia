@@ -29,9 +29,7 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
     {
         builder.Append("select 1");
         builder.StartNewCommand();
-        // SQL can refuse inside an expression only by an error such as a division by zero. Postgres then skips the
-        // commit after it.
-        builder.Append($"select 1 / case current_setting('{MOVED_READ_SETTING}', true) when 'yes' then 0 else 1 end");
+        FailCommitIfMoved(builder);
         builder.StartNewCommand();
         builder.Append("commit");
     }
@@ -48,8 +46,6 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
 
     public bool TryTransform(Exception original, out Exception transformed)
     {
-        // Marten sends a batch again if its failure comes from Npgsql or from Marten's own wrapper. The second try
-        // would then run outside a transaction, so the failure is translated.
         transformed = IsRefusal(original)
             ? new DBConcurrencyException(
                 "Postgres refused this commit.",
@@ -58,8 +54,13 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
                 )
             )
             : new InvalidOperationException($"Postgres failed this commit: {original.Message}", original);
-        return original is NpgsqlException or MartenCommandException;
+        return IsRetriedByMarten(original);
     }
+
+    private static void FailCommitIfMoved(ICommandBuilder builder) =>
+        builder.Append($"select 1 / case current_setting('{MOVED_READ_SETTING}', true) when 'yes' then 0 else 1 end");
+
+    private static bool IsRetriedByMarten(Exception failure) => failure is NpgsqlException or MartenCommandException;
 
     private bool IsRefusal(Exception failure) =>
         refusals.Count > 0

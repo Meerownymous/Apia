@@ -17,17 +17,14 @@ public sealed class FileContents(string directory)
         Directory.CreateDirectory(directory);
         var chunk = new byte[CHUNK_BYTES];
         var filledBytes = await FilledLength(raw, chunk);
-        // Raw data that fits in one chunk is written straight to the drive, and the next flush of any file also empties
-        // the drive's cache.
-        // Longer raw data is flushed once, after its last chunk.
-        var through = filledBytes is > 0 and < CHUNK_BYTES;
+        var skipsDriveCache = FitsInOneChunk(filledBytes);
         await using var file = new FileStream(
             Placed(directory, location),
             FileMode.CreateNew,
             FileAccess.Write,
             FileShare.None,
             0,
-            through ? FileOptions.Asynchronous | FileOptions.WriteThrough : FileOptions.Asynchronous
+            skipsDriveCache ? FileOptions.Asynchronous | FileOptions.WriteThrough : FileOptions.Asynchronous
         );
         while (filledBytes > 0)
         {
@@ -36,9 +33,11 @@ public sealed class FileContents(string directory)
             );
             filledBytes = filledBytes == CHUNK_BYTES ? await FilledLength(raw, chunk) : 0;
         }
-        if (!through)
+        if (!skipsDriveCache)
             file.Flush(flushToDisk: true);
     }
+
+    private static bool FitsInOneChunk(int filledBytes) => filledBytes is > 0 and < CHUNK_BYTES;
 
     private static Task<Stream> Stream(string directory, Guid location)
     {

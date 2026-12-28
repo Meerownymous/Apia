@@ -106,9 +106,11 @@ public sealed class StickyObjectSource : IObjectSource
     private static int HashedPlaceOrEnd((nint Handle, object Object)[] entries, nint handle)
     {
         var place = TakenOrFreePlace(entries, handle);
-        // An add writes the object before the handle, so a read that finds the handle also finds its object.
-        return Volatile.Read(ref entries[place].Handle) == handle ? place : entries.Length;
+        return HoldsFinishedEntry(entries, place, handle) ? place : entries.Length;
     }
+
+    private static bool HoldsFinishedEntry((nint Handle, object Object)[] entries, int place, nint handle) =>
+        Volatile.Read(ref entries[place].Handle) == handle;
 
     private static int TakenOrFreePlace((nint Handle, object Object)[] entries, nint handle)
     {

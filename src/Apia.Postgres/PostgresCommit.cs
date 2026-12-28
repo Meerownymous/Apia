@@ -6,6 +6,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
 using Marten;
+using Marten.Internal.Operations;
 using Marten.Services;
 using Marten.Storage;
 using Npgsql;
@@ -26,9 +27,7 @@ public sealed class PostgresCommit(
 )
     : CommitEnvelope(async staged =>
     {
-        // Marten creates a table on a connection of its own, and transactions may use all connections of a small pool.
-        // So the tables are created before the transaction starts.
-        await CreateNeededTables(store, identities, changeStagingStores, staged);
+        await CreateTablesBeforeTransaction(store, identities, changeStagingStores, staged);
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         var addedStores = new List<Type>();
@@ -85,9 +84,7 @@ public sealed class PostgresCommit(
         await using var session = store.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        // Reading a whole table locks all of it, and Postgres then refuses this commit if another one writes there.
-        // Reading by key depends only on the rows that are read.
-        session.QueueSqlCommand("set local enable_seqscan = off");
+        AvoidLockingWholeTables(session);
         var outcome = await new StoreCommit(
             new ImprintedStores(
                 blueprint,
@@ -101,13 +98,19 @@ public sealed class PostgresCommit(
         );
     }
 
+    private static void AvoidLockingWholeTables(IDocumentSession session) =>
+        session.QueueSqlCommand("set local enable_seqscan = off");
+
+    private static IStorageOperation OperationKeepingDeadlockVisible(bool commitsInBatch) =>
+        commitsInBatch ? new BatchCommittingTransformOperation() : new DeadlockTransformOperation();
+
     private static async Task Reset(NpgsqlConnection connection)
     {
         await using var reset = new NpgsqlCommand(SESSION_RESET, connection);
         await reset.ExecuteNonQueryAsync();
     }
 
-    private static async Task CreateNeededTables(
+    private static async Task CreateTablesBeforeTransaction(
         IDocumentStore store,
         IIdentities identities,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -137,9 +140,9 @@ public sealed class PostgresCommit(
         OneOf<Committed, Stale> outcome;
         var commitsInBatch = new IsDecidedByDatabase(session)
             .Holds();
-        // After a deadlock, Marten sends the batch again in the same transaction. That one is aborted, so the second
-        // failure would hide the deadlock.
-        session.QueueOperation(commitsInBatch ? new BatchCommittingTransformOperation() : new DeadlockTransformOperation());
+        session.QueueOperation(
+            OperationKeepingDeadlockVisible(commitsInBatch)
+        );
         try
         {
             await session.SaveChangesAsync();
@@ -158,7 +161,7 @@ public sealed class PostgresCommit(
         {
             await transaction.DisposeAsync();
             if (!commitsInBatch)
-                ForgetPreparedStatements(connection);
+                ForgetWronglyPreparedStatements(connection);
             throw;
         }
         await outcome.Match(
@@ -168,10 +171,8 @@ public sealed class PostgresCommit(
         return outcome;
     }
 
-    private static void ForgetPreparedStatements(NpgsqlConnection connection)
+    private static void ForgetWronglyPreparedStatements(NpgsqlConnection connection)
     {
-        // If a batch fails between two rows, Npgsql wrongly takes its later statements for prepared, and a pooled
-        // connection keeps this error.
         if (connection.State == ConnectionState.Open && !SharesPhysicalConnection(connection))
             connection.UnprepareAll();
     }

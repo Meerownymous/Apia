@@ -99,7 +99,7 @@ public sealed class StoreBranch(
     {
         staged.Staging<T>()
             .Save(entity);
-        NoteRenewal<T>();
+        RenewRevisionAtCommit<T>();
         return Task.CompletedTask;
     }
 
@@ -109,7 +109,7 @@ public sealed class StoreBranch(
             .Statement();
         staged.Staging<T>()
             .Delete(id);
-        NoteRenewal<T>();
+        RenewRevisionAtCommit<T>();
         return Task.CompletedTask;
     }
 
@@ -134,9 +134,7 @@ public sealed class StoreBranch(
         );
     }
 
-    private void NoteRenewal<T>() =>
-        // The revision is staged at the commit. If it was staged earlier, a question would read the staged one, and its
-        // stored version would not be noted.
+    private void RenewRevisionAtCommit<T>() =>
         renewals.TryAdd(
             typeof(T),
             stagings =>
@@ -184,13 +182,7 @@ public sealed class StoreBranch(
                 .StaleReads()
         ).Select(read => read.Entity)
             .ToHashSet();
-        // A question that is not asked again still depends on the revisions it was last answered with. They stay noted,
-        // even if a question asked again reads the same entities.
-        var nextReads = revisionReads.SharedStagings(
-            askedQuestions.Where(question => !ReadAnyOf(question, movedRevisions))
-                .SelectMany(question => question.ReadRevisions.Keys)
-                .ToHashSet()
-        );
+        var nextReads = ReadsOfUnmovedQuestions(revisionReads, askedQuestions, movedRevisions);
         var comparedQuestions = await ComparedQuestions(askedQuestions, movedRevisions, nextReads);
         var changedAnswers = comparedQuestions.Where(compared => !compared.Same)
             .Select(compared => new ChangedAnswer($"{compared.Question.Query}"))
@@ -205,6 +197,17 @@ public sealed class StoreBranch(
                 )
         );
     }
+
+    private static IStagings ReadsOfUnmovedQuestions(
+        IStagings revisionReads,
+        IReadOnlyCollection<AskedQuestion> askedQuestions,
+        IReadOnlySet<Type> movedRevisions
+    ) =>
+        revisionReads.SharedStagings(
+            askedQuestions.Where(question => !ReadAnyOf(question, movedRevisions))
+                .SelectMany(question => question.ReadRevisions.Keys)
+                .ToHashSet()
+        );
 
     private async Task<OneOf<Committed, Stale>> StaleWithChangedAnswers(Stale stale, IReadOnlyCollection<ChangedAnswer> changedAnswers) =>
         changedAnswers.Count == 0

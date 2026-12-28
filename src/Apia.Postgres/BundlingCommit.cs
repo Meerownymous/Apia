@@ -79,11 +79,7 @@ public sealed class BundlingCommit : CommitEnvelope
                 Answer: new TaskCompletionSource<OneOf<Committed, None>>(TaskCreationOptions.RunContinuationsAsynchronously)
             );
             waiting.Enqueue(member);
-            // If no bundle is being written, a commit leads one itself, so a single writer waits for nobody. Otherwise
-            // a bundle starts only once enough members wait.
-            // Interlocked makes sure that the member is in the queue before the bundles are counted, so none is left
-            // waiting.
-            if ((Interlocked.CompareExchange(ref running.Value, 0, 0) == 0 || waiting.Count >= MIN_WAITING_MEMBERS) && lead.Wait(0))
+            if ((BundlesAfterEnqueue(running) == 0 || waiting.Count >= MIN_WAITING_MEMBERS) && lead.Wait(0))
                 await LeadBundle(store, changeStagingStores, inner, waiting, lead, running);
             return await member.Answer.Task
                 .Match(
@@ -93,6 +89,8 @@ public sealed class BundlingCommit : CommitEnvelope
         })
     {
     }
+
+    private static int BundlesAfterEnqueue(StrongBox<int> running) => Interlocked.CompareExchange(ref running.Value, 0, 0);
 
     private static async Task LeadBundle(
         IDocumentStore store,
@@ -175,11 +173,14 @@ public sealed class BundlingCommit : CommitEnvelope
         }
         catch (Exception exception) when (IsLostConnection(exception))
         {
-            // The members may be stored already. If one committed again, it would take its own change for that of
-            // another.
-            foreach (var each in accepted)
-                each.Member.Answer.TrySetException(exception);
+            FailWithoutRetry(accepted, exception);
         }
+    }
+
+    private static void FailWithoutRetry(IReadOnlyList<Profiled> accepted, Exception exception)
+    {
+        foreach (var each in accepted)
+            each.Member.Answer.TrySetException(exception);
     }
 
     private static bool IsLostConnection(Exception exception) =>

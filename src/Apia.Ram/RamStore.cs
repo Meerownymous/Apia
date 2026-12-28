@@ -178,17 +178,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     {
         var entities = new Dictionary<Guid, Versioned<T>>(kept.Latest);
         var reached = LatestPublished(kept.Log);
-        // A commit logs its changes before it makes them. So the copy may have only half of this commit and of later
-        // ones, and the logged changes complete it.
-        foreach (var change in
-            LastChangesById(
-                reached.Changes.TakeWhile(change => change.Sequence >= sequence)
-            )
-        )
-            change.Value.Switch(
-                entity => entities[change.Key] = entity,
-                _ => entities.Remove(change.Key)
-            );
+        CompleteHalfMadeCommits(entities, reached, sequence);
         return reached.Start < sequence
             ? new StoredState(
                 reached.Sequence,
@@ -204,6 +194,19 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 [[]]
             )
             : CurrentState(kept);
+    }
+
+    private static void CompleteHalfMadeCommits(Dictionary<Guid, Versioned<T>> entities, ChangeLog reached, long sequence)
+    {
+        foreach (var change in
+            LastChangesById(
+                reached.Changes.TakeWhile(change => change.Sequence >= sequence)
+            )
+        )
+            change.Value.Switch(
+                entity => entities[change.Key] = entity,
+                _ => entities.Remove(change.Key)
+            );
     }
 
     private static ImmutableDictionary<object, ImmutableSortedSet<Guid>> IdsByValue(
@@ -471,9 +474,8 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             );
             var changedEntities = saved.Count + removed.Count;
             var startsAnew = before.ChangedEntities + changedEntities > before.Limit;
-            // The change is logged before it is made. So a stream that finds it half made can complete it from the log.
-            Volatile.Write(
-                ref log[0],
+            PublishBeforeChanging(
+                log,
                 startsAnew
                     ? new ChangeLog(
                         before.Sequence,
@@ -503,6 +505,9 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         })
     {
         private const int STORED_PER_LOGGED = 4;
+
+        private static void PublishBeforeChanging(ChangeLog[] log, ChangeLog next) =>
+            Volatile.Write(ref log[0], next);
 
         private static KeyValuePair<Guid, Versioned<T>>[] WithNewVersions(IReadOnlyCollection<KeyValuePair<Guid, T>> saved) =>
             saved

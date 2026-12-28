@@ -119,15 +119,13 @@ public sealed class FileMemory(
                             new StoreCommit(
                                 new ImprintedStores(
                                     blueprint,
-                                    // A commit has the directory for itself, and every publication runs inside a commit.
-                                    // So the stores of a commit need no turn of the readers and get a guard of their own.
                                     new OwnAndAddedStores<IFileChangeSet>(
                                         new FileStores(
                                             directory,
                                             identities,
                                             indexes,
                                             changeSet,
-                                            new ProcessGuard(new SemaphoreSlim(1, 1))
+                                            GuardInsideCommit()
                                         ),
                                         addedStores,
                                         changeSet
@@ -136,7 +134,7 @@ public sealed class FileMemory(
                                         CountStore(
                                             directory,
                                             changeSet,
-                                            new ProcessGuard(new SemaphoreSlim(1, 1))
+                                            GuardInsideCommit()
                                         )
                                     )
                                 )
@@ -147,6 +145,8 @@ public sealed class FileMemory(
             )
         );
     }
+
+    private static ProcessGuard GuardInsideCommit() => new(new SemaphoreSlim(1, 1));
 
     private static IStore<CommitCount> CountStore(string directory, IFileChangeSet changeSet, IGuard guard) =>
         new FileStore<CommitCount>(

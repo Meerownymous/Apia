@@ -15,6 +15,9 @@ public sealed class DatabaseGuard : GuardEnvelope
     private const int LONGEST_IDLE_MILLISECONDS = 5;
     private const int LONGEST_HOLD_MILLISECONDS = 1000;
     private const int YIELD_MILLISECONDS = 10;
+    private const string LOCK_ONE_UNHELD_SLOT =
+        "select slot from generate_series(0, $2 - 1) as slot where case when slot = any($3) "
+        + "then false else pg_try_advisory_lock(hashtext($1), slot) end limit 1";
 
     /// <summary>Turn that this many callers have at the same time.</summary>
     public DatabaseGuard(NpgsqlDataSource database, string name, int width)
@@ -106,11 +109,7 @@ public sealed class DatabaseGuard : GuardEnvelope
         {
             var now = Stopwatch.GetTimestamp();
             await using var command = new NpgsqlCommand(
-                // Postgres lets a session lock again what it has locked already, so its own slots are left out.
-                // Postgres checks row by row until the limit is reached. If it locks one slot too many, that lock ends
-                // together with the last slot.
-                "select slot from generate_series(0, $2 - 1) as slot where case when slot = any($3) "
-                + "then false else pg_try_advisory_lock(hashtext($1), slot) end limit 1",
+                LOCK_ONE_UNHELD_SLOT,
                 await GetOrOpenConnection(slots, held)
             )
             {
@@ -277,14 +276,18 @@ public sealed class DatabaseGuard : GuardEnvelope
             var connection = await lost.Value;
             await using (connection)
             {
-                // A connection that goes back to the pool would keep its locks. A broken one leaves the pool.
-                await using var command = new NpgsqlCommand("select pg_advisory_unlock_all()", connection);
-                await command.ExecuteNonQueryAsync();
+                await UnlockBeforePooling(connection);
             }
         }
         catch (Exception)
         {
         }
+    }
+
+    private static async Task UnlockBeforePooling(NpgsqlConnection connection)
+    {
+        await using var command = new NpgsqlCommand("select pg_advisory_unlock_all()", connection);
+        await command.ExecuteNonQueryAsync();
     }
 
     /// <summary>Slot of this process, with the time it was taken.</summary>

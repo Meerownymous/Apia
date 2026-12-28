@@ -35,17 +35,15 @@ public sealed class WriteForbiddingPostgresStores(
                     changeStagingStores,
                     store => store.Versions(ids)
                 ),
-            // When an entity is first streamed, Marten adds a table of versions to the session. This is not safe while
-            // another stream does the same, so each stream gets a session of its own.
             () =>
-                OwnSessionEntities(
+                UnsharedSessionEntities(
                     session.DocumentStore,
                     own =>
                         SessionStore(own, identities, changeStagingStores)
                             .All()
                 ),
             conditions =>
-                OwnSessionEntities(
+                UnsharedSessionEntities(
                     session.DocumentStore,
                     own =>
                         SessionStore(own, identities, changeStagingStores)
@@ -89,7 +87,7 @@ public sealed class WriteForbiddingPostgresStores(
             );
         }
 
-        private static async IAsyncEnumerable<T> OwnSessionEntities(
+        private static async IAsyncEnumerable<T> UnsharedSessionEntities(
             IDocumentStore documents, Func<IDocumentSession, IAsyncEnumerable<T>> sessionAsEntities
         )
         {

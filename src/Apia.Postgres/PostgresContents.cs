@@ -207,15 +207,15 @@ public sealed class PostgresContents : ContentsEnvelope
                 connection
             ).ExecuteNonQueryAsync();
         }
-        catch (PostgresException exception) when (
-            exception.SqlState is PostgresErrorCodes.UniqueViolation
-                or PostgresErrorCodes.DuplicateTable
-                or PostgresErrorCodes.DuplicateSchema
-        )
+        catch (PostgresException exception) when (IsCreatedByOthers(exception))
         {
-            // Another process created it at the same time.
         }
     }
+
+    private static bool IsCreatedByOthers(PostgresException exception) =>
+        exception.SqlState is PostgresErrorCodes.UniqueViolation
+            or PostgresErrorCodes.DuplicateTable
+            or PostgresErrorCodes.DuplicateSchema;
 
     private static async Task Insert(ContentsTable table, NpgsqlConnection connection, Guid location, ArraySegment<byte> data)
     {

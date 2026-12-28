@@ -50,13 +50,12 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
         catch
         {
-            // A commit that throws may still have been written. The committed blobs show whether it was.
-            await RemoveUnusedRawData();
+            await RemoveUnlessCommittedAnyway();
             throw;
         }
     }
 
-    private async Task RemoveUnusedRawData()
+    private async Task RemoveUnlessCommittedAnyway()
     {
         try
         {

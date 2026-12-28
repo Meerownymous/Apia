@@ -613,7 +613,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         }
         catch
         {
-            DeleteIfAllowed(pendingPath);
+            TryDeleteUnindexedFile(pendingPath);
             throw;
         }
     }
@@ -693,7 +693,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         }
         catch
         {
-            DeleteIfAllowed(pendingPath);
+            TryDeleteUnindexedFile(pendingPath);
             throw;
         }
     }
@@ -714,7 +714,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         file.WriteByte((byte)'\n');
     }
 
-    private static void DeleteIfAllowed(string target)
+    private static void TryDeleteUnindexedFile(string target)
     {
         try
         {
@@ -722,7 +722,6 @@ public sealed class SortedIdIndex(string directory, string entity)
         }
         catch (IOException)
         {
-            // No index names the file, so it does no harm if it stays.
         }
         catch (UnauthorizedAccessException)
         {

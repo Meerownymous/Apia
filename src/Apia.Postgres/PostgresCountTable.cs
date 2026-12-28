@@ -68,7 +68,7 @@ public sealed class PostgresCountTable : ICountTable
         try
         {
             if (!standing.Value)
-                await CreateTableIfMissing(store);
+                await CreateTableOutsideTransaction(store);
             standing.Value = true;
         }
         finally
@@ -77,10 +77,8 @@ public sealed class PostgresCountTable : ICountTable
         }
     }
 
-    private static async Task CreateTableIfMissing(IDocumentStore store)
+    private static async Task CreateTableOutsideTransaction(IDocumentStore store)
     {
-        // If the table were created inside the transaction of a commit, another commit could create it at the same time
-        // and clash. So it is created on a connection of its own.
         await using var connection = store.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         try

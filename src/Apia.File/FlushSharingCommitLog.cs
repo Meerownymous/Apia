@@ -42,10 +42,14 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
     private static Task<bool> FlushInTurn(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
         guard.Run(async () =>
         {
-            // Whoever asks from now on may have appended after this flush started, and shares the next one.
-            lock (turn)
-                waiting.Value = false;
+            StopSharingStartedFlush(turn, waiting);
             await inner.Flush();
             return true;
         });
+
+    private static void StopSharingStartedFlush(object turn, StrongBox<bool> waiting)
+    {
+        lock (turn)
+            waiting.Value = false;
+    }
 }

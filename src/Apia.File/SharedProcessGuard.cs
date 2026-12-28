@@ -39,9 +39,7 @@ public sealed class SharedProcessGuard : GuardEnvelope
         SemaphoreSlim arrivals, SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers
     )
     {
-        // A caller that has the turn alone keeps the arrivals, so later callers wait here.
-        await arrivals.WaitAsync();
-        arrivals.Release();
+        await WaitForSoleHolder(arrivals);
         await counting.WaitAsync();
         try
         {
@@ -53,6 +51,12 @@ public sealed class SharedProcessGuard : GuardEnvelope
         {
             counting.Release();
         }
+    }
+
+    private static async Task WaitForSoleHolder(SemaphoreSlim arrivals)
+    {
+        await arrivals.WaitAsync();
+        arrivals.Release();
     }
 
     private static async Task Leave(SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)

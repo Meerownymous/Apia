@@ -195,20 +195,23 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     private static LogState StateOfNewestLog(string directory, LogState knownState)
     {
-        var generation = knownState.Generation;
-        // Logs are deleted oldest first, so if this log is gone, the files are searched for the newest one.
-        // The next generation is checked first. If it is missing and this log is still there afterwards, this log is
-        // the newest.
-        while (System.IO.File.Exists(
-            LogPath(directory, generation + 1)
-        ))
-            generation++;
-        if (!System.IO.File.Exists(
-            LogPath(directory, generation)
-        ))
+        var generation = LastConsecutiveGeneration(directory, knownState.Generation);
+        if (!StillExists(directory, generation))
             generation = NewestGenerationOrZero(directory);
         return generation == knownState.Generation ? knownState : Empty(directory, generation);
     }
+
+    private static long LastConsecutiveGeneration(string directory, long generation)
+    {
+        while (StillExists(directory, generation + 1))
+            generation++;
+        return generation;
+    }
+
+    private static bool StillExists(string directory, long generation) =>
+        System.IO.File.Exists(
+            LogPath(directory, generation)
+        );
 
     private static LogState Empty(string directory, long generation) =>
         new(
@@ -278,10 +281,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
         var end = frames.Count;
         for (var at = frames.Count - 1; at >= 0; at--)
         {
-            // The bytes of an entity are erased only after the frame that replaces them is on the disk, and all earlier
-            // frames are there too. So a frame whose replaced bytes are gone still counts as complete.
             if (!frames[at].Changes.All(change =>
-                replacedIds.Contains((change.Folder, change.Name, change.Id)) || IsUndamaged(change, bytes, offset)
+                IsReplacedLater(change, replacedIds) || IsUndamaged(change, bytes, offset)
             ))
             {
                 end = at;
@@ -292,6 +293,9 @@ public sealed class FileCommitLog : CommitLogEnvelope
         }
         return frames.Take(end);
     }
+
+    private static bool IsReplacedLater(LoggedChange change, IReadOnlySet<(string, string, Guid)> replacedIds) =>
+        replacedIds.Contains((change.Folder, change.Name, change.Id));
 
     private static bool IsUndamaged(LoggedChange change, byte[] bytes, long offset) =>
         change.Entry.Match(

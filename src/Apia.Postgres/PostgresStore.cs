@@ -44,7 +44,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     private const int MIN_BULK_REMOVALS = 16;
 
-    private const string KEY_READS = "set local enable_seqscan = off; ";
+    private const string AVOID_LOCKING_WHOLE_TABLE = "set local enable_seqscan = off; ";
 
     /// <summary>Store with column values of its own.</summary>
     // They are slow for the first entities. Stores of many sessions save faster if they share one CompiledColumnValues.
@@ -67,10 +67,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         var savesDirectly = (session.Listeners.Count == 0 || savesInBulk && HasOneClassUntenanted(mapping))
             && new IsUpsertedDirectly(mapping)
                 .Holds();
-        // A bulk statement locks rows in an order of its own, which can cause deadlocks. So the stored rows are locked
-        // before, in the order of their ids.
         if (savesInBulk || removesInBulk)
-            QueueLocksById(
+            QueueLocksAgainstDeadlock(
                 session,
                 mapping,
                 saved.Select(identity.Of)
@@ -93,45 +91,42 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     )
                 : entity => session.Store(entity)
         );
-        // Marten's upsert does not remove the mark of a deleted row, so an operation after it restores the row.
-        // It has to come after the upsert: if it read before an insert, Postgres would refuse other commits that save
-        // different entities.
         if (saved.Count > 0
             && !savesDirectly
             && new KeepsDeletedRows(mapping)
                 .Holds()
         )
-            session.QueueOperation(
-                new RowRestoringOperation(
-                    mapping,
-                    saved.Select(identity.Of)
-                        .ToArray()
-                )
+            RestoreRowsAfterUpserts(
+                session,
+                mapping,
+                saved.Select(identity.Of)
+                    .ToArray()
             );
     }
 
+    private static void RestoreRowsAfterUpserts(IDocumentSession session, IDocumentType mapping, Guid[] ids) =>
+        session.QueueOperation(new RowRestoringOperation(mapping, ids));
+
     private static async Task VerifyOrQueueReads(IDocumentSession session, IDocumentType mapping, Reads reads)
     {
-        // With foreign keys, Marten sorts the operations of a batch and puts deletions first. The check would then take
-        // a removal of the same commit for a moved read.
-        if (session.DocumentStore.Options.AllKnownDocumentTypes()
-            .Any(known => known.ForeignKeys.Count > 0)
-        )
+        if (PutsDeletionsFirst(session))
             ThrowIfStale(
                 reads,
-                // Without this setting, reading a small table would lock all of it, for the settings of the batch come
-                // too late here.
                 await VersionsOfTenant(
                     session,
                     mapping,
                     new ReadIds(reads)
                         .ToArray(),
-                    KEY_READS
+                    AVOID_LOCKING_WHOLE_TABLE
                 )
             );
         else
             session.QueueOperation(new ReadVerifyingOperation(mapping, typeof(T), reads));
     }
+
+    private static bool PutsDeletionsFirst(IDocumentSession session) =>
+        session.DocumentStore.Options.AllKnownDocumentTypes()
+            .Any(known => known.ForeignKeys.Count > 0);
 
     private static void ThrowIfStale(Reads reads, IReadOnlyDictionary<Guid, Guid> stored)
     {
@@ -164,16 +159,15 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         bool savesDirectly
     )
     {
-        // To check rows, Marten's upsert function and Postgres's foreign keys use a plan that the connection keeps. If
-        // the plan was made while the table was small, it reads the whole table for every row. So it is dropped, and
-        // the new one reads by key.
         if (!savesDirectly || mapping.ForeignKeys.Count > 0)
-            session.QueueSqlCommand("discard plans");
+            DiscardSmallTablePlans(session);
         if (savesDirectly)
             QueueUpserts(session, identity, columnValues, mapping, saved);
         else
             QueueEachById(session, identity, saved, [], entity => session.Store(entity));
     }
+
+    private static void DiscardSmallTablePlans(IDocumentSession session) => session.QueueSqlCommand("discard plans");
 
     private static void QueueEachById(
         IDocumentSession session, IIdentity<T> identity, IEnumerable<T> saved, IEnumerable<Guid> removed, Action<T> queueSave
@@ -188,11 +182,9 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             change.Queue();
     }
 
-    private static void QueueLocksById(IDocumentSession session, IDocumentType mapping, Guid[] ids)
+    private static void QueueLocksAgainstDeadlock(IDocumentSession session, IDocumentType mapping, Guid[] ids)
     {
         session.QueueSqlCommand("set local enable_seqscan = off");
-        // The lock gives a row. If it were queued as plain SQL, the next operation would read that row as its own
-        // result.
         session.QueueOperation(new RowLockingOperation(mapping, ids));
     }
 

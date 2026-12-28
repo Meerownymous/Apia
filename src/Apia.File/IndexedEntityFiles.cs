@@ -127,8 +127,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     )
     {
         Directory.CreateDirectory(directory);
-        // A mark file opened for reading is locked on every file system where .NET can lock files.
-        var marks = new List<IDisposable> { SharedMarkFile(
+        var marks = new List<IDisposable> { ReadLockedMarkFile(
             Path.Combine(directory, $"{typeof(T)}.{Math.Max(entries.Sequence, generation)}.reading")
         ) };
         try
@@ -362,12 +361,12 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     private static SafeFileHandle OpenMarkedLog(LogState logState, ICollection<IDisposable> marks)
     {
         marks.Add(
-            SharedMarkFile($"{logState.Log[..^".log".Length]}.reading")
+            ReadLockedMarkFile($"{logState.Log[..^".log".Length]}.reading")
         );
         return FileOpenToAppenders(logState.Log);
     }
 
-    private static FileStream SharedMarkFile(string path) =>
+    private static FileStream ReadLockedMarkFile(string path) =>
         new(path, FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     private static SafeFileHandle FileOpenToAppenders(string path) =>

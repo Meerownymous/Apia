@@ -15,6 +15,9 @@ namespace Apia.Postgres;
 public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, Reads reads) : IStorageOperation
 {
     private const string MOVED_READ_SETTING = "apia.moved_read";
+    private const string ALWAYS_ONE_ROW =
+        ") select coalesce(array_agg(r.id), '{}'), "
+        + $"case when count(*) > 0 then set_config('{MOVED_READ_SETTING}', 'yes', true) end from unnest(";
 
     public Type DocumentType =>
         mapping.DocumentType;
@@ -38,11 +41,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
         builder.Append(
             string.Concat(new MartenFilterClauses(mapping, entity))
         );
-        // The result is always one row. If a batch fails between two rows, Npgsql gets its prepared statements wrong.
-        builder.Append(
-            ") select coalesce(array_agg(r.id), '{}'), "
-            + $"case when count(*) > 0 then set_config('{MOVED_READ_SETTING}', 'yes', true) end from unnest("
-        );
+        builder.Append(ALWAYS_ONE_ROW);
         builder.AppendParameter(
             reads.Found.Keys.Concat(reads.Absent)
                 .ToArray()

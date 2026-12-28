@@ -88,9 +88,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     private static async Task AppendToLog(string directory, ICommitLog log, StagedSteps staged, LogState state)
     {
-        // After the commit, the flush reads this list. So a damaged list throws here, before the commit is stored.
-        // What the change set replaces stays on disk.
-        await WaitingSteps(directory);
+        await ThrowIfStepsDamaged(directory);
         await log.Append(
             state,
             staged.Changes,
@@ -100,6 +98,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         );
         Clear(staged);
     }
+
+    private static Task ThrowIfStepsDamaged(string directory) => WaitingSteps(directory);
 
     private static async Task MergeIntoIndexes(string directory, IGuard visible, ICommitLog log, StagedSteps staged, LogState state)
     {
@@ -317,19 +317,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         var waitingSteps = UnsettledSteps(staged, state);
         if (waitingSteps.Count == 0)
             return;
-        // The old bytes may go only after the frame that replaces them is on the disk.
-        await log.Flush();
-        // Reads of an earlier state run under the guard, and a stream leaves its mark file there. Taking the guard
-        // alone waits for both, so the marks are checked inside it.
-        var due = await visible.Run(() =>
-            Task.FromResult(
-                StepsWithoutReaders(
-                    StepsAwaitingReaders(
-                        StepsOrThrow(waitingSteps, state.Log)
-                    ).ToList()
-                )
-            )
-        );
+        await FlushReplacementsBeforeErasing(log);
+        var due = await StepsUnreadUnderGuard(visible, waitingSteps, state);
         ApplySteps(due, flushed: false);
         NoteSettledSteps(
             staged,
@@ -341,6 +330,19 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             )
         );
     }
+
+    private static Task FlushReplacementsBeforeErasing(ICommitLog log) => log.Flush();
+
+    private static Task<IReadOnlyList<OneOf<Erasure, Leftover>>> StepsUnreadUnderGuard(IGuard visible, IReadOnlyCollection<string> waitingSteps, LogState state) =>
+        visible.Run(() =>
+            Task.FromResult(
+                StepsWithoutReaders(
+                    StepsAwaitingReaders(
+                        StepsOrThrow(waitingSteps, state.Log)
+                    ).ToList()
+                )
+            )
+        );
 
     private static IReadOnlyCollection<string> UnsettledSteps(StagedSteps staged, LogState state)
     {

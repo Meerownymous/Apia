@@ -78,12 +78,11 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
         private static Func<bool> NoWritesSinceNow(StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
         {
-            // Finished writes are read first, so equal counts mean that no write was running then.
-            var finishedBefore = Interlocked.Read(ref finishedWrites.Value);
-            var startedBefore = Interlocked.Read(ref startedWrites.Value);
+            var finishedReadFirst = Interlocked.Read(ref finishedWrites.Value);
+            var startedReadSecond = Interlocked.Read(ref startedWrites.Value);
             return () =>
-                finishedBefore == startedBefore
-                    && Interlocked.Read(ref startedWrites.Value) == startedBefore;
+                finishedReadFirst == startedReadSecond
+                    && Interlocked.Read(ref startedWrites.Value) == startedReadSecond;
         }
 
         private static async Task<List<T>> FirstAnswerOrThrow<T>(Func<bool> quiet, Func<Task<List<T>>> ask, IRecall recall, object query)

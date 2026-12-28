@@ -230,7 +230,7 @@ public sealed class WarpedMemory : MemoryEnvelope
             IScopes scopes
         )
         {
-            await Task.WhenAny(firstAnswer);
+            await WaitWithoutThrowing(firstAnswer);
             var reads = knownReads.GetOrAdd(queryKind, firstReads);
             return await (
                 firstAnswer.IsCompletedSuccessfully && firstReads.IsEmpty
@@ -252,8 +252,7 @@ public sealed class WarpedMemory : MemoryEnvelope
             {
                 notedCount = await RepeatReads(reads, recall);
                 answer = scopesAsAnswer(new ReadNotingScopes(scopes, reads));
-                // Waits without throwing, for a failure depends on what the warp read too.
-                await Task.WhenAny(answer);
+                await WaitWithoutThrowing(answer);
             } while (reads.Count > notedCount);
             return await answer;
         }
@@ -262,6 +261,8 @@ public sealed class WarpedMemory : MemoryEnvelope
         private static Type ClassOfQuery(object query) =>
             query.GetType();
 #pragma warning restore SNIP1022_ClassQuestion
+
+        private static Task WaitWithoutThrowing(Task answer) => Task.WhenAny(answer);
 
         private static async Task<int> RepeatReads(EntityReads reads, IRecall recall)
         {
