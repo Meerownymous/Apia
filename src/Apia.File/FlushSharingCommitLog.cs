@@ -30,7 +30,7 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
                     if (!waiting.Value)
                     {
                         waiting.Value = true;
-                        sharedFlush[0] = Task.Run(() => SharedFlush(guard, inner, turn, waiting));
+                        sharedFlush[0] = Task.Run(() => FlushInTurn(guard, inner, turn, waiting));
                     }
                     return sharedFlush[0];
                 }
@@ -39,7 +39,7 @@ public sealed class FlushSharingCommitLog : CommitLogEnvelope
     {
     }
 
-    private static Task<bool> SharedFlush(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
+    private static Task<bool> FlushInTurn(IGuard guard, ICommitLog inner, object turn, StrongBox<bool> waiting) =>
         guard.Run(async () =>
         {
             // Whoever asks from now on may have appended after this flush started, and shares the next one.

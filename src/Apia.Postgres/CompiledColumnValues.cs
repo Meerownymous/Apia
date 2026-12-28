@@ -23,7 +23,7 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
     {
         var valueWriter = valueWriters.Value.GetOrAdd(column, ValueWriter);
         var values = Array.CreateInstance(
-            WithNullable(column.MemberType),
+            AsNullable(column.MemberType),
             entities.Length
         );
         foreach (var (index, entity) in entities.Index())
@@ -63,7 +63,7 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
                 Expression.ArrayAccess(
                     Expression.Convert(
                         values,
-                        WithNullable(column.MemberType)
+                        AsNullable(column.MemberType)
                             .MakeArrayType()
                     ),
                     index
@@ -97,19 +97,19 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
                 Expression.TypeIs(held, declaringClass),
                 Expression.Convert(
                     value,
-                    WithNullable(value.Type)
+                    AsNullable(value.Type)
                 ),
                 Expression.Convert(
                     Expression.Default(
-                        isOnlyMember ? value.Type : WithNullable(value.Type)
+                        isOnlyMember ? value.Type : AsNullable(value.Type)
                     ),
-                    WithNullable(value.Type)
+                    AsNullable(value.Type)
                 )
             )
         );
     }
 
-    private static Type WithNullable(Type given) =>
+    private static Type AsNullable(Type given) =>
         given.IsValueType && !given.IsNullable()
             ? typeof(Nullable<>).MakeGenericType(given)
             : given;

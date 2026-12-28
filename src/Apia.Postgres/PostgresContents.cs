@@ -85,7 +85,7 @@ public sealed class PostgresContents : ContentsEnvelope
     {
         var buffer = new byte[PART_BYTES];
         var filledBytes = await FilledLength(raw, buffer);
-        await using var connection = await ConnectionWithTable(table);
+        await using var connection = await OpenWithTable(table);
         if (filledBytes < PART_BYTES)
             await Insert(
                 table,
@@ -111,7 +111,7 @@ public sealed class PostgresContents : ContentsEnvelope
     {
         try
         {
-            await using var connection = await ConnectionWithTable(table);
+            await using var connection = await OpenWithTable(table);
             var removal = new NpgsqlCommand($"delete from {QualifiedTableName(table)} where id = any(@ids)", connection);
             removal.Parameters.AddWithValue("ids", locations.ToArray());
             await removal.ExecuteNonQueryAsync();
@@ -123,7 +123,7 @@ public sealed class PostgresContents : ContentsEnvelope
 
     private static async Task<RawDataPart> StreamedFromPart(ContentsTable table, Guid location, int part)
     {
-        var connection = await ConnectionWithTable(table);
+        var connection = await OpenWithTable(table);
         try
         {
             return await PipedFromPart(table, connection, location, part);
@@ -167,7 +167,7 @@ public sealed class PostgresContents : ContentsEnvelope
 
     private static string QualifiedTableName(ContentsTable table) => $"{table.Schema()}.apia_contents";
 
-    private static async Task<NpgsqlConnection> ConnectionWithTable(ContentsTable table)
+    private static async Task<NpgsqlConnection> OpenWithTable(ContentsTable table)
     {
         var opened = table.Connection();
         await opened.OpenAsync();

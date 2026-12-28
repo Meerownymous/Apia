@@ -119,7 +119,7 @@ public sealed class StoreBranch(
 
     public async Task<OneOf<Committed, Stale>> Commit()
     {
-        var outcome = await OutcomeOfWrite(revisions);
+        var outcome = await WriteChanges(revisions);
         return await outcome.Match(
             committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
             stale =>
@@ -144,7 +144,7 @@ public sealed class StoreBranch(
                     .Save(new Revision<T>(revisionId.Value))
         );
 
-    private async Task<OneOf<Committed, Stale>> OutcomeOfWrite(IStagings revisionReads)
+    private async Task<OneOf<Committed, Stale>> WriteChanges(IStagings revisionReads)
     {
         foreach (var renewal in renewals.Values)
             renewal(revisionReads);
@@ -166,7 +166,7 @@ public sealed class StoreBranch(
         IReadOnlyCollection<AskedQuestion> askedQuestions
     )
     {
-        var outcome = await OutcomeOfWrite(revisionReads);
+        var outcome = await WriteChanges(revisionReads);
         return await outcome.Match(
             committed => Task.FromResult<OneOf<Committed, Stale>>(committed),
             stale => ConfirmedOutcome(stale, revisionReads, askedQuestions)

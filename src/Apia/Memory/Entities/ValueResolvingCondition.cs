@@ -11,7 +11,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
     () =>
         WithBody(
             condition,
-            WithValuesResolved(condition.Body).Expression
+            Resolved(condition.Body).Expression
         )
 )
 {
@@ -20,7 +20,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             ? condition
             : Expression.Lambda<Func<T, bool>>(body, condition.Parameters);
 
-    private static Piece WithValuesResolved(Expression node) =>
+    private static Piece Resolved(Expression node) =>
 #pragma warning disable STRICT1022
         node switch
         {
@@ -35,7 +35,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             MemberExpression member => EvaluatedUnlessEntity(
                 Rebuilt(member)
             ),
-            MethodCallExpression call when SearchesASpan(call) => WithValuesResolved(
+            MethodCallExpression call when SearchesASpan(call) => Resolved(
                 SearchInArray(call)
             ),
             MethodCallExpression call => EvaluatedUnlessEntity(
@@ -148,7 +148,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(UnaryExpression unary)
     {
-        var operand = WithValuesResolved(unary.Operand);
+        var operand = Resolved(unary.Operand);
         return new Piece(
             unary.Update(operand.Expression),
             operand.NamesEntity
@@ -157,8 +157,8 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(BinaryExpression binary)
     {
-        var left = WithValuesResolved(binary.Left);
-        var right = WithValuesResolved(binary.Right);
+        var left = Resolved(binary.Left);
+        var right = Resolved(binary.Right);
         return new Piece(
             binary.Update(left.Expression, binary.Conversion, right.Expression),
             left.NamesEntity || right.NamesEntity
@@ -170,7 +170,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         return member.Expression is { } holder
             ? Rebuilt(
                 member,
-                WithValuesResolved(holder)
+                Resolved(holder)
             )
             : new Piece(member, false);
     }
@@ -183,12 +183,12 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(MethodCallExpression call)
     {
-        var arguments = call.Arguments.Select(WithValuesResolved)
+        var arguments = call.Arguments.Select(Resolved)
             .ToList();
         return call.Object is { } instance
             ? Rebuilt(
                 call,
-                WithValuesResolved(instance),
+                Resolved(instance),
                 arguments
             )
             : new Piece(
@@ -211,9 +211,9 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(ConditionalExpression choice)
     {
-        var test = WithValuesResolved(choice.Test);
-        var whenMet = WithValuesResolved(choice.IfTrue);
-        var whenUnmet = WithValuesResolved(choice.IfFalse);
+        var test = Resolved(choice.Test);
+        var whenMet = Resolved(choice.IfTrue);
+        var whenUnmet = Resolved(choice.IfFalse);
         return new Piece(
             choice.Update(test.Expression, whenMet.Expression, whenUnmet.Expression),
             test.NamesEntity || whenMet.NamesEntity || whenUnmet.NamesEntity
@@ -222,8 +222,8 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(InvocationExpression invocation)
     {
-        var invokedPiece = WithValuesResolved(invocation.Expression);
-        var arguments = invocation.Arguments.Select(WithValuesResolved)
+        var invokedPiece = Resolved(invocation.Expression);
+        var arguments = invocation.Arguments.Select(Resolved)
             .ToList();
         return new Piece(
             invocation.Update(
@@ -236,7 +236,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(NewExpression construction)
     {
-        var arguments = construction.Arguments.Select(WithValuesResolved)
+        var arguments = construction.Arguments.Select(Resolved)
             .ToList();
         return new Piece(
             construction.Update(
@@ -248,7 +248,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(NewArrayExpression array)
     {
-        var items = array.Expressions.Select(WithValuesResolved)
+        var items = array.Expressions.Select(Resolved)
             .ToList();
         return new Piece(
             array.Update(
@@ -260,7 +260,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(TypeBinaryExpression test)
     {
-        var operand = WithValuesResolved(test.Expression);
+        var operand = Resolved(test.Expression);
         return new Piece(
             test.Update(operand.Expression),
             operand.NamesEntity
@@ -269,7 +269,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(LambdaExpression lambda)
     {
-        var body = WithValuesResolved(lambda.Body);
+        var body = Resolved(lambda.Body);
         return new Piece(
             Expression.Lambda(lambda.Type, body.Expression, lambda.Parameters),
             body.NamesEntity

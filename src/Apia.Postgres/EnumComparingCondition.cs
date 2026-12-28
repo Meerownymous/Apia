@@ -9,22 +9,22 @@ namespace Apia.Postgres;
 public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
     () =>
         Expression.Lambda<Func<T, bool>>(
-            WithEnumsCompared(condition.Body),
+            RewrittenEnumComparisons(condition.Body),
             condition.Parameters
         )
 )
 {
-    private static Expression WithEnumsCompared(Expression piece) =>
+    private static Expression RewrittenEnumComparisons(Expression piece) =>
 #pragma warning disable STRICT1022
         piece switch
         {
             UnaryExpression unary => unary.Update(
-                WithEnumsCompared(unary.Operand)
+                RewrittenEnumComparisons(unary.Operand)
             ),
             BinaryExpression binary => binary.Update(
-                WithEnumsCompared(binary.Left),
+                RewrittenEnumComparisons(binary.Left),
                 binary.Conversion,
-                WithEnumsCompared(binary.Right)
+                RewrittenEnumComparisons(binary.Right)
             ),
             MethodCallExpression
             {

@@ -15,7 +15,7 @@ public sealed class OvertakenPostsWarp(
 )
     : AggregateWarpEnvelope<NoTerms<AllPostsQuery>, Post>(
         (terms, recall, scopes) =>
-            Overtaken(
+            PlantAfterReading(
                 inner.Results(terms, recall, scopes),
                 memory,
                 overtakingPosts
@@ -27,7 +27,7 @@ public sealed class OvertakenPostsWarp(
     {
     }
 
-    private static async IAsyncEnumerable<Post> Overtaken(
+    private static async IAsyncEnumerable<Post> PlantAfterReading(
         IAsyncEnumerable<Post> posts,
         IMemory memory,
         ConcurrentQueue<Post> overtakingPosts

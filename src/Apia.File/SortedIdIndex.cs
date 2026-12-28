@@ -95,11 +95,11 @@ public sealed class SortedIdIndex(string directory, string entity)
         var sortedChanges = LastChangesById(changes);
         Directory.CreateDirectory(directory);
         return await (
-            HasNoIndex(directory, entity) ? IndexStepAfterAppend(directory, entity, Stream.Null, EmptyHead(), sortedChanges, sequence) : IndexMergeSteps(directory, entity, sortedChanges, sequence, waitingSequence)
+            HasNoIndex(directory, entity) ? AppendToIndex(directory, entity, Stream.Null, EmptyHead(), sortedChanges, sequence) : MergeIndex(directory, entity, sortedChanges, sequence, waitingSequence)
         );
     }
 
-    private static async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> IndexMergeSteps(
+    private static async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> MergeIndex(
         string directory,
         string entity,
         IReadOnlyList<IndexChange> sortedChanges,
@@ -121,7 +121,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                     ).Length
                     : 0
             ) > 2 * head.Live
-                ? BodyCompactionSteps(
+                ? CompactBodies(
                     directory,
                     entity,
                     oldIndex,
@@ -134,7 +134,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                         Math.Max(waitingSequence, head.Generation)
                     )
                 )
-                : IndexStepAfterAppend(directory, entity, oldIndex, head, sortedChanges, sequence)
+                : AppendToIndex(directory, entity, oldIndex, head, sortedChanges, sequence)
         );
     }
 
@@ -473,7 +473,7 @@ public sealed class SortedIdIndex(string directory, string entity)
     private static Task EmitIfSaved(IndexChange change, Func<FreshBody, Task> emit) =>
         change.Entry.Match(emit, _ => Task.CompletedTask);
 
-    private static async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> IndexStepAfterAppend(
+    private static async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> AppendToIndex(
         string directory,
         string entity,
         Stream oldIndex,
@@ -482,23 +482,11 @@ public sealed class SortedIdIndex(string directory, string entity)
         long sequence
     )
     {
-        long offset;
-        await using (var bodies = new FileStream(
-            BodiesPath(directory, entity, head.BodiesGeneration),
-            FileMode.OpenOrCreate,
-            FileAccess.Write,
-            FileShare.ReadWrite | FileShare.Delete
-        ))
-        {
-            offset = bodies.Seek(0, SeekOrigin.End);
-            foreach (var freshBody in changes.SelectMany(change => change.Entry.Match(body => new[] { body }, _ => Array.Empty<FreshBody>())))
-                await AppendLine(bodies, freshBody.Body);
-            bodies.Flush(flushToDisk: true);
-        }
+        var offset = await AppendBodies(directory, entity, head, changes);
         var line = new byte[ENTRY_BYTES];
         return
         [
-            await FlushedPendingIndex(
+            await WritePendingIndex(
                 directory,
                 entity,
                 oldIndex,
@@ -520,7 +508,22 @@ public sealed class SortedIdIndex(string directory, string entity)
         ];
     }
 
-    private static async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> BodyCompactionSteps(
+    private static async Task<long> AppendBodies(string directory, string entity, IndexHead head, IReadOnlyList<IndexChange> changes)
+    {
+        await using var bodies = new FileStream(
+            BodiesPath(directory, entity, head.BodiesGeneration),
+            FileMode.OpenOrCreate,
+            FileAccess.Write,
+            FileShare.ReadWrite | FileShare.Delete
+        );
+        var offset = bodies.Seek(0, SeekOrigin.End);
+        foreach (var freshBody in changes.SelectMany(change => change.Entry.Match(body => new[] { body }, _ => Array.Empty<FreshBody>())))
+            await AppendLine(bodies, freshBody.Body);
+        bodies.Flush(flushToDisk: true);
+        return offset;
+    }
+
+    private static async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover>>> CompactBodies(
         string directory,
         string entity,
         Stream oldIndex,
@@ -543,7 +546,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                 var offset = 0L;
                 var relocatedLines = new byte[ENTRY_BYTES * MAX_BLOCK_LINES];
                 var room = new byte[CHUNK_BYTES];
-                move = await FlushedPendingIndex(
+                move = await WritePendingIndex(
                     directory,
                     entity,
                     oldIndex,
@@ -642,7 +645,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         return into.AsMemory(0, ENTRY_BYTES);
     }
 
-    private static async Task<PendingMove> FlushedPendingIndex(
+    private static async Task<PendingMove> WritePendingIndex(
         string directory,
         string entity,
         Stream oldIndex,

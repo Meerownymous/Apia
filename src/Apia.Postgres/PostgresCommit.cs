@@ -35,7 +35,7 @@ public sealed class PostgresCommit(
         OneOf<Committed, Stale> published;
         try
         {
-            published = await OutcomeOfTransaction(
+            published = await CommitTransaction(
                 store,
                 connection,
                 identities,
@@ -70,7 +70,7 @@ public sealed class PostgresCommit(
         "set session authorization default; reset all; close all; unlisten *; select pg_advisory_unlock_all(); "
         + "discard sequences; discard temp";
 
-    private static async Task<OneOf<Committed, Stale>> OutcomeOfTransaction(
+    private static async Task<OneOf<Committed, Stale>> CommitTransaction(
         IDocumentStore store,
         NpgsqlConnection connection,
         IIdentities identities,

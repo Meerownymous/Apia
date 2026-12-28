@@ -97,7 +97,7 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
             staged.FoundVersions.TryAdd(id, stored.Version);
     }
 
-    private static NotFound NotedAbsence(StagedState staged, Guid id)
+    private static NotFound NoteAbsence(StagedState staged, Guid id)
     {
         lock (staged.AbsentIds)
             staged.AbsentIds.Add(id);
@@ -126,10 +126,10 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
                     ? found
                     : await store.Entity(id) is { Value: Versioned<T> stored }
                         ? EntityWithNotedVersion(identity, staged, stored)
-                        : NotedAbsence(staged, id),
-            () => WithStagedChanges(identity, staged, store.All(), _ => true),
+                        : NoteAbsence(staged, id),
+            () => MergedEntities(identity, staged, store.All(), _ => true),
             conditions =>
-                WithStagedChanges(
+                MergedEntities(
                     identity,
                     staged,
                     store.Matching(conditions),
@@ -149,7 +149,7 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
             return entity => tests.Value.All(satisfied => satisfied(entity));
         }
 
-        private static async IAsyncEnumerable<T> WithStagedChanges(
+        private static async IAsyncEnumerable<T> MergedEntities(
             IIdentity<T> identity, StagedState staged, IAsyncEnumerable<T> stored, Func<T, bool> satisfied
         )
         {

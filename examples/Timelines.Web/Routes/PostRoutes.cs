@@ -22,21 +22,21 @@ namespace Timelines.Web.Routes;
 /// <summary>Web addresses for the posts of a visitor in all their timelines.</summary>
 public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     : RoutesEnvelope(application =>
-        Mapped(
+        MapRoutes(
             application.MapGroup("/people/{person}/posts"),
             memory,
             now
         )
     )
 {
-    private static void Mapped(RouteGroupBuilder posts, IMemory memory, Func<DateTime> now)
+    private static void MapRoutes(RouteGroupBuilder posts, IMemory memory, Func<DateTime> now)
     {
         posts.MapGet("", (string person, string label) => Tagged(memory, person, label));
-        posts.MapPost("/{postId:guid}/tags", (string person, Guid postId, NewTag tag) => Labelled(memory, person, postId, tag));
+        posts.MapPost("/{postId:guid}/tags", (string person, Guid postId, NewTag tag) => AddTag(memory, person, postId, tag));
         posts.MapGet("/{postId:guid}/image", (string person, Guid postId) => ImageShown(memory, person, postId));
         posts.MapGet("/{postId:guid}/video", (string person, Guid postId) => VideoShown(memory, person, postId));
-        posts.MapPost("/{postId:guid}/reposts", (string person, Guid postId, NewRepost repost) => Reposted(memory, now, person, postId, repost));
-        posts.MapDelete("/{postId:guid}", (string person, Guid postId) => Forgotten(memory, person, postId));
+        posts.MapPost("/{postId:guid}/reposts", (string person, Guid postId, NewRepost repost) => Repost(memory, now, person, postId, repost));
+        posts.MapDelete("/{postId:guid}", (string person, Guid postId) => DeletePost(memory, person, postId));
     }
 
     private static Task<IReadOnlyList<PostAndLabels>> Tagged(IMemory memory, string person, string label) =>
@@ -50,7 +50,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
             )
         );
 
-    private static Task<IResult> Labelled(IMemory memory, string person, Guid postId, NewTag tag) =>
+    private static Task<IResult> AddTag(IMemory memory, string person, Guid postId, NewTag tag) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostTagging(owned.Memorizing())
@@ -95,7 +95,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
             _ => Task.FromResult<IResult>(Results.NotFound())
         ).Unwrap();
 
-    private static Task<IResult> Reposted(IMemory memory, Func<DateTime> now, string person, Guid postId, NewRepost repost) =>
+    private static Task<IResult> Repost(IMemory memory, Func<DateTime> now, string person, Guid postId, NewRepost repost) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelineReposting(owned.Memorizing(), now)
@@ -114,7 +114,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.Conflict()
         );
 
-    private static Task<IResult> Forgotten(IMemory memory, string person, Guid postId) =>
+    private static Task<IResult> DeletePost(IMemory memory, string person, Guid postId) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new PostDeletion(owned.Memorizing())

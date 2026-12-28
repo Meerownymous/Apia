@@ -32,7 +32,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         return refusal.Value
             ? condition.Compile()
             : TestWithValues(
-                KeptShape(
+                GetOrAddShape(
                     shapes,
                     condition,
                     key.ToString(),
@@ -53,7 +53,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         return entity => test(values, entity);
     }
 
-    private static Shape<T> KeptShape(
+    private static Shape<T> GetOrAddShape(
         ConcurrentDictionary<string, Shape<T>> shapes,
         Expression<Func<T, bool>> condition,
         string key,

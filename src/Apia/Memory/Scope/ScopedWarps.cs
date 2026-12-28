@@ -202,12 +202,12 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                                 _ => OneOf<IScope<T>, None>.FromT0(scope),
                                 _ => OneOf<IScope<T>, None>.FromT0(scope),
                                 _ => OneOf<IScope<T>, None>.FromT0(scope),
-                                _ => NotedForbiddingScope<T>(unconditionedEntities)
+                                _ => NoteUnconditionedEntity<T>(unconditionedEntities)
                             ),
                     none => none
                 );
 
-        private static OneOf<IScope<T>, None> NotedForbiddingScope<T>(ConcurrentDictionary<Type, bool> unconditionedEntities)
+        private static OneOf<IScope<T>, None> NoteUnconditionedEntity<T>(ConcurrentDictionary<Type, bool> unconditionedEntities)
         {
             unconditionedEntities.TryAdd(typeof(T), true);
             return new ForbiddingScope<T>();

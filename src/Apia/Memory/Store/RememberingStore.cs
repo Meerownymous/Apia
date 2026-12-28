@@ -29,7 +29,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             () =>
                 reads.Entities<T>((count, store) =>
                     RememberedOrStored(
-                        RememberedForCount(rememberedEntities, count),
+                        RememberCount(rememberedEntities, count),
                         store,
                         rememberedEntities
                     )
@@ -50,10 +50,10 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
     ) =>
         remembered.All.Match(
             entities => entities.ToAsyncEnumerable(),
-            _ => RememberedOnceRead(store.All(), rememberedEntities, remembered)
+            _ => RememberWhileReading(store.All(), rememberedEntities, remembered)
         );
 
-    private static async IAsyncEnumerable<T> RememberedOnceRead(
+    private static async IAsyncEnumerable<T> RememberWhileReading(
         IAsyncEnumerable<T> entities, IReplaceableValue<RememberedEntities> rememberedEntities, RememberedEntities remembered
     )
     {
@@ -70,7 +70,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         }
     }
 
-    private static RememberedEntities RememberedForCount(IReplaceableValue<RememberedEntities> rememberedEntities, long count)
+    private static RememberedEntities RememberCount(IReplaceableValue<RememberedEntities> rememberedEntities, long count)
     {
         RememberedEntities remembered;
         lock (rememberedEntities)

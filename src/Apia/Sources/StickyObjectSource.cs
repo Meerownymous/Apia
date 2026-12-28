@@ -29,7 +29,7 @@ public sealed class StickyObjectSource : IObjectSource
 
     public TObject Object<TObject, TState>(TState state, Func<TState, TObject> stateAsObject)
         where TObject : notnull =>
-        KeptOrNew(
+        GetOrCreate(
             Volatile.Read(ref kept[0].Entries),
             state,
             stateAsObject
@@ -50,7 +50,7 @@ public sealed class StickyObjectSource : IObjectSource
             : new None(typeof(TObject));
     }
 
-    private TObject KeptOrNew<TObject, TState>((nint Handle, object Object)[] entries, TState state, Func<TState, TObject> stateAsObject)
+    private TObject GetOrCreate<TObject, TState>((nint Handle, object Object)[] entries, TState state, Func<TState, TObject> stateAsObject)
         where TObject : notnull
     {
         var handle = typeof(TObject).TypeHandle.Value;
@@ -58,7 +58,7 @@ public sealed class StickyObjectSource : IObjectSource
         return AsTyped<TObject>(
             place < entries.Length
                 ? entries[place].Object
-                : FirstKept(
+                : GetOrAdd(
                     (handle, stateAsObject(state))
                 )
         );
@@ -69,7 +69,7 @@ public sealed class StickyObjectSource : IObjectSource
         (TObject)kept;
 #pragma warning restore STRICT1021
 
-    private object FirstKept((nint Handle, object Object) entry)
+    private object GetOrAdd((nint Handle, object Object) entry)
     {
         lock (kept)
         {

@@ -22,11 +22,11 @@ public sealed class PostLiking(IMemorizing memorizing)
             .Entity(wish.PostId)
             .Match(post => true, _ => false);
         return known
-            ? await SavedLike(branch, wish)
+            ? await SaveLike(branch, wish)
             : new NoSuchPost(wish.PostId);
     }
 
-    private static async Task<OneOf<Like, NoSuchPost, Stale>> SavedLike(IBranch branch, Wish wish)
+    private static async Task<OneOf<Like, NoSuchPost, Stale>> SaveLike(IBranch branch, Wish wish)
     {
         var like = new Like(
             StableLikeId(wish),

@@ -43,7 +43,7 @@ public sealed class GatheredBundle(
         var writes = new List<int>();
         var runningBundles = new SemaphoreSlim(RUNNING_BUNDLES, RUNNING_BUNDLES);
         var entryCountdown = new CountdownEvent(members.Length - 1);
-        var memorizing = WithRetries(writes, runningBundles, entryCountdown);
+        var memorizing = RetryingMemorizing(writes, runningBundles, entryCountdown);
         var branches = new List<IBranch>();
         foreach (var member in members)
         {
@@ -78,7 +78,7 @@ public sealed class GatheredBundle(
         );
     }
 
-    private IMemorizing WithRetries(List<int> writes, SemaphoreSlim runningBundles, CountdownEvent entryCountdown)
+    private IMemorizing RetryingMemorizing(List<int> writes, SemaphoreSlim runningBundles, CountdownEvent entryCountdown)
     {
         var stores = new PostgresStores(documents.LightweightSession(), new ExampleIdentities(), changeStagingStores);
         return new StoreMemorizing(

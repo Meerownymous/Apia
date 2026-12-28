@@ -8,7 +8,7 @@ namespace Apia.Tests.File;
 public sealed class OneFrameCommitLog : CommitLogEnvelope
 {
     public OneFrameCommitLog(string directory, string line)
-        : this(new Lazy<ICommitLog>(() => Written(directory, line)))
+        : this(new Lazy<ICommitLog>(() => WriteLog(directory, line)))
     {
     }
 
@@ -22,7 +22,7 @@ public sealed class OneFrameCommitLog : CommitLogEnvelope
     {
     }
 
-    private static ICommitLog Written(string directory, string line)
+    private static ICommitLog WriteLog(string directory, string line)
     {
         var frame = $"H {1:D19} {Encoding.UTF8.GetByteCount(line) + 1:D19}\n{line}\n";
         var checksum = Convert.ToHexString(

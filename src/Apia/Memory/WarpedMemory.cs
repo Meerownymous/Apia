@@ -157,7 +157,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                         results =>
                             OneOf<IAsyncEnumerable<T>, None>.FromT0(
                                 Streamed(() =>
-                                    LearnedAnswer(
+                                    LearnAnswer(
                                         ResultsWithNotedScope(
                                             results,
                                             new ReadNotingScopes(scopes, firstReads)
@@ -195,7 +195,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                     .Match(
                         result =>
                             OneOf<Task<T>, None>.FromT0(
-                                LearnedAnswer(
+                                LearnAnswer(
                                     result,
                                     firstReads,
                                     Answer,
@@ -224,7 +224,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                 yield return result;
         }
 
-        private async Task<TAnswer> LearnedAnswer<TAnswer>(
+        private async Task<TAnswer> LearnAnswer<TAnswer>(
             Task<TAnswer> firstAnswer,
             EntityReads firstReads,
             Func<IScopes, Task<TAnswer>> scopesAsAnswer,

@@ -76,11 +76,11 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         return listed.Count == stored.Entities.Count
             ? listed
             : Interlocked.Increment(ref stored.Walks.Value) % WALKS_PER_LIST == 0
-                ? EntitiesKeptOnceListed(stored)
+                ? KeepWhileReading(stored)
                 : stored.Entities.Values.Select(entity => entity.Entity);
     }
 
-    private static IEnumerable<T> EntitiesKeptOnceListed(StoredState stored)
+    private static IEnumerable<T> KeepWhileReading(StoredState stored)
     {
         var listed = new List<T>(stored.Entities.Count);
         foreach (var entity in stored.Entities)
@@ -130,7 +130,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             ? Task.FromException(new DBConcurrencyException(
                 $"A read of {typeof(T).Name} has moved since the branch made it."
             ))
-            : Staged(
+            : StageChanges(
                 changeSet,
                 kept,
                 IdentifiedEntities(identity, saved),
@@ -151,7 +151,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             var found = LatestPublished(kept.Sorted);
             return found.Sequence >= sequence
                 ? found
-                : Remembered(
+                : Remember(
                     kept,
                     StateFromChangeLog(
                         kept,
@@ -224,7 +224,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         where TValue : class =>
         Volatile.Read(ref held[0]);
 
-    private static StoredState Remembered(KeptEntities kept, StoredState state)
+    private static StoredState Remember(KeptEntities kept, StoredState state)
     {
         Volatile.Write(ref kept.Sorted[0], state);
         return state;
@@ -239,7 +239,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         return versions;
     }
 
-    private static Task Staged(IWritingChangeSet changeSet, KeptEntities kept, IReadOnlyCollection<KeyValuePair<Guid, T>> saved, IReadOnlyCollection<Guid> removed)
+    private static Task StageChanges(IWritingChangeSet changeSet, KeptEntities kept, IReadOnlyCollection<KeyValuePair<Guid, T>> saved, IReadOnlyCollection<Guid> removed)
     {
         changeSet.Stage(new LoggedWriting(kept.Latest, kept.Log, kept.Sorted, saved, removed));
         return Task.CompletedTask;
@@ -377,13 +377,13 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         {
             if (entities.TryGetValue(change.Key, out var stored))
                 foreach (var value in entityAsValues(stored.Entity))
-                    ChangeableIds(changedIds, ids, value)
+                    GetOrAddIds(changedIds, ids, value)
                         .Remove(change.Key);
             change.Value.Switch(
                 entity =>
                 {
                     foreach (var value in entityAsValues(entity.Entity))
-                        ChangeableIds(changedIds, ids, value)
+                        GetOrAddIds(changedIds, ids, value)
                             .Add(change.Key);
                 },
                 _ => { }
@@ -403,7 +403,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             );
     }
 
-    private static ImmutableSortedSet<Guid>.Builder ChangeableIds(
+    private static ImmutableSortedSet<Guid>.Builder GetOrAddIds(
         Dictionary<object, ImmutableSortedSet<Guid>.Builder> openedIds,
         ImmutableDictionary<object, ImmutableSortedSet<Guid>> ids,
         object value

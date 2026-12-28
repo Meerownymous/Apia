@@ -111,7 +111,7 @@ public sealed class DatabaseGuard : GuardEnvelope
                 // together with the last slot.
                 "select slot from generate_series(0, $2 - 1) as slot where case when slot = any($3) "
                 + "then false else pg_try_advisory_lock(hashtext($1), slot) end limit 1",
-                await SharedConnection(slots, held)
+                await GetOrOpenConnection(slots, held)
             )
             {
                 Parameters =
@@ -145,7 +145,7 @@ public sealed class DatabaseGuard : GuardEnvelope
         }
     }
 
-    private static Task<NpgsqlConnection> SharedConnection(DatabaseSlots slots, HeldSlots held) =>
+    private static Task<NpgsqlConnection> GetOrOpenConnection(DatabaseSlots slots, HeldSlots held) =>
         held.Connection.GetOrAdd(
             slots.Name,
             _ => new Lazy<Task<NpgsqlConnection>>(() =>
@@ -231,7 +231,7 @@ public sealed class DatabaseGuard : GuardEnvelope
             if (StillHolds(held, lease))
             {
                 held.Leases.TryRemove(lease.Slot, out _);
-                var connection = await SharedConnection(slots, held);
+                var connection = await GetOrOpenConnection(slots, held);
                 await using var command = held.Leases.IsEmpty
                     ? new NpgsqlCommand("select pg_advisory_unlock_all()", connection)
                     : UnlockCommand(slots, lease, connection);

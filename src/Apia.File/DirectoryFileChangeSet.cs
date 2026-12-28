@@ -153,14 +153,14 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         {
             var (folder, name) = change.Match(saved => (saved.Directory, saved.Name), removed => (removed.Directory, removed.Name));
             if (run.Directory != folder || run.Name != name)
-                run = (folder, name, AddedOrLoggedChanges(mergedLogs, folder, name));
+                run = (folder, name, GetOrAddChanges(mergedLogs, folder, name));
             run.Changes.Add(change);
         }
         return mergedLogs.Values.Select(entity => (entity.Log, entity.Changes.AsEnumerable()))
             .ToList();
     }
 
-    private static List<OneOf<EntitySave, EntityRemoval>> AddedOrLoggedChanges(
+    private static List<OneOf<EntitySave, EntityRemoval>> GetOrAddChanges(
         Dictionary<string, (EntityLog Log, List<OneOf<EntitySave, EntityRemoval>> Changes)> mergedLogs,
         string folder,
         string name

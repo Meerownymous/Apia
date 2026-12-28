@@ -11,9 +11,9 @@ public sealed class BlobMemorizing<TDetails>(
     IIdentity<TDetails> identity,
     IMemory inner
 )
-    : MemorizingEnvelope(() => WithRawDataRemoval(recallAsBlobRecall, contents, identity, inner, [], []))
+    : MemorizingEnvelope(() => BranchWithCleanup(recallAsBlobRecall, contents, identity, inner, [], []))
 {
-    private static IBranch WithRawDataRemoval(
+    private static IBranch BranchWithCleanup(
         Func<IRecall, IRecall> recallAsBlobRecall,
         IContents contents,
         IIdentity<TDetails> identity,

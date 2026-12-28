@@ -38,15 +38,15 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     private FileCommitLog(string directory, KnownLog known)
         : base(
-            () => State(directory, known),
+            () => RefreshState(directory, known),
             (basis, changes, waitingSteps) => Append(directory, known, basis, changes, waitingSteps),
             () => Flush(directory, known),
-            (basis, sequence) => Successor(directory, basis, sequence)
+            (basis, sequence) => CreatePendingLog(directory, basis, sequence)
         )
     {
     }
 
-    private static async Task<LogState> State(string directory, KnownLog known)
+    private static async Task<LogState> RefreshState(string directory, KnownLog known)
     {
         await known.Gate.WaitAsync();
         try
@@ -100,14 +100,14 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     private static async Task Flush(string directory, KnownLog known)
     {
-        var state = await State(directory, known);
+        var state = await RefreshState(directory, known);
         if (state.Length <= HEAD_BYTES || (state.Log, state.Length) == known.FlushedPart.Value)
             return;
         FlushIfPresent(state.Log);
         known.FlushedPart.Value = (state.Log, state.Length);
     }
 
-    private static async Task<PendingMove> Successor(string directory, LogState basis, long sequence)
+    private static async Task<PendingMove> CreatePendingLog(string directory, LogState basis, long sequence)
     {
         Directory.CreateDirectory(directory);
         var pendingPath = Path.Combine(directory, $".apia.{Guid.NewGuid():N}.pending");
@@ -482,7 +482,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     {
         var logs = state.EntityLogs.ToBuilder();
         foreach (var change in frame.Changes)
-            logs[Path.Combine(change.Folder, change.Name)] = WithChange(
+            logs[Path.Combine(change.Folder, change.Name)] = ChangedLog(
                 logs,
                 change.Folder,
                 change.Name,
@@ -500,7 +500,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         };
     }
 
-    private static EntityLog WithChange(
+    private static EntityLog ChangedLog(
         IDictionary<string, EntityLog> logs,
         string folder,
         string name,
