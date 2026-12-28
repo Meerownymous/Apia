@@ -22,25 +22,13 @@ STRICT1021  src/Apia.Rules/Queries/TermsRule.cs  Roslyn hands over symbols and o
 STRICT1021  src/Apia.Rules/Queries/WarpTermsRule.cs  Roslyn hands over symbols as their base interface
 STRICT1021  src/Apia.Modelling/AccumulatingMemberRule.cs  Roslyn hands over operations as their base interface
 STRICT1021  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
-STRICT1022  src/Apia/Memory/Entities/EntityMembers.cs  System.Linq.Expressions tells its nodes apart by their class alone
 STRICT1022  src/Apia/Memory/Entities/LanguageHeldCondition.cs  System.Linq.Expressions tells its nodes apart by their class alone
 STRICT1022  src/Apia/Memory/Entities/ValueResolvingCondition.cs  System.Linq.Expressions tells its nodes apart by their class alone
-STRICT1022  src/Apia/Memory/Store/FilteringByConditionStore.cs  System.Linq.Expressions tells its nodes apart by their class alone
-STRICT1022  src/Apia/Memory/Store/ShapeRememberingConditions.cs  System.Linq.Expressions tells its nodes apart by their class alone
 STRICT1022  src/Apia/Indexes/IndexedValues.cs  System.Linq.Expressions tells its nodes apart by their class alone
-STRICT1022  src/Apia.File/FileStore.cs  System.Linq.Expressions tells its nodes apart by their class alone
 STRICT1022  src/Apia.Postgres/EnumComparingCondition.cs  System.Linq.Expressions tells its nodes apart by their class alone
-STRICT1022  src/Apia.Postgres/BatchCommittingTransformOperation.cs  .NET tells failures apart by their class alone
 STRICT1022  src/Apia.Postgres/PostgresCommit.cs  .NET tells failures apart by their class alone
 STRICT1022  src/Apia.Postgres/DirectUpsertOperation.cs  Marten stores the class of a document and tells its mappings apart by their class alone
 STRICT1022  src/Apia.Postgres/IsDecidedByDatabase.cs  Marten tells its mappings and operations apart by their class alone
-STRICT1022  src/Apia.Postgres/IsUpsertedDirectly.cs  Marten tells its mappings and operations apart by their class alone
-STRICT1022  src/Apia.Postgres/KeepsDeletedRows.cs  Marten tells its mappings and operations apart by their class alone
-STRICT1022  src/Apia.Postgres/RowRestoringOperation.cs  Marten tells its mappings and operations apart by their class alone
-STRICT1022  src/Apia.Rules/Queries/TermsRule.cs  Roslyn tells symbols and operations apart by their class alone
-STRICT1022  src/Apia.Rules/Queries/WarpTermsRule.cs  Roslyn tells symbols and operations apart by their class alone
-STRICT1022  src/Apia.Modelling/AccumulatingMemberRule.cs  Roslyn tells symbols and operations apart by their class alone
-STRICT1022  src/Apia.Modelling/UnreadCommitRule.cs  Roslyn tells symbols and operations apart by their class alone
 STRICT1022  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
 STRICT1022  src/Apia/Memory/Blobs/BlobBranch.cs  made for any entity or query by design, and only the type tells whether one fits
 STRICT1022  src/Apia/Memory/Blobs/RawDataRemovingBranch.cs  made for any entity or query by design, and only the type tells whether one fits
@@ -60,8 +48,6 @@ STRICT1025  src/Apia/Memory/Store/SeldomWrittenFeatureSmarts.cs  answers an Enti
 STRICT1025  src/Apia/Memory/Store/UnwarpedFilteringFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow
 STRICT1026  src/Apia/Null/NullFallback.cs  a third-party API answers null, and this class takes it
 STRICT1026  src/Apia/Null/NoNull.cs  a third-party API answers null, and this class takes it
-STRICT1026  tests/Apia.Tests/Entities/Booking.cs  an app may store an entity with a ?
-STRICT1026  tests/Apia.Tests/Identity/MeasuredPicture.cs  an app may store an entity with a ?
 STRICT1028  tests/Apia.Tests/Entities/Clip.cs  an app may store a record that inherits
 STRICT1028  tests/Apia.Tests/Entities/Film.cs  an app may store a record that inherits
 STRICT1028  tests/Apia.Tests/Entities/Photo.cs  an app may store a record that inherits

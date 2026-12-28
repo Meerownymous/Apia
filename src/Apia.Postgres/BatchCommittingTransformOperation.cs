@@ -58,10 +58,7 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
                 )
             )
             : new InvalidOperationException($"Postgres failed this commit: {original.Message}", original);
-        // .NET tells failures apart by their class alone, and Marten passes this one on.
-#pragma warning disable STRICT1022
         return original is NpgsqlException or MartenCommandException;
-#pragma warning restore STRICT1022
     }
 
     /// <summary>Whether a moved read, serialization failure or deadlock caused the failure.</summary>

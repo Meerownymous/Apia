@@ -8,9 +8,7 @@ namespace Apia.Postgres;
 public sealed class IsUpsertedDirectly(IDocumentType mapping)
     : FactEnvelope(() =>
         // Only the class of Marten's mapping tells whether there are partitions and revisions.
-#pragma warning disable STRICT1022
         mapping is DocumentMapping { UseNumericRevisions: false, UseOptimisticConcurrency: false } document
-#pragma warning restore STRICT1022
             && !SplitsDeletedRows(document)
             && FillsMetadata(mapping.Metadata)
             // Marten converts times, enums and collections in its own way.

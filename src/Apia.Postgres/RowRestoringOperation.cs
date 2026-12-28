@@ -54,8 +54,6 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
     /// <summary>Whether the table keeps its deleted rows in a partition of their own.</summary>
     private static bool IsPartitionedByDeletion(IDocumentType mapping) =>
         // Only the class of Marten's mapping tells whether there are partitions.
-#pragma warning disable STRICT1022
         mapping is DocumentMapping { Partitioning: { } partitioning }
-#pragma warning restore STRICT1022
             && partitioning.Columns.Contains(mapping.Metadata.IsSoftDeleted.Name);
 }

@@ -9,8 +9,6 @@ namespace Apia.Memory.Entities;
 public sealed class EntityMembers(Expression expression)
     : ReadOnlyCollectionEnvelope<MemberInfo>(() => Named(expression))
 {
-    // System.Linq.Expressions tells its nodes apart by their class alone.
-#pragma warning disable STRICT1022
     private static IReadOnlyCollection<MemberInfo> Named(Expression named) =>
         named switch
         {
@@ -25,5 +23,4 @@ public sealed class EntityMembers(Expression expression)
         };
 
     private static bool NamesOwnMember(Expression part) => part is MemberExpression { Expression: ParameterExpression };
-#pragma warning restore STRICT1022
 }

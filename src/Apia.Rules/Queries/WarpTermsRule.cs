@@ -107,10 +107,7 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         ITypeSymbol result,
         ImmutableHashSet<INamedTypeSymbol> queryInterfaces
     ) =>
-        // Roslyn tells symbols and operations apart by their class alone.
-#pragma warning disable STRICT1022
         terms is INamedTypeSymbol { TypeArguments: { Length: 1 } queries } &&
-#pragma warning restore STRICT1022
         new IsNoTerms(terms)
             .Holds()
                 ? OwnTermsFlaw(queries[0], result, queryInterfaces)
