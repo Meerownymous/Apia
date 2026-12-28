@@ -128,14 +128,13 @@ public sealed class BundlingCommitTests
     [SkippableFact]
     public async Task Commit_WritesTwoMembersAlone_WhereBothCountThePostsTheyAddTo()
     {
-        var documents = new ExampleDocumentStore(new PostgresServer());
         var author = Guid.NewGuid();
 
         Assert.Equal(
             ("committed stale", "2"),
             await new SortedBundle(
                 new GatheredBundle(
-                    documents,
+                    new ExampleDocumentStore(new PostgresServer()),
                     new PostAfterCounting(author),
                     new PostAfterCounting(author)
                 )

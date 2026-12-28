@@ -88,41 +88,19 @@ public sealed class FileMemory(
             new SharedDirectoryGuard(directory, VISIBLE_FILE_NAME)
         );
         var addedStores = new RememberingChangeStagingStores<IFileChangeSet>(new PublicationFinishingStagingStores(changeStagingStores, readers));
-        var readStores = new IdentityVerifyingStores(
-            identities,
-            new OwnAndAddedStores<IFileChangeSet>(
-                new FileStores(directory, identities, indexes, changeSet, readers),
-                addedStores,
-                changeSet
-            )
-        );
-        // A commit has the directory for itself, and every publication runs inside a commit. So the stores of a commit
-        // need no turn of the readers and get a guard of their own.
-        var commitStores = new OwnAndAddedStores<IFileChangeSet>(
-            new FileStores(
-                directory,
-                identities,
-                indexes,
-                changeSet,
-                new ProcessGuard(new SemaphoreSlim(1, 1))
-            ),
-            addedStores,
-            changeSet
-        );
-        var readCounts = new StoreCommitCounts(
-            CountStore(directory, changeSet, readers)
-        );
-        var commitCounts = new StoreCommitCounts(
-            CountStore(
-                directory,
-                changeSet,
-                new ProcessGuard(new SemaphoreSlim(1, 1))
-            )
-        );
         var verifyingStores = new ImprintedStores(
             blueprint,
-            readStores,
-            readCounts
+            new IdentityVerifyingStores(
+                identities,
+                new OwnAndAddedStores<IFileChangeSet>(
+                    new FileStores(directory, identities, indexes, changeSet, readers),
+                    addedStores,
+                    changeSet
+                )
+            ),
+            new StoreCommitCounts(
+                CountStore(directory, changeSet, readers)
+            )
         );
         return new AsMemory(
             new AsRecall(new AllStoredEntities(verifyingStores)),
@@ -141,8 +119,26 @@ public sealed class FileMemory(
                             new StoreCommit(
                                 new ImprintedStores(
                                     blueprint,
-                                    commitStores,
-                                    commitCounts
+                                    // A commit has the directory for itself, and every publication runs inside a commit.
+                                    // So the stores of a commit need no turn of the readers and get a guard of their own.
+                                    new OwnAndAddedStores<IFileChangeSet>(
+                                        new FileStores(
+                                            directory,
+                                            identities,
+                                            indexes,
+                                            changeSet,
+                                            new ProcessGuard(new SemaphoreSlim(1, 1))
+                                        ),
+                                        addedStores,
+                                        changeSet
+                                    ),
+                                    new StoreCommitCounts(
+                                        CountStore(
+                                            directory,
+                                            changeSet,
+                                            new ProcessGuard(new SemaphoreSlim(1, 1))
+                                        )
+                                    )
                                 )
                             )
                         )

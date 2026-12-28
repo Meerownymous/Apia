@@ -19,7 +19,6 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
             .Entities<Project>()
             .Entity(wish.ProjectId)
             .Match(project => true, _ => false);
-        var acceptable = HasDays(wish) && HasValidCapacity(wish);
         var peakPercent = await PeakPercentWithWish(branch, wish);
         var allocation = NewAllocation(wish);
         return await answer.Require(known, () => new NoSuchProject(wish.ProjectId))
@@ -28,7 +27,7 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
                     .CanWrite(allocation),
                 () => new NotInTeam(wish.EmployeeId)
             ).Require(
-                acceptable,
+                HasDays(wish) && HasValidCapacity(wish),
                 () => new Unacceptable(
                     $"An allocation takes 1 to {FULL_CAPACITY_PERCENT} percent of capacity and ends "
                     + "no earlier than it begins."

@@ -57,23 +57,24 @@ public sealed class IndexedMemoryTests
             )
                 await branch.Delete<Post>(post.PostId);
         });
-        var conditions = new List<Expression<Func<Post, bool>>>
-        {
-            post => post.AuthorId == authors[0],
-            post => post.AuthorId == authors[AUTHORS - 1],
-            post =>
-                authors.Take(3)
-                    .ToList()
-                    .Contains(post.AuthorId),
-            post => post.Content == "even" && post.LikeCount == 4,
-            post =>
-                new[] { "odd", "moved" }
-                    .Contains(post.Content),
-            post => post.Content == "nowhere"
-        };
         var scannedIds = new List<IReadOnlyList<Guid>>();
         var foundIds = new List<IReadOnlyList<Guid>>();
-        foreach (var condition in conditions)
+        foreach (var condition in
+            new List<Expression<Func<Post, bool>>>
+            {
+                post => post.AuthorId == authors[0],
+                post => post.AuthorId == authors[AUTHORS - 1],
+                post =>
+                    authors.Take(3)
+                        .ToList()
+                        .Contains(post.AuthorId),
+                post => post.Content == "even" && post.LikeCount == 4,
+                post =>
+                    new[] { "odd", "moved" }
+                        .Contains(post.Content),
+                post => post.Content == "nowhere"
+            }
+        )
         {
             scannedIds.Add(
                 await memory.Entities<Post>()

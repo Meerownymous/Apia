@@ -256,17 +256,6 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     )
     {
         var removedIds = removed.ToHashSet();
-        var bodies = saved
-            .Where(entity => !removedIds.Contains(entity.Key))
-            .Select(entity =>
-                new EntitySave(
-                    directory,
-                    $"{typeof(T)}",
-                    entity.Key,
-                    entity.Value.Version,
-                    json.Body(entity.Value.Entity)
-                )
-            ).ToList();
         var entries = LogOfEntity(directory, logState);
         var ids = saved.Keys.Where(id => !removedIds.Contains(id))
             .Concat(removedIds)
@@ -284,7 +273,16 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         );
         var steps = new List<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(ids.Count + indexState.Places.Count + 1);
         steps.AddRange(
-            bodies.Select<EntitySave, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(body => body)
+            saved.Where(entity => !removedIds.Contains(entity.Key))
+                .Select<KeyValuePair<Guid, Versioned<T>>, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(entity =>
+                    new EntitySave(
+                        directory,
+                        $"{typeof(T)}",
+                        entity.Key,
+                        entity.Value.Version,
+                        json.Body(entity.Value.Entity)
+                    )
+                )
         );
         steps.AddRange(
             removedIds.Select<Guid, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(
