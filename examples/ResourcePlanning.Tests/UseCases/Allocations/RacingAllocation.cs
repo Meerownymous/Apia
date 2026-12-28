@@ -14,7 +14,7 @@ public sealed class RacingAllocation(IMemory memory)
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         // The variable starts every wish before the gate opens.
         var racingUseCases = wishes
-            .Select(wish => Task.Run(() => ComesTrueAfterWork(
+            .Select(wish => Task.Run(() => SucceedsAfterWork(
                 memory,
                 wish,
                 async () =>
@@ -39,7 +39,7 @@ public sealed class RacingAllocation(IMemory memory)
 {
     private const int MAX_WAIT_SECONDS = 30;
 
-    private static async Task<bool> ComesTrueAfterWork(IMemory memory, AllocationCreation.Wish wish, Func<Task> workAhead) =>
+    private static async Task<bool> SucceedsAfterWork(IMemory memory, AllocationCreation.Wish wish, Func<Task> workAhead) =>
         (
             await memory.ScopedUseCase(
                 given => given.ManagerId,

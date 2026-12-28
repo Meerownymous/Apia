@@ -60,6 +60,8 @@ The code is our documentation, so a private method carries no comment. Its name 
 
 - A method with a result is named for the result, a noun or a participle: `WithoutReads(staged)`, `Verified(id)`.
 - A method without a result keeps its verb and says of what: `ForgetPreparedStatements(connection)`.
+- The plain word of the trade comes first: `MoveFiles(moves)`, `MergedErasures(places)`.
+- A method whose result nobody reads gives back none.
 - A method that throws where it has no answer ends in `OrThrow`: `NonEmptyOrThrow(id)`.
 - A method does one thing. Where its name would need an "and" between two things it does, it becomes two methods.
 

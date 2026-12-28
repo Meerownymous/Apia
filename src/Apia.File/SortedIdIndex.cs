@@ -61,7 +61,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         return new IndexedPlaces(
             head.Generation,
             ids.Count > MAX_SEARCHED_IDS
-                ? await PlacesByWalk(directory, entity, stream, head, ids)
+                ? await PlacesBySequentialScan(directory, entity, stream, head, ids)
                 : PlacesByBinarySearch(directory, entity, stream, head, ids)
         );
     }
@@ -172,10 +172,10 @@ public sealed class SortedIdIndex(string directory, string entity)
         {
             var bodies = BodiesPath(directory, entity, head.BodiesGeneration);
             var room = new byte[CHUNK_BYTES];
-            await foreach (var block in LinesInGrowingBlocks(stream, head.Count))
+            await foreach (var block in LineBlocks(stream, head.Count))
             {
                 var places = PlacesOfLines(entity, block);
-                foreach (var run in RunsOfNeighbours(places))
+                foreach (var run in AdjacentRuns(places))
                 {
                     var runBytes = BufferOfLength(room, run.Length);
                     await FillFromOffset(entity, held, run.Offset, runBytes);
@@ -230,7 +230,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         return places;
     }
 
-    private static async Task<IReadOnlyDictionary<Guid, StoredPlace>> PlacesByWalk(string directory, string entity, Stream file, IndexHead head, IReadOnlyCollection<Guid> ids)
+    private static async Task<IReadOnlyDictionary<Guid, StoredPlace>> PlacesBySequentialScan(string directory, string entity, Stream file, IndexHead head, IReadOnlyCollection<Guid> ids)
     {
         var wantedIds = ids.Distinct()
             .Select(id => id.ToString("N"))
@@ -239,7 +239,7 @@ public sealed class SortedIdIndex(string directory, string entity)
             .ToList();
         var places = new Dictionary<Guid, StoredPlace>();
         var next = 0;
-        await foreach (var block in LinesInGrowingBlocks(file, head.Count))
+        await foreach (var block in LineBlocks(file, head.Count))
             for (var line = 0; line < block.Length / ENTRY_BYTES && next < wantedIds.Count; line++)
             {
                 while (next < wantedIds.Count && block.Span.Slice(ENTRY_BYTES * line, ID_DIGITS)
@@ -303,7 +303,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         return place;
     }
 
-    private static async IAsyncEnumerable<ReadOnlyMemory<byte>> LinesInGrowingBlocks(Stream file, long count)
+    private static async IAsyncEnumerable<ReadOnlyMemory<byte>> LineBlocks(Stream file, long count)
     {
         // A block is valid only until the next one is read.
         var block = new byte[ENTRY_BYTES * Math.Min(count, MAX_BLOCK_LINES)];
@@ -379,12 +379,12 @@ public sealed class SortedIdIndex(string directory, string entity)
             : throw new EndOfStreamException($"The bodies of {entity} end before the bytes their index names.");
     }
 
-    private static IReadOnlyList<StoredRun> RunsOfNeighbours(IReadOnlyList<BodyPlace> places)
+    private static IReadOnlyList<StoredRun> AdjacentRuns(IReadOnlyList<BodyPlace> places)
     {
         // A run is longer than a chunk only if a single entity is.
         var runs = new List<StoredRun>();
         foreach (var (place, at) in places.Select((place, at) => (place, at)))
-            if (runs.Count > 0 && FitsBehindRun(runs[^1], place.Offset, place.Length + 1))
+            if (runs.Count > 0 && IsAdjacent(runs[^1], place.Offset, place.Length + 1))
                 runs[^1] = ExtendedByBody(runs[^1], place.Length + 1);
             else
                 runs.Add(new StoredRun(place.Offset, place.Length + 1, at, 1));
@@ -403,7 +403,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                 .ToArray()
             ));
 
-    private static bool FitsBehindRun(StoredRun run, long offset, int length) =>
+    private static bool IsAdjacent(StoredRun run, long offset, int length) =>
         run.Offset + run.Length == offset && run.Length + length <= CHUNK_BYTES;
 
     private static StoredRun ExtendedByBody(StoredRun run, int length) =>
@@ -437,7 +437,7 @@ public sealed class SortedIdIndex(string directory, string entity)
         return digits;
     }
 
-    private static async Task WalkIndexWithChanges(
+    private static async Task MergeChanges(
         Stream oldIndex,
         long count,
         IReadOnlyList<IndexChange> changes,
@@ -447,7 +447,7 @@ public sealed class SortedIdIndex(string directory, string entity)
     )
     {
         var change = 0;
-        await foreach (var block in LinesInGrowingBlocks(oldIndex, count))
+        await foreach (var block in LineBlocks(oldIndex, count))
         {
             var lines = block.Length / ENTRY_BYTES;
             var start = 0;
@@ -580,7 +580,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                                 entity,
                                 lines.Span.Slice(ENTRY_BYTES * line, ENTRY_BYTES)
                             ) + 1;
-                            if (!FitsBehindRun(run, stored, length))
+                            if (!IsAdjacent(run, stored, length))
                             {
                                 await CopyRun(entity, copy, held, run, room);
                                 run = new StoredRun(stored, 0, 0, 0);
@@ -681,7 +681,7 @@ public sealed class SortedIdIndex(string directory, string entity)
             var count = head.Count;
             var live = head.Live;
             index.Seek(HEAD_BYTES, SeekOrigin.Begin);
-            await WalkIndexWithChanges(
+            await MergeChanges(
                 oldIndex,
                 head.Count,
                 changes,

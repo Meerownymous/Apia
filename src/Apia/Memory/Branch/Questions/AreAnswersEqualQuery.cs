@@ -25,16 +25,16 @@ public sealed class AreAnswersEqualQuery<T>(
     {
         // Where an answer may hide a value, the fingerprints always differ, and the function decides.
         var identity = new ShownValuesIdentity<T>();
-        var firstFingerprint = await OrderlessFingerprint(identity, first, recall);
-        var secondFingerprint = await OrderlessFingerprint(identity, second, recall);
+        var firstFingerprint = await OrderIndependentFingerprint(identity, first, recall);
+        var secondFingerprint = await OrderIndependentFingerprint(identity, second, recall);
         // An answer that may hide a value gets a new fingerprint each time, so it differs even from itself.
         var agree = firstFingerprint == secondFingerprint;
-        var firstMayHide = !agree && firstFingerprint != await OrderlessFingerprint(identity, first, recall);
-        var oneMayHide = firstMayHide || !agree && secondFingerprint != await OrderlessFingerprint(identity, second, recall);
+        var firstMayHide = !agree && firstFingerprint != await OrderIndependentFingerprint(identity, first, recall);
+        var oneMayHide = firstMayHide || !agree && secondFingerprint != await OrderIndependentFingerprint(identity, second, recall);
         return agree || oneMayHide && undecidedAnswersEqual();
     }
 
-    private static Task<UInt128> OrderlessFingerprint(IIdentity<T> identity, IReadOnlyList<T> results, IRecall recall) =>
+    private static Task<UInt128> OrderIndependentFingerprint(IIdentity<T> identity, IReadOnlyList<T> results, IRecall recall) =>
         new AggregateFingerprintQuery<T>(
             new AsAggregateQuery<T>(_ => results.ToAsyncEnumerable()),
             identity

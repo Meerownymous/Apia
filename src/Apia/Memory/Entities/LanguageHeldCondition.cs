@@ -10,11 +10,11 @@ public sealed class LanguageHeldCondition<T>(
     Func<string, Expression<Func<T, bool>>> constructAsCondition
 ) : ConditionEnvelope<T>(
     () =>
-        FirstUnheldPart(condition.Body)
+        FirstUnsupportedPart(condition.Body)
             .Match(constructAsCondition, _ => condition)
 )
 {
-    private static OneOf<string, None> FirstUnheldPart(Expression piece) =>
+    private static OneOf<string, None> FirstUnsupportedPart(Expression piece) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
         piece switch
@@ -22,10 +22,10 @@ public sealed class LanguageHeldCondition<T>(
             ConstantExpression constant when !HoldsStorableTexts(constant) => "a text with a NUL or half of a surrogate pair",
             ConstantExpression => new None(typeof(string)),
             MemberExpression { Expression: ParameterExpression } => new None(typeof(string)),
-            UnaryExpression unary when HoldsOperation(unary) => FirstUnheldPart(unary.Operand),
-            BinaryExpression binary when HoldsOperation(binary) => FirstUnheldPart([binary.Left, binary.Right]),
+            UnaryExpression unary when SupportsOperation(unary) => FirstUnsupportedPart(unary.Operand),
+            BinaryExpression binary when SupportsOperation(binary) => FirstUnsupportedPart([binary.Left, binary.Right]),
             MethodCallExpression call when IsConstantStringSearch(call) || IsContainsCall(call)
-                => FirstUnheldPart(
+                => FirstUnsupportedPart(
                     InstanceAndArguments(call)
                 ),
             MethodCallExpression call when IsAnyOverItems(call) => new None(typeof(string)),
@@ -49,24 +49,24 @@ public sealed class LanguageHeldCondition<T>(
         };
 #pragma warning restore STRICT1022
 
-    private static OneOf<string, None> FirstUnheldPart(IEnumerable<Expression> pieces) =>
+    private static OneOf<string, None> FirstUnsupportedPart(IEnumerable<Expression> pieces) =>
         pieces.Aggregate<Expression, OneOf<string, None>>(
             new None(typeof(string)),
             (found, piece) => found.Match(
                 _ => found,
-                _ => FirstUnheldPart(piece)
+                _ => FirstUnsupportedPart(piece)
             )
         );
 
     private static IEnumerable<Expression> InstanceAndArguments(MethodCallExpression call) =>
         call.Object is { } instance ? call.Arguments.Prepend(instance) : call.Arguments;
 
-    private static bool HoldsOperation(UnaryExpression unary) =>
+    private static bool SupportsOperation(UnaryExpression unary) =>
         unary.NodeType is ExpressionType.Not
             or ExpressionType.Convert
             or ExpressionType.ConvertChecked;
 
-    private static bool HoldsOperation(BinaryExpression binary) =>
+    private static bool SupportsOperation(BinaryExpression binary) =>
         binary.NodeType is ExpressionType.Equal
             or ExpressionType.NotEqual
             or ExpressionType.LessThan

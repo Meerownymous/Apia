@@ -306,7 +306,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         );
         // Only ids that are stored already have bytes to erase: those in the index and those saved in the log.
         steps.AddRange(
-            ErasuresOfNeighbours(
+            MergedErasures(
                 indexState.Places.Values.Concat(
                     LoggedPlaces(ids, entries)
                 ),
@@ -327,21 +327,21 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             ? $"{entity.Name.Split('`')[0]}-{string.Join("-", entity.GetGenericArguments().Select(EarlierFileName))}"
             : entity.Name;
 
-    private static IReadOnlyList<Erasure> ErasuresOfNeighbours(IEnumerable<StoredPlace> places, Readers waitingReaders)
+    private static IReadOnlyList<Erasure> MergedErasures(IEnumerable<StoredPlace> places, Readers waitingReaders)
     {
         var erasures = new List<Erasure>();
         foreach (var place in
             places.OrderBy(place => place.File, StringComparer.Ordinal)
                 .ThenBy(place => place.Offset)
         )
-            if (erasures.Count > 0 && FitsBehindErasure(erasures[^1], place))
+            if (erasures.Count > 0 && IsAdjacent(erasures[^1], place))
                 erasures[^1] = erasures[^1] with { Length = (int)(place.Offset - erasures[^1].Offset) + place.Length };
             else
                 erasures.Add(new Erasure(place.File, place.Offset, place.Length, waitingReaders));
         return erasures;
     }
 
-    private static bool FitsBehindErasure(Erasure erasure, StoredPlace place) =>
+    private static bool IsAdjacent(Erasure erasure, StoredPlace place) =>
         erasure.File == place.File
             && erasure.Offset + erasure.Length + 1 == place.Offset
             && place.Offset + place.Length - erasure.Offset <= MAX_ERASED_BYTES;

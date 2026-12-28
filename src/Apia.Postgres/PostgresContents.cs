@@ -158,7 +158,7 @@ public sealed class PostgresContents : ContentsEnvelope
         var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES));
         // The columns can only be read in their order, so the length comes before the bytes.
         var length = rows.GetInt64(0);
-        _ = PumpRowsIntoPipe(connection, rows, pipe.Writer);
+        _ = CopyRowsToPipe(connection, rows, pipe.Writer);
         return new RawDataPart(
             length,
             pipe.Reader.AsStream()
@@ -267,7 +267,7 @@ public sealed class PostgresContents : ContentsEnvelope
         return filledBytes;
     }
 
-    private static async Task PumpRowsIntoPipe(NpgsqlConnection connection, NpgsqlDataReader rows, PipeWriter pipe)
+    private static async Task CopyRowsToPipe(NpgsqlConnection connection, NpgsqlDataReader rows, PipeWriter pipe)
     {
         try
         {

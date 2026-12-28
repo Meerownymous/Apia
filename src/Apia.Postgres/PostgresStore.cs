@@ -98,7 +98,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             savesDirectly
                 ? entity =>
                     session.QueueOperation(
-                        UpsertOfAll(identity, columnValues, mapping, [entity])
+                        BatchUpsert(identity, columnValues, mapping, [entity])
                     )
                 : entity => session.Store(entity)
         );
@@ -228,11 +228,11 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             ).Chunk(MAX_SAVES_PER_STATEMENT)
         )
             session.QueueOperation(
-                UpsertOfAll(identity, columnValues, mapping, chunk)
+                BatchUpsert(identity, columnValues, mapping, chunk)
             );
     }
 
-    private static DirectUpsertOperation UpsertOfAll(IIdentity<T> identity, IColumnValues columnValues, IDocumentType mapping, T[] saved) =>
+    private static DirectUpsertOperation BatchUpsert(IIdentity<T> identity, IColumnValues columnValues, IDocumentType mapping, T[] saved) =>
         new(
             mapping,
             columnValues,

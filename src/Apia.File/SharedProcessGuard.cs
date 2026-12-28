@@ -22,21 +22,21 @@ public sealed class SharedProcessGuard : GuardEnvelope
         : base(
             new LambdaGuard(async work =>
             {
-                await EnterRoom(arrivals, room, counting, sharers);
+                await Enter(arrivals, room, counting, sharers);
                 try
                 {
                     await work();
                 }
                 finally
                 {
-                    await LeaveRoom(room, counting, sharers);
+                    await Leave(room, counting, sharers);
                 }
             })
         )
     {
     }
 
-    private static async Task EnterRoom(
+    private static async Task Enter(
         SemaphoreSlim arrivals, SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers
     )
     {
@@ -56,7 +56,7 @@ public sealed class SharedProcessGuard : GuardEnvelope
         }
     }
 
-    private static async Task LeaveRoom(SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)
+    private static async Task Leave(SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)
     {
         await counting.WaitAsync();
         try

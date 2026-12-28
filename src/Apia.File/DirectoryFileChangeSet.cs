@@ -34,7 +34,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     private DirectoryFileChangeSet(string directory, IGuard visible, ICommitLog log, StagedSteps staged)
         : base(
-            steps => StageEntitiesApart(staged, steps),
+            steps => StageSteps(staged, steps),
             () => Publish(directory, visible, log, staged),
             () => Discard(staged),
             () => Resume(directory, visible),
@@ -43,7 +43,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     {
     }
 
-    private static void StageEntitiesApart(StagedSteps staged, IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps)
+    private static void StageSteps(StagedSteps staged, IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps)
     {
         // One delegate for each kind of step is enough, however many steps there are.
         Action<PendingMove> move = kept => staged.KeptSteps.Add(kept);
@@ -85,7 +85,11 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         )
             // An interrupted run left this record. All its lines are read, so a damaged one throws before the first
             // move.
-            ? visible.Run(() => FinishRecord(directory, _ => true))
+            ? visible.Run(async () =>
+            {
+                await FinishRecord(directory, _ => true);
+                return true;
+            })
             : Task.CompletedTask;
 
     private static async Task AppendToLog(string directory, ICommitLog log, StagedSteps staged, LogState state)
@@ -241,31 +245,39 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         Clear(staged);
         // Readers wait for the moves, so only the lines of the moves are read here. The lines were just written, so
         // they need no check.
-        await visible.Run(() => FinishRecord(directory, line => line.StartsWith('M')));
+        await visible.Run(async () =>
+        {
+            await FinishRecord(directory, line => line.StartsWith('M'));
+            return true;
+        });
     }
 
-    private static async Task<IReadOnlyCollection<PendingMove>> FinishRecord(string directory, Func<string, bool> isRead) =>
-        System.IO.File.Exists(
+    private static async Task FinishRecord(string directory, Func<string, bool> isRead)
+    {
+        if (System.IO.File.Exists(
             RecordPath(directory)
-        )
-            ? CarryOutOrDiscard(
+        ))
+            ApplyOrDiscard(
                 directory,
                 await System.IO.File.ReadAllLinesAsync(
                     RecordPath(directory)
                 ),
                 isRead
-            )
-            : [];
+            );
+    }
 
-    private static IReadOnlyCollection<PendingMove> CarryOutOrDiscard(string directory, IReadOnlyCollection<string> recordedLines, Func<string, bool> isRead) =>
-        recordedLines.LastOrDefault() == COMPLETE_MARK
-            ? CarryOutMoves(
+    private static void ApplyOrDiscard(string directory, IReadOnlyCollection<string> recordedLines, Func<string, bool> isRead)
+    {
+        if (recordedLines.LastOrDefault() == COMPLETE_MARK)
+            ApplyRecord(
                 directory,
                 recordedLines.Where(isRead)
-            )
-            : DiscardRecord(directory, recordedLines);
+            );
+        else
+            DiscardRecord(directory, recordedLines);
+    }
 
-    private static IReadOnlyCollection<PendingMove> DiscardRecord(string directory, IEnumerable<string> recordedLines)
+    private static void DiscardRecord(string directory, IEnumerable<string> recordedLines)
     {
         // The record may end in the middle of a line, which then names no step.
         foreach (var move in
@@ -279,17 +291,21 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         System.IO.File.Delete(
             RecordPath(directory)
         );
-        return [];
     }
 
-    private static IReadOnlyCollection<PendingMove> CarryOutMoves(string directory, IEnumerable<string> recordedLines)
+    private static void ApplyRecord(string directory, IEnumerable<string> recordedLines)
     {
         // A line that names no step throws here, before the first move.
-        var moves = PendingMoves(directory, recordedLines);
+        MoveFiles(
+            PendingMoves(directory, recordedLines)
+        );
+        KeepRecordedSteps(directory);
+    }
+
+    private static void MoveFiles(IEnumerable<PendingMove> moves)
+    {
         foreach (var move in moves)
             System.IO.File.Move(move.Pending, move.Target, overwrite: true);
-        KeepRecordedSteps(directory);
-        return moves;
     }
 
     private static IReadOnlyCollection<PendingMove> PendingMoves(string directory, IEnumerable<string> recordedLines) =>
@@ -334,7 +350,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 )
             )
         );
-        CarryOutSteps(due, flushed: false);
+        ApplySteps(due, flushed: false);
         NoteSettledSteps(
             staged,
             state,
@@ -387,7 +403,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         var due = StepsWithoutReaders(waitingSteps);
         if (due.Count == 0)
             return;
-        CarryOutSteps(due, flushed: true);
+        ApplySteps(due, flushed: true);
         await KeepWaitingSteps(
             directory,
             waitingSteps
@@ -430,7 +446,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             .ToList();
     }
 
-    private static void CarryOutSteps(IReadOnlyCollection<OneOf<Erasure, Leftover>> due, bool flushed)
+    private static void ApplySteps(IReadOnlyCollection<OneOf<Erasure, Leftover>> due, bool flushed)
     {
         foreach (var erased in
             Erasures(due)

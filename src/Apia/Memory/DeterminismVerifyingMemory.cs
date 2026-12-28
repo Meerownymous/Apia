@@ -45,7 +45,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         {
             foreach (var result in
                 await FirstAnswerOrThrow(
-                    QuietSinceNow(startedWrites, finishedWrites),
+                    NoWritesSinceNow(startedWrites, finishedWrites),
                     () =>
                         inner.Aggregate(query)
                             .ToListAsync()
@@ -60,7 +60,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         public Task<T> Projection<T>(IProjectionQuery<T> query) =>
             Single(
                 FirstAnswerOrThrow(
-                    QuietSinceNow(startedWrites, finishedWrites),
+                    NoWritesSinceNow(startedWrites, finishedWrites),
                     () =>
                         Listed(
                             inner.Projection(query)
@@ -76,7 +76,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
         private static async Task<List<T>> Listed<T>(Task<T> result) => [await result];
 
-        private static Func<bool> QuietSinceNow(StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
+        private static Func<bool> NoWritesSinceNow(StrongBox<long> startedWrites, StrongBox<long> finishedWrites)
         {
             // Finished writes are read first, so equal counts mean that no write was running then.
             var finishedBefore = Interlocked.Read(ref finishedWrites.Value);
@@ -175,11 +175,11 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
             var outcome = await branch.Commit();
             // Match cannot infer its result from these cases, and it cost 16 bytes more on every commit (#49).
             return outcome is { Value: Stale stale }
-                ? stale with { Answers = HalfOfEqualAnswers(stale.Answers) }
+                ? stale with { Answers = WithoutRepeatedAnswers(stale.Answers) }
                 : outcome;
         }
 
-        private static IReadOnlyCollection<ChangedAnswer> HalfOfEqualAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
+        private static IReadOnlyCollection<ChangedAnswer> WithoutRepeatedAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
             answers
                 .GroupBy(answer => answer)
                 // Each query was asked twice, so half of its answers are left out.

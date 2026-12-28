@@ -20,13 +20,13 @@ public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner)
     {
         foreach (var entity in
             await guard.Run(() =>
-                Settled(entities())
+                BufferedEntities(entities())
             )
         )
             yield return entity;
     }
 
-    private static async Task<IReadOnlyCollection<T>> Settled(IAsyncEnumerable<T> entities)
+    private static async Task<IReadOnlyCollection<T>> BufferedEntities(IAsyncEnumerable<T> entities)
     {
         var settledEntities = new List<T>();
         await foreach (var entity in entities)

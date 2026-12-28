@@ -77,7 +77,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 postId
             )
         ).Match(
-            image => StreamedInRanges(image, image.Details().MediaType),
+            image => StreamWithRanges(image, image.Details().MediaType),
             _ => Task.FromResult<IResult>(Results.NotFound())
         ).Unwrap();
 
@@ -91,7 +91,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 postId
             )
         ).Match(
-            video => StreamedInRanges(video, video.Details().MediaType),
+            video => StreamWithRanges(video, video.Details().MediaType),
             _ => Task.FromResult<IResult>(Results.NotFound())
         ).Unwrap();
 
@@ -133,7 +133,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
         new VisitorIdentity()
             .Of(new Visitor(person));
 
-    private static async Task<IResult> StreamedInRanges<TDetails>(IBlob<TDetails> blob, string mediaType) =>
+    private static async Task<IResult> StreamWithRanges<TDetails>(IBlob<TDetails> blob, string mediaType) =>
         Results.Stream(
             await blob.Stream(),
             mediaType,

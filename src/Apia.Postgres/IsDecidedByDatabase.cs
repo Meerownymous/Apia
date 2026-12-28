@@ -13,10 +13,10 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
             && !session.PendingChanges.Streams()
                 .Any()
             && session.PendingChanges.Operations()
-                .All(operation => RunsInPlaceUnchecked(session, operation))
+                .All(operation => RunsAsIs(session, operation))
     )
 {
-    private static bool RunsInPlaceUnchecked(IDocumentSession session, IStorageOperation operation) =>
+    private static bool RunsAsIs(IDocumentSession session, IStorageOperation operation) =>
         // Marten tells its operations apart by their class alone.
 #pragma warning disable STRICT1022
         operation switch

@@ -29,7 +29,7 @@ public sealed class FileStore<T>(
             await changeSet.Resume();
             return await guard.Run(async () => await files.Versions(ids, await changeSet.LogState()));
         },
-        () => EntitiesOfOneState(changeSet, guard, files),
+        () => SnapshotEntities(changeSet, guard, files),
         conditions =>
             conditions.Any(condition => condition.Body is ConstantExpression { Value: false })
                 ? AsyncEnumerable.Empty<T>()
@@ -55,7 +55,7 @@ public sealed class FileStore<T>(
     {
     }
 
-    private static async IAsyncEnumerable<T> EntitiesOfOneState(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
+    private static async IAsyncEnumerable<T> SnapshotEntities(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
     {
         await changeSet.Resume();
         // The state is taken under the guard, and the stream goes on reading it after the guard is released.
@@ -84,7 +84,7 @@ public sealed class FileStore<T>(
                 )
             ).Append(() =>
                 FilteredByConditions(
-                    EntitiesOfOneState(changeSet, guard, files),
+                    SnapshotEntities(changeSet, guard, files),
                     conditions,
                     // A read of all entities tests many, so it compiles each shape of condition once.
                     compiledConditions.Compiled
@@ -119,7 +119,7 @@ public sealed class FileStore<T>(
     private static async IAsyncEnumerable<T> EntitiesHoldingValues(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, MemberValues asked)
     {
         await changeSet.Resume();
-        // As with EntitiesOfOneState, the stream goes on reading its state after the guard is released.
+        // As with SnapshotEntities, the stream goes on reading its state after the guard is released.
         await foreach (var stored in await guard.Run(async () => await files.Holding(asked, await changeSet.LogState())))
             yield return stored.Entity;
     }

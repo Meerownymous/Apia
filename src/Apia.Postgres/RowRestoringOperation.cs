@@ -21,7 +21,7 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
         // Written like this, the condition does not use the index of the deletion mark, which would read every deleted
         // row.
         builder.Append(
-            $"with restored as ({RestorationStart(mapping)} where d.{mapping.Metadata.IsSoftDeleted.Name} is distinct from false "
+            $"with restored as ({RestoreStatement(mapping)} where d.{mapping.Metadata.IsSoftDeleted.Name} is distinct from false "
             + "and d.id = any("
         );
         builder.AppendParameter(ids);
@@ -44,7 +44,7 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
 
     public OperationRole Role() => OperationRole.Other;
 
-    private static string RestorationStart(IDocumentType mapping) =>
+    private static string RestoreStatement(IDocumentType mapping) =>
         // If deleted rows have a partition of their own, a save adds a second row, so the deleted one is removed.
         IsPartitionedByDeletion(mapping)
             ? $"delete from {mapping.TableName.QualifiedName} d"

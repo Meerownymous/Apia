@@ -121,7 +121,7 @@ public sealed class StickyObjectSource : IObjectSource
 
     private static int TakenOrFreePlace((nint Handle, object Object)[] entries, nint handle)
     {
-        var place = FirstPlaceToSearch(handle, entries.Length);
+        var place = HashSlot(handle, entries.Length);
         // The handle 0 marks a free place, for no type has it.
         while (entries[place].Handle != handle && entries[place].Handle != 0)
             place = (place + 1) & (entries.Length - 1);
@@ -161,7 +161,7 @@ public sealed class StickyObjectSource : IObjectSource
         Volatile.Write(ref table[place].Handle, entry.Handle);
     }
 
-    private static int FirstPlaceToSearch(nint handle, int length) =>
+    private static int HashSlot(nint handle, int length) =>
         // The length is a power of two.
         (int)(((ulong)handle * HASH_FACTOR) >> 40) & (length - 1);
 }

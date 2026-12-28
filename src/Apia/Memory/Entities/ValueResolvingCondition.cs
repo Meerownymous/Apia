@@ -28,34 +28,34 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         {
             ParameterExpression => new Piece(node, true),
             ConstantExpression => new Piece(node, false),
-            UnaryExpression unary => ResolvedUnlessEntity(
+            UnaryExpression unary => EvaluatedUnlessEntity(
                 Rebuilt(unary)
             ),
-            BinaryExpression binary => ResolvedUnlessEntity(
+            BinaryExpression binary => EvaluatedUnlessEntity(
                 Rebuilt(binary)
             ),
-            MemberExpression member => ResolvedUnlessEntity(
+            MemberExpression member => EvaluatedUnlessEntity(
                 Rebuilt(member)
             ),
             MethodCallExpression call when SearchesASpan(call) => WithValuesResolved(
                 SearchInArray(call)
             ),
-            MethodCallExpression call => ResolvedUnlessEntity(
+            MethodCallExpression call => EvaluatedUnlessEntity(
                 Rebuilt(call)
             ),
-            ConditionalExpression choice => ResolvedUnlessEntity(
+            ConditionalExpression choice => EvaluatedUnlessEntity(
                 Rebuilt(choice)
             ),
-            InvocationExpression invocation => ResolvedUnlessEntity(
+            InvocationExpression invocation => EvaluatedUnlessEntity(
                 Rebuilt(invocation)
             ),
-            NewExpression construction => ResolvedUnlessEntity(
+            NewExpression construction => EvaluatedUnlessEntity(
                 Rebuilt(construction)
             ),
-            NewArrayExpression array => ResolvedUnlessEntity(
+            NewArrayExpression array => EvaluatedUnlessEntity(
                 Rebuilt(array)
             ),
-            TypeBinaryExpression test => ResolvedUnlessEntity(
+            TypeBinaryExpression test => EvaluatedUnlessEntity(
                 Rebuilt(test)
             ),
             LambdaExpression lambda => Rebuilt(lambda),
@@ -63,13 +63,13 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         };
 #pragma warning restore STRICT1022
 
-    private static Piece ResolvedUnlessEntity(Piece piece) =>
+    private static Piece EvaluatedUnlessEntity(Piece piece) =>
         // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
         // A span stays, for a constant cannot hold one.
         piece.NamesEntity || piece.Expression is ConstantExpression || piece.Expression.Type.IsByRefLike
             ? piece
-            : ComputedConstant(piece);
+            : EvaluatedConstant(piece);
 #pragma warning restore STRICT1022
 
     private static bool SearchesASpan(MethodCallExpression call) =>
@@ -112,7 +112,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         };
 #pragma warning restore STRICT1022
 
-    private static Piece ComputedConstant(Piece piece) =>
+    private static Piece EvaluatedConstant(Piece piece) =>
         // Interpreting takes 1.4 µs, compiling 28 µs.
         new(
             WithoutTimeZones(

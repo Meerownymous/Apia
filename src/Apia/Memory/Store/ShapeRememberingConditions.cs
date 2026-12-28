@@ -246,7 +246,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             // A constant without a value belongs to the shape.
             if (node.Value is { })
             {
-                LiftOrRefuseRepeated(node, false);
+                LiftConstant(node, false);
                 key.Append('C');
             }
             else
@@ -274,7 +274,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             foreach (var argument in node.Method.GetGenericArguments())
                 AddClassToKey(argument);
             if (searches)
-                LiftOrRefuseRepeated(
+                LiftConstant(
                     SearchedValues(node),
                     true
                 );
@@ -340,7 +340,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             return node;
         }
 
-        private void LiftOrRefuseRepeated(ConstantExpression constant, bool searched)
+        private void LiftConstant(ConstantExpression constant, bool searched)
         {
             // Both places of a repeated constant would share one variable.
             refusal.Value = refusal.Value || lifted.Any(each => each.Constant == constant);

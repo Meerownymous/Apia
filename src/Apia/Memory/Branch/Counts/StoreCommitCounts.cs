@@ -20,7 +20,7 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
         // The write depends on the count just read, so it is refused if another commit raises that count meanwhile.
         await store.Write(
             [
-                RaisedByOne(id, found)
+                Incremented(id, found)
             ],
             [],
             VersionOrAbsence(id, found)
@@ -34,7 +34,7 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
             )
         );
 
-    private static CommitCount RaisedByOne(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
+    private static CommitCount Incremented(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
         found.Match(
             stored => stored.Entity with { Count = stored.Entity.Count + 1 },
             _ => new CommitCount(id, 1)

@@ -318,7 +318,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         // A removal has no bytes that could be damaged.
         change.Entry.Match(
             place =>
-                change.Checksum == HalfSha256Digits(
+                change.Checksum == Checksum(
                     bytes.AsSpan((int)(place.Offset - offset), place.Length)
                 ),
             _ => true
@@ -384,7 +384,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     private static bool ChecksumHolds(byte[] bytes, FrameSpan frame) =>
         Encoding.ASCII.GetBytes(
-            HalfSha256Digits(
+            Checksum(
                 WithBlankBodies(
                     bytes.AsSpan((int)frame.Start, FRAME_HEAD_BYTES + frame.BodyLength)
                 )
@@ -394,7 +394,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 bytes.AsSpan((int)frame.Start + FRAME_HEAD_BYTES + frame.BodyLength, CHECKSUM_DIGITS)
             );
 
-    private static string HalfSha256Digits(ReadOnlySpan<byte> bytes) =>
+    private static string Checksum(ReadOnlySpan<byte> bytes) =>
         Convert.ToHexString(
             SHA256.HashData(bytes)
                 .AsSpan(0, CHECKSUM_BYTES)
@@ -567,7 +567,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
                                     $"{saved.Id:N}",
                                     $"{saved.Version:N}",
                                     $"{saved.Body.Length}",
-                                    HalfSha256Digits(saved.Body)
+                                    Checksum(saved.Body)
                                 ]
                             )
                         )
@@ -593,7 +593,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         body.WriteTo(frame);
         frame.Write(
             Encoding.ASCII.GetBytes(
-                HalfSha256Digits(
+                Checksum(
                     WithBlankBodies(
                         frame.GetBuffer()
                             .AsSpan(0, (int)frame.Length)
