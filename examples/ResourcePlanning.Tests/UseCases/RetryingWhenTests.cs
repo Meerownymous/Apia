@@ -29,7 +29,6 @@ public sealed class RetryingWhenTests
         var friday = monday.AddDays(4);
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
-        // Lazy, so the allocation arrives only before the first commit.
         var arrival = new Lazy<Task>(() =>
             new Seed<Employee>(
                 ada,
@@ -64,7 +63,6 @@ public sealed class RetryingWhenTests
         var friday = monday.AddDays(4);
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
-        // Lazy, so the allocation arrives only before the first commit.
         var arrival = new Lazy<Task>(() =>
             new Seed<Employee>(
                 ada,
@@ -108,7 +106,6 @@ public sealed class RetryingWhenTests
                 new BelongingTeam(teamId, managerId)
             )
         ).Plant(memory);
-        // Lazy, so the employee leaves only before the first commit.
         var leaving = new Lazy<Task>(() =>
             new Seed<Team>(new Team(teamId, managerId, "Development", []))
                 .Plant(memory)
@@ -188,7 +185,6 @@ public sealed class RetryingWhenTests
             new BelongingTeam(managerId),
             new BelongingAllocation(allocationId, monday, friday, 100)
         ).Plant(memory);
-        // Lazy, so the allocation changes only before the first commit.
         var change = new Lazy<Task>(() =>
             new Seed<Employee>(
                 ada,
@@ -231,7 +227,6 @@ public sealed class RetryingWhenTests
                 100
             )
         ).Plant(memory);
-        // Lazy, so the employee leaves only before the first commit.
         var leaving = new Lazy<Task>(() =>
             new Seed<Team>(new Team(teamId, managerId, "Development", []))
                 .Plant(memory)

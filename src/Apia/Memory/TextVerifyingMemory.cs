@@ -34,7 +34,6 @@ public sealed class TextVerifyingMemory(IMemory inner)
         {
         }
 
-        // System.Text.Json keeps what it learns about a type in these options, so all branches share them.
         private TextVerifyingMemorizing(IMemorizing inner, JsonSerializerOptions options)
             : base(() => new TextVerifyingBranch(inner.NewBranch(), options))
         {

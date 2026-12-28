@@ -8,7 +8,6 @@ public sealed class OwnerScopes<T> : ScopesEnvelope
     public OwnerScopes(Expression<Func<T, Guid>> entityAsOwnerId, Guid ownerId)
         : this(
             entityAsOwnerId,
-            // Interpreted, for compiling costs more than testing the few entities that a scope meets.
             new Lazy<Func<T, Guid>>(() => entityAsOwnerId.Compile(preferInterpretation: true)),
             ownerId
         )

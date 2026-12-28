@@ -48,7 +48,6 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
                 OperationKind.Invocation
             );
             context.RegisterOperationAction(
-                // Roslyn hands over each operation as its base interface.
 #pragma warning disable STRICT1021
                 changeContext => NoteAccumulations((IWithOperation)changeContext.Operation, accumulations),
 #pragma warning restore STRICT1021
@@ -111,7 +110,6 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
         var enclosingOperations = EnclosingOperations(read)
             .TakeWhile(operation => operation != value.Parent)
             .ToList();
-        // A comparison only checks the old value, which then is no part of the new one.
         return enclosingOperations.All(operation => operation.Type?.SpecialType != SpecialType.System_Boolean) &&
             enclosingOperations.Any(operation =>
                 IsNumber(member) && AddsOrSubtracts(operation) ||
@@ -162,7 +160,6 @@ public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
         ).SpecialType is >= SpecialType.System_SByte and <= SpecialType.System_Double;
 
     private static bool IsCollection(ITypeSymbol value) =>
-        // A text is no collection here.
         value.SpecialType != SpecialType.System_String &&
         value.AllInterfaces.Any(worn => worn.SpecialType == SpecialType.System_Collections_IEnumerable);
 }

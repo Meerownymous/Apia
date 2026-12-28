@@ -18,21 +18,16 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
             : line.Split('\t')
 )
 {
-    // This is a control character that no usual path has, so lines of earlier versions read the same as before.
     private const char ESCAPE_CHARACTER = '\u001b';
-    // The letters behind an escape character: e for itself, t for a tab, n for a newline, r for a carriage return.
     private const string ESCAPE_LETTERS = "etnr";
 
     private static string Escaped(string field) =>
-        // The escape character is replaced first, so the ones that are added here stay as they are.
         field.Replace("\u001b", "\u001be")
             .Replace("\t", "\u001bt")
             .Replace("\n", "\u001bn")
             .Replace("\r", "\u001br");
 
     private static bool NeedsEscaping(string field) =>
-        // One search checks for all four characters at once, for a merge can write a line for each of many thousand
-        // entities.
         field.AsSpan()
             .IndexOfAny("\u001b\t\n\r") >= 0;
 
@@ -47,7 +42,6 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
             : new None(typeof(IReadOnlyList<string>));
 
     private static string Unescaped(string escapedField) =>
-        // The escape character is replaced last, so none that it leaves is taken for an escape.
         escapedField.Replace("\u001br", "\r")
             .Replace("\u001bn", "\n")
             .Replace("\u001bt", "\t")

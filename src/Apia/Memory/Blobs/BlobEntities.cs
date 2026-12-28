@@ -17,7 +17,6 @@ public sealed class BlobEntities<TDetails>(
     : EntitiesEnvelope<IBlob<TDetails>>(
         async id =>
         {
-            // A caller who reads one blob by id mostly opens it, so its location is read at the same time.
             var located = locations.Entity(id);
             return await details.Entity(id) is { Value: TDetails found }
                 ? OneOf<IBlob<TDetails>, NotFound>.FromT0(

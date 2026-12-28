@@ -8,7 +8,6 @@ namespace Apia.Postgres;
 /// <summary>Whether only the database can still refuse the queued operations of the session.</summary>
 public sealed class IsDecidedByDatabase(IDocumentSession session)
     : FactEnvelope(() =>
-        // A listener may queue more operations at the end, and an event stream adds some of its own.
         session.Listeners.Count == 0
             && !session.PendingChanges.Streams()
                 .Any()
@@ -17,7 +16,6 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
     )
 {
     private static bool RunsAsIs(IDocumentSession session, IStorageOperation operation) =>
-        // Marten tells its operations apart by their class alone.
 #pragma warning disable STRICT1022
         operation switch
         {

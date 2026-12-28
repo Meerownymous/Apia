@@ -38,7 +38,6 @@ public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOn
 
     private static int PeakPercent(IReadOnlyCollection<Allocation> allocations) =>
         allocations
-            // The load rises only on a day when an allocation begins, so one of these days is the fullest.
             .Select(allocation => PercentOn(allocation.FirstDay, allocations))
             .DefaultIfEmpty(0)
             .Max();

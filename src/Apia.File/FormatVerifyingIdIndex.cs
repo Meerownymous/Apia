@@ -8,7 +8,6 @@ public sealed class FormatVerifyingIdIndex : IdIndexEnvelope
     /// <summary>Index, refused on first use if a file has the name that an earlier version used.</summary>
     public FormatVerifyingIdIndex(string directory, string earlierFileName, IIdIndex inner)
         : this(
-            // Once the directory is found clean, it is not checked again. A refused directory is.
             new Lazy<IIdIndex>(
                 () => Verified(directory, earlierFileName, inner),
                 LazyThreadSafetyMode.PublicationOnly
@@ -28,8 +27,6 @@ public sealed class FormatVerifyingIdIndex : IdIndexEnvelope
 
     private static IIdIndex Verified(string directory, string earlierFileName, IIdIndex inner)
     {
-        // The oldest version kept one JSON file, the next one a file with index and entities, and the last one an index
-        // file.
         foreach (var path in
             new[] { "json", "entities", "index" }
                 .Select(ending => Path.Combine(directory, $"{earlierFileName}.{ending}"))

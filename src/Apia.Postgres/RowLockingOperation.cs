@@ -10,7 +10,6 @@ namespace Apia.Postgres;
 public sealed class RowLockingOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
     public Type DocumentType =>
-        // Marten's interface asks for the document type whose table is locked.
         mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
@@ -22,7 +21,6 @@ public sealed class RowLockingOperation(IDocumentType mapping, Guid[] ids) : ISt
 
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
     {
-        // The statement gives one row, and Marten skips it by itself.
     }
 
     public Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token) =>

@@ -23,8 +23,6 @@ public sealed class MemberRegistration(IMemorizing membership)
             .Then(async () =>
             {
                 await branch.Save(member);
-                // The branch read that the username is free, so a stale commit means that someone else has just taken
-                // it.
                 return await branch.Commit()
                     .Match(_ => false, stale => true)
                         ? new UsernameTaken(member.Username)

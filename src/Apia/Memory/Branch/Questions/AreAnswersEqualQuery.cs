@@ -23,11 +23,9 @@ public sealed class AreAnswersEqualQuery<T>(
         IReadOnlyList<T> first, IReadOnlyList<T> second, Func<bool> undecidedAnswersEqual, IRecall recall
     )
     {
-        // Where an answer may hide a value, the fingerprints always differ, and the function decides.
         var identity = new ShownValuesIdentity<T>();
         var firstFingerprint = await OrderIndependentFingerprint(identity, first, recall);
         var secondFingerprint = await OrderIndependentFingerprint(identity, second, recall);
-        // An answer that may hide a value gets a new fingerprint each time, so it differs even from itself.
         var agree = firstFingerprint == secondFingerprint;
         var firstMayHide = !agree && firstFingerprint != await OrderIndependentFingerprint(identity, first, recall);
         var oneMayHide = firstMayHide || !agree && secondFingerprint != await OrderIndependentFingerprint(identity, second, recall);

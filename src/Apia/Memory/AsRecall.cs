@@ -7,7 +7,6 @@ namespace Apia.Memory;
 /// <summary>Recall that reads from the given entities.</summary>
 public sealed class AsRecall(IAllEntities all) : IRecall
 {
-    // Every read passes here, so the wrapper around the entities is made once. Most recalls read few kinds of entities.
     private readonly StickyObjectSource resolvingEntities = new();
 
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => query.Results(this);

@@ -27,7 +27,6 @@ public sealed class ReadableValues : IShownValues
         byte[] values;
         try
         {
-            // The writer throws past a depth of 1 000, so a result that leads back to itself ends here.
             using (var json = new Utf8JsonWriter(shownValues))
                 WriteValue(
                     known,
@@ -47,7 +46,6 @@ public sealed class ReadableValues : IShownValues
     private static JsonSerializerOptions OptionsWithFields()
     {
         var options = new JsonSerializerOptions(JsonSerializerOptions.Default) { IncludeFields = true };
-        // Read-only options keep what they find out about a value.
         options.MakeReadOnly();
         return options;
     }
@@ -78,8 +76,6 @@ public sealed class ReadableValues : IShownValues
         }
         catch (InvalidOperationException)
         {
-            // System.Text.Json refuses a class that requires a member it ignores. Options with a resolver of their own
-            // share none of its cache and take longer, so they serve such a class alone.
             shape = known.NothingRequiringOptions.Value.GetTypeInfo(given);
         }
         return shape;
@@ -87,10 +83,8 @@ public sealed class ReadableValues : IShownValues
 
     private static void WriteValue<T>(KnownWriters known, ResultJson target, T value)
     {
-        // System.Text.Json hands over null for a property that holds none.
         if (value is { } present)
             known.ByClass.GetOrAdd(
-                // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
                 present.GetType(),
 #pragma warning restore STRICT1022
@@ -118,7 +112,6 @@ public sealed class ReadableValues : IShownValues
                 ? FreshWriter()
                 : NamedWriter(
                     given,
-                    // One map writes values of any class, and this class is one of the unions.
 #pragma warning disable STRICT1021
                     (target, value) => WriteUnion(known, target, (IOneOf)value)
 #pragma warning restore STRICT1021
@@ -126,7 +119,6 @@ public sealed class ReadableValues : IShownValues
 
     private static Action<ResultJson, object> ShapeWriter(KnownWriters known, JsonTypeInfo shape)
     {
-        // A value that may hide something is written as a new one each time, so it equals no other.
         var members = shape.Properties
             .SelectMany(member => ReadableMembers(known, shape.Type, member))
             .ToList();
@@ -150,7 +142,6 @@ public sealed class ReadableValues : IShownValues
                             shape.Type,
                             (target, value) => WriteMembers(target, value, members)
                         )
-                        // One map writes values of any class. One that streams its elements refuses the cast, and so gets a fresh id.
 #pragma warning disable STRICT1021
                         : ElementsWriter(
                             shape.Type,
@@ -160,14 +151,12 @@ public sealed class ReadableValues : IShownValues
     }
 
     private static Action<ResultJson, object> ElementsWriter(Type given, Action<ResultJson, object> inner) =>
-        // A query may answer with any collection of the SDK, so the class of such a collection does not count.
         new IsWrittenByHand(given)
             .Holds()
                 ? NamedWriter(given, inner)
                 : inner;
 
     private static Action<ResultJson, object> SdkObjectWriter(Type given) =>
-        // Members of an SDK object may leave out what it holds, and an equality of the SDK knows nothing of what an app adds.
         new IsFromSdk(given)
             .Holds()
             && given.GetInterfaces()
@@ -181,7 +170,6 @@ public sealed class ReadableValues : IShownValues
 
     private static Action<ResultJson, object> NamedWriter(Type given, Action<ResultJson, object> inner)
     {
-        // A caller can tell two classes apart, even where both hold the same values.
         var name = JsonEncodedText.Encode($"{given}");
         return (target, value) =>
         {
@@ -231,7 +219,6 @@ public sealed class ReadableValues : IShownValues
 
 #pragma warning disable STRICT1022
     private static IEnumerable<ReadableMember> ReadableMembers(KnownWriters known, Type holder, JsonPropertyInfo member) =>
-        // System.Text.Json gives no getter for a member it ignores, and names a member by a wider interface.
         member.AttributeProvider is MemberInfo source
             && (member.Get is { } || source is FieldInfo or PropertyInfo { GetMethod.IsPublic: true })
             ? [
@@ -282,7 +269,6 @@ public sealed class ReadableValues : IShownValues
                 && !hidesState.Holds();
 
     private static bool IsMemberWrittenWhole(KnownWriters known, JsonPropertyInfo member) =>
-        // System.Text.Json marks a member without a getter, a converter or a condition by null.
         new NullFallback<Func<object, object?>, bool>(member.Get, _ => true, () => false)
             .Value()
             && !new object?[] { member.CustomConverter, member.ShouldSerialize }
@@ -298,19 +284,16 @@ public sealed class ReadableValues : IShownValues
 
 #pragma warning disable STRICT1022
     private static bool IsSingleValue(JsonTypeInfo shape) =>
-        // A converter of an app may leave out what a caller can read, and its class alone tells it apart.
         shape.Kind == JsonTypeInfoKind.None
             && shape.Converter.GetType().Assembly == typeof(JsonSerializer).Assembly;
 #pragma warning restore STRICT1022
 
     private static Type WithoutNullable(Type given) =>
-        // System.Text.Json writes such a value by the converter of its class, yet names a converter of its own.
         given.IsGenericType && given.GetGenericTypeDefinition() == typeof(Nullable<>)
             ? given.GetGenericArguments()[0]
             : given;
 
     private static bool IsSdkObject(JsonTypeInfo shape) =>
-        // Pairs and tuples are left out, for their members show all they hold.
         shape.Kind == JsonTypeInfoKind.Object
             && HasSdkPart(shape.Type)
             && !shape.Type.IsAssignableTo(typeof(ITuple))
@@ -318,8 +301,6 @@ public sealed class ReadableValues : IShownValues
             && !(shape.Type.IsGenericType && shape.Type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>));
 
     private static bool HasSdkPart(Type given) =>
-        // Every class derives from object, and every struct from ValueType, so these two are left out. System.Type
-        // answers null for the base of object.
         given.BaseType is { } parent
             && given != typeof(ValueType)
             && (
@@ -329,8 +310,6 @@ public sealed class ReadableValues : IShownValues
             );
 
     private static bool HoldsMoreThanElements(Type given) =>
-        // A collection without a count and without a class for its elements, such as a node of XML, is more than a
-        // list.
         given.IsAssignableTo(typeof(NameObjectCollectionBase))
             || !given.IsAssignableTo(typeof(ICollection))
                 && !given

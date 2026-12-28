@@ -15,7 +15,6 @@ public sealed class OwnAndAddedStores<TChangeSet>(
     public IStore<T> Store<T>() =>
         madeStores.Object(
             (ownStores, addedStores, changeSet),
-            // The added store of an entity where there is one, its own otherwise.
             static parts =>
                 parts.addedStores.Store<T>(parts.changeSet)
                     .Match(store => store, _ => parts.ownStores.Store<T>())

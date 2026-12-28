@@ -27,12 +27,10 @@ public sealed class BundlingCommit : CommitEnvelope
 {
     private const int MAX_BUNDLE_MEMBERS = 64;
 
-    /// <summary>Most entities one member may save or remove.</summary>
     private const int MAX_MEMBER_WRITES = 64;
 
     private const int MAX_RUNNING_BUNDLES = 3;
 
-    /// <summary>Members that must wait to start a bundle while another is being written.</summary>
     private const int MIN_WAITING_MEMBERS = 3;
 
     /// <summary>Commit that bundles all staged changes, except those of an added store.</summary>
@@ -66,7 +64,6 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>Commit that bundles the queued members while it leads.</summary>
     private BundlingCommit(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -121,7 +118,6 @@ public sealed class BundlingCommit : CommitEnvelope
             Interlocked.Decrement(ref running.Value);
             lead.Release();
         }
-        // A member that arrived while the bundle was written could not lead, so a new bundle starts for it.
         if (!waiting.IsEmpty && lead.Wait(0))
             _ = Task.Run(() => LeadBundle(store, changeStagingStores, inner, waiting, lead, running));
     }
@@ -151,12 +147,9 @@ public sealed class BundlingCommit : CommitEnvelope
         }
         catch (Exception)
         {
-            // If a bundle is refused, nobody knows which member caused it. So each commits alone and gets its own
-            // failure.
         }
         finally
         {
-            // A member without an answer gets None here and then commits alone.
             foreach (var member in members)
                 member.Answer.TrySetResult(new None());
         }
@@ -190,8 +183,6 @@ public sealed class BundlingCommit : CommitEnvelope
     }
 
     private static bool IsLostConnection(Exception exception) =>
-        // An answer of Postgres shows that the connection still stands. Once it is lost, nobody knows whether the commit
-        // succeeded.
         new ExceptionChain(exception)
             .OfType<NpgsqlException>()
             .Except(
@@ -203,7 +194,6 @@ public sealed class BundlingCommit : CommitEnvelope
         IDocumentStore store, IChangeStagingStores<IDocumentSession> changeStagingStores, IReadOnlyList<Member> members
     )
     {
-        // The session is only used to ask for the added stores, so it opens no connection.
         await using var asking = store.LightweightSession();
         var accepted = new List<Profiled>();
         var written = new HashSet<Changed>();
@@ -214,8 +204,6 @@ public sealed class BundlingCommit : CommitEnvelope
             var changes = member.Staged.Changes(new ReadNotingStores(changeStagingStores, asking, reads, added));
             var writes = changes.Writes();
             await changes.StaleReads();
-            // In one transaction, a member would read what an earlier one wrote. Alone, it would read what was stored
-            // before.
             if (added.Count == 0
                 && writes.Count <= MAX_MEMBER_WRITES
                 && !reads.Concat(writes)

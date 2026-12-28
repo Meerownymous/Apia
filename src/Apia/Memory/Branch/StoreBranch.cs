@@ -29,12 +29,9 @@ public sealed class StoreBranch(
 )
     : IBranch
 {
-    // A branch lives for one request, so its collections start as small as possible.
     private readonly IStores revisionNotingStores = new RevisionNotingStores(stores, identities, revisions);
     private readonly ConcurrentStack<AskedQuestion> questions = new();
     private readonly ConcurrentDictionary<Type, Action<IStagings>> renewals = new(1, 2);
-    // Branches take the revisions in turn. So two of them renew the same one at once only if more commits run than
-    // there are revisions.
     private readonly Lazy<Guid> revisionId = new(revisionIds.First);
 
     /// <summary>Branch that starts empty and renews a random revision.</summary>
@@ -240,7 +237,6 @@ public sealed class StoreBranch(
         IStores currentStores
     )
     {
-        // Asked again, a query may read other entities than before.
         var readRevisions = new ConcurrentDictionary<Type, bool>(1, 2);
         return (
             (question.Query, question.Snapshot, readRevisions),

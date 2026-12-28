@@ -58,7 +58,6 @@ public sealed class FileStore<T>(
     private static async IAsyncEnumerable<T> SnapshotEntities(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files)
     {
         await changeSet.Resume();
-        // The state is taken under the guard, and the stream goes on reading it after the guard is released.
         await foreach (var stored in await guard.Run(async () => await files.Entities(await changeSet.LogState())))
             yield return stored.Entity;
     }
@@ -77,8 +76,6 @@ public sealed class FileStore<T>(
                     FilteredByConditions(
                         EntitiesHoldingValues(changeSet, guard, files, asked),
                         conditions,
-                        // For the few entities that an index gives, interpreting a condition costs less than compiling
-                        // it.
                         condition => condition.Compile(true)
                     )
                 )
@@ -86,7 +83,6 @@ public sealed class FileStore<T>(
                 FilteredByConditions(
                     SnapshotEntities(changeSet, guard, files),
                     conditions,
-                    // A read of all entities tests many, so it compiles each shape of condition once.
                     compiledConditions.Compiled
                 )
             ).First()();
@@ -119,7 +115,6 @@ public sealed class FileStore<T>(
     private static async IAsyncEnumerable<T> EntitiesHoldingValues(IFileChangeSet changeSet, IGuard guard, IEntityFiles<T> files, MemberValues asked)
     {
         await changeSet.Resume();
-        // As with SnapshotEntities, the stream goes on reading its state after the guard is released.
         await foreach (var stored in await guard.Run(async () => await files.Holding(asked, await changeSet.LogState())))
             yield return stored.Entity;
     }
@@ -147,7 +142,6 @@ public sealed class FileStore<T>(
 
     private static Dictionary<Guid, Versioned<T>> WithNewVersions(IIdentity<T> identity, IEnumerable<T> saved)
     {
-        // Of two with the same id, the later one wins.
         var versionedEntities = new Dictionary<Guid, Versioned<T>>();
         foreach (var entity in saved)
             versionedEntities[identity.Of(entity)] = new Versioned<T>(entity, Guid.NewGuid());

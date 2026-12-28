@@ -24,7 +24,6 @@ public sealed class DirectoryFileChangeSetTests
         );
         var firstPath = Path.Combine(directory, "first.pending");
         var secondPath = Path.Combine(directory, "second.pending");
-        // The target of the second file is a directory, so its move fails after the first file was moved.
         var blockedPath = Directory.CreateDirectory(
             Path.Combine(directory, "second")
         ).FullName;
@@ -44,7 +43,6 @@ public sealed class DirectoryFileChangeSetTests
             ]
         );
         try { await changeSet.Publish(); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-        // The change set is discarded, as after a commit that failed.
         await changeSet.Discard();
         Directory.Delete(blockedPath);
         await changeSet.Resume();
@@ -72,7 +70,6 @@ public sealed class DirectoryFileChangeSetTests
         );
         var keptPath = Path.Combine(directory, "kept");
         var pendingPath = Path.Combine(directory, "next.pending");
-        // The target of the moved file is a directory, so the publication fails before it erases anything.
         var blockedPath = Directory.CreateDirectory(
             Path.Combine(directory, "next")
         ).FullName;
@@ -97,7 +94,6 @@ public sealed class DirectoryFileChangeSetTests
         await changeSet.Discard();
         Directory.Delete(blockedPath);
         await changeSet.Resume();
-        // The next publication completes what the interrupted one left.
         await changeSet.Publish();
 
         Assert.Equal(
@@ -174,17 +170,14 @@ public sealed class DirectoryFileChangeSetTests
         ).FullName;
         var keptPath = Path.Combine(directory, "kept");
         await System.IO.File.WriteAllTextAsync(keptPath, "visible secret");
-        // This record is already carried out. If it stayed, every later run would carry it out again.
         await System.IO.File.WriteAllTextAsync(
             Path.Combine(directory, ".apia.publication"),
             $"E\t{keptPath}\t8\t6\t{directory}\tKept\t1\n.\n"
         );
-        // The lock file is created before the directory becomes read-only, so the turn can still be taken.
         await System.IO.File.WriteAllTextAsync(
             Path.Combine(directory, ".apia.visible"),
             ""
         );
-        // In a read-only directory, the record cannot be renamed or deleted.
         System.IO.File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
         try
         {
@@ -298,7 +291,6 @@ public sealed class DirectoryFileChangeSetTests
             new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         );
-        // One change goes into the log. More changes than the log may have are merged into the index.
         changeSet.Stage(
             Enumerable.Range(0, changeCount)
                 .Select<int, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(_ =>
@@ -337,7 +329,6 @@ public sealed class DirectoryFileChangeSetTests
             new ProcessGuard(new SemaphoreSlim(1, 1)),
             new FileCommitLog(directory)
         );
-        // One change goes into the log. More changes than the log may have are merged into the index.
         changeSet.Stage(
             Enumerable.Range(0, changeCount)
                 .Select<int, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(_ =>

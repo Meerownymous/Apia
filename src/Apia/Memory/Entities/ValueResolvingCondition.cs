@@ -21,9 +21,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             : Expression.Lambda<Func<T, bool>>(body, condition.Parameters);
 
     private static Piece WithValuesResolved(Expression node) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
-        // A node of unknown shape stays and counts as one that uses the entity.
         node switch
         {
             ParameterExpression => new Piece(node, true),
@@ -64,16 +62,13 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 #pragma warning restore STRICT1022
 
     private static Piece EvaluatedUnlessEntity(Piece piece) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
-        // A span stays, for a constant cannot hold one.
         piece.NamesEntity || piece.Expression is ConstantExpression || piece.Expression.Type.IsByRefLike
             ? piece
             : EvaluatedConstant(piece);
 #pragma warning restore STRICT1022
 
     private static bool SearchesASpan(MethodCallExpression call) =>
-        // C# 14 writes this search for the Contains of an array.
         call.Method.DeclaringType == typeof(MemoryExtensions)
             && call.Method.Name == "Contains"
             && call.Arguments.Count == 2
@@ -81,7 +76,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
                 .Match(_ => true, _ => false);
 
     private static Expression SearchInArray(MethodCallExpression call) =>
-        // C# 13 wrote the search in the array itself.
         ArrayBehindSpan(call.Arguments[0])
             .Match<Expression>(
                 array =>
@@ -89,7 +83,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
                         typeof(Enumerable),
                         nameof(Enumerable.Contains),
                         [
-                            // .NET gives null for a type that is no array, and ArrayBehindSpan gives only arrays.
                             new NoNull<Type>(
                                 array.Type.GetElementType(),
                                 () => new InvalidOperationException($"{array.Type} is no array.")
@@ -102,7 +95,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             );
 
     private static OneOf<Expression, None> ArrayBehindSpan(Expression piece) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
         piece switch
         {
@@ -113,7 +105,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 #pragma warning restore STRICT1022
 
     private static Piece EvaluatedConstant(Piece piece) =>
-        // Interpreting takes 1.4 µs, compiling 28 µs.
         new(
             WithoutTimeZones(
                 Expression.Constant(
@@ -128,7 +119,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         );
 
     private static ConstantExpression WithoutTimeZones(ConstantExpression evaluated) =>
-        // The value comes as an object, so its class alone tells what it is.
 #pragma warning disable STRICT1022
         evaluated.Value switch
         {
@@ -169,7 +159,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
     {
         var left = WithValuesResolved(binary.Left);
         var right = WithValuesResolved(binary.Right);
-        // The conversion goes back unchanged. It is null if the node has none.
         return new Piece(
             binary.Update(left.Expression, binary.Conversion, right.Expression),
             left.NamesEntity || right.NamesEntity
@@ -178,7 +167,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
 
     private static Piece Rebuilt(MemberExpression member)
     {
-        // .NET marks a static member with a null holder.
         return member.Expression is { } holder
             ? Rebuilt(
                 member,
@@ -197,7 +185,6 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
     {
         var arguments = call.Arguments.Select(WithValuesResolved)
             .ToList();
-        // .NET marks a static call with a null instance.
         return call.Object is { } instance
             ? Rebuilt(
                 call,

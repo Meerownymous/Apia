@@ -98,7 +98,6 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
 
         private static async Task<(List<T> First, List<T> Second)> TwoAnswers<T>(Func<bool> quiet, Func<Task<List<T>>> ask, object query)
         {
-            // If the second throws beside a write, the first counts for both.
             var first = await ask();
             var second = first;
             try
@@ -121,7 +120,6 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         }
 
         private static Task<bool> AnswersAgree<T>(List<T> first, List<T> second, IRecall recall) =>
-            // Answers that cannot be compared for sure count as equal.
             new AreAnswersEqualQuery<T>(first, second, () => true)
                 .Result(recall);
 
@@ -173,7 +171,6 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         private static async Task<OneOf<Committed, Stale>> CommitNamingAskedAnswers(IBranch branch)
         {
             var outcome = await branch.Commit();
-            // Match cannot infer its result from these cases, and it cost 16 bytes more on every commit (#49).
             return outcome is { Value: Stale stale }
                 ? stale with { Answers = WithoutRepeatedAnswers(stale.Answers) }
                 : outcome;
@@ -182,7 +179,6 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         private static IReadOnlyCollection<ChangedAnswer> WithoutRepeatedAnswers(IReadOnlyCollection<ChangedAnswer> answers) =>
             answers
                 .GroupBy(answer => answer)
-                // Each query was asked twice, so half of its answers are left out.
                 .SelectMany(alike => alike.Take((alike.Count() + 1) / 2))
                 .ToList();
     }

@@ -24,7 +24,6 @@ public sealed class PostgresCountWarpTests
         await memory.Recall()
             .Projection(new CountQuery<Post>());
 
-        // The count uses a connection of its own, so the sessions that note the commands do not see it.
         Assert.Empty(commands);
     }
 
@@ -114,7 +113,6 @@ public sealed class PostgresCountWarpTests
                 .ConnectionString(),
             $"apia_{Guid.NewGuid():N}",
             new EntityBlueprint<Post>(
-                // This identity notes each id, so it computes the id and names no member.
                 new IdNotingIdentity<Post>(new PostIdentity(), [])
             )
         );

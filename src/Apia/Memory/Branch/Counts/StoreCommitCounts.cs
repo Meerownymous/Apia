@@ -17,7 +17,6 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
     {
         var id = StableCountId(typeof(T));
         var found = await store.Entity(id);
-        // The write depends on the count just read, so it is refused if another commit raises that count meanwhile.
         await store.Write(
             [
                 Incremented(id, found)

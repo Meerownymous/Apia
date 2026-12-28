@@ -27,7 +27,6 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
         Expression<Func<T, bool>>[] conditions,
         ILookup<bool, Expression<Func<T, bool>>> partsByLanguage
     ) =>
-        // The parts in the language narrow the read, the app tests the others.
         partsByLanguage[false].Any()
             ? FilteredInApp(
                 partsByLanguage[true].Any()

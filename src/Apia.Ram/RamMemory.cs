@@ -47,7 +47,6 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
         IBlueprint blueprint
     )
     {
-        // A read waits only while a publication runs.
         var publication = new VolatileValue<Task>(Task.CompletedTask);
         var changeSet = new PublicationNotingChangeSet(
             publication,
@@ -61,8 +60,6 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
             new AsIdentity<CommitCount>(count => count.Id),
             changeSet
         );
-        // The stores of the memory itself change only in a publication. An added store may change at any point of a
-        // commit, so its reads wait for the turn of the commits.
         var readStores = new IdentityVerifyingStores(
             identities,
             new OwnAndAddedStores<IWritingChangeSet>(
@@ -81,7 +78,6 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
             )
         );
         var commitCounts = new StoreCommitCounts(countStore);
-        // A read writes nothing, so its counts are never raised.
         var verifyingStores = new ImprintedStores(
             blueprint,
             readStores,
@@ -97,7 +93,6 @@ public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeS
                     new WritingPublishingCommit(
                         changeSet,
                         new StoreCommit(
-                            // The stores of a seldom written entity raise its count in the change set of the commit.
                             new ImprintedStores(
                                 blueprint,
                                 commitStores,

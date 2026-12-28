@@ -9,7 +9,6 @@ public sealed class IsStorable(string text) : FactEnvelope(() => !text.Contains(
     private const char LAST_SURROGATE = '\udfff';
 
     private static bool PairsEverySurrogate(string text) =>
-        // Most texts have no surrogate. This search finds that out quickly, for it checks many characters at a time.
         text.AsSpan()
             .IndexOfAnyInRange(FIRST_SURROGATE, LAST_SURROGATE) < 0
         || Enumerable.Range(0, text.Length)

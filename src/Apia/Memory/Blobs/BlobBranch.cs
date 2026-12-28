@@ -22,7 +22,6 @@ public sealed class BlobBranch<TDetails>(
     public IRecall Recall() => recallAsBlobRecall(inner.Recall());
 
     public Task Save<T>(T entity) =>
-        // The method takes any entity and this class handles one, so only the type tells whether it fits.
 #pragma warning disable STRICT1022
         entity is IBlob<TDetails> blob
             ? SaveWithRawData(
@@ -45,7 +44,6 @@ public sealed class BlobBranch<TDetails>(
             : inner.Delete<T>(id);
 
     public Guid Id<T>(T entity) =>
-        // The method takes any entity and this class handles one, so only the type tells whether it fits.
 #pragma warning disable STRICT1022
         entity is IBlob<TDetails> blob
             ? identity.Of(blob.Details())
@@ -79,7 +77,6 @@ public sealed class BlobBranch<TDetails>(
                 Write(blob, location.Location),
                 reading
             );
-            // The location is saved first, so a branch beneath that also keeps blobs finds the blob of the details.
             await inner.Save(location);
             await inner.Save(blob.Details());
             await contents.Remove(await reading);

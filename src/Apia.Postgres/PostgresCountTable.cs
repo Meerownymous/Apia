@@ -9,8 +9,6 @@ public sealed class PostgresCountTable : ICountTable
 {
     private const string TABLE_NAME = "apia_commit_counts";
 
-    /// <summary>Rows that share the count of one kind of entity.</summary>
-    // With many rows, two commits seldom change the same one.
     private const int ROWS_PER_ENTITY = 64;
 
     private readonly IDocumentStore store;
@@ -34,15 +32,12 @@ public sealed class PostgresCountTable : ICountTable
     }
 
     public Task Create() =>
-        // A table that was seen once stays there, so later commits need not wait here.
         standing.Value
             ? Task.CompletedTask
             : CreateTableOnce(store, creation, standing);
 
     public async Task<long> Count<T>(IDocumentSession session)
     {
-        // A query on a missing table would abort the transaction. So the table is looked up first, until it is found
-        // once.
         if (!standing.Value)
             standing.Value = await SeesTable(session, store);
         return standing.Value
@@ -52,7 +47,6 @@ public sealed class PostgresCountTable : ICountTable
 
     public void Raise<T>(IDocumentSession session)
     {
-        // If the table is missing, the write would abort the transaction, and Marten would send the batch again.
         if (!standing.Value)
             throw new PostgresException(
                 $"The table {QualifiedTableName(store)} was not seen standing yet.",
@@ -73,7 +67,6 @@ public sealed class PostgresCountTable : ICountTable
         await creation.WaitAsync();
         try
         {
-            // If creating the table failed, it is still missing, so the next caller tries again.
             if (!standing.Value)
                 await CreateTableIfMissing(store);
             standing.Value = true;

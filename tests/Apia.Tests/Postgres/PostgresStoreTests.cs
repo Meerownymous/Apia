@@ -214,7 +214,6 @@ public sealed class PostgresStoreTests
         await using var session = documents.LightweightSession(
             SessionOptions.ForTransaction(transaction)
         );
-        // After ten saves, the connection keeps the plan of the statement.
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
                 Enumerable.Range(0, 10)

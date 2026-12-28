@@ -166,16 +166,14 @@ public sealed class CommitCountTests
             await new AnyPost()
                 .Stage(branch);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        // Held in a variable: the commits have to be scheduled and waiting
-        // before the gate opens, or they start one after another and never race at all.
-        var commits = racingBranches
+        var scheduledCommits = racingBranches
             .Select(branch => Task.Run(async () =>
             {
                 await release.Task;
                 return await branch.Commit();
             })).ToList();
         release.SetResult();
-        await Task.WhenAll(commits);
+        await Task.WhenAll(scheduledCommits);
 
         Assert.Equal(
             RACING_BRANCHES,

@@ -16,18 +16,15 @@ namespace Apia.Postgres;
 public sealed class BatchCommittingTransformOperation : IStorageOperation, IExceptionTransform
 #pragma warning restore STRICT1002
 {
-    // ReadVerifyingOperation sets this to yes if a read has moved.
     private const string MOVED_READ_SETTING = "apia.moved_read";
 
     private IList<Exception> refusals = [];
 
     public Type DocumentType =>
-        // Marten's interface asks for a document type. StorageFeatures stands for an operation that has none.
         typeof(StorageFeatures);
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
-        // With this row, Marten passes on the refusals of the batch, before the failure that they cause.
         builder.Append("select 1");
         builder.StartNewCommand();
         // SQL can refuse inside an expression only by an error such as a division by zero. Postgres then skips the

@@ -35,7 +35,6 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
     /// <summary>Recall that remembers each entity read by id.</summary>
     private sealed class RememberingRecall(IRecall inner) : IRecall
     {
-        // There is one for each branch, and a branch reads few kinds of entities.
         private readonly StickyObjectSource entities = new();
 
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => inner.Aggregate(query);

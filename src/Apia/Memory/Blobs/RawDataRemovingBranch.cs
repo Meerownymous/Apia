@@ -22,7 +22,6 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public async Task Save<T>(T entity)
     {
         await inner.Save(entity);
-        // The method takes any entity and this class handles one, so only the type tells whether it fits.
 #pragma warning disable STRICT1022
         if (entity is BlobLocation<TDetails> location)
             lock (saved)
@@ -37,7 +36,6 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public async Task<OneOf<Committed, Stale>> Commit()
     {
         var outcome = await CommitOrCleanUp();
-        // Removed after the outcome is known, so a removal that fails cannot change the outcome.
         await RemoveIgnoringFailure(
             outcome.Match(_ => unnamedLocations, _ => writtenLocations)
         );
@@ -60,7 +58,6 @@ public sealed class RawDataRemovingBranch<TDetails>(
 
     private async Task RemoveUnusedRawData()
     {
-        // If the committed blobs cannot be read, all raw data stays.
         try
         {
             await RemoveIgnoringFailure(await HasCommittedBlob() ? unnamedLocations : writtenLocations);

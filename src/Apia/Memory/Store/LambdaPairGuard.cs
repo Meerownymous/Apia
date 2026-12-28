@@ -5,7 +5,6 @@ public sealed class LambdaPairGuard(Func<Task> turn, Action giveBack) : IGuard
 {
     public async Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)
     {
-        // The work runs unwrapped, so a turn allocates nothing: every read of a memory in the process takes one.
         await turn();
         try
         {

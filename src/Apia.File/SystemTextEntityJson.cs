@@ -15,7 +15,6 @@ public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
     private SystemTextEntityJson(JsonSerializerOptions options)
         : base(
             body =>
-                // The JSON literal null holds no entity.
                 new NullFallback<T, T>(
                     JsonSerializer.Deserialize<T>(body, options),
                     entity => entity,

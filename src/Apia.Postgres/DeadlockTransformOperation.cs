@@ -17,7 +17,6 @@ public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTr
 #pragma warning restore STRICT1002
 {
     public Type DocumentType =>
-        // Marten's interface asks for a document type. StorageFeatures stands for an operation that has none.
         typeof(StorageFeatures);
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session) => builder.Append("select 1");
@@ -38,7 +37,6 @@ public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTr
     }
 
     private static bool IsDeadlock(Exception exception) =>
-        // A DBConcurrencyException is translated already.
         !new ExceptionChain(exception)
             .OfType<DBConcurrencyException>()
             .Any()

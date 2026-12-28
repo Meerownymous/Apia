@@ -97,7 +97,6 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
         IEnumerable<Type> unreachedEntities
     )
     {
-        // Some answers cannot be compared in full. For those, the JSON of both answers has to be equal.
         if (
             !await new AreAnswersEqualQuery<T>(
                 warpAnswer,

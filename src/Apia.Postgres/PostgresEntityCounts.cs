@@ -56,7 +56,6 @@ public sealed class PostgresEntityCounts(
         IScopes scopes
     )
     {
-        // A replica cannot create a table, so the primary creates it if it is missing.
         await memorizingDocuments.Storage.Database.EnsureStorageExistsAsync(typeof(T));
         return await new PostgresNumber(
             recallDocuments,

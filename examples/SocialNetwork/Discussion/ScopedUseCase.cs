@@ -14,8 +14,6 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
 )
     : UseCaseEnvelope<TWish, TOutcome>(async wish =>
     {
-        // The follows are read through the recall and not the branch, so a use case that reads only by id takes no
-        // lock.
         var scopes = await MemberScopes(
             memory.Recall(),
             wishAsMemberId(wish)

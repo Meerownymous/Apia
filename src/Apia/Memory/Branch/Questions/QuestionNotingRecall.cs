@@ -87,7 +87,6 @@ public sealed class QuestionNotingRecall(
         );
 
     private static ConcurrentDictionary<Type, bool> NoRevisions() =>
-        // Only the keys count. A query reads few revisions, so there is room for two at first.
         new(1, 2);
 
     private IRecall RecallWithNotedRevisions(IStagings snapshot, ConcurrentDictionary<Type, bool> readRevisions) =>

@@ -16,7 +16,6 @@ public sealed class PostLiking(IMemorizing memorizing)
 
     public async Task<OneOf<Like, NoSuchPost, Stale>> Run(Wish wish)
     {
-        // The branch remembers what it reads, so the commit fails where the post has changed since.
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
             .Entities<Post>()
@@ -29,7 +28,6 @@ public sealed class PostLiking(IMemorizing memorizing)
 
     private static async Task<OneOf<Like, NoSuchPost, Stale>> SavedLike(IBranch branch, Wish wish)
     {
-        // A like is an entity of its own, so many readers like one post at once.
         var like = new Like(
             StableLikeId(wish),
             wish.PostId,

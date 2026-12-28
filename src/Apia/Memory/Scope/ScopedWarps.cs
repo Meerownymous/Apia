@@ -94,7 +94,6 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         public OneOf<IScope<T>, None> Scope<T>() =>
             first.Scope<T>()
                 .Match(
-                    // C# does not convert an interface to a union by itself, so FromT0 does it.
                     firstScope =>
                         OneOf<IScope<T>, None>.FromT0(
                             JoinedIfCovered(firstScope, second)
@@ -133,7 +132,6 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 IScope<T> first,
                 IScope<T> second
             ) =>
-                // A scope that includes no entity decides alone.
                 first.Condition()
                     .Match(
                         condition => NarrowedByScope(condition, second),
@@ -151,7 +149,6 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             ) =>
                 scope.Condition()
                     .Match(
-                        // C# does not convert an interface to a union by itself, so FromT0 does it.
                         narrowing =>
                             OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(
                                 new AsCondition<T>(
@@ -212,7 +209,6 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 
         private static OneOf<IScope<T>, None> NotedForbiddingScope<T>(ConcurrentDictionary<Type, bool> unconditionedEntities)
         {
-            // The warp then reads nothing of this entity, and the answer of the query replaces that of the warp.
             unconditionedEntities.TryAdd(typeof(T), true);
             return new ForbiddingScope<T>();
         }

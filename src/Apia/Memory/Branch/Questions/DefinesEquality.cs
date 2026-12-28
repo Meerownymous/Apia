@@ -25,6 +25,5 @@ public sealed class DefinesEquality(Type holder)
         method.GetParameters() is [var parameter] && parameter.ParameterType == other;
 
     private static bool IsWrittenInSource(MethodInfo method) =>
-        // The compiler marks the ones it adds to a record.
         !method.IsDefined(typeof(CompilerGeneratedAttribute));
 }

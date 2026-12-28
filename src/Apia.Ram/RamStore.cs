@@ -15,9 +15,7 @@ namespace Apia.Ram;
 /// <summary>Store in this process that stages its writes in a change set.</summary>
 public sealed class RamStore<T> : StoreEnvelope<T>
 {
-    // A log may have this many changed entities in any store, even in a small one.
     private const int MIN_LOG_ENTITIES = 1024;
-    // Of this many streams over one state, one makes the list and the others walk the tree.
     private const int WALKS_PER_LIST = 16;
 
     /// <summary>Store without indexes.</summary>
@@ -75,9 +73,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     private static IEnumerable<T> EntitiesById(StoredState stored)
     {
         var listed = LatestPublished(stored.Listed);
-        // Walking the sorted tree takes several times as long as reading a list. While many commits run, only a few
-        // streams read the same state, and a list would not pay off. So only a state that many streams read gets a
-        // list.
         return listed.Count == stored.Entities.Count
             ? listed
             : Interlocked.Increment(ref stored.Walks.Value) % WALKS_PER_LIST == 0
@@ -110,8 +105,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                     FilteredByConditions(
                         EntitiesHoldingValues(stored, asked),
                         conditions,
-                        // For the few entities that an index gives, interpreting a condition costs less than compiling
-                        // it.
                         condition => condition.Compile(true)
                     )
                 )
@@ -119,7 +112,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 FilteredByConditions(
                     EntitiesById(stored),
                     conditions,
-                    // A read of all entities tests many, so it compiles each shape of condition once.
                     compiledConditions.Compiled
                 )
             ).First()()
@@ -127,7 +119,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     }
 
     private static Task Write(IIdentity<T> identity, IWritingChangeSet changeSet, KeptEntities kept, IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads) =>
-        // Most commits save entities that they have not read, and those need no check of versions.
         reads.Found.Count + reads.Absent.Count > 0
             && new StaleIds(
                 reads,
@@ -148,8 +139,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
 
     private static StoredState CurrentState(KeptEntities kept)
     {
-        // A read by id uses the latest entities. A stream needs all entities of one moment, so it sorts in what the log
-        // has.
         var sequence = LatestPublished(kept.Log).Sequence;
         var found = LatestPublished(kept.Sorted);
         return found.Sequence >= sequence ? found : StateAtOrAfter(kept, sequence);
@@ -157,8 +146,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
 
     private static StoredState StateAtOrAfter(KeptEntities kept, long sequence)
     {
-        // If each stream sorted its own tree, the garbage collector would have to clean them up, and its pauses slow
-        // down the commits.
         lock (kept.Sorted)
         {
             var found = LatestPublished(kept.Sorted);
@@ -202,7 +189,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 entity => entities[change.Key] = entity,
                 _ => entities.Remove(change.Key)
             );
-        // If the log was started again after this commit, the changes are gone and a new copy is taken.
         return reached.Start < sequence
             ? new StoredState(
                 reached.Sequence,
@@ -236,7 +222,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
 
     private static TValue LatestPublished<TValue>(TValue[] held)
         where TValue : class =>
-        // The read is volatile, for a write may run at the same time.
         Volatile.Read(ref held[0]);
 
     private static StoredState Remembered(KeptEntities kept, StoredState state)
@@ -482,7 +467,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     )
         : WritingEnvelope(() =>
         {
-            // A plain read is enough here, for only this write replaces the value.
             var before = log[0];
             var change = new LoggedChange(
                 before.Sequence + 1,
@@ -510,7 +494,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                         before.Limit
                     )
             );
-            // No stream has read for a while, so the last sorted state only keeps old entities in memory.
             if (startsAnew && LatestPublished(sorted).Sequence < before.Sequence)
                 Volatile.Write(
                     ref sorted[0],
@@ -523,7 +506,6 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             return Task.CompletedTask;
         })
     {
-        // Sorting a quarter of the stored entities into a state takes about as long as sorting all of them again.
         private const int STORED_PER_LOGGED = 4;
 
         private static KeyValuePair<Guid, Versioned<T>>[] WithNewVersions(IReadOnlyCollection<KeyValuePair<Guid, T>> saved) =>

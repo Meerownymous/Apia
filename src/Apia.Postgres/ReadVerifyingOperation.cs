@@ -14,16 +14,13 @@ namespace Apia.Postgres;
 // Throws DBConcurrencyException if a read has moved, with the moved reads in its data under <c>typeof(Changed)</c>.
 public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, Reads reads) : IStorageOperation
 {
-    // BatchCommittingTransformOperation reads this setting, which stays at yes until the transaction ends.
     private const string MOVED_READ_SETTING = "apia.moved_read";
 
     public Type DocumentType =>
-        // Marten's interface asks for the document type whose table is read.
         mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
-        // The stored rows are read by key before they are compared, so the transaction depends only on them.
         builder.Append(
             $"with stored as materialized (select d.id, d.{mapping.Metadata.Version.Name} as version "
             + $"from {mapping.TableName.QualifiedName} d where d.id = any("
@@ -51,7 +48,6 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
                 .ToArray()
         );
         builder.Append(", ");
-        // A version of only zeroes stands for an entity that was absent.
         builder.AppendParameter(
             reads.Found.Values.Concat(
                 reads.Absent.Select(_ => Guid.Empty)

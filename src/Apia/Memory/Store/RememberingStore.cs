@@ -6,7 +6,6 @@ namespace Apia.Memory.Store;
 /// <summary>Store that remembers all its entities until a commit changes one.</summary>
 public sealed class RememberingStore<T> : StoreEnvelope<T>
 {
-    /// <summary>Below every real commit count.</summary>
     private const long NO_COUNT = -1;
 
     public RememberingStore(IStore<T> inner, ICountedReads reads, ICommitCounts counts)
@@ -39,8 +38,6 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             async (saved, removed, writeReads) =>
             {
                 await inner.Write(saved, removed, writeReads);
-                // The count is raised in the same commit, so it moves together with the entities, and only if something
-                // was written.
                 if (saved.Count + removed.Count > 0)
                     await counts.Raise<T>();
             }
@@ -68,7 +65,6 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         }
         lock (rememberedEntities)
         {
-            // If the count has moved meanwhile, these entities belong to the old count and are not remembered.
             if (ReferenceEquals(rememberedEntities.Value(), remembered))
                 rememberedEntities.Replace(remembered with { All = readEntities });
         }
@@ -76,7 +72,6 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
 
     private static RememberedEntities RememberedForCount(IReplaceableValue<RememberedEntities> rememberedEntities, long count)
     {
-        // A lower count comes from older data and leaves what is remembered in place.
         RememberedEntities remembered;
         lock (rememberedEntities)
         {

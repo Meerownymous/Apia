@@ -54,7 +54,6 @@ public sealed class TermsRule : DiagnosticAnalyzer
                     .SelectMany(name => started.Compilation.GetTypesByMetadataName(name))
                     .ToImmutableHashSet<ISymbol>(SymbolEqualityComparer.Default);
                 started.RegisterSymbolStartAction(
-                    // Roslyn hands over each symbol as its base interface.
 #pragma warning disable STRICT1021
                     symbol => ReportMisusedTerms(symbol, (INamedTypeSymbol)symbol.Symbol, termedQueries),
 #pragma warning restore STRICT1021
@@ -70,7 +69,6 @@ public sealed class TermsRule : DiagnosticAnalyzer
         context.RegisterOperationAction(
             operation =>
             {
-                // Roslyn hands over each operation as its base interface.
 #pragma warning disable STRICT1021
                 foreach (var terms in TermsOfCreatedQuery((IObjectCreationOperation)operation.Operation, termedQueries))
 #pragma warning restore STRICT1021

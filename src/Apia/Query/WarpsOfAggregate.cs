@@ -10,7 +10,6 @@ public sealed class WarpsOfAggregate<TTerms, TResult>(IAggregateWarp<TTerms, TRe
     private readonly EmptyWarps noWarps = new();
 
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
-        // A query is offered every warp, and only the types of the terms and results tell which one fits.
 #pragma warning disable STRICT1022
         warp is IAggregateWarp<TTerms, T> fittingWarp
 #pragma warning restore STRICT1022

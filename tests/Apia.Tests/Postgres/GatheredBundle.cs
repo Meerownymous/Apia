@@ -20,7 +20,6 @@ public sealed class GatheredBundle(
 )
     : IBundle
 {
-    /// <summary>Number of bundles written at the same time.</summary>
     private const int RUNNING_BUNDLES = 3;
 
     /// <summary>Members in front of a commit whose posts are seldom written.</summary>
@@ -57,8 +56,6 @@ public sealed class GatheredBundle(
         var waiting = branches.SkipLast(1)
             .Select(branch => OutcomeAsText(branch.Commit()))
             .ToList();
-        // The test takes all places for running bundles, so every member but the last waits. Then the places become
-        // free, and the last member leads them all.
         await Task.Run(() =>
             entryCountdown.Wait(
                 TimeSpan.FromSeconds(30)

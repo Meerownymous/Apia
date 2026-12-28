@@ -23,7 +23,6 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
     {
     }
 
-    // Each class has ids of its own, for a base class may call its heirs equal that differ by their own equality.
     private ShownValuesIdentity(IShownValues shownValues, Lazy<ConcurrentDictionary<(Type, object), Guid>> sharedIds)
         : base(
             new AsIdentity<T>(result =>

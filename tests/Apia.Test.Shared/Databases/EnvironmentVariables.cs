@@ -41,7 +41,6 @@ public sealed class EnvironmentVariables : IReadOnlyDictionary<string, string>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     private static string[] TextOrNone(string key) =>
-        // .NET gives null for an environment variable that is not set.
         new NullFallback<string, string[]>(
             Environment.GetEnvironmentVariable(key),
             text => [text],

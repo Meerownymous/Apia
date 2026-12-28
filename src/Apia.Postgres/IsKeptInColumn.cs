@@ -9,7 +9,6 @@ public sealed class IsKeptInColumn(MemberInfo member)
 {
     private static bool RoundTripsAsText(MemberInfo member)
     {
-        // Postgres rounds a time to microseconds. An enum may be stored as number or text.
         var named = member.GetRawMemberType();
         return named == typeof(Guid)
             || named == typeof(Guid?)

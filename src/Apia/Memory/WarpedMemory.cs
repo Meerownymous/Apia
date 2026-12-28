@@ -25,7 +25,6 @@ public sealed class WarpedMemory : MemoryEnvelope
     {
     }
 
-    // A scoped memory is made for each request, so it shares what is known of the warps.
     private WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory inner, ConcurrentDictionary<Type, EntityReads> knownReads)
         : base(
             () => new WarpedRecall(recallWarps, inner.Recall()),
@@ -72,7 +71,6 @@ public sealed class WarpedMemory : MemoryEnvelope
             IRecall recall,
             IScopes precedingScopes
         ) =>
-            // If a memory beneath this one has a warp for the query, that warp answers within the scopes given here.
             query.Results(
                 warp,
                 new WarpedRecall(warps, recall),
@@ -106,7 +104,6 @@ public sealed class WarpedMemory : MemoryEnvelope
             IRecall recall,
             IScopes precedingScopes
         ) =>
-            // If a memory beneath this one has a warp for the query, that warp answers within the scopes given here.
             query.Result(
                 warp,
                 new WarpedRecall(warps, recall),
@@ -217,7 +214,6 @@ public sealed class WarpedMemory : MemoryEnvelope
 
         private static async Task<List<T>> ResultsWithNotedScope<T>(IAsyncEnumerable<T> results, IScopes notingScopes)
         {
-            // The results are entities that are read too, even if the warp never asks for their scope.
             _ = notingScopes.Scope<T>();
             return await results.ToListAsync();
         }
@@ -237,10 +233,8 @@ public sealed class WarpedMemory : MemoryEnvelope
             IScopes scopes
         )
         {
-            // Waits without throwing. A warp that failed fails again below, once its reads are noted.
             await Task.WhenAny(firstAnswer);
             var reads = knownReads.GetOrAdd(queryKind, firstReads);
-            // A warp that asked for no scope read through its recall alone, which has noted that already.
             return await (
                 firstAnswer.IsCompletedSuccessfully && firstReads.IsEmpty
                     ? firstAnswer
@@ -269,8 +263,6 @@ public sealed class WarpedMemory : MemoryEnvelope
 
 #pragma warning disable STRICT1022
         private static Type ClassOfQuery(object query) =>
-            // Queries of one class have the same warp. Inside another memory they arrive wrapped, and then share a class
-            // with every query of the same result.
             query.GetType();
 #pragma warning restore STRICT1022
 
@@ -288,7 +280,6 @@ public sealed class WarpedMemory : MemoryEnvelope
     {
         public OneOf<IScope<T>, None> Scope<T>()
         {
-            // No entity has an id of all zeroes, so this counts as a read of the entities and fetches none.
             reads.TryAdd(typeof(T), recall =>
                 recall.Entities<T>()
                     .Entity(Guid.Empty)

@@ -43,7 +43,6 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
 
     private static async Task<IScopes> ManagerOrEmployeeScopes(IBranch branch, Guid employeeId)
     {
-        // The same branch reads the teams and commits the use case, so a change of the teams makes the commit Stale.
         var teams = await branch.Aggregate(new TeamsByManagerQuery(employeeId))
             .ToListAsync();
         return teams.Count > 0

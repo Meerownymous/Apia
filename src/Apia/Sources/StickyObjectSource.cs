@@ -6,14 +6,9 @@ namespace Apia.Sources;
 // Two calls at once may each make an object. One is kept, and both calls get it.
 public sealed class StickyObjectSource : IObjectSource
 {
-    // Up to four types, a search through a list is as fast as one in a hash table, and a list has no unused places.
     private const int LISTED_OBJECTS = 4;
-    // A hash table keeps at least half of its places free, so a search ends after a step or two.
     private const int FEWEST_PLACES = 16;
-    // Spreads the handles over the table, for without it they would fill neighbouring places.
     private const ulong HASH_FACTOR = 0x9E3779B97F4A7C15;
-    // A read takes no lock. An add locks this array and puts its object into a free place, or replaces the entries by a
-    // larger copy when they are full.
     private readonly ((nint Handle, object Object)[] Entries, int Count)[] kept;
 
     /// <summary>No objects yet.</summary>
@@ -58,7 +53,6 @@ public sealed class StickyObjectSource : IObjectSource
     private TObject KeptOrNew<TObject, TState>((nint Handle, object Object)[] entries, TState state, Func<TState, TObject> stateAsObject)
         where TObject : notnull
     {
-        // The runtime's handle identifies a type, and a shared generic method reads it faster than the Type.
         var handle = typeof(TObject).TypeHandle.Value;
         var place = PlaceOrEnd(entries, handle);
         return AsTyped<TObject>(
@@ -71,15 +65,12 @@ public sealed class StickyObjectSource : IObjectSource
     }
 
     private static TObject AsTyped<TObject>(object kept) =>
-        // This is the only place that casts a kept object back. Each object is kept under its own type, so the cast is
-        // safe. PresetObjectSource pairs a given object with its type.
 #pragma warning disable STRICT1021
         (TObject)kept;
 #pragma warning restore STRICT1021
 
     private object FirstKept((nint Handle, object Object) entry)
     {
-        // The object is made outside the lock, so a factory that asks for other objects blocks no other call.
         lock (kept)
         {
             var entries = kept[0].Entries;
@@ -122,7 +113,6 @@ public sealed class StickyObjectSource : IObjectSource
     private static int TakenOrFreePlace((nint Handle, object Object)[] entries, nint handle)
     {
         var place = HashSlot(handle, entries.Length);
-        // The handle 0 marks a free place, for no type has it.
         while (entries[place].Handle != handle && entries[place].Handle != 0)
             place = (place + 1) & (entries.Length - 1);
         return place;
@@ -162,6 +152,5 @@ public sealed class StickyObjectSource : IObjectSource
     }
 
     private static int HashSlot(nint handle, int length) =>
-        // The length is a power of two.
         (int)(((ulong)handle * HASH_FACTOR) >> 40) & (length - 1);
 }

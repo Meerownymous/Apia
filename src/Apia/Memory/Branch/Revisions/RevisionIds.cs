@@ -5,7 +5,6 @@ namespace Apia.Memory.Branch.Revisions;
 /// <summary>Ids of revisions, the same for every kind of entity.</summary>
 public sealed class RevisionIds() : ReadOnlyCollectionEnvelope<Guid>(() => NumberedIds(REVISION_COUNT))
 {
-    // Every memory on the same database has to use the same number.
     private const int REVISION_COUNT = 64;
 
     private static IReadOnlyCollection<Guid> NumberedIds(int count) =>

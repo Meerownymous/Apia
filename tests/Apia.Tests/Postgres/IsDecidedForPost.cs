@@ -8,7 +8,6 @@ namespace Apia.Tests.Postgres;
 public sealed class IsDecidedForPost(Action<StoreOptions> configured)
     : FactEnvelope(() =>
     {
-        // The session stores nothing in a database here, so it needs no connection.
         var session = new ExampleDocumentStore("Host=localhost", "public", configured)
             .LightweightSession();
         session.Store(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch));

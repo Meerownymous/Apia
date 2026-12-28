@@ -15,7 +15,6 @@ public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> conditio
 )
 {
     private static Expression WithEnumsCompared(Expression piece) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
         piece switch
         {

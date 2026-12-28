@@ -22,7 +22,6 @@ public sealed class MemberNotingStagingStores(
 
     private void NoteIdMember<T>(EntityId<T> id)
     {
-        // Reading first avoids the lock that each write takes. Writing twice does no harm, for the member is the same.
         if (!members.ContainsKey(typeof(T)))
             foreach (var member in new EntityMembers(id.Expression.Body))
                 members[typeof(T)] = member;

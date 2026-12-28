@@ -41,7 +41,6 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
         string name;
         try
         {
-            // Marten gives null if its mapping names no id member.
             name = new NullFallback<MemberInfo, string>(
                 store.Options.FindOrResolveDocumentType(typeof(T)).IdMember,
                 member => member.Name,
@@ -50,7 +49,6 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
         }
         catch (InvalidDocumentException)
         {
-            // Marten throws if it finds no id member by its conventions.
             name = NO_MEMBER;
         }
         return name;

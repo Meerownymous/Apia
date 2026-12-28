@@ -9,7 +9,6 @@ namespace Apia.Memory.Branch;
 public sealed class KeyedStagings(IIdentities identities) : IStagings
 {
     private readonly StickyObjectSource stagings = new();
-    // How to get the changes of each staging, copy it and share it, for these are asked of several stagings together.
     private readonly Dictionary<Type, (StagingChanges Changes, StagingTransfer Copy, StagingTransfer Share)> stagingFunctions = new();
 
     /// <summary>Gives the changes of one staging.</summary>
@@ -20,7 +19,6 @@ public sealed class KeyedStagings(IIdentities identities) : IStagings
 
     public IStaging<T> Staging<T>()
     {
-        // Every call holds this lock, so each staging is made once and noted once.
         lock (stagingFunctions)
             return stagings.Object(
                 (identities, stagingFunctions),

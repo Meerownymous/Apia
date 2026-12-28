@@ -22,8 +22,6 @@ public sealed class PointReadTests
         await branch.Save(sought);
         await branch.Save(new User(Guid.NewGuid(), "spoiled"));
         await branch.CommitOrThrow();
-        // The bytes of one entity are damaged in place, so it cannot be parsed and all others stay as they are. If the
-        // read of another id succeeds, it did not parse the damaged one.
         foreach (var stored in Directory.EnumerateFiles(directory))
             await System.IO.File.WriteAllBytesAsync(
                 stored,
@@ -51,8 +49,6 @@ public sealed class PointReadTests
         var bodySizes = new List<int>();
         var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
-        // The numbers start at one, for no backend stores an id of only zeroes, as
-        // docs/adr/0014-an-id-of-all-zeroes-identifies-nothing.md says.
         foreach (var index in Enumerable.Range(1, stored))
             await seedingBranch.Save(
                 new User(
@@ -61,7 +57,6 @@ public sealed class PointReadTests
                 )
             );
         await seedingBranch.CommitOrThrow();
-        // The store is made by hand here, so the test can count what File gives to the parser.
         await new FileStore<User>(
             new IdVerifyingIdentity<User>(new ExampleIdentities()),
             new DirectoryFileChangeSet(

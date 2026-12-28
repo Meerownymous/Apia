@@ -12,28 +12,15 @@ namespace Apia.File;
 // Throws InvalidOperationException for a log of an earlier version.
 public sealed class FileCommitLog : CommitLogEnvelope
 {
-    // A log starts with a head, which names the sequence that the log starts at. Each commit adds a frame.
-    // A frame has a head with its sequence and length, then the changed entities with their bytes, the steps that wait
-    // for readers, and a checksum. A frame that was cut short ends the log.
-    // The bytes of an entity are erased once a later frame replaces them. So the checksum of a frame counts them as
-    // blank, and each entity has a checksum of its own.
     private const char FRAME_LETTER = 'H';
-    // The letters that began the frames of earlier versions, which named an entity without its namespace.
     private const string EARLIER_FRAME_LETTERS = "FG";
-    // The number of digits of the largest long.
     private const int LONG_DIGITS = 19;
-    // The head of a log: the sequence it starts at and a newline.
     private const int HEAD_BYTES = LONG_DIGITS + 1;
-    // Where the sequence starts in the head of a frame, after the letter and a space.
     private const int FRAME_SEQUENCE_START = 2;
-    // Where the length starts in the head of a frame, after the sequence and a space.
     private const int FRAME_LENGTH_START = FRAME_SEQUENCE_START + LONG_DIGITS + 1;
-    // The head of a frame, with the newline at its end.
     private const int FRAME_HEAD_BYTES = FRAME_LENGTH_START + LONG_DIGITS + 1;
-    // A frame has the first half of a SHA-256 over its head and changes, written as two digits for each byte.
     private const int CHECKSUM_BYTES = 16;
     private const int CHECKSUM_DIGITS = 2 * CHECKSUM_BYTES;
-    // The tail of a frame: its checksum and a newline.
     private const int FRAME_TAIL_BYTES = CHECKSUM_DIGITS + 1;
 
     /// <summary>Commit log with nothing read yet.</summary>
@@ -97,7 +84,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
     {
         var frame = FrameBytes(basis.Sequence + 1, changes, waitingSteps);
         WriteFrameAfter(directory, basis, frame);
-        // The state names places in the log, so it is remembered only once the bytes are written.
         await Remember(
             known,
             ExtendedByFrame(
@@ -115,7 +101,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
     private static async Task Flush(string directory, KnownLog known)
     {
         var state = await State(directory, known);
-        // The merge that wrote the head of a log has already flushed it to the disk.
         if (state.Length <= HEAD_BYTES || (state.Log, state.Length) == known.FlushedPart.Value)
             return;
         FlushIfPresent(state.Log);
@@ -158,7 +143,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
         );
         try
         {
-            // Bytes after the state are a frame that a crash has cut short.
             if (RandomAccess.GetLength(log) > basis.Length)
                 RandomAccess.SetLength(log, basis.Length);
             RandomAccess.Write(
@@ -174,7 +158,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
         }
         catch
         {
-            // A frame that may be incomplete is removed again, so the log ends where the given state ends.
             RandomAccess.SetLength(log, basis.Length);
             throw;
         }
@@ -196,7 +179,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
         }
         catch (FileNotFoundException)
         {
-            // A merge has deleted the log since it was looked up.
         }
     }
 
@@ -270,8 +252,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     private static LogState ExtendedByUndamagedFrames(LogState knownState, byte[] bytes, long offset)
     {
-        // Several frames can wait for a flush at once, so a crash can damage any of them. The first damaged one ends
-        // the log.
         return FramesBeforeDamage(
             CompleteFrames(
                 CurrentFormatOrThrow(knownState.Log, bytes)
@@ -294,7 +274,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     private static IEnumerable<ReadFrame> FramesBeforeDamage(IReadOnlyList<ReadFrame> frames, byte[] bytes, long offset)
     {
-        // A frame is damaged if the bytes of an entity have changed and no later frame replaces them.
         var replacedIds = new HashSet<(string, string, Guid)>();
         var end = frames.Count;
         for (var at = frames.Count - 1; at >= 0; at--)
@@ -315,7 +294,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
     }
 
     private static bool IsUndamaged(LoggedChange change, byte[] bytes, long offset) =>
-        // A removal has no bytes that could be damaged.
         change.Entry.Match(
             place =>
                 change.Checksum == Checksum(
@@ -411,8 +389,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
             var bodyLength = BodyLengthOrZero(
                 blankBytes.AsSpan(at, lineEnd - at)
             );
-            // A damaged line may name any length. Blanks up to the end are fine then, for the checksum of the frame
-            // fails anyway.
             var bodyEnd = (int)Math.Min(lineEnd + 1L + bodyLength, blankBytes.Length);
             at = lineEnd + 1;
             if (bodyLength > 0)
@@ -426,7 +402,6 @@ public sealed class FileCommitLog : CommitLogEnvelope
     }
 
     private static int BodyLengthOrZero(ReadOnlySpan<byte> line) =>
-        // Escapes stay unresolved, so an unknown one in another field does not hide the length.
         line.StartsWith("S\t"u8)
             ? BodyLengthOrZero(
                 Encoding.UTF8.GetString(line)

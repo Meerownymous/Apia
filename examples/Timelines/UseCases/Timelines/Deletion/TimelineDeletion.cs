@@ -63,7 +63,6 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
 
     private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> posts)
     {
-        // The posts are already deleted in the branch, so the query sees only the remaining ones.
         await foreach (var content in
             branch.Aggregate(new UnshownContentsQuery(posts))
         )

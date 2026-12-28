@@ -26,7 +26,6 @@ public sealed class PostLiking(IMemorizing discussion)
             .Then(async () =>
             {
                 await branch.Save(like);
-                // A post never changes, so a stale commit means that someone else has saved the same like.
                 return await branch.Commit()
                     .Match(_ => false, stale => true)
                         ? new AlreadyLiked(wish.PostId)

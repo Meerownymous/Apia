@@ -533,7 +533,6 @@ public sealed class PostgresReadAgreementTests
                     .SoftDeleted()
                     .Duplicate(post => post.CreatedAt)
         );
-        // Postgres rounds a time with more digits to the next microsecond, while Npgsql cuts it off.
         var createdAt = new DateTime(2026, 1, 1)
             .AddTicks(7);
         var changed = Enumerable.Range(0, savedCount)

@@ -12,7 +12,6 @@ public sealed class QuerySurfaceTests
     public void Member_TakesNoUntypedParameter(Assembly assembly) =>
         Assert.Empty(
             assembly.GetTypes()
-                // The compiler itself gives a delegate a constructor and a BeginInvoke that take an object.
                 .Where(declared => !declared.IsSubclassOf(typeof(Delegate)))
                 .SelectMany(declared =>
                     declared
@@ -21,10 +20,7 @@ public sealed class QuerySurfaceTests
                             declared.GetMethods(
                                 BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static |
                                 BindingFlags.DeclaredOnly
-                            )
-                                // An override of a method of System.Object takes an object because System.Object says
-                                // so, not because of this library.
-                                .Where(member => member.GetBaseDefinition() == member)
+                            ).Where(member => member.GetBaseDefinition() == member)
                         ).Where(member =>
                             member.GetParameters()
                                 .Any(parameter => parameter.ParameterType == typeof(object))

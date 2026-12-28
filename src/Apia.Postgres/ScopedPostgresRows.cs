@@ -12,7 +12,6 @@ public sealed class ScopedPostgresRows<T>(IDocumentStore documents, IScopes scop
             .Condition()
             .Match(
                 entityInScope => new PostgresRows<T>(documents, [entityInScope, .. conditions]),
-                // A condition that includes everything would still have to be translated into SQL, so none is added.
                 _ => new PostgresRows<T>(documents, conditions)
             ).Source(parameters)
     );

@@ -31,7 +31,6 @@ try
     foreach (var way in ways)
         await Check(way.Name, way.Posts);
     await Clean();
-    // The counts stand ahead of the saves, so every way counts the same posts.
     var tasks = new (string Name, Func<IPosts, Task<bool>> Work)[]
     {
         ("read a post", async way => (await way.Post(Id(Random.Shared.Next(posts)))).LikeCount >= 0),
@@ -41,7 +40,6 @@ try
         ("change a post", way => way.Like(Id(Random.Shared.Next(posts))))
     };
     var rates = new Dictionary<(string, string), List<double>>();
-    // The first round warms up. Each round starts with another way, and from the same posts.
     for (var round = 0; round <= ROUNDS; round++)
     {
         foreach (var task in tasks)

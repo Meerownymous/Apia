@@ -36,7 +36,7 @@ page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds, and wh
 
 - Null stays at the border of a third-party API, and is replaced there at once. What the API answers goes through
   `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which throws where it is missing.
-  `NullFallback` alone compares with null, and these two alone take a `?`. A comment names the API:
+  `NullFallback` alone compares with null, and these two alone take a `?`:
   `IndexedValues.WithoutNullable`.
 - What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle
   it. A signature carries no `?` (STRICT1026).
@@ -288,7 +288,7 @@ excepted ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 | --- | --- | --- |
 | [STRICT4001](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT4001.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named for what they state, and a use case for what it does. |
 
-A single place passes behind a pragma, and a comment above it gives the reason:
+A single place passes behind a pragma, and this table gives the reason:
 
 | Rule | What passes | Why |
 | --- | --- | --- |

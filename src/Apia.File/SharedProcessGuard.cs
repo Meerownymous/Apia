@@ -17,7 +17,6 @@ public sealed class SharedProcessGuard : GuardEnvelope
     {
     }
 
-    // A private constructor, so the count of the callers does not show in the public one.
     private SharedProcessGuard(SemaphoreSlim arrivals, SemaphoreSlim room, SemaphoreSlim counting, StrongBox<int> sharers)
         : base(
             new LambdaGuard(async work =>

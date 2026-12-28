@@ -56,6 +56,5 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
         );
 
     private static bool IsSafeImage(Wish wish) =>
-        // A browser shows these without running code.
         wish.MediaType is "image/jpeg" or "image/png" or "image/gif" or "image/webp" or "image/avif";
 }

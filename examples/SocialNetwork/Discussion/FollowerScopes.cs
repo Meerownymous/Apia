@@ -19,7 +19,6 @@ public sealed class FollowerScopes : ScopesEnvelope
         : this(
             memberId,
             seenByMember,
-            // The condition is interpreted, for a scope tests only a few posts, and compiling it would take longer.
             new Lazy<Func<Post, bool>>(() => seenByMember.Compile(preferInterpretation: true))
         )
     {

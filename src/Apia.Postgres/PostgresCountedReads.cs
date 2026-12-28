@@ -25,8 +25,6 @@ public sealed class PostgresCountedReads(
     {
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync();
-        // Two connections may go to two replicas with different states, so the count and the entities are read in one
-        // transaction.
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead);
         await using var session = documents.LightweightSession(
             SessionOptions.ForTransaction(transaction)

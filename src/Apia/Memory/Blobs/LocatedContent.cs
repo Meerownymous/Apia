@@ -28,7 +28,6 @@ public sealed class LocatedContent<TDetails>(
         }
         catch (InvalidOperationException)
         {
-            // A commit may have given the blob new raw data under the same details, so its location is read again.
             opened = await RawDataOrThrow(
                 id,
                 details,
@@ -43,7 +42,6 @@ public sealed class LocatedContent<TDetails>(
         Guid id, TDetails details, IContents contents, OneOf<BlobLocation<TDetails>, NotFound> located
     ) =>
         located.Match(
-            // A location with other details belongs to a blob that was committed after these details were read.
             location => location.DetailsFingerprint == Fingerprint(details)
                 ? contents.Stream(location.Location)
                 : throw OutdatedBlobException(id),

@@ -10,11 +10,8 @@ namespace Apia.File;
 public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 {
     private const string COMPLETE_MARK = ".";
-    // A log with more changed entities than this is merged into the indexes.
     private const int MAX_LOG_CHANGES = 1024;
-    // A log with more bytes than this is merged into the indexes.
     private const long MAX_LOG_BYTES = 1 << 20;
-    // The mark files of a log's readers start with this name: .apia.<generation>.reading.
     private const string LOG_READERS_PREFIX = ".apia";
 
     /// <summary>Empty change set.</summary>
@@ -45,7 +42,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     private static void StageSteps(StagedSteps staged, IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps)
     {
-        // One delegate for each kind of step is enough, however many steps there are.
         Action<PendingMove> move = kept => staged.KeptSteps.Add(kept);
         Action<Erasure> erasure = kept => staged.KeptSteps.Add(kept);
         Action<Leftover> leftover = kept => staged.KeptSteps.Add(kept);
@@ -83,8 +79,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         System.IO.File.Exists(
             RecordPath(directory)
         )
-            // An interrupted run left this record. All its lines are read, so a damaged one throws before the first
-            // move.
             ? visible.Run(async () =>
             {
                 await FinishRecord(directory, _ => true);
@@ -100,7 +94,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         await log.Append(
             state,
             staged.Changes,
-            // The next empty publication carries out these steps, which remove what the change set replaces.
             StepLines(
                 StepsAwaitingReaders(staged.KeptSteps)
             ).ToList()
@@ -111,7 +104,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static async Task MergeIntoIndexes(string directory, IGuard visible, ICommitLog log, StagedSteps staged, LogState state)
     {
         var sequence = state.Sequence + 1;
-        // Read before the merge, so a damaged list stops it before any file is written.
         var waitingSteps = await WaitingSteps(directory);
         var mergedSteps = new List<OneOf<PendingMove, Erasure, Leftover>>();
         try
@@ -131,8 +123,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 Delete(move.Pending);
             throw;
         }
-        // The log is deleted once its readers have finished, so the steps that wait in it move into the record.
-        // Erasures that are already carried out are on the disk, for the merge flushes the same files.
         await PublishSteps(
             directory,
             visible,
@@ -158,8 +148,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static IReadOnlyList<(EntityLog Log, IEnumerable<OneOf<EntitySave, EntityRemoval>> Changes)> ChangesByEntity(StagedSteps staged, LogState state)
     {
         var mergedLogs = LoggedChangesByEntity(state);
-        // Changes of one kind of entity follow each other, so its name is looked up once for each group. They come
-        // after those of the log, so they win.
         var run = (Directory: "", Name: "", Changes: new List<OneOf<EntitySave, EntityRemoval>>());
         foreach (var change in staged.Changes)
         {
@@ -191,7 +179,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     private static Dictionary<string, (EntityLog Log, List<OneOf<EntitySave, EntityRemoval>> Changes)> LoggedChangesByEntity(LogState state)
     {
-        // A directory without a commit has no log yet, and its state names no entity.
         using var log = System.IO.File.Exists(state.Log)
             ? System.IO.File.OpenHandle(state.Log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)
             : new SafeFileHandle();
@@ -240,11 +227,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             UnfinishedRecordPath(directory),
             lines.Append(COMPLETE_MARK)
         );
-        // Once recorded, the staged files belong to the record. If a move fails here, they are moved later, and
-        // discarding deletes none of them.
         Clear(staged);
-        // Readers wait for the moves, so only the lines of the moves are read here. The lines were just written, so
-        // they need no check.
         await visible.Run(async () =>
         {
             await FinishRecord(directory, line => line.StartsWith('M'));
@@ -279,7 +262,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     private static void DiscardRecord(string directory, IEnumerable<string> recordedLines)
     {
-        // The record may end in the middle of a line, which then names no step.
         foreach (var move in
             Moves(
                 recordedLines
@@ -295,7 +277,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     private static void ApplyRecord(string directory, IEnumerable<string> recordedLines)
     {
-        // A line that names no step throws here, before the first move.
         MoveFiles(
             PendingMoves(directory, recordedLines)
         );
@@ -318,8 +299,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             .ToList();
 
     private static void KeepRecordedSteps(string directory) =>
-        // The record already has every step that waits, so renaming it makes it the list of waiting steps.
-        // If the rename fails, it throws, for a record that stays would be carried out again.
         System.IO.File.Move(
             RecordPath(directory),
             WaitingStepsPath(directory),
@@ -382,10 +361,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static void NoteSettledSteps(StagedSteps staged, LogState state, IEnumerable<string> lines)
     {
         var settled = SettledLogSteps(staged);
-        // Carrying out a step twice leaves the same bytes. Noting it saves that work.
         var settledLines = settled.Lines.Union(lines);
-        // The steps carried out at the start of the log are only counted, so a long log is not searched again from the
-        // start.
         var firstCount = settled.FirstCount + state.WaitingSteps
             .Skip(settled.FirstCount)
             .TakeWhile(settledLines.Contains)
@@ -577,7 +553,6 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static IEnumerable<OneOf<PendingMove, Erasure, Leftover>> StepsOrThrow(IEnumerable<string> lines, string file)
     {
         var format = new StepLineFormat();
-        // A list that was a record before still has the mark of a complete record at its end.
         return lines
             .Where(line => line != COMPLETE_MARK)
             .Select(line =>

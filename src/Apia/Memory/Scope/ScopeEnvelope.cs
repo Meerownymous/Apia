@@ -47,7 +47,6 @@ public abstract class ScopeEnvelope<T>(
     public ScopeEnvelope(Expression<Func<T, bool>> statement)
         : this(
             statement,
-            // Interpreted, for compiling costs more than testing the few entities that a scope meets.
             new Lazy<Func<T, bool>>(() => statement.Compile(preferInterpretation: true))
         )
     {
@@ -73,7 +72,6 @@ public abstract class ScopeEnvelope<T>(
         OneOf<Expression<Func<T, bool>>, None> statement
     ) =>
         statement.Match(
-            // C# does not convert an interface to a union by itself, so FromT0 does it.
             stated =>
                 OneOf<ICondition<T>, AllIncluded, NoneIncluded, None>.FromT0(new AsCondition<T>(stated)),
             none => none

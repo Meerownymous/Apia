@@ -36,7 +36,7 @@ Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text 
 
 ### Null
 
-- What a third-party API answers goes through `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which works on the value or throws. `NullFallback` alone compares with null, and these two alone take a `?` (STRICT1016, STRICT1026). A comment names the API.
+- What a third-party API answers goes through `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which works on the value or throws. `NullFallback` alone compares with null, and these two alone take a `?` (STRICT1016, STRICT1026).
 - What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle it. A signature carries no `?` (STRICT1026).
 - Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
 - Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.

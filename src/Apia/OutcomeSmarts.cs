@@ -5,7 +5,6 @@ namespace Apia;
 /// <summary>Continues a task, so one await is enough: <c>await branch.Save(tag).Then(branch.Commit)</c>.</summary>
 public static class OutcomeSmarts
 {
-    // They answer a Task, which no class of ours is.
 #pragma warning disable STRICT1025
 
     /// <summary>Runs the next step after this one.</summary>

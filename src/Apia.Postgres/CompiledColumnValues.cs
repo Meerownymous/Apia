@@ -11,8 +11,6 @@ namespace Apia.Postgres;
 /// <summary>Column values that are read faster after many entities.</summary>
 public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedField, Action<object, Array, int>>> valueWriters) : IColumnValues
 {
-    // On .NET 10, compiling a column takes about 450 µs, and one interpreted value takes 0.4 µs. After this many values,
-    // a save waits for the compiled function.
     private const int VALUES_BEFORE_COMPILING = 1024;
 
     /// <summary>Column values with no column known yet.</summary>
@@ -83,12 +81,10 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
 
     private static Expression MemberOrMissingValue(Expression holder, MemberInfo member, bool isOnlyMember)
     {
-        // .NET gives null for a member outside of any class.
         var declaringClass = new NoNull<Type>(
             member.DeclaringType,
             () => new InvalidOperationException($"{member.Name} belongs to no class.")
         ).Value();
-        // The holder may come from a getter, which is called once this way.
         var held = Expression.Variable(holder.Type, "held");
         var value = Expression.MakeMemberAccess(
             Expression.Convert(held, declaringClass),
@@ -103,7 +99,6 @@ public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedFie
                     value,
                     WithNullable(value.Type)
                 ),
-                // Marten writes the default of the member itself, and nothing for a member of a member.
                 Expression.Convert(
                     Expression.Default(
                         isOnlyMember ? value.Type : WithNullable(value.Type)

@@ -379,7 +379,6 @@ public sealed class AnswerComparisonTests
         var askingBranch = memory.Scoped(
             new JoinedScopes(
                 new AuthorScopes(author),
-                // The branch saves a user as well.
                 new EntityScopes<User>(new UnrestrictedScope<User>())
             )
         ).NewBranch();
@@ -408,7 +407,6 @@ public sealed class AnswerComparisonTests
         var askingBranch = memory.Scoped(
             new JoinedScopes(
                 new AuthorScopes(author),
-                // The branch saves a user as well.
                 new EntityScopes<User>(new UnrestrictedScope<User>())
             )
         ).NewBranch();
@@ -534,7 +532,6 @@ public sealed class AnswerComparisonTests
                     var count = await recall.Entities<Post>()
                         .Matching(post => post.AuthorId == author)
                         .CountAsync();
-                    // Another task saves this before the query has answered.
                     await askingBranch.Save(saved);
                     return count;
                 })
@@ -585,7 +582,6 @@ public sealed class AnswerComparisonTests
         var memory = new FreshRamMemories()
             .Memory(new EmptyWarps());
         var outcomes = new List<object>();
-        // Each branch renews one of 64 revisions at random, so in about one round of 64 both renew the same one.
         foreach (var round in Enumerable.Range(0, 640))
         {
             var author = Guid.NewGuid();
@@ -611,7 +607,6 @@ public sealed class AnswerComparisonTests
         var memory = new FreshRamMemories()
             .Memory(new EmptyWarps());
         var outcomes = new List<object>();
-        // Each branch renews one of 64 revisions at random, so in about one round of 64 both renew the same one.
         foreach (var round in Enumerable.Range(0, 640))
         {
             var author = Guid.NewGuid();
@@ -624,7 +619,6 @@ public sealed class AnswerComparisonTests
                         var postCount = await new PostCountQuery(author)
                             .Result(recall);
                         var overtakingBranch = memory.NewBranch();
-                        // The post of another branch, which is stored after the query was asked a second time.
                         if (++answerCount == 2)
                             await overtakingBranch.Save(new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow));
                         await overtakingBranch.CommitOrThrow();
@@ -647,7 +641,6 @@ public sealed class AnswerComparisonTests
     [Fact]
     public async Task Commit_ReportsStale_WhenAnUnaffectedAnswerChangedWhileAnotherQuestionWasAskedAgain()
     {
-        // The query counts how often it is asked, so the memory must not ask it twice to verify it.
         var memory = new RamMemory(new ExampleBlueprint());
         var author = Guid.NewGuid();
         var answerCount = 0;
@@ -658,7 +651,6 @@ public sealed class AnswerComparisonTests
             .Projection(
                 new AsProjectionQuery<int>(async recall =>
                 {
-                    // The second time, another branch stores a post first, and this query then reads the posts too.
                     if (++answerCount == 2)
                     {
                         await new Seed<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
@@ -687,7 +679,6 @@ public sealed class AnswerComparisonTests
     [Fact]
     public async Task Commit_ReportsStale_WhenAQuestionAskedAgainReadAnotherEntityThatThenChanged()
     {
-        // The query counts how often it is asked, so the memory must not ask it twice to verify it.
         var memory = new RamMemory(new ExampleBlueprint());
         var author = Guid.NewGuid();
         var answerCount = 0;
@@ -702,7 +693,6 @@ public sealed class AnswerComparisonTests
                         ? 0
                         : await new PostCountQuery(author)
                             .Result(recall);
-                    // The post of another branch, which is stored after this query read the posts for the first time.
                     if (answerCount == 2)
                         await new Seed<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
                             .Plant(memory);
@@ -719,13 +709,11 @@ public sealed class AnswerComparisonTests
     [Fact]
     public async Task Commit_ReportsStale_WhenAnEntityFirstReadAtTheCommitChangedUnderTheRevisionTheBranchRenews()
     {
-        // The query counts how often it is asked, so the memory must not ask it twice to verify it.
         var memory = new RamMemory(new ExampleBlueprint());
         var author = Guid.NewGuid();
         var answerCount = 0;
         var revisionCount = new RevisionIds().Count;
         var askingBranch = memory.NewBranch();
-        // Asks for a stream of posts that it never reads.
         await askingBranch.Recall()
             .Projection(
                 new AsProjectionQuery<bool>(recall =>
@@ -745,7 +733,6 @@ public sealed class AnswerComparisonTests
                         ? 0
                         : await new PostCountQuery(author)
                             .Result(recall);
-                    // The branches take the revisions in turn, so the last one here renews that of the asking branch.
                     foreach (var turn in Enumerable.Range(1, answerCount == 2 ? revisionCount : 0))
                         await (
                             turn == revisionCount

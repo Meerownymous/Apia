@@ -84,11 +84,8 @@ public sealed class PostgresContents : ContentsEnvelope
     private static async Task WriteInParts(ContentsTable table, Guid location, Stream raw)
     {
         var buffer = new byte[PART_BYTES];
-        // The first part is read before the connection opens, so a slow upload of a small blob uses none meanwhile.
         var filledBytes = await FilledLength(raw, buffer);
         await using var connection = await ConnectionWithTable(table);
-        // Raw data of one part needs one insert. Longer raw data goes through one copy statement.
-        // Even empty raw data has a first part, so it can be told from raw data that is gone.
         if (filledBytes < PART_BYTES)
             await Insert(
                 table,
@@ -102,7 +99,6 @@ public sealed class PostgresContents : ContentsEnvelope
 
     private static async Task<Stream> SeekableStream(ContentsTable table, Guid location)
     {
-        // The first part comes together with the length, so opening raw data takes one round trip.
         var first = await StreamedFromPart(table, location, 0);
         return new SeekableRawDataStream(
             first.Length,
@@ -122,7 +118,6 @@ public sealed class PostgresContents : ContentsEnvelope
         }
         catch (NpgsqlException)
         {
-            // Raw data that is left behind only takes up space, for nothing uses its location any more.
         }
     }
 
@@ -156,7 +151,6 @@ public sealed class PostgresContents : ContentsEnvelope
             throw MissingRawDataException(location);
         }
         var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES));
-        // The columns can only be read in their order, so the length comes before the bytes.
         var length = rows.GetInt64(0);
         _ = CopyRowsToPipe(connection, rows, pipe.Writer);
         return new RawDataPart(
@@ -233,7 +227,6 @@ public sealed class PostgresContents : ContentsEnvelope
 
     private static async Task CopyInParts(ContentsTable table, NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer)
     {
-        // The buffer already has the full first part.
         await using var import = await connection.BeginBinaryImportAsync(
             $"copy {QualifiedTableName(table)} (id, part, data) from stdin (format binary)"
         );

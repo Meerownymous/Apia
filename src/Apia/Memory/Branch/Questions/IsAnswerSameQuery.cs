@@ -8,7 +8,6 @@ public sealed class IsAnswerSameQuery<T>(IProjectionQuery<T> query, T answer)
     where T : IEquatable<T>
 {
     public override string ToString() =>
-        // A Stale commit prints the question whose answer changed, and we look for the query there.
         $"{query}";
 
     private static async Task<bool> IsSame(IProjectionQuery<T> query, T answer, IRecall recall)
@@ -22,7 +21,6 @@ public sealed class IsAnswerSameQuery<T>(IProjectionQuery<T> query, T answer)
         }
         catch (Exception)
         {
-            // It gave an answer before, so a failure is another one.
             same = false;
         }
         return same;

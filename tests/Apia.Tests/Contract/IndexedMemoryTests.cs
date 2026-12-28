@@ -14,8 +14,6 @@ public sealed class IndexedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Matching_AnswersAsAScanDoes_ThroughAnIndexOfOneMemberAndOfTwo(ITheoryMemory memories)
     {
-        // These are more saves than the log of File may have. So its index has the first commit and its log the later
-        // ones.
         const int SEEDED_POSTS = 300;
         const int AUTHORS = 7;
         var memory = memories.Memory(
@@ -42,11 +40,9 @@ public sealed class IndexedMemoryTests
             ).ToArray();
         await new Seeds<Post>(posts)
             .Plant(memory);
-        // This read comes before the later commits, so an index that remembers what it found does so now.
         await memory.Entities<Post>()
             .Matching(post => post.AuthorId == authors[0])
             .ToListAsync();
-        // Some posts change their author and content, and some are removed.
         await new Seeds<Post>(
             [
                 .. posts.Take(20)

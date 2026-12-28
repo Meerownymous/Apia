@@ -68,8 +68,6 @@ public sealed class FileMemory(
         var log = new FileCommitLog(directory);
         var arrivals = new SemaphoreSlim(1, 1);
         var room = new SemaphoreSlim(1, 1);
-        // A publication keeps the arrivals while it waits for the room. So reads that arrive after it wait until it is
-        // done.
         var changeSet = new DirectoryFileChangeSet(
             directory,
             new JoinedGuard(
@@ -121,7 +119,6 @@ public sealed class FileMemory(
                 new ProcessGuard(new SemaphoreSlim(1, 1))
             )
         );
-        // A read writes nothing, so its counts are never raised.
         var verifyingStores = new ImprintedStores(
             blueprint,
             readStores,
@@ -132,7 +129,6 @@ public sealed class FileMemory(
             new StoreMemorizing(
                 verifyingStores,
                 identities,
-                // The flush waits for its turn behind the commits that already wait, so they can share one flush.
                 new LogFlushingCommit(
                     new FlushSharingCommitLog(
                         commits,
@@ -143,8 +139,6 @@ public sealed class FileMemory(
                         new FilePublishingCommit(
                             changeSet,
                             new StoreCommit(
-                                // The store of a seldom written entity raises its count in the same change set as the
-                                // commit.
                                 new ImprintedStores(
                                     blueprint,
                                     commitStores,

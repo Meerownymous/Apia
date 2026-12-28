@@ -46,14 +46,11 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     }
 
     public OneOf<IScope<T>, None> Scope<T>() =>
-        // Scopes are made for each request, so a map for this one value would cost more than it saves.
         typeof(T) == typeof(TEntity)
-            // C# does not convert an interface to a union by itself, so FromT0 does it.
             ? OneOf<IScope<T>, None>.FromT0(OwnScope<T>())
             : BlobScopeOrNone<T>();
 
     private IScope<T> OwnScope<T>() =>
-        // The method takes any entity and this class handles one, so only the type links the two.
 #pragma warning disable STRICT1021
         (IScope<T>)scope;
 #pragma warning restore STRICT1021
@@ -65,7 +62,6 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>
         new(
-            // The method takes any entity and this class handles one, so only the type links the two.
 #pragma warning disable STRICT1022
             entity => entity is IBlob<TEntity> blob && details.CanRead(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanWrite(blob.Details()),

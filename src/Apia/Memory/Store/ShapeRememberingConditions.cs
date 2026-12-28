@@ -12,11 +12,8 @@ namespace Apia.Memory.Store;
 public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, Shape<T>> shapes)
     : ConditionsEnvelope<T>(condition => CompiledThroughShape(shapes, condition))
 {
-    // Shapes come from conditions in the code, so there are few. Past this number, a new shape is not kept.
     private const int MAX_SHAPES = 1024;
 
-    // On .NET 10, compiling a shape takes 200 to 1,300 µs, and one interpreted test takes about 350 ns. After this many
-    // tests, a read waits for the compiled test.
     private const int TESTS_BEFORE_COMPILING = 2048;
 
     public ShapeRememberingConditions() : this(new ConcurrentDictionary<string, Shape<T>>()) { }
@@ -89,7 +86,6 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
             compiled,
             new StrongBox<int>(0)
         );
-        // Compiling runs in the background, and reads use the interpreted test until it is done.
         _ = Task.Run(() => compiled.Value);
         return new Shape<T>(
             Expression.Lambda<Func<object[], object[]>>(
@@ -158,14 +154,12 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     }
 
     private static Type ElementOfCollection(Type collection) =>
-        // System.Type answers null for the element of what is no array.
         new NullFallback<Type>(
             collection.GetElementType(),
             () => collection.GetGenericArguments()[0]
         ).Value();
 
     private static bool SearchesValues(MethodCallExpression call) =>
-        // C# 14 turns the Contains of an array into MemoryExtensions.Contains on a span.
         call.Method.Name == nameof(Enumerable.Contains)
             && (
                 call.Method.DeclaringType == typeof(Enumerable)
@@ -209,7 +203,6 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     {
         public override Expression? Visit(Expression? node)
         {
-            // An interpreted expression cannot hold a span.
             refusal.Value = refusal.Value || node is { } present && (!FitsKey(present) || present.Type.IsByRefLike);
             return refusal.Value ? node : base.Visit(node);
         }
@@ -243,7 +236,6 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 
         protected override Expression VisitConstant(ConstantExpression node)
         {
-            // A constant without a value belongs to the shape.
             if (node.Value is { })
             {
                 LiftConstant(node, false);
@@ -342,7 +334,6 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
 
         private void LiftConstant(ConstantExpression constant, bool searched)
         {
-            // Both places of a repeated constant would share one variable.
             refusal.Value = refusal.Value || lifted.Any(each => each.Constant == constant);
             lifted.Add(
                 constant.Value is { }

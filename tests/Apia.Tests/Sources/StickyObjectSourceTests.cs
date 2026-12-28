@@ -83,7 +83,6 @@ public sealed class StickyObjectSourceTests
     public void Object_KeepsAFirstObject_InFewerBytesThanAConcurrentDictionaryTakes()
     {
         var uri = new Uri("https://apia.example/");
-        // One lambda serves both, for .NET makes its delegate on the first use, which would count.
         Func<Uri, Uri> kept = static uri => uri;
         new StickyObjectSource()
             .Object(uri, kept);
@@ -103,7 +102,6 @@ public sealed class StickyObjectSourceTests
             var asks = new ObjectAsks<Uri>(new StickyObjectSource(), 32)
                 .ToArray();
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            // Each caller waits in a thread of its own, so all of them start when the gate opens.
             var racers = Enumerable.Range(0, 8)
                 .Select(_ =>
                     Task.Factory.StartNew(
@@ -118,7 +116,6 @@ public sealed class StickyObjectSourceTests
                 ).ToArray();
             gate.SetResult();
             var answers = await Task.WhenAll(racers);
-            // The objects are read once more after the race, so an object that was lost in it shows up.
             keptCounts.AddRange(
                 asks.Select((ask, place) =>
                     answers.Select(answer => answer[place])

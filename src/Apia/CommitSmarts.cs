@@ -8,7 +8,6 @@ namespace Apia;
 /// <summary>Runs changes on a new branch and commits it: <c>memory.Commit(async branch => …)</c>.</summary>
 public static class CommitSmarts
 {
-    // They answer a Task, which no class of ours is.
 #pragma warning disable STRICT1025
 
     /// <summary>Commits all changes of the work, or none if the work throws.</summary>

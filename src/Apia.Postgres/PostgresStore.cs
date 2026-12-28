@@ -20,7 +20,6 @@ namespace Apia.Postgres;
 /// <summary>Store of entities in Marten's table, which queues its writes in the session.</summary>
 public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> identity, IColumnValues columnValues)
     : StoreEnvelope<T>(
-        // An id of only zeroes belongs to no entity.
         async id => id == Guid.Empty ? new NotFound(id) : await EntityOrNotFound(session, id),
         ids =>
             VersionsOfIds(
@@ -39,17 +38,12 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         (saved, removed, reads) => QueueWrite(session, identity, columnValues, saved, removed, reads)
     )
 {
-    /// <summary>Number of saves from which on they are written in bulk.</summary>
-    // Marten sends one call per document, and its own work grows with the square of their number.
     private const int MIN_BULK_SAVES = 64;
 
     private const int MAX_SAVES_PER_STATEMENT = 1000;
 
-    /// <summary>Number of removals from which on they are deleted in bulk.</summary>
-    // Marten's time for single deletions grows with the square of their number.
     private const int MIN_BULK_REMOVALS = 16;
 
-    /// <summary>Setting that makes the rest of a transaction read by key.</summary>
     private const string KEY_READS = "set local enable_seqscan = off; ";
 
     /// <summary>Store with column values of its own.</summary>
@@ -68,11 +62,8 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         var mapping = await MappingWithTable(session);
         if (new ReadIds(reads).Count > 0)
             await VerifyOrQueueReads(session, mapping, reads);
-        // Only a removal in bulk stays inside its subclass, if the documents have a hierarchy of classes.
         var removesInBulk = removed.Count >= MIN_BULK_REMOVALS || removed.Count > 0 && mapping.DocumentType != typeof(T);
         var savesInBulk = saved.Count >= MIN_BULK_SAVES;
-        // A listener looks for documents among Marten's own operations. For plain documents in bulk, it never found
-        // them there.
         var savesDirectly = (session.Listeners.Count == 0 || savesInBulk && HasOneClassUntenanted(mapping))
             && new IsUpsertedDirectly(mapping)
                 .Holds();
@@ -139,7 +130,6 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                 )
             );
         else
-            // The check is queued before the writes, so it reads the versions that they replace, in the same batch.
             session.QueueOperation(new ReadVerifyingOperation(mapping, typeof(T), reads));
     }
 
@@ -199,7 +189,6 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     private static void QueueLocksById(IDocumentSession session, IDocumentType mapping, Guid[] ids)
     {
-        // Reading by key locks only the rows that are written.
         session.QueueSqlCommand("set local enable_seqscan = off");
         // The lock gives a row. If it were queued as plain SQL, the next operation would read that row as its own
         // result.
@@ -207,13 +196,10 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
     }
 
     private static string HexId(Guid id) =>
-        // It sorts as the id does in Postgres.
         id.ToString("N");
 
     private static void QueueRemoval<TDocument>(IDocumentSession session, Guid[] removed)
-        // Marten's MatchesSql takes no entity that may be null.
         where TDocument : notnull =>
-        // Marten's own rules for tenants, soft deletes and subclasses apply.
         session.DeleteWhere<TDocument>(entity => entity.MatchesSql("id = any(?)", removed));
 
     private static void QueueUpserts(IDocumentSession session, IIdentity<T> identity, IColumnValues columnValues, IDocumentType mapping, IReadOnlyCollection<T> saved)
@@ -270,7 +256,6 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         return await rows.ReadAsync()
             ? OneOf<Versioned<T>, NotFound>.FromT0(
                 new Versioned<T>(
-                    // Marten reads a document as an object if its class is known only at run time.
 #pragma warning disable STRICT1021
                     (T)session.DocumentStore.Options.Serializer()
                         .FromJson(

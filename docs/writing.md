@@ -43,8 +43,8 @@ and nothing else. A comment that needs the code to be understood is not done.
 We look at the object from outside, as its caller does. How it works inside stays in the code. The test: the comment
 stays true if we write the body anew.
 
-The object stands alone in its comment. Where it is used, who calls it and what comes before or after stay out, in the
-`//` line below too. The test: the comment stays true and complete if we take the object to another project.
+The object stands alone in its comment. Where it is used, who calls it and what comes before or after stay out.
+The test: the comment stays true and complete if we take the object to another project.
 
 - A name that explains itself needs no comment, unless the build demands one (STRICT1014, STRICT1015).
 - We take the shape for the kind of object from the table, and fill it with words of `GLOSSARY.md` or everyday words.

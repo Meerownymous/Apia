@@ -1193,7 +1193,6 @@ public sealed class BlobTests
                 new GivenContent(new MemoryStream([1, 2, 3]))
             )
         );
-        // The second save replaces the raw data of the first, which the commit then removes.
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
@@ -1232,7 +1231,6 @@ public sealed class BlobTests
                 new GivenContent(new MemoryStream([1, 2, 3]))
             )
         );
-        // The second save replaces the raw data of the first, which the commit then removes.
         await branch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),

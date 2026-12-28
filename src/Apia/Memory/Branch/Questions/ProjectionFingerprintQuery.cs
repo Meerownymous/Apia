@@ -14,7 +14,6 @@ public sealed class ProjectionFingerprintQuery<T>(IProjectionQuery<T> query, IId
     )
 {
     public override string ToString() =>
-        // A Stale commit prints the question whose answer changed, and we look for the query there.
         $"{query}";
 
     private static async IAsyncEnumerable<T> SingleResult(IProjectionQuery<T> query, IRecall recall)

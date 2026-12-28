@@ -19,7 +19,6 @@ public sealed class RamContents : ContentsEnvelope
             {
                 var copy = new MemoryStream();
                 await CopyInChunks(raw, copy);
-                // The copy itself is kept and read through its own buffer, so the raw data is in memory only once.
                 held[location] = copy;
             },
             location =>

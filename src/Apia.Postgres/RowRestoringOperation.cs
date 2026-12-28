@@ -13,7 +13,6 @@ namespace Apia.Postgres;
 public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
     public Type DocumentType =>
-        // Marten's interface asks for the document type whose table is restored.
         mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
@@ -36,7 +35,6 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
 
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
     {
-        // The statement gives one row, and Marten skips it by itself.
     }
 
     public Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token) =>
@@ -45,14 +43,12 @@ public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : I
     public OperationRole Role() => OperationRole.Other;
 
     private static string RestoreStatement(IDocumentType mapping) =>
-        // If deleted rows have a partition of their own, a save adds a second row, so the deleted one is removed.
         IsPartitionedByDeletion(mapping)
             ? $"delete from {mapping.TableName.QualifiedName} d"
             : $"update {mapping.TableName.QualifiedName} d set {mapping.Metadata.IsSoftDeleted.Name} = false, "
                 + $"{mapping.Metadata.SoftDeletedAt.Name} = null";
 
     private static bool IsPartitionedByDeletion(IDocumentType mapping) =>
-        // Only the class of Marten's mapping tells whether there are partitions.
         mapping is DocumentMapping { Partitioning: { } partitioning }
             && partitioning.Columns.Contains(mapping.Metadata.IsSoftDeleted.Name);
 }

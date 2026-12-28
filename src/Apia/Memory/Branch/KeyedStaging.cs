@@ -56,7 +56,6 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
         lock (staged.Saved)
         {
             staged.Saved.Remove(id);
-            // An id of all zeroes identifies nothing.
             if (id != Guid.Empty)
                 staged.Removed.Add(id);
         }
@@ -123,7 +122,6 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
     )
         : EntitiesEnvelope<T>(
             async id =>
-                // Reading back a removal staged here reads nothing from the store, so it is not noted.
                 HasStagedChange(staged, id, out var found)
                     ? found
                     : await store.Entity(id) is { Value: Versioned<T> stored }
@@ -160,7 +158,6 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
                 saves.Where(save => satisfied(save.Value))
                     .OrderBy(save => save.Key)
             );
-            // The stored entities come in the order of their ids, and each staged save goes in at the place of its id.
             await foreach (var entity in stored)
             {
                 var id = identity.Of(entity);
@@ -177,7 +174,6 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
     private sealed class KeyedStagedChanges(StagedState staged, IStore<T> store)
         : StagedChangesEnvelope(
             () =>
-                // One question checks every id that was read. Where nothing was read, there is no question.
                 HoldsNoRead(staged)
                     ? Task.FromResult<IReadOnlyCollection<Changed>>([])
                     : StaleReads(
@@ -189,7 +185,6 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
                     .Concat(staged.Removed)
                     .Select(id => new Changed(typeof(T), id))
                     .ToList(),
-            // Where nothing was staged or read, there is nothing to write.
             () =>
                 staged.Saved.Count + staged.Removed.Count == 0 && HoldsNoRead(staged)
                     ? Task.CompletedTask

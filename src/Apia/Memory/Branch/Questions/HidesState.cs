@@ -17,7 +17,6 @@ public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers
 {
     private static IEnumerable<Type> ClassAndBases(Type given)
     {
-        // System.Type answers null for the base of object.
         for (var ancestor = given; ancestor.BaseType is { } parent; ancestor = parent)
             yield return ancestor;
     }
@@ -28,7 +27,6 @@ public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers
             .Select(field => (given, field.Name));
 
     private static IEnumerable<(Type Holder, string Name)> ShownFields(MemberInfo member) =>
-        // A property shows the field that the compiler makes for it.
         member.DeclaringType is { } holder
             ? [
                 (holder, member.Name),

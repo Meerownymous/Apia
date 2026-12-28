@@ -7,7 +7,6 @@ namespace Apia.Memory.Store;
 // A read of an id of all zeroes needs no identity.
 public sealed class IdentityVerifyingStores(IIdentities identities, IStores inner) : IStores
 {
-    // A store is kept for each entity, so its identity is looked up once.
     private readonly StickyObjectSource verifyingStores = new();
 
     public IStore<T> Store<T>() =>
@@ -25,7 +24,6 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
     private sealed class IdentityVerifyingStore<T>(IIdentity<T> identity, IStore<T> inner)
         : StoreEnvelope<T>(
             id =>
-                // An id of all zeroes belongs to no entity, so its read needs no identity.
                 (id == Guid.Empty ? inner : Verified(identity, inner))
                     .Entity(id),
             ids =>

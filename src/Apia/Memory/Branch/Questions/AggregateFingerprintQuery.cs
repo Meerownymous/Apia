@@ -15,7 +15,6 @@ public sealed class AggregateFingerprintQuery<T>(IAggregateQuery<T> query, IIden
     )
 {
     public override string ToString() =>
-        // A Stale commit prints the question whose answer changed, and we look for the query there.
         $"{query}";
 
     private static async Task<UInt128> SumOfFingerprints(IIdentity<T> identity, IAsyncEnumerable<T> results) => await

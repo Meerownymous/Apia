@@ -56,6 +56,5 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
         );
 
     private static bool IsSafeVideo(Wish wish) =>
-        // A browser plays these without running code.
         wish.MediaType is "video/mp4" or "video/webm" or "video/ogg" or "video/quicktime";
 }

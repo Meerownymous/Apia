@@ -20,7 +20,6 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
     )
 {
     private static IEnumerable<MemberValues> AskedValues(Expression condition, IReadOnlySet<MemberInfo> members) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
         condition switch
         {
@@ -41,7 +40,6 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
 #pragma warning restore STRICT1022
 
     private static IEnumerable<MemberValues> ValuesAskedOfMember(Expression member, IEnumerable values, IReadOnlySet<MemberInfo> members) =>
-        // System.Linq.Expressions tells its nodes apart by their class alone.
 #pragma warning disable STRICT1022
         member is MemberExpression { Expression: ParameterExpression } own && members.Contains(own.Member) && ComparesLikeEquals(own.Type)
             && AreListedValuesOf(
@@ -59,9 +57,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
 #pragma warning restore STRICT1022
 
     private static bool AreListedValuesOf(IEnumerable values, Type kind) =>
-        // The values come as objects, so their class alone tells what they are.
 #pragma warning disable STRICT1022
-        // Contains of an array or a list compares by Equals. A set may have its own comparer.
         (values is Array || IsList(values.GetType()))
             && values.Cast<object>()
                 .All(value => value is { } present && present.GetType() == kind);
@@ -83,7 +79,6 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
             );
 
     private static Type WithoutNullable(Type given) =>
-        // Nullable.GetUnderlyingType answers null for a kind that is no nullable.
         new NullFallback<Type>(
             Nullable.GetUnderlyingType(given),
             () => given

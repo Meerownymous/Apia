@@ -18,7 +18,6 @@ public sealed class MemberNotingWarps(
     : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
-        // A warp does not read through the stores, so the members are noted here, before Marten maps the entity.
         inner.Value.Results(
             query,
             recall,
@@ -26,7 +25,6 @@ public sealed class MemberNotingWarps(
         );
 
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
-        // A warp does not read through the stores, so the members are noted here, before Marten maps the entity.
         inner.Value.Result(
             query,
             recall,
@@ -44,8 +42,6 @@ public sealed class MemberNotingWarps(
     {
         public OneOf<IScope<T>, None> Scope<T>()
         {
-            // Reading first avoids the lock that each write takes. Writing twice does no harm, for the members are the
-            // same.
             if (!indexMembers.ContainsKey(typeof(T)))
                 indexMembers[typeof(T)] = blueprint.Indexes()
                     .Of<T>()

@@ -13,15 +13,12 @@ namespace Apia.Postgres;
 public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues columnValues, object[] entities, Guid[] ids) : IStorageOperation
 {
     public Type DocumentType =>
-        // Marten's interface asks for the document type whose table is written.
         mapping.DocumentType;
 
     public void ConfigureCommand(ICommandBuilder builder, IMartenSession session)
     {
         var writtenColumns = ColumnsWithRowValues(mapping);
         var keys = PrimaryKeyColumns(mapping);
-        // Marten's own upsert function does not restore soft deleted documents. It also reads each row back, for which
-        // Postgres refuses commits that run at the same time.
         builder.Append(
             $"insert into {mapping.TableName.QualifiedName} "
             + $"({string.Join(", ", writtenColumns.Select(column => column.Name))}{TenantColumnOrEmpty(mapping)}) "
@@ -40,21 +37,18 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
                 writtenColumns.Where(column => !keys.Contains(column.Name))
                     .Select(column => $"{column.Name} = excluded.{column.Name}")
             )
-            // Marten expects one result from each of its operations, so the statement gives one.
             + " returning 1"
         );
     }
 
     public void Postprocess(DbDataReader reader, IList<Exception> exceptions)
     {
-        // The statement gives a row for each entity, and Marten skips them by itself.
     }
 
     public Task PostprocessAsync(DbDataReader reader, IList<Exception> exceptions, CancellationToken token) =>
         Task.CompletedTask;
 
     public OperationRole Role() =>
-        // If tables refer to each other, Marten sorts a batch by the tables that its upserts write.
         OperationRole.Upsert;
 
     private void AppendEntityRows(ICommandBuilder builder, IMartenSession session)
@@ -101,7 +95,6 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
 
 #pragma warning disable STRICT1022
     private static string ClassName(object entity) =>
-        // Marten stores the class of each document. .NET has no name for some classes, and the text is empty then.
         $"{entity.GetType().FullName}";
 
     private string ClassAliasOrEmpty(object entity) =>
@@ -119,7 +112,6 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
         [
             "\"id\"",
             .. mapping.TenancyStyle == TenancyStyle.Conjoined ? [$"\"{mapping.Metadata.TenantId.Name}\""] : Array.Empty<string>(),
-            // Only the class of Marten's mapping tells whether there are partitions.
 #pragma warning disable STRICT1022
             .. mapping is DocumentMapping { Partitioning: { } partitioning }
 #pragma warning restore STRICT1022

@@ -66,10 +66,7 @@ public sealed class WriteForbiddingPostgresStores(
         ) =>
             changeStagingStores.Store<T>(session)
                 .Match(
-                    // A change staging store may keep something in its session, so it gets a session of its own.
                     _ => OwnSessionAnswer(session.DocumentStore, identities, changeStagingStores, storeAsAnswer),
-                    // Marten runs each command of a session on its own connection from the pool. So one session is
-                    // enough for every read by id.
                     _ =>
                         storeAsAnswer(
                             new PostgresStore<T>(

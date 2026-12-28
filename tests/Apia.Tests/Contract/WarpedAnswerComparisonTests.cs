@@ -110,7 +110,6 @@ public sealed class WarpedAnswerComparisonTests
                 .AsWarps(),
             new JoinedScopes(
                 new OwnerScopes<Post>(post => post.AuthorId, author),
-                // The branch saves a user as well.
                 new EntityScopes<User>(new UnrestrictedScope<User>())
             )
         ).NewBranch();
@@ -139,7 +138,6 @@ public sealed class WarpedAnswerComparisonTests
                 .AsWarps(),
             new JoinedScopes(
                 new OwnerScopes<Post>(post => post.AuthorId, author),
-                // The branch saves a user as well.
                 new EntityScopes<User>(new UnrestrictedScope<User>())
             )
         ).NewBranch();
@@ -260,7 +258,6 @@ public sealed class WarpedAnswerComparisonTests
                 .AsWarps(),
             memory
         );
-        // The memory has answered the query before, so it knows that its warp reads posts.
         await warpedMemory.NewBranch()
             .Recall()
             .Projection(new PostCountQuery(author));
@@ -294,7 +291,6 @@ public sealed class WarpedAnswerComparisonTests
                 .AsWarps(),
             memory
         );
-        // The memory has answered the query before, so it knows that its warp reads posts.
         await warpedMemory.NewBranch()
             .Recall()
             .Projection(new PostCountQuery(author));
@@ -330,7 +326,6 @@ public sealed class WarpedAnswerComparisonTests
                 .AsWarps(),
             memory
         );
-        // The memory has answered the query before, so it knows that its warp reads posts.
         await warpedMemory.NewBranch()
             .Aggregate(new AllPostsQuery())
             .ToListAsync();
@@ -384,7 +379,6 @@ public sealed class WarpedAnswerComparisonTests
                     memory,
                     async () =>
                     {
-                        // While the first count runs, a branch asks for an author of whom the warp reads nothing.
                         if (++interruptions == 1)
                         {
                             await warpedMemories[0].NewBranch()
@@ -420,7 +414,6 @@ public sealed class WarpedAnswerComparisonTests
             ).AsWarps(),
             memory
         );
-        // The memory knows the warp from an author of whom it reads nothing.
         await warpedMemory.NewBranch()
             .Recall()
             .Projection(new PostCountQuery(Guid.Empty));

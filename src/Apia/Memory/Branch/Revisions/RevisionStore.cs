@@ -9,7 +9,6 @@ public sealed class RevisionStore<T> : StoreEnvelope<Revision<T>>
     public RevisionStore(IStore<Revision<T>> inner)
         : this(
             inner,
-            // One read brings all versions, which saves a round trip for each.
             new Lazy<Task<IReadOnlyDictionary<Guid, Guid>>>(() => inner.Versions(new RevisionIds()))
         )
     {

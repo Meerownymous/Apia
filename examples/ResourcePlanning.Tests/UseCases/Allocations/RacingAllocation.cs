@@ -12,7 +12,6 @@ public sealed class RacingAllocation(IMemory memory)
     {
         using var decisions = new CountdownEvent(wishes.Count);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        // The variable starts every wish before the gate opens.
         var racingUseCases = wishes
             .Select(wish => Task.Run(() => SucceedsAfterWork(
                 memory,
@@ -23,7 +22,6 @@ public sealed class RacingAllocation(IMemory memory)
                     await release.Task;
                 }
             ))).ToList();
-        // Every wish is decided before the gate opens.
         var decided = await Task.Run(() =>
             decisions.Wait(
                 TimeSpan.FromSeconds(MAX_WAIT_SECONDS)

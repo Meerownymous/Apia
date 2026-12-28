@@ -26,7 +26,6 @@ public sealed class SeldomWrittenPostCommit : CommitEnvelope
     {
     }
 
-    // The commit creates the same table object that it raises the count in, so the raise knows that the table exists.
     private SeldomWrittenPostCommit(
         IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores, PostgresCountTable table
     )

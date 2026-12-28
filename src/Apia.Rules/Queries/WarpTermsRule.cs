@@ -21,8 +21,6 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
-    // Each warp interface, with the query interface that its terms belong to. Both have the names that they have in
-    // metadata.
     private readonly ImmutableDictionary<string, string> queryNameByWarp =
         ImmutableDictionary<string, string>.Empty
             .Add("Apia.Query.IAggregateWarp`2", "Apia.Query.IAggregateQuery`1")
@@ -54,7 +52,6 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
                         )
                     );
                 started.RegisterSymbolAction(
-                    // Roslyn hands over each symbol as its base interface.
 #pragma warning disable STRICT1021
                     symbol => ReportMisfittingTerms(symbol, (INamedTypeSymbol)symbol.Symbol, queryInterfacesByWarp),
 #pragma warning restore STRICT1021

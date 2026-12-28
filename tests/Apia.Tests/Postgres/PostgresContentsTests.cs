@@ -10,7 +10,6 @@ public sealed class PostgresContentsTests
     [SkippableFact]
     public async Task Stream_WaitsForAConnection_BehindTwentyOpenStreams()
     {
-        // A stream that is longer than its pipe keeps its connection until it is read.
         var location = Guid.NewGuid();
         var contents = new PostgresContents(
             $"{new PostgresServer().ConnectionString()};Timeout=5;Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -36,7 +35,6 @@ public sealed class PostgresContentsTests
     [InlineData("Maximum Pool Size=2;", 1)]
     public async Task Stream_WaitsForAConnection_BehindAsManyAsThePoolCarries(string poolSetting, int poolSize)
     {
-        // A stream that is longer than its pipe keeps its connection until it is read.
         var location = Guid.NewGuid();
         var contents = new PostgresContents(
             $"{new PostgresServer().ConnectionString()};{poolSetting}Timeout=5;"
