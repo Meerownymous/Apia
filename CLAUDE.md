@@ -139,7 +139,7 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 ### Layout
 
-SNIP2001 to SNIP2006 check the layout in every file, tests and examples included. Their pages show each detail.
+SNIP2001 to SNIP2008 check the layout in every file, tests and examples included. Their pages show each detail.
 
 ## Prose
 

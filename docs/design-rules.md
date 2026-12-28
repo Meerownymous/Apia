@@ -238,7 +238,7 @@ await new Seed<Timeline>(
 
 ### Layout
 
-SNIP2001 to SNIP2006 check the layout in every file, tests and examples included. Their
+SNIP2001 to SNIP2008 check the layout in every file, tests and examples included. Their
 [pages](https://github.com/Meerownymous/Snippers/tree/main/docs/rules) show each detail.
 
 ```csharp

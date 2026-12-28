@@ -101,4 +101,4 @@ package. `AGENTS.md` is a copy from the day the project began.
 - A storage that is replaced is a muted orange, and a picture says storage where the text says backend.
 - A use case that is broken is grey and cracked.
 - A picture of a flow or a composition draws the object that a helper such as `AsRecall` wraps, in the helper's place.
-- Code in a text follows the layout that SNIP2001 to SNIP2006 check ([design-rules.md](design-rules.md#layout)).
+- Code in a text follows the layout that SNIP2001 to SNIP2008 check ([design-rules.md](design-rules.md#layout)).
