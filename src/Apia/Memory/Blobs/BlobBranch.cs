@@ -17,7 +17,9 @@ public sealed class BlobBranch<TDetails>(
 )
     : IBranch
 {
+#pragma warning disable SNIP1030_MutableState
     private bool hasRead;
+#pragma warning restore SNIP1030_MutableState
 
     public IRecall Recall() => recallAsBlobRecall(inner.Recall());
 

@@ -298,9 +298,11 @@ public sealed class PostgresContents : ContentsEnvelope
     // A seek opens the part at that place and skips the bytes before it.
     private sealed class SeekableRawDataStream(long length, Stream first, Func<int, Task<Stream>> partAsStream) : Stream
     {
+#pragma warning disable SNIP1030_MutableState
         private long position;
         private long readerPosition;
         private Stream reader = first;
+#pragma warning restore SNIP1030_MutableState
 
         public override bool CanRead => true;
 

@@ -18,7 +18,9 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
 {
     private const string MOVED_READ_SETTING = "apia.moved_read";
 
+#pragma warning disable SNIP1030_MutableState
     private IList<Exception> refusals = [];
+#pragma warning restore SNIP1030_MutableState
 
     public Type DocumentType =>
         typeof(StorageFeatures);

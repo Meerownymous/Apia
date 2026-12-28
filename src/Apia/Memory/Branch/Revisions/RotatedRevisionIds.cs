@@ -6,7 +6,9 @@ namespace Apia.Memory.Branch.Revisions;
 public sealed class RotatedRevisionIds(IReadOnlyCollection<Guid> ids) : IEnumerable<Guid>
 {
     private readonly Lazy<int> start = new(() => Random.Shared.Next(ids.Count));
+#pragma warning disable SNIP1030_MutableState
     private int turn;
+#pragma warning restore SNIP1030_MutableState
 
     public IEnumerator<Guid> GetEnumerator() =>
         RotatedFrom(
