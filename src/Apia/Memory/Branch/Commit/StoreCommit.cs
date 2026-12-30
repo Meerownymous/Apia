@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Branch.Commit;
 
-/// <summary>Commit into stores, Stale if a store refuses the write.</summary>
+/// <summary>Commit that writes into stores and is Stale if a store refuses the write.</summary>
 public sealed class StoreCommit(IStores stores)
     : CommitEnvelope(async staged =>
     {

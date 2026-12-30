@@ -1,4 +1,4 @@
 namespace Apia.Memory.Store;
 
-/// <summary>Stored entity and its version.</summary>
+/// <summary>Stored entity with its version.</summary>
 public readonly record struct Versioned<T>(T Entity, Guid Version);

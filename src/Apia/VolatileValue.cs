@@ -1,6 +1,6 @@
 namespace Apia;
 
-/// <summary>Value whose replacement each thread sees at once.</summary>
+/// <summary>Value that can be replaced, with every thread seeing the new one right away.</summary>
 public sealed class VolatileValue<T>(T first) : IReplaceableValue<T>
     where T : class
 {

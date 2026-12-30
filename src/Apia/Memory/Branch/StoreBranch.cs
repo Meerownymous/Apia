@@ -6,7 +6,7 @@ using Apia.Memory.Branch.Revisions;
 using Apia.Memory.Store;
 using Apia.Query;
 using OneOf;
-// Only the keys of the read revisions count.
+// Only the keys of ReadRevisions are used.
 using AskedQuestion = (
     Apia.Query.IProjectionQuery<bool> Query,
     Apia.Memory.Branch.IStagings Snapshot,
@@ -15,7 +15,7 @@ using AskedQuestion = (
 
 namespace Apia.Memory.Branch;
 
-/// <summary>Branch of stores.</summary>
+/// <summary>Branch that works on stores.</summary>
 // A commit that asks its questions again waits for its turn at the guard.
 public sealed class StoreBranch(
     IStores stores,

@@ -5,7 +5,7 @@ using Npgsql;
 namespace Apia.Tests.Postgres;
 
 /// <summary>Number of locks on a whole table that the work leaves in a schema.</summary>
-// Analyses the tables first, so Postgres knows that they are small.
+// It analyses the tables first, so that Postgres knows they are small.
 public sealed class WholeTableLockCount(string connection, string schema, Func<Task> work) : ICount
 {
     public async Task<long> Number()

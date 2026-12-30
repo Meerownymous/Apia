@@ -13,7 +13,7 @@ public abstract class StoreEnvelope<T>(
 )
     : IStore<T>
 {
-    /// <summary>Store that behaves as the given one.</summary>
+    /// <summary>Store that behaves like the given one.</summary>
     public StoreEnvelope(IStore<T> inner)
         : this(inner.Entity, inner.Versions, inner.All, inner.Matching, inner.Write)
     {

@@ -6,7 +6,7 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Discussion;
 
-/// <summary>Use case that runs with the scopes of the member who wishes it.</summary>
+/// <summary>Use case that runs with the scopes of the member who makes the wish.</summary>
 public sealed class ScopedUseCase<TWish, TOutcome>(
     IMemory memory,
     Func<TWish, Guid> wishAsMemberId,

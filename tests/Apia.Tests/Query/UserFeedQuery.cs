@@ -12,7 +12,7 @@ public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelo
     )
 )
 {
-    /// <summary>User of the feed, and the most posts it has.</summary>
+    /// <summary>User of the feed, and the highest number of posts in it.</summary>
     public sealed record Terms(Guid UserId, int Limit);
 
     private static async IAsyncEnumerable<UserPostSummary> Feed(Terms terms, IRecall recall)

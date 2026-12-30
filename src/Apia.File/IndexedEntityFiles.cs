@@ -9,8 +9,8 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>Files of one kind of entity, with an index.</summary>
-// Throws InvalidOperationException for a directory in the format of an earlier version.
+/// <summary>Files for one kind of entity, with an index.</summary>
+// Throws InvalidOperationException if the directory has the format of an earlier version.
 public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
 {
     private const int MAX_ERASED_BYTES = 1 << 20;
@@ -447,8 +447,8 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             );
     }
 
-    /// <summary>Places of the entities by the value of their member, for one generation of the index.</summary>
-    // An entity whose member is missing has no values.
+    /// <summary>Places of the entities, grouped by the value of their member, for one generation of the index.</summary>
+    // An entity whose member is missing doesn't have any values.
     private sealed record MemberIds(
         long Generation,
         Func<T, object[]> EntityAsValues,

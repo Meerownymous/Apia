@@ -1,6 +1,6 @@
 namespace Timelines.Web.Routes;
 
-/// <summary>Web addresses, each with the code that answers a request.</summary>
+/// <summary>Web addresses, each with the code that answers its requests.</summary>
 public interface IRoutes
 {
     /// <summary>Adds the addresses to the application.</summary>

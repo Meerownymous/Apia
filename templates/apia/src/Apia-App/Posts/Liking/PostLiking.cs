@@ -7,7 +7,7 @@ using OneOf;
 
 namespace Apia_App.Posts.Liking;
 
-/// <summary>Likes a post, once for each reader.</summary>
+/// <summary>Likes a post, only once for each reader.</summary>
 public sealed class PostLiking(IMemorizing memorizing)
     : IUseCase<PostLiking.Wish, OneOf<Like, NoSuchPost, Stale>>
 {

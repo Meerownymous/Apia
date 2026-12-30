@@ -8,7 +8,7 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>
-/// Operation that restores the soft deleted documents among these ids, for the tenant of the session.
+/// Operation that restores the soft deleted documents with these ids, for the tenant of the session.
 /// </summary>
 public sealed class RowRestoringOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {

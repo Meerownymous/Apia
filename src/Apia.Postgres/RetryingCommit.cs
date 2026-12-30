@@ -8,8 +8,8 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>Commit, tried again while Postgres refuses it.</summary>
-// Stale if a read has moved. Throws TimeoutException after thirty seconds of refusals.
+/// <summary>Commit that is tried again while Postgres refuses it.</summary>
+// If a read has moved, it is Stale. If Postgres still refuses after thirty seconds, it throws TimeoutException.
 public sealed class RetryingCommit(IStores stores, ICommit inner)
     : CommitEnvelope(async staged =>
     {

@@ -8,7 +8,7 @@ using System.Text;
 namespace SocialNetwork.Membership.UseCases.Members.Registration;
 
 /// <summary>Registers a person as a member under a username.</summary>
-// Capitals and surrounding blanks make no difference.
+// Capital letters and surrounding spaces make no difference.
 public sealed class MemberRegistration(IMemorizing membership)
     : UseCaseEnvelope<MemberRegistration.Wish, OneOf<Member, Unacceptable, UsernameTaken>>(async (wish, answer) =>
     {
@@ -40,8 +40,8 @@ public sealed class MemberRegistration(IMemorizing membership)
             wish.Username.Trim()
         );
 
-    /// <summary>Same id for the same username.</summary>
-    // Capitals and surrounding blanks make no difference.
+    /// <summary>Identity that gives the same username the same id.</summary>
+    // Capital letters and surrounding spaces make no difference.
     private sealed class MemberIdentityFromUsername() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new BytesIdentity()

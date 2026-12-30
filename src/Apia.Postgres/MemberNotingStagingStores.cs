@@ -7,7 +7,7 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>Change staging stores that note the id member of each kind of entity asked for.</summary>
+/// <summary>Change staging stores that note the id member of each kind of entity they are asked for.</summary>
 public sealed class MemberNotingStagingStores(
     IIdentities identities, IDictionary<Type, MemberInfo> members, IChangeStagingStores<IDocumentSession> inner
 )

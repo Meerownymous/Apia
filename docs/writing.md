@@ -1,16 +1,17 @@
 # Writing
 
 The general rules for every text live in `docs/writing.md` of the maintainer's Home repo, which is private. This file
-keeps the forms and the limits that Apia's checks hold a text to, and what Apia adds. `scripts/prose-check`, the
-workflow `prose` and the analyzer [SNIP4008_OneSentenceComment](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4008_OneSentenceComment.md)
-hold a text to them.
+contains the forms and the limits that Apia's checks apply to a text, and what Apia adds. `scripts/prose-check`, the
+workflow `prose` and the analyzer
+[SNIP4008_OneSentenceComment](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4008_OneSentenceComment.md)
+check them.
 
-The workflow holds the title of each commit that a pull request brings with `prose-check commit`, and leaves
-the commits of its base alone.
+For each commit in a pull request, the workflow checks the title with `prose-check commit`. It doesn't check the commits
+of the base.
 
 ## Sentences
 
-- A sentence carries one statement and twenty-five words at most.
+- A sentence makes one statement and has twenty-five words at most.
 - "We" are the reader and the writer, side by side at one keyboard. We build the app of Ada and Bob, and we use Apia
   for it: "We swap the storage in one line."
 
@@ -22,36 +23,38 @@ the commits of its base alone.
 | Commit message | an order that begins with its verb | 20 words |
 | Issue title | an order that begins with its verb | 15 words |
 | Issue | `## Goal`, `## Why` in relation to the goal, `## Today`, `## Done when` | 150 words |
-| Pull request title | an order that begins with its verb, with what it changes and what that reaches | 15 words |
-| Pull request | `## Goal`, `## What`, `## Why` in relation to the goal, `## Verified` | 120 words |
+| Pull request title | an order that begins with its verb, with what it changes and what we get from it | 15 words |
+| Pull request | `## Goal`, `## What`, `## Why` in relation to the goal, `## Verified` | 150 words |
 | ADR | `## Decision`, `## Why`, `## Consequences`, `## Rejected` | 250 words |
-| README section | a user story, text, code, and a link to the ADR where a special decision stands behind it | 4 sentences in a row, 72 characters in a line of code |
+| README section | a user story, text, code, and a link to the ADR if there is a special decision behind it | 4 sentences in a row, 72 characters in a line of code |
 | Entry in a standing document | | 2 sentences |
-| Entry in `templates/apia/AGENTS.md` | a question or a rule, a table or code where one helps | 2 sentences |
+| Entry in `templates/apia/AGENTS.md` | a question or a rule, with a table or code if it helps | 2 sentences |
 
-Code blocks, tables and links count for nothing. An ADR that describes a format on disk or a measurement keeps that
-in a block `## Format` or `## Measured`, which is free of the limit.
+Code blocks, tables and links don't count. If an ADR describes a format on disk or a measurement, that goes into a block
+`## Format` or `## Measured`, which has no limit.
 
-An issue and a pull request open with `## Goal`, which says what is reached once they are done.
-An issue that is part of work across several repos names the goal they share.
+An issue and a pull request start with `## Goal`, which says what we have reached when they are done. If an issue is
+part of work across several repos, it names the goal they share.
 
 ## Doc comment
 
-A doc comment tells a developer who is new to Apia what the object does by itself. They see its name and the comment,
-and nothing else. A comment that needs the code to be understood is not done.
+A doc comment tells a developer who is new to Apia what the object does by itself. They only see its name and the
+comment. If they need the code to understand the comment, it isn't finished.
 
-We look at the object from outside, as its caller does. How it works inside stays in the code. The test: the comment
-stays true if we write the body anew.
+We look at the object from outside, as its caller does. How it works inside stays in the code. The test: the comment is
+still true if we rewrite the body.
 
-The object stands alone in its comment. Where it is used, who calls it and what comes before or after stay out.
-The test: the comment stays true and complete if we take the object to another project.
+The comment only talks about the object itself. It never says where the object is used, who calls it, or what comes
+before or after. The test: the comment is still true and complete if we move the object to another project.
 
-- A name that explains itself needs no comment, unless the build demands one (SNIP1014_PublicDocumentation, SNIP1015_MemberDocumentation).
+- A name that explains itself needs no comment, unless the build requires one (SNIP1014_PublicDocumentation,
+  SNIP1015_MemberDocumentation).
 - We take the shape for the kind of object from the table, and fill it with words of `GLOSSARY.md` or everyday words.
-- What a reader expects anyway stays out. We name a behaviour only if they would assume another one.
-- Short comes before grammar: a fragment is enough, and articles go if the meaning stays.
-- It makes one statement in 25 words at most, and most need fewer than twelve. A second fact goes to a `//` line below.
-- It leaves the parameters out, for the signature shows them. "The given" stands once at most.
+- We leave out what a reader expects anyway. We only mention a behaviour if they would assume a different one.
+- Short is more important than grammar: a fragment is enough, and we drop articles if the meaning stays clear.
+- A comment makes one statement in 25 words at most, and most need fewer than twelve. A second fact goes into a `//`
+  line below.
+- It leaves out the parameters, because the signature shows them. It uses "the given" once at most.
 
 | Kind | Example |
 | --- | --- |
@@ -66,7 +69,7 @@ The test: the comment stays true and complete if we take the object to another p
 | Method without a result | Removes raw data no blob needs. |
 | Class of tests | Several tasks use one branch at the same time. |
 
-These forms are signs of a comment that only its writer understands:
+If you see one of these signs, only the writer understands the comment:
 
 | Sign | Before | After |
 | --- | --- | --- |
@@ -82,23 +85,26 @@ These forms are signs of a comment that only its writer understands:
 
 ## AGENTS.md of the template
 
-`templates/apia/AGENTS.md` goes into the projects of others. It is the one place where advice for their agents is
-collected. An entry stands there when all of this holds:
+`templates/apia/AGENTS.md` goes into other people's projects. It is the only place where we collect advice for their
+agents. An entry belongs there only if both of these are true:
 
-- A language model made the mistake, in a probe or at work. The pull request that adds the entry names it.
-- The build leaves it open. A warning comes once the model is written, and a missing name leaves out its namespace.
+- A language model really made the mistake, in an experiment or at work. The pull request that adds the entry names the
+  mistake.
+- The build doesn't solve it. A warning only comes after the model is written, and an error about a missing name doesn't
+  say which namespace it is in.
 
-What the build can say by itself is a rule in `Apia.Modelling`, for a rule reaches a project with every update of the
-package. `AGENTS.md` is a copy from the day the project began.
+If the build can say it by itself, it becomes a rule in `Apia.Modelling`. A project gets new rules with every update of
+the package. `AGENTS.md` is a copy from the day the project started.
 
 ## README
 
-- The story of the README runs in this order: a use case that reads, a memory, a use case that writes, a test and
-  another backend. Then come queries, a warp and a scope.
-- It praises what the library does and may show another way of working beside it. No specific backend is judged.
-- Violet is the business logic in a picture, teal the use case and its memory, orange the storage.
-- Data is a light dot, and an orange diamond of storage technology carries it until the memory.
-- A storage that is replaced is a muted orange, and a picture says storage where the text says backend.
+- The README tells its story in this order: a use case that reads, a memory, a use case that writes, a test and another
+  backend. After that come queries, a warp and a scope.
+- It praises what the library does, and may show another way of working next to it. It never judges a specific backend.
+- In a picture, the business logic is violet, the use case and its memory are teal, and the storage is orange.
+- Data is a light dot. An orange diamond stands for storage technology and carries the dot as far as the memory.
+- A storage that gets replaced is a muted orange. A picture says "storage" where the text says "backend".
 - A use case that is broken is grey and cracked.
-- A picture of a flow or a composition draws the object that a helper such as `AsRecall` wraps, in the helper's place.
+- If a helper such as `AsRecall` wraps an object, a picture of a flow or a composition shows the object in place of the
+  helper.
 - Code in a text follows the layout that SNIP2001 to SNIP2008 check ([design-rules.md](design-rules.md#layout)).

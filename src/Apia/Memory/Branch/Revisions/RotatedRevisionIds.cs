@@ -2,7 +2,7 @@ using System.Collections;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>Revision ids, each enumeration starts one id further than the last.</summary>
+/// <summary>Revision ids, where each enumeration starts one id after the previous one.</summary>
 public sealed class RotatedRevisionIds(IReadOnlyCollection<Guid> ids) : IEnumerable<Guid>
 {
     private readonly Lazy<int> start = new(() => Random.Shared.Next(ids.Count));

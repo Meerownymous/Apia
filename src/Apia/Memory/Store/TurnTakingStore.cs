@@ -1,6 +1,6 @@
 namespace Apia.Memory.Store;
 
-/// <summary>Store whose every read and write waits for its turn at the guard.</summary>
+/// <summary>Store where every read and write waits for its turn at the guard.</summary>
 // All and Matching read every entity before their turn ends.
 public sealed class TurnTakingStore<T>(IGuard guard, IStore<T> inner)
     : StoreEnvelope<T>(

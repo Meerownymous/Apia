@@ -10,7 +10,7 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
 {
     private readonly PresetObjectSource<Lazy<EntityId<TEntity>>> ids = new(new Lazy<EntityId<TEntity>>(id));
 
-    /// <summary>Identities of one entity, its id read from a member.</summary>
+    /// <summary>Identities of one entity whose id is read from a member.</summary>
     public EntityIdentities(Expression<Func<TEntity, Guid>> member)
         : this(() =>
             CompiledId(
@@ -20,7 +20,7 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
     {
     }
 
-    /// <summary>Identities of one entity, its id given by an identity.</summary>
+    /// <summary>Identities of one entity whose id is given by an identity.</summary>
     public EntityIdentities(IIdentity<TEntity> identity)
         : this(() => new EntityId<TEntity>(identity.Statement(), identity.Of))
     {

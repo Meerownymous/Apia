@@ -1,6 +1,6 @@
 namespace Apia.Test.Shared.Databases;
 
-/// <summary>Database that exists only for a time.</summary>
+/// <summary>Database that only exists for a while.</summary>
 public interface ITemporaryDatabase
 {
     /// <summary>Creates the empty database.</summary>

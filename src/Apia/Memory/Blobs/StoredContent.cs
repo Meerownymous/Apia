@@ -1,5 +1,5 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>Raw data at a location, opened anew by each call.</summary>
+/// <summary>Raw data at a location, opened again on every call.</summary>
 public sealed class StoredContent(IContents contents, Guid location)
     : ContentEnvelope(() => contents.Stream(location));

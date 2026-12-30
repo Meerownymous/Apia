@@ -5,7 +5,7 @@ using Marten.Services;
 
 namespace Apia.Postgres;
 
-/// <summary>Whether only the database can still refuse the queued operations of the session.</summary>
+/// <summary>Whether the database is the only one that can still refuse the queued operations of the session.</summary>
 public sealed class IsDecidedByDatabase(IDocumentSession session)
     : FactEnvelope(() =>
         session.Listeners.Count == 0

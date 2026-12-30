@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>Condition that throws if it leaves Apia's condition language.</summary>
+/// <summary>Condition that throws if it goes beyond Apia's condition language.</summary>
 public sealed class LanguageVerifyingCondition<T>(Expression<Func<T, bool>> condition)
     : ConditionEnvelope<T>(
         new LanguageHeldCondition<T>(

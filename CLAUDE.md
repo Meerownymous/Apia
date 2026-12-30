@@ -10,85 +10,85 @@ The general rules live in the maintainer's Home repo, which is private.
 - `docs/workflow.md`: how we work on a change, from the first question to the push.
 - `docs/dotnet-sandbox.md`: building and testing .NET in the agent sandbox.
 
-`Snippers.Harsh` holds the build to these rules, and https://github.com/Meerownymous/Snippers has a page for each one
-in `docs/rules`. `.editorconfig` names what Apia lets pass, and `docs/design-rules.md` gives the reasons.
+`Snippers.Harsh` checks these rules in the build, and https://github.com/Meerownymous/Snippers has a page for each one
+in `docs/rules`. `.editorconfig` lists the exceptions that Apia allows, and `docs/design-rules.md` gives the reasons.
 
-This file names only what Apia adds to those rules or does differently, under their headings.
-`docs/design-rules.md` states the same for a public reader, with the table of analyzers. A change to a rule here
-changes that file too.
+This file only contains what Apia adds to those rules or does differently, under the same headings.
+`docs/design-rules.md` says the same for a public reader, and adds the table of analyzers. If you change a rule here,
+change it in that file too.
 
-Read this file, `docs/writing.md` and `GLOSSARY.md` whole before the first text or the first line of code.
+Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the first text or the first line of code.
 
 ## Objects
 
-- A type argument names a class of the code by its interface (SNIP1019_ClassArgument): `IBlob<Poster>` where `AsBlob<Poster>` stood.
+- In a type argument, use the interface of a class of our code (SNIP1019_ClassArgument): `IBlob<Poster>` instead of `AsBlob<Poster>`.
 - A branch and the parts it stages through, such as `KeyedStaging` and `LocationNotingContents`, add to their collections after construction (docs/adr/0034). They are the exception to the Home rule that nothing changes after it is built.
 
 ### Types are settled at compile time
 
-- A cast stands only where a third-party API hands over an object or a base interface, in the statement that takes it over. A source for anything by design may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
-- Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner exceptions of a failure. `PostgresCommit` alone walks an `AggregateException` itself.
-- SNIP1022_ClassQuestion gives way where a platform tells things apart by class alone, or where an interface or a map serves every entity. A type pattern that names a case on the `Value` of a `OneOf` passes SNIP1022_ClassQuestion by itself: `is { Value: Stale stale }`.
+- Cast only where a third-party API gives us an object or a base interface, in the statement that receives it. A source that is designed for any type may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
+- Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner exceptions of a failure. Only `PostgresCommit` walks through an `AggregateException` itself.
+- SNIP1022_ClassQuestion doesn't apply where a platform tells things apart only by their class, or where an interface or a map serves every entity. It also allows a type pattern that names a case on the `Value` of a `OneOf`: `is { Value: Stale stale }`.
 
 ### Interfaces
 
-- `src/Apia` holds only interfaces that every backend shares. What one backend needs stays in its project.
+- `src/Apia` contains only interfaces that every backend shares. What only one backend needs stays in the project of that backend.
 
 ### Null
 
-- What a third-party API answers goes through `NullFallback`, which works on the value or takes the fallback, or through `NoNull`, which works on the value or throws. `NullFallback` alone compares with null, and these two alone take a `?` (SNIP1016_NullLiteral, SNIP1026_NullableSignature).
-- What may be missing is an array that may be empty, `Func<T, object[]>`, or a `OneOf` where the caller has to handle it. A signature carries no `?` (SNIP1026_NullableSignature).
-- Apia still stores an entity of an app with a `?`. `Booking` and `MeasuredPicture` of the tests hold it to that.
-- Whoever leaves the refusal to an exception takes `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
-- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns of a commit whose outcome nothing reads.
+- Pass what a third-party API returns through `NullFallback`, which uses the value or the fallback, or through `NoNull`, which uses the value or throws. Only `NullFallback` compares with null, and only these two take a `?` (SNIP1016_NullLiteral, SNIP1026_NullableSignature).
+- For something that may be missing, use an array that may be empty, `Func<T, object[]>`, or a `OneOf` if the caller has to handle it. A signature never has a `?` (SNIP1026_NullableSignature).
+- An entity of an app may still have a `?`, and Apia stores it. `Booking` and `MeasuredPicture` in the tests check this.
+- If an exception should report the refusal, use `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
+- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns if nothing reads the outcome of a commit.
 
 ## Names
 
-- The pillars of the library are pictures and carry its story: Memory, Recall, Blueprint, Branch, Warp. Each lends its picture to the names around it: a memory memorizes, a blueprint imprints, a warp bypasses.
-- SNIP4001 to SNIP4010 hold the build to the names of the Home repo.
-- A condition and a fact are named for what they state, and a use case for what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for SNIP4001_InterfaceNoun, so their classes leave the noun out.
+- The pillars of the library are pictures that tell its story: Memory, Recall, Blueprint, Branch, Warp. The names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
+- SNIP4001 to SNIP4010 check the naming rules of the Home repo in the build.
+- Name a condition and a fact after what they state, and a use case after what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
 
 ### Words
 
-Beside `given` and `inner`, Apia has four standing adjectives. staged: waiting to be written. stored: written, and there for everyone. saved, removed: handed over to be written, to be deleted.
+Besides `given` and `inner`, Apia has four fixed adjectives. staged: waiting to be written. stored: written, and there for everyone. saved, removed: passed on to be written, to be deleted.
 
-Its decorators take these verbs. Noting: writing down what passes, into what it is given. Staging: laying changes ready to be written. Verifying: letting pass what holds, throwing at the rest. Filtering: letting pass what holds, dropping the rest. Resolving: putting the value in place of what stands for it. TurnTaking: running while it holds a turn of a guard. Remembering: answering again with what it answered before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
+Its decorators use these verbs. Noting: writing down what passes through, into the object it is given. Staging: getting changes ready to be written. Verifying: letting through what is valid, throwing for the rest. Filtering: letting through what matches, dropping the rest. Resolving: replacing a placeholder with its value. TurnTaking: running while it has a turn of a guard. Remembering: giving the same answer again as before. Forbidding: answering that it is not allowed. Belonging: planted along with the entity it belongs to.
 
 ## Composition
 
 ### Decorate and compose
 
-- A smart returns a new object of the class with its name (STRICT1025). The smarts that answer a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOrThrow` and `EntityOrThrow`. A smart of a feature answers the blueprint, so that the next one can follow.
-- What a memory does for one entity beyond storing it is a feature of that entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. A new option of a memory looks there before it adds a constructor parameter.
-- A feature has a smart that hands it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The array of features in the constructor stays beside it.
-- A blueprint and a feature set a memory up: they decorate its stores and its memory, and answer nothing at run time. What runs is the work of the store they decorate: the store of a seldom written entity counts its own commits.
-- A decorator, a scope or a test fixture that a second project would write again stands once, in the library or in `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScopes`, `ChangeForbiddingScopes`, `Apia.Test.Shared.Backends`. A project keeps what speaks its own domain.
+- A smart returns a new object of the class that has the same name (SNIP1025_InstantiatingSmart). The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOrThrow` and `EntityOrThrow`. A smart of a feature returns the blueprint, so that you can chain the next one.
+- If a memory does more for an entity than store it, that is a feature of the entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. If a memory needs a new option, check whether it can be a feature before you add a constructor parameter.
+- A feature has a smart that adds it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The constructor keeps its array of features as well.
+- Blueprints and features only set up a memory: they decorate its stores and the memory itself, and answer nothing at run time. The decorated store does the work at run time: the store of a seldom written entity counts its own commits.
+- If a second project would need the same decorator, scope or test fixture, write it only once: in the library or in `tests/Apia.Test.Shared`: `CommitDelayingMemorizing`, `OwnerScopes`, `ChangeForbiddingScopes`, `Apia.Test.Shared.Backends`. A project keeps what belongs to its own domain.
 
 ### Envelope
 
-- A class whose interface has a generic member, such as `IRecall` or `IStores`, implements it by itself (docs/adr/0058). SNIP1020_Envelope holds the build to the envelope.
-- The scopes of an entity state their rule once, as an expression, where it holds for reading, saving and removing:
+- If an interface has a generic member, as `IRecall` and `IStores` do, a class implements it directly (docs/adr/0058). SNIP1020_Envelope checks in the build that every other class wears the envelope.
+- If the same rule applies to reading, saving and removing, the scopes of an entity state it once, as an expression:
   `ScopesEnvelope(new EntityScopes<Post>(post => post.AuthorId == authorId))`.
-- A bundle lists its scopes flat, and the first that covers an entity decides:
+- A bundle lists its scopes flat, and the first one that covers an entity decides:
   `ScopesEnvelope(new AuthorScopes(userId), new CommenterScopes(userId))`.
-- `IGuard` has a class that takes the lambda, so every other guard wears the envelope: `GuardEnvelope(new LambdaGuard(async work => …))`. On a path every read takes, the lambda leaves the work unwrapped: `LambdaPairGuard`.
+- `IGuard` has a class that takes a lambda, so every other guard wears the envelope: `GuardEnvelope(new LambdaGuard(async work => …))`. On a path that every read takes, the lambdas don't wrap the work: `LambdaPairGuard`.
 
 ### A shared parameter becomes a decorator
 
-- `WarpedMemory` takes the warps and stands around the finished composition.
-- A memory is scoped by itself, `memory.Scoped(scopes)`, and takes its warps along. `ScopedMemory` is for a memory that is handed warps of its own (docs/adr/0051).
+- `WarpedMemory` takes the warps and wraps the finished composition.
+- A memory scopes itself with `memory.Scoped(scopes)`, and takes its warps along. `ScopedMemory` is for a memory that gets its own warps (docs/adr/0051).
 
 ## One composition for every backend
 
-- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreMemorizing`, with an `ImprintedMemory` around them. A backend brings its stores, its commit and the contents of its blobs.
+- The memory of every backend is composed of `AsMemory`, `AsRecall` and `StoreMemorizing`, with an `ImprintedMemory` around them. A backend provides its stores, its commit and the contents of its blobs.
 
 ## Query
 
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
 - A warp's name ends in `Warp`: GivenPostCountWarp.
-- A query keeps the values it asks with private. A query that a warp answers hands them as a record named `Terms`, nested in the query. It hands them to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
-- A query that a warp answers and that asks with no values names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0088). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`; only an abstract warp leaves them open as a type parameter. It narrows every entity it reads past its recall by the scopes it is handed: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). APIA6001 to APIA6003 hold the build to this.
-- A count is a `CountQuery`, which needs no warp of an app. Its terms alone stand outside the query (docs/adr/0082).
+- A query keeps the values it asks with private. If a warp answers the query, the values are a record named `Terms`, nested in the query. The query passes them to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
+- If a warp answers a query that asks with no values, the query names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0088). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`, and only an abstract warp leaves them open as a type parameter. If it reads an entity without its recall, it always narrows it by the scopes it gets: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). APIA6001 to APIA6003 check this in the build.
+- A count is a `CountQuery`, and an app writes no warp for it. Only its terms are declared outside the query (docs/adr/0082).
 
 ## Application
 
@@ -96,46 +96,46 @@ Its decorators take these verbs. Noting: writing down what passes, into what it 
 
 `examples/Timelines/UseCases/Posts/Tagging/PostTagging.cs` shows one.
 
-- `UseCaseEnvelope` hands a use case the `IAnswer` it states its requirements with.
-- A like is a `Like`, where `post with { Likes = post.Likes + 1 }` stood. APIA7001 warns of the latter (docs/adr/0062).
+- `UseCaseEnvelope` gives a use case the `IAnswer` that it states its requirements with.
+- Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`. APIA7001 warns about the second form (docs/adr/0062).
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
-- A step that several use cases take is a private method in each.
-- A use case whose commit goes stale runs once more, decided afresh on a fresh branch with fresh scopes, and answers as that run does. A second stale commit answers the refusal. A decorator around the whole run does it: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })`.
+- If several use cases share a step, each one has it as a private method.
+- If the commit of a use case is stale, the use case runs once more. It decides again on a new branch with new scopes, and returns the answer of that run. If the second commit is stale too, it returns the refusal. A decorator around the whole run does this: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })`.
 
 ### Reading
 
-- `EntitySmarts` gives the entities of a branch and of a memory the same way: `branch.Entities<Post>()` is an `EntitiesOfBranch<Post>`.
-- An aggregate query is asked of a branch or a memory: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfBranch`. A projection is asked of a recall: `branch.Recall().Projection(…)`.
+- `EntitySmarts` gives you the entities of a branch and of a memory in the same way: `branch.Entities<Post>()` is an `EntitiesOfBranch<Post>`.
+- Ask a branch or a memory for an aggregate query: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfBranch`. Ask a recall for a projection: `branch.Recall().Projection(…)`.
 
 ### Folders
 
 - The examples keep their entity folders under `UseCases`.
-- The examples keep their blueprint in `Memory`. What one backend alone uses has a folder of that backend beneath it:
+- The examples keep their blueprint in `Memory`. What only one backend uses goes into a subfolder for that backend:
   `Memory/Postgres`.
-- An entity's identity has a name that ends in `Identity`.
-- A use case that changes something is named for what it does, the entity first: TimelineCreation. One that reads is named for what it hands back and by what: PostsByTimeline.
+- The name of an entity's identity ends in `Identity`.
+- Name a use case that changes something after what it does, with the entity first: TimelineCreation. Name one that reads after what it returns and by what it finds it: PostsByTimeline.
 
 ## Tests
 
-- The whole suite runs against a real Postgres, with nothing skipped.
-- A suite that holds a surface to its promises is named for what it holds to.
-- An entity made for tests stands in `Entities`.
+- The whole suite runs against a real Postgres, and no test is skipped.
+- If a suite checks that a surface keeps its promises, name it after what it checks.
+- An entity made for tests goes into `Entities`.
 
 ### Scenario
 
 - A test starts from entities planted into the memory, and runs only the use case it tests.
-- What belongs to an entity is handed to its `Seed` as `IBelonging<T>`, whose name begins with Belonging: BelongingTags. A `Scenario` plants several seeds as one, and a situation that comes up often is a class wearing `PlantableEnvelope`: `examples/Timelines.Tests/Scenarios`.
+- Pass what belongs to an entity to its `Seed` as `IBelonging<T>`, with a name that begins with Belonging: BelongingTags. A `Scenario` plants several seeds as one, and a situation that comes up often is a class wearing `PlantableEnvelope`: `examples/Timelines.Tests/Scenarios`.
 
 ## Code shape
 
 ### Flow
 
-- An iterator yields where its elements come from. Joining two streams in one `yield return` made a stream for each element and cost a tenth more (docs/adr/0041).
-- `OutcomeSmarts` chains what is still on its way, so an expression keeps its one await: `await recall.Entities<Post>().Entity(id).Match(…)`.
-- A union is spelled once, where it is declared. Where its case is an interface, `FromT0` spells it once more, for C# converts no interface to it by itself: `EntityScopes.Scope<T>`.
-- Where Match cannot infer its result, a conditional takes its place: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
-- SNIP3002_SingleUseLocal warns of a local that is read once. Its page lists where a local stays.
+- An iterator has a `yield return` at each place its elements come from. When we joined two streams in one `yield return`, each element got its own stream, and the read cost a tenth more (docs/adr/0041).
+- `OutcomeSmarts` chains calls on a result that is still on its way, so an expression only needs one await: `await recall.Entities<Post>().Entity(id).Match(…)`.
+- Write out a union once, where you declare it. If its case is an interface, write it out once more with `FromT0`, because C# doesn't convert an interface to a union by itself: `EntityScopes.Scope<T>`.
+- If Match can't infer its result, use a conditional instead: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
+- SNIP3002_SingleUseLocal warns about a local that is read only once. Its page lists where such a local is fine.
 
 ### Layout
 
@@ -143,7 +143,7 @@ SNIP2001 to SNIP2008 check the layout in every file, tests and examples included
 
 ## Prose
 
-`docs/writing.md` holds the forms and the limits that Apia's checks hold a text to, and what Apia adds to the Home rules. `scripts/prose-check` and SNIP4008_OneSentenceComment hold the build to it.
+`docs/writing.md` contains the forms and the limits that Apia's checks apply to a text, and what Apia adds to the Home rules. `scripts/prose-check` and SNIP4008_OneSentenceComment check them in the build.
 
 Every comment in code, checked again before each commit:
 
@@ -155,10 +155,10 @@ Every comment in code, checked again before each commit:
 
 ## Working on a change
 
-- A rule of Apia is written here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Snippers.
-- The External Memory Pattern as the user tells it is the target, and the code lags behind it. Where the two differ, a report names a gap in the code.
-- Apia is in alpha and runs in no production database, so a change takes the better stored format without a migration.
-- Apia's Postgres stays free to start and stop, as its builds and its tests do.
+- Write a rule of Apia here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Snippers.
+- The External Memory Pattern as the user describes it is the target, and the code is still behind it. If the two differ, report it as a gap in the code.
+- Apia is in alpha and no production database uses it, so a change takes the better stored format without a migration.
+- You may start and stop Apia's Postgres without asking, and the same goes for its builds and its tests.
 
 ## Agent skills
 
@@ -168,7 +168,7 @@ Issues live as GitHub issues in `Meerownymous/Apia`, managed with the `gh` CLI. 
 
 ### Triage labels
 
-The five canonical triage roles, used verbatim as label strings. See `docs/agents/triage-labels.md`.
+The five standard triage roles are used word for word as labels. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
@@ -176,9 +176,9 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 
 ### Verifying an issue
 
-Backends behave the same for a use case, and that is carried in every change, never deferred. An issue is
-done when every observable difference is closed and a real Postgres ran the whole suite. A measurement
-picked the design, and the new tests failed against the old code. See `docs/agents/verifying-an-issue.md`.
+All backends behave the same for a use case. Every change has to keep that true, and it is never deferred. An issue is
+done when no observable difference is left and the whole suite ran on a real Postgres. A measurement must have
+decided the design, and the new tests must have failed with the old code. See `docs/agents/verifying-an-issue.md`.
 
 ### Build and test
 
@@ -190,8 +190,8 @@ The `performance-review` skill lives in the Home repo. `docs/agents/performance-
 
 ### Naming review
 
-The `naming-review` skill lives in the Home repo. It reviews the names of a codebase, their doc comments included.
+The `naming-review` skill lives in the Home repo. It reviews the names of a codebase, including their doc comments.
 
 ### Change-cost experiment
 
-The token cost of a change, Apia against EF Core, is measured in a repository of its own. See `docs/agents/change-cost-experiment.md`.
+A separate repository measures how many tokens a change costs with Apia and with EF Core. See `docs/agents/change-cost-experiment.md`.

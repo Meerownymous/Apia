@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>Change of a stored post that is always Stale, for another branch changes the post first.</summary>
+/// <summary>Change to a stored post that is always Stale, because another branch changes the post first.</summary>
 public sealed class OutrunPost(IMemory memory, Post post)
     : PlantableEnvelope(async branch =>
     {

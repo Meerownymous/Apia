@@ -8,7 +8,7 @@ namespace Apia.Memory.Blobs;
 
 /// <summary>Branch that saves and deletes blobs too.</summary>
 /// <remarks>Saving details whose blob was never saved throws InvalidOperationException.</remarks>
-// Details saved alone keep the raw data of their blob.
+// If only the details are saved, the blob keeps its raw data.
 public sealed class BlobBranch<TDetails>(
     Func<IRecall, IRecall> recallAsBlobRecall,
     IContents contents,

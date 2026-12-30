@@ -3,7 +3,7 @@ using OneOf;
 namespace Apia.Memory.Store;
 
 /// <summary>Several change staging stores as one.</summary>
-// The last one that has a store for the entity gives it.
+// The last one that has a store for the entity provides it.
 public sealed class JoinedChangeStagingStores<TChangeSet>(params IChangeStagingStores<TChangeSet>[] given)
     : IChangeStagingStores<TChangeSet>
 {

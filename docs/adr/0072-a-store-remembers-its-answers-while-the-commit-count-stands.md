@@ -2,41 +2,42 @@
 status: accepted
 ---
 
-# A store remembers its answers while the commit count stands
+# A store remembers its answers until the commit count changes
 
 ## Decision
 
-`RememberingStore<T>` answers a read of all entities again with what it answered before. It does so while the
-commit count of its entity stands ([ADR-0071](0071-a-commit-counts-the-commits-of-each-entity.md)). Where
-the count moved, it forgets all and asks the inner store.
+`RememberingStore<T>` remembers the result of reading all entities. It returns that result again as long as the commit
+count stays the same ([ADR-0071](0071-a-commit-counts-the-commits-of-each-entity.md)). If the count has changed, it
+forgets everything and asks the inner store.
 
-- Each read takes the count and the entities from one state of the data (`ICountedReads`), on Postgres one
+- Each read takes the count and the entities from the same state of the data (`ICountedReads`). On Postgres this is one
   transaction.
-- A read is remembered once read to its end.
+- A read is only remembered once it is complete.
 - `Entity`, `Versions`, `Matching` and `Write` go to the inner store. A write that changes an entity raises the count.
-- An entity takes it with its blueprint: `new EntityBlueprint<Post>(post => post.PostId).SeldomWritten()`.
+- You turn it on in the blueprint of an entity: `new EntityBlueprint<Post>(post => post.PostId).SeldomWritten()`.
 
 ## Why
 
-We do not want to read the same entities from storage again if nobody has written them since.
+If nobody has written the entities since the last read, reading them again is wasted work.
 
 ## Consequences
 
-- A read of all entities gains on File and Postgres: one count stands in for the stream.
-- What a memory remembers lives as long as it does.
-- Every memory over one storage gives the entity `.SeldomWritten()`. One without it writes uncounted.
-- Behind replicas that lag apart, the count and its entity come from one replica.
+- Reading all entities gets faster on File and Postgres, because it only reads one count.
+- A memory remembers for as long as it lives.
+- Every memory over the same storage must give the entity `.SeldomWritten()`. A memory without it writes without raising
+  the count.
+- Even if replicas lag differently, the count and its entity come from one replica.
 
 ## Rejected
 
-- Decorators handed to the memory beside the blueprints: a reader learns a second way to shape an entity.
-- A remembered answer without a count: a commit of another memory would stay unseen.
-- A read of all entities that remembers while it streams: a reader that stops early would leave half the entities.
-- A read by id that remembers: it was slower on every backend, and twice as slow on Postgres, for the transaction.
+- Passing decorators to the memory: readers would have to learn a second way to shape an entity.
+- Remembering an answer without a count: a commit of another memory would go unnoticed.
+- Remembering all entities while they stream: if a reader stops early, some entities would be missing.
+- Remembering reads by id: slower on every backend, and twice as slow on Postgres because of the transaction.
 
 ## Measured
 
-Reads of 1 000 posts, Debug, three rounds, plain and through a remembering store:
+Reads of 1 000 posts, Debug, three rounds, with a plain store and with a remembering store:
 
 | Read | Backend | Plain | Remembering |
 | --- | --- | --- | --- |

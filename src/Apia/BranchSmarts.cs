@@ -12,9 +12,9 @@ public static class BranchSmarts
     public static IBranch NewBranch(this IMemory memory) => new NewBranch(memory);
 
     /// <summary>
-    /// Writes all staged changes, or throws <see cref="DBConcurrencyException"/> if <see cref="Stale"/>.
+    /// Writes all staged changes, or throws <see cref="DBConcurrencyException"/> if the commit is <see cref="Stale"/>.
     /// </summary>
-    // It answers a Task, which no class of ours is.
+    // It returns a Task, and none of our classes is a Task.
 #pragma warning disable SNIP1025_InstantiatingSmart
     public static Task<Committed> CommitOrThrow(this IBranch branch) =>
         branch.Commit()

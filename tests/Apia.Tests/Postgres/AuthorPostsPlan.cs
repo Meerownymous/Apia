@@ -5,8 +5,8 @@ using Marten;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>Steps in which Postgres reads the posts of an author.</summary>
-// The author has a column of its own.
+/// <summary>Steps that Postgres takes to read the posts of an author.</summary>
+// The author has its own column.
 public sealed class AuthorPostsPlan(string connection, string schema, Guid authorId)
     : EnumerableEnvelope<string>(
         Steps(connection, schema, authorId)

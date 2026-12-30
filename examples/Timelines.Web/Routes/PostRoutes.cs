@@ -19,7 +19,7 @@ using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
 
-/// <summary>Web addresses for the posts of a visitor in all their timelines.</summary>
+/// <summary>Web addresses for a visitor's posts in all their timelines.</summary>
 public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
     : RoutesEnvelope(application =>
         MapRoutes(
@@ -142,6 +142,6 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
 
     private sealed record NewTag(string Label);
 
-    /// <summary>Timeline of the new post, and its caption there.</summary>
+    /// <summary>Timeline for the new post, and its caption there.</summary>
     private sealed record NewRepost(Guid TimelineId, string Caption);
 }

@@ -5,7 +5,7 @@ using Apia.Null;
 namespace Apia.Test.Shared.Databases;
 
 /// <summary>Environment variables of this process.</summary>
-// Read again every time.
+// They are read again every time.
 public sealed class EnvironmentVariables : IReadOnlyDictionary<string, string>
 {
     public string this[string key] =>

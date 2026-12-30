@@ -20,7 +20,7 @@ using Timelines.Web.Visitors;
 
 namespace Timelines.Web.Routes;
 
-/// <summary>Web addresses for the timelines of a visitor and what is posted into them.</summary>
+/// <summary>Web addresses for a visitor's timelines and for posting to them.</summary>
 public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
     : RoutesEnvelope(application =>
         MapRoutes(

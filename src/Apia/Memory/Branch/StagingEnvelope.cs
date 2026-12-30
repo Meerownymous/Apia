@@ -14,7 +14,7 @@ public abstract class StagingEnvelope<T>(
 )
     : IStaging<T>
 {
-    /// <summary>Staging that behaves as the given one.</summary>
+    /// <summary>Staging that behaves like the given one.</summary>
     public StagingEnvelope(IStaging<T> inner)
         : this(inner.Save, inner.Delete, inner.Entities, inner.Changes, inner.Snapshot)
     {

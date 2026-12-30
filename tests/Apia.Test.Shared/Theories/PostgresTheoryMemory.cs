@@ -5,7 +5,7 @@ using Apia.Test.Shared.Databases;
 
 namespace Apia.Test.Shared.Theories;
 
-/// <summary>Theory memory in a new schema, whose memories have what an earlier one committed there.</summary>
+/// <summary>Theory memory in a new schema, where each memory finds what an earlier one committed.</summary>
 public sealed class PostgresTheoryMemory : TheoryMemoryEnvelope
 {
     /// <summary>Theory memory without warps.</summary>

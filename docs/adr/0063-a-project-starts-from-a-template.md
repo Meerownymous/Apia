@@ -6,32 +6,32 @@ status: accepted
 
 ## Decision
 
-The package `Apia.Templates` brings two templates. `dotnet new apia` starts a project with two use cases, their tests
-and an `AGENTS.md`. `dotnet new apia-agents` gives the `AGENTS.md` alone. Both take the file from
+The package `Apia.Templates` contains two templates. `dotnet new apia` creates a project with two use cases, their tests
+and an `AGENTS.md`. `dotnet new apia-agents` only creates the `AGENTS.md`. Both take the file from
 `templates/apia/AGENTS.md`, and `CLAUDE.md` points to it.
 
 ## Why
 
-Apia leads the consumers of the library to a right model, and warns them of a wrong one before the code is written. A
-consumer, or their agent, copies the code they find. So the template shows a like as a fact, and a test in which two
+Apia guides the users of the library to a right model, and warns them about a wrong one before the code is written.
+Developers and their agents copy the code they find. So the template shows a like as a fact, and a test in which two
 likes overlap.
 
 ## Consequences
 
-- Advice for agents is collected in one file. `docs/writing.md` says what earns an entry.
-- The file is a copy from the day the project began. What an analyzer can find goes into `Apia.Modelling`.
-- `scripts/template-check` packs the library, starts a project from the template and runs its tests. CI runs it.
+- All advice for agents is in one file. `docs/writing.md` says what earns an entry.
+- A project keeps the copy from the day it was created. Whatever an analyzer can find goes into `Apia.Modelling`.
+- `scripts/template-check` packs the library, creates a project from the template and runs its tests. CI runs it.
 
 ## Rejected
 
-- A file inside the package of Apia: agents seldom open the package cache.
-- A list of notes beside the file: the two drift apart.
-- The rules of `CLAUDE.md`: they hold the style of this repo, and a project of others has its own.
+- A file inside the Apia package: agents seldom open the package cache.
+- A second list of notes next to the file: the two drift apart.
+- The rules of `CLAUDE.md`: they describe the style of this repo, and other people's projects have their own.
 
 ## Measured
 
-Three language models wrote nine use cases each from the README without its section on modelling, once with
-`AGENTS.md`. One run for each model and case.
+Three language models wrote nine use cases each from the README without its section on modelling, with and without
+`AGENTS.md`. Each model wrote each case in one run.
 
 | | Without | With |
 | --- | --- | --- |
@@ -39,5 +39,5 @@ Three language models wrote nine use cases each from the README without its sect
 | Warnings APIA7001 | 7 | 0 |
 | Names the compiler could not find | 81 | 19 |
 
-Every one of the 19 was `EntityIndexes`. In each round one model named one type argument of `Match` where it takes
-three. Both joined the file after these runs.
+All 19 names were `EntityIndexes`. In each round, one model gave `Match` one type argument, but it takes three. We added
+both to the file after these runs.

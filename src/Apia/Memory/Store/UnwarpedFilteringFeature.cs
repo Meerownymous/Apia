@@ -6,7 +6,7 @@ using Apia.Memory.Branch.Counts;
 namespace Apia.Memory.Store;
 
 /// <summary>Feature that allows conditions the backend cannot translate.</summary>
-// The app tests such a condition on each entity the backend gives.
+// The app checks these conditions on each entity the backend returns.
 public sealed class UnwarpedFilteringFeature : IFeature
 {
     public IIdentities Identities<T>() => new EmptyIdentities();

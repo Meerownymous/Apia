@@ -12,7 +12,7 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Ram;
 
-/// <summary>Memory in this process that keeps the saved objects themselves, not copies.</summary>
+/// <summary>In-process memory that keeps the saved objects themselves instead of copies.</summary>
 public sealed class RamMemory(IWarps warps, IChangeStagingStores<IWritingChangeSet> changeStagingStores, params IBlueprint[] blueprints)
     : MemoryEnvelope(
         new ImprintedMemory(

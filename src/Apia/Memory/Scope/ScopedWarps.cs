@@ -6,7 +6,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>Warps whose answers hold only what the scopes include.</summary>
+/// <summary>Warps whose answers contain only what the scopes include.</summary>
 public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes precedingScopes)
@@ -88,7 +88,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         return unconditionedEntities.Count == 0 ? result : await queryResult();
     }
 
-    /// <summary>Two groups of scopes as one, an entity is included if every scope that covers it includes it.</summary>
+    /// <summary>Two groups of scopes as one, where an entity is included if every scope that covers it includes it.</summary>
     private sealed class IntersectedScopes(IScopes first, IScopes second) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>() =>
@@ -106,7 +106,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
                 ? new JoinedScope<T>(firstScope, secondScope)
                 : firstScope;
 
-        /// <summary>Two scopes of one entity as one that allows what both allow.</summary>
+        /// <summary>Two scopes of one entity as one, which allows only what both allow.</summary>
         private sealed class JoinedScope<T> : ScopeEnvelope<T>
         {
             public JoinedScope(IScope<T> first, IScope<T> second)
@@ -187,7 +187,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
         }
     }
 
-    /// <summary>Scopes that note each scope without a condition and then include no entity of it.</summary>
+    /// <summary>Scopes that note each scope without a condition and then don't include any of its entities.</summary>
     private sealed class UnconditionedEntityForbiddingScopes(
         IScopes inner,
         ConcurrentDictionary<Type, bool> unconditionedEntities

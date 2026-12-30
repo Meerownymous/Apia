@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>Commit that creates a missing table of commit counts.</summary>
+/// <summary>Commit that creates the table of commit counts if it is missing.</summary>
 public sealed class CountTableCreatingCommit(ICountTable table, ICommit inner)
     : CommitEnvelope(async staged =>
     {

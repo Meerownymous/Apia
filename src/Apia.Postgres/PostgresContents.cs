@@ -15,7 +15,7 @@ public sealed class PostgresContents : ContentsEnvelope
     private const int PART_BYTES = 64 * 1024;
     private const int DEFAULT_POOL_SIZE = 20;
 
-    /// <summary>Contents in a schema, on connections made by the function.</summary>
+    /// <summary>Contents in a schema, using connections from the function.</summary>
     public PostgresContents(Func<NpgsqlConnection> connection, Func<string> schema)
         : this(
             new ContentsTable(
@@ -33,7 +33,7 @@ public sealed class PostgresContents : ContentsEnvelope
     {
     }
 
-    /// <summary>Contents in the schema of a Marten store made on first use.</summary>
+    /// <summary>Contents in the schema of a Marten store that is created on first use.</summary>
     public PostgresContents(Lazy<IDocumentStore> store)
         : this(
             () => store.Value.Storage.Database.CreateConnection(),
@@ -43,7 +43,7 @@ public sealed class PostgresContents : ContentsEnvelope
     }
 
     /// <summary>Contents in a schema of the database, with their own connection pool.</summary>
-    // The pool size counts only if the connection string names none.
+    // The pool size only counts if the connection string doesn't set one.
     public PostgresContents(string connection, string schema, int poolSize = DEFAULT_POOL_SIZE)
         : this(
             new Lazy<NpgsqlDataSource>(() =>
@@ -283,7 +283,7 @@ public sealed class PostgresContents : ContentsEnvelope
         }
     }
 
-    /// <summary>Table with its connections, its schema, and whether it is created already.</summary>
+    /// <summary>Table with its connections, its schema, and whether it has been created yet.</summary>
     private sealed record ContentsTable(
         Func<NpgsqlConnection> Connection,
         Func<string> Schema,
@@ -291,11 +291,11 @@ public sealed class PostgresContents : ContentsEnvelope
         StrongBox<bool> Created
     );
 
-    /// <summary>Length of the raw data, and its bytes from one part on.</summary>
+    /// <summary>Length of the raw data, and its bytes starting at one part.</summary>
     private sealed record RawDataPart(long Length, Stream Data);
 
-    /// <summary>Raw data as a stream that can seek.</summary>
-    // A seek opens the part at that place and skips the bytes before it.
+    /// <summary>Raw data as a stream you can seek in.</summary>
+    // The first read after a seek opens the part at that place and skips the bytes before it.
     private sealed class SeekableRawDataStream(long length, Stream first, Func<int, Task<Stream>> partAsStream) : Stream
     {
 #pragma warning disable SNIP1030_MutableState

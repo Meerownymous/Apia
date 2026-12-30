@@ -4,7 +4,7 @@ using Apia.Memory.Entities;
 
 namespace Apia.Postgres;
 
-/// <summary>Condition that compares an enum member with each value, instead of asking a collection for it.</summary>
+/// <summary>Condition that compares an enum member with each value, instead of checking whether a collection contains it.</summary>
 // Example: <c>states.Contains(order.State)</c> becomes <c>order.State == Open || order.State == Paid</c>.
 public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
     () =>

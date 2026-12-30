@@ -6,7 +6,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Videos.ByPost;
 
-/// <summary>First video a post shows, as a blob.</summary>
+/// <summary>First video in a post, as a blob.</summary>
 public sealed class VideoByPost(IRecall recall)
     : UseCaseEnvelope<VideoByPost.Wish, OneOf<IBlob<Video>, NoSuchVideo>>(async wish =>
     {

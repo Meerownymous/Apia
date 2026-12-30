@@ -8,7 +8,7 @@ namespace SocialNetwork.Discussion;
 /// </summary>
 public static class UseCaseSmarts
 {
-    /// <summary>Use case, run in this memory with the scopes of the member who wishes it.</summary>
+    /// <summary>Use case that runs in this memory with the scopes of the member who makes the wish.</summary>
     public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
         this IMemory memory,
         Func<TWish, Guid> wishAsMemberId,

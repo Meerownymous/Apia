@@ -5,7 +5,7 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>Branch whose commit also removes raw data no blob needs.</summary>
+/// <summary>Branch whose commit also removes raw data that no blob needs.</summary>
 public sealed class RawDataRemovingBranch<TDetails>(
     IContents contents,
     IReadOnlyCollection<Guid> writtenLocations,

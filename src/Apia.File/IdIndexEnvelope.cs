@@ -10,7 +10,7 @@ public abstract class IdIndexEnvelope(
 )
     : IIdIndex
 {
-    /// <summary>Index of ids that behaves as the given one.</summary>
+    /// <summary>Index of ids that behaves like the given one.</summary>
     public IdIndexEnvelope(IIdIndex inner) : this(inner.Places, inner.Entities, inner.MergeSteps) { }
 
     public Task<IndexedPlaces> Places(IReadOnlyCollection<Guid> ids) => idsAsPlaces(ids);

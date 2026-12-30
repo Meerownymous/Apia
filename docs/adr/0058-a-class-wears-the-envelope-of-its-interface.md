@@ -2,41 +2,41 @@
 status: accepted
 ---
 
-# A class wears the envelope of its interface
+# A class derives from the envelope of its interface
 
 ## Decision
 
-A class derives from the envelope of its interface and hands it lambdas or a composed object. SNIP1020_Envelope holds
-the build to it.
+A class derives from the envelope of its interface and passes it lambdas or a composed object. SNIP1020_Envelope
+enforces this in the build.
 
-- The envelope itself passes: it is abstract and named for the interface, `StoreEnvelope` for `IStore`.
-- A class whose interface has a generic member passes, such as one of `IRecall` or `IStores`.
-- That ends where a class of lambdas stands beside the envelope. `IGuard` has `LambdaGuard`, so its guards wear the
-  envelope.
+- The envelope itself is allowed: it is abstract and named after the interface, such as `StoreEnvelope` for `IStore`.
+- A class is allowed if its interface has a generic member, such as `IRecall` or `IStores`.
+- This exception ends if there is a class made of lambdas next to the envelope. `IGuard` has `LambdaGuard`, so its
+  guards derive from the envelope.
 
 ## Why
 
-A class made of its constructor alone shows what it adds and nothing else. A C# lambda has no type parameter, so it
-states no `Entities<T>()`.
+If a class only has a constructor, you see what it adds and nothing else. A C# lambda has no type parameter, so it can't
+implement `Entities<T>()`.
 
 ## Consequences
 
-- A call through an envelope costs about 4 ns. Making one costs a function for each member.
-- What stands around an entity is therefore made once: by `AsRecall`, `TurnTakingStores` and `RevisionNotingStores`.
-- A branch begins with small collections, for it lives for one request.
+- A call through an envelope costs about 4 ns. Creating one costs a function for each member.
+- So whatever wraps an entity is created only once: by `AsRecall`, `TurnTakingStores` and `RevisionNotingStores`.
+- A branch starts with small collections, because it only lives for one request.
 
 ## Rejected
 
-- A generic member of the envelope that a class overrides: 21,1 ns and 24 bytes a call, as the direct class. It writes
-  the same method and adds a base class.
-- A private class nested in the wearer, handed to the envelope: 26,3 ns a call, and two classes for one.
-  `AsChangeStagingStores` alone has one ([ADR-0087](0087-a-collection-starts-with-what-it-holds.md)).
+- A generic member of the envelope that a class overrides: 21,1 ns and 24 bytes a call, like the direct class. You write
+  the same method and add a base class.
+- A private class nested in the deriving class and passed to the envelope: 26,3 ns a call, and two classes instead of
+  one. Only `AsChangeStagingStores` has one ([ADR-0087](0087-a-collection-starts-with-what-it-holds.md)).
 
 ## Measured
 
-Release, 2 000 posts, the mean of two runs each, before and after in turn. "After" holds
+Release, 2 000 posts, the mean of two runs each, alternating between before and after. "After" also includes
 [ADR-0056](0056-a-ram-read-goes-on-in-the-state-it-began-with.md) and
-[ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md) too.
+[ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md).
 
 | A call | Before | After |
 | --- | --- | --- |

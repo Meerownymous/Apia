@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace Apia.Test.Shared.Theories;
 
-/// <summary>Theory memory in a new directory, whose memories have what an earlier one committed there.</summary>
+/// <summary>Theory memory in a new directory, where each memory finds what an earlier one committed.</summary>
 public sealed class FileTheoryMemory : TheoryMemoryEnvelope
 {
     /// <summary>Theory memory without warps.</summary>

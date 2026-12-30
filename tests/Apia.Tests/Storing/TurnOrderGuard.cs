@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Tests.Storing;
 
-/// <summary>Guard that notes in a list when its turn is taken and given back.</summary>
+/// <summary>Guard that notes in a list when its turn starts and when it ends.</summary>
 public sealed class TurnOrderGuard(List<string> order)
     : GuardEnvelope(
         new LambdaPairGuard(

@@ -2,45 +2,45 @@
 status: accepted
 ---
 
-# A condition reaches a backend as members and values
+# A backend gets a condition as members and values
 
 Amended by [ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md): the store of each entity checks the
 language, and an entity may allow unwarped filtering in its blueprint.
 
 ## Decision
 
-This is the condition language of [ADR-0005](0005-every-backend-behaves-the-same.md). A condition reaches a backend
-in two steps, in `AsRecall`. A scope's condition goes the same way.
+This is the condition language of [ADR-0005](0005-every-backend-behaves-the-same.md). `AsRecall` prepares a condition
+for a backend in two steps. A scope's condition goes the same way.
 
-1. Every piece free of parameters is evaluated and reaches the backend as its value.
-2. The language is read off what is left. Any other piece stops the read with a message that names it.
+1. Every piece without parameters is evaluated, and the backend gets its value.
+2. What is left must be in the language. Any other piece stops the read with a message that names it.
 
 | Piece | In the language |
 | --- | --- |
 | Member | a member of the entity read |
 | Comparison | `==`, `!=`, `<`, `<=`, `>`, `>=` |
 | Logic | `&&`, `\|\|`, `!` |
-| String | `Contains`, `StartsWith`, `EndsWith`, with value arguments |
+| String | `Contains`, `StartsWith`, `EndsWith`, with values as arguments |
 | Collection of values | `Contains` |
-| Member array | `Any`, asking such a `Contains` of an item's `Guid` or `string` member |
+| Member array | `Any`, with such a `Contains` on an item's `Guid` or `string` member |
 
 ## Why
 
-A real Postgres picked the set. Marten refused `post.Content.Length`. It parsed `new[] {…}.Contains(post.AuthorId)`
-only as an evaluated array. Ram and File answered both.
+We chose the set by trying it on a real Postgres. Marten refused `post.Content.Length`. It could only parse
+`new[] {…}.Contains(post.AuthorId)` if the array was already evaluated. Ram and File answered both.
 
-`Any` came with #63. Postgres answered an `==` on an item's time differently, so items are asked for a key alone.
+`Any` came with #63. Postgres gave a different answer for `==` on the time of an item, so `Any` only compares keys.
 
 ## Consequences
 
-- A collection of times loses its zones as a single time does
+- Times in a collection lose their zones, as a single time does
   ([ADR-0015](0015-a-conditions-times-reach-a-backend-without-a-zone.md)).
-- Npgsql refuses an array of an enum. A Postgres store asks an enum member for each value of a collection.
+- Npgsql refuses an array of an enum. So a Postgres store compares an enum member with each value of a collection.
 - Values are evaluated once per read.
-- A value with a lambda inside, like `ids.First(id => id != Guid.Empty)`, is refused.
-- A scope whose rule is outside the language answers `None` to `IScope.Condition`. `CanRead` applies the rule.
+- A value that contains a lambda, like `ids.First(id => id != Guid.Empty)`, is refused.
+- If the rule of a scope is outside the language, `IScope.Condition` returns `None`, and `CanRead` applies the rule.
 
 ## Rejected
 
-- Push the translatable part down and filter the rest in process: it reads every entity of the kind. An entity chooses it
-  in its blueprint ([ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md)).
+- Let the backend filter what it can translate, and filter the rest in process: it reads every entity of the kind. An
+  entity can choose this in its blueprint ([ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md)).

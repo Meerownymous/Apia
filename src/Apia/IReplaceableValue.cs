@@ -1,11 +1,11 @@
 namespace Apia;
 
-/// <summary>Value that another one can replace.</summary>
+/// <summary>Value that can be replaced by another one.</summary>
 public interface IReplaceableValue<T>
 {
-    /// <summary>The value, as it is now.</summary>
+    /// <summary>Current value.</summary>
     T Value();
 
-    /// <summary>Puts another value in its place.</summary>
+    /// <summary>Replaces the value with another one.</summary>
     void Replace(T other);
 }

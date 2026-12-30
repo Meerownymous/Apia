@@ -8,8 +8,8 @@ using Apia;
 
 namespace Apia.File;
 
-/// <summary>Commit log of one directory, in <c>.apia.&lt;generation&gt;.log</c>.</summary>
-// Throws InvalidOperationException for a log of an earlier version.
+/// <summary>Commit log of one directory, kept in <c>.apia.&lt;generation&gt;.log</c>.</summary>
+// Throws InvalidOperationException if the log comes from an earlier version.
 public sealed class FileCommitLog : CommitLogEnvelope
 {
     private const char FRAME_LETTER = 'H';
@@ -23,7 +23,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     private const int CHECKSUM_DIGITS = 2 * CHECKSUM_BYTES;
     private const int FRAME_TAIL_BYTES = CHECKSUM_DIGITS + 1;
 
-    /// <summary>Commit log with nothing read yet.</summary>
+    /// <summary>Commit log that hasn't read anything yet.</summary>
     public FileCommitLog(string directory)
         : this(
             directory,
@@ -591,17 +591,17 @@ public sealed class FileCommitLog : CommitLogEnvelope
             ? number
             : new None(typeof(long));
 
-    /// <summary>Latest state of a log, the gate that protects it, and the part already on the disk.</summary>
+    /// <summary>Latest known state of a log, the gate that protects it, and the part that is already on the disk.</summary>
     private sealed record KnownLog(
         SemaphoreSlim Gate,
         StrongBox<OneOf<LogState, None>> Latest,
         StrongBox<(string Log, long Length)> FlushedPart
     );
 
-    /// <summary>Position of a frame in the bytes read from the log.</summary>
+    /// <summary>Position of a frame in the bytes that were read from the log.</summary>
     private sealed record FrameSpan(long Start, long Sequence, int BodyLength);
 
-    /// <summary>Changes and waiting steps of a frame, and where it ends in the log.</summary>
+    /// <summary>Changes and waiting steps in a frame, and where the frame ends in the log.</summary>
     private sealed record ReadFrame(
         long Sequence,
         long End,
@@ -609,7 +609,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         IReadOnlyList<string> WaitingSteps
     );
 
-    /// <summary>Saved or removed entity, with the checksum of its bytes if saved.</summary>
+    /// <summary>Saved or removed entity, with a checksum of its bytes if it was saved.</summary>
     private sealed record LoggedChange(
         string Folder,
         string Name,

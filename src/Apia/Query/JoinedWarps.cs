@@ -5,7 +5,7 @@ using OneOf;
 namespace Apia.Query;
 
 /// <summary>Several warps as one.</summary>
-// The last one that has a warp for the query answers.
+// If several of them have a warp for the query, the last one answers.
 public sealed class JoinedWarps(params IWarps[] given) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes)

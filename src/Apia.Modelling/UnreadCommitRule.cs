@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Apia.Modelling;
 
-/// <summary>Rule that warns if the outcome of a commit is not read.</summary>
+/// <summary>Rule that warns if you don't read the outcome of a commit.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnreadCommitRule : DiagnosticAnalyzer
 {

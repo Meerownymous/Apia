@@ -20,13 +20,13 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
     private readonly IFeature feature;
     private readonly PresetObjectSource<Func<IStore<TEntity>, ICountedReads, ICommitCounts, IStore<TEntity>>> imprints;
 
-    /// <summary>Id is the given member.</summary>
+    /// <summary>The id is the given member.</summary>
     public EntityBlueprint(Expression<Func<TEntity, Guid>> id, params IFeature[] features)
         : this(id, new EntityIndexes<TEntity>(), features)
     {
     }
 
-    /// <summary>Id is the given member, with indexes.</summary>
+    /// <summary>The id is the given member, and the entity has indexes.</summary>
     public EntityBlueprint(Expression<Func<TEntity, Guid>> id, EntityIndexes<TEntity> indexes, params IFeature[] features)
         : this(
             new EntityIdentities<TEntity>(id),
@@ -36,13 +36,13 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
     {
     }
 
-    /// <summary>Id comes from the given identity.</summary>
+    /// <summary>The id comes from the given identity.</summary>
     public EntityBlueprint(IIdentity<TEntity> identity, params IFeature[] features)
         : this(identity, new EntityIndexes<TEntity>(), features)
     {
     }
 
-    /// <summary>Id comes from the given identity, with indexes.</summary>
+    /// <summary>The id comes from the given identity, and the entity has indexes.</summary>
     public EntityBlueprint(IIdentity<TEntity> identity, EntityIndexes<TEntity> indexes, params IFeature[] features)
         : this(
             new EntityIdentities<TEntity>(identity),

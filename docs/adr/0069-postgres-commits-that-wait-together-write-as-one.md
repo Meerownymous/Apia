@@ -2,45 +2,45 @@
 status: accepted
 ---
 
-# Postgres commits that wait together write as one
+# Postgres commits that wait at the same time are written together
 
 ## Decision
 
-A Postgres memory writes the commits that wait at the same time in one serializable transaction, a bundle. A commit
-that finds no bundle under way starts one at once, so a lone writer waits for nobody. A second and a third bundle start
-once three commits wait. The commits of a bundle are its members.
+If several commits wait at the same time, a Postgres memory writes them in one serializable transaction, a bundle. If no
+bundle is running, a commit starts one at once, so a lone writer never waits. A second and third bundle start once three
+commits wait. The commits in a bundle are its members.
 
-A commit writes alone where:
+A commit is written alone if:
 
 - an added store keeps one of its entities,
 - it saves or removes more than 64 entities,
 - it reads or writes an entity that an earlier member writes.
 
-A bundle that Postgres refuses, or that answers Stale, writes each member alone, so each answers as it would alone. A
-bundle that loses its connection may be stored already, so each member throws.
+If Postgres refuses a bundle, or it is Stale, each member is written alone, with its own outcome. If a bundle loses its
+connection, it may already be stored, so each member throws.
 
-This amends [ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md): a commit went out in a transaction of its
-own.
+This amends [ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md): before, each commit had its own transaction.
 
 ## Why
 
-A commit costs Postgres a transaction, a revision and a round trip. Eight writers saved 81 % of what EF Core saves.
+Each commit costs Postgres a transaction, a revision and a round trip. Eight writers only reached 81 % of EF Core's
+saves.
 
 ## Consequences
 
-- `BundlingCommitTests` holds each case on the real database, and fails without the rule it holds.
-- A moved read costs the bundle a round trip, and every member a second transaction.
-- A lone writer passes the queue: 3 % fewer decisions that count before they save.
-- `BundlingCommit` is public, with a constructor that takes how many bundles run at once.
+- `BundlingCommitTests` checks each case on the real database, and fails without the rule.
+- If a read has moved, the bundle costs one round trip, and every member needs a second transaction.
+- A lone writer goes through the queue too: 3 % fewer decisions that count before they save.
+- `BundlingCommit` is public. One constructor takes how many bundles run at once.
 
 ## Rejected
 
-- One bundle at a time: four members a bundle, and 7 % fewer saves than none.
-- A bundle beside each one under way: nearly every commit went alone.
+- One bundle at a time: four members per bundle, and 7 % fewer saves than without bundles.
+- A new bundle whenever another one is running: nearly every commit was written alone.
 
 ## Measured
 
-Postgres, Release, macOS, 50 000 posts, rounds 3 to 5 of 2 s, before (99f16446) and after. A second:
+Postgres, Release, macOS, 50 000 posts, rounds 3 to 5 of 2 s, before (99f16446) and after. Operations a second:
 
 | Postgres | 1 writer | 8 writers | 64 writers |
 | --- | --- | --- | --- |
@@ -55,4 +55,4 @@ The comparison program, eight writers, median of five rounds, EF Core in the sam
 | Save a new post | 7 843 | 9 583 | 9 491 |
 | Change a post | 5 345 | 5 484 | 5 843 |
 
-At 5 million posts, four runs: saves reach 85 to 100 % of EF Core, changes 84 to 97 %.
+At 5 million posts, in four runs, saves reach 85 to 100 % of EF Core, and changes 84 to 97 %.

@@ -2,34 +2,35 @@
 status: accepted
 ---
 
-# A commit asks only affected questions again
+# A commit only asks the affected questions again
 
 Amends [ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md). It restores guardrail 4 of
-[ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md): a question is asked again when an entity its
-query read was written.
+[ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md): a question is asked again when an entity that
+its query read was written.
 
 ## Decision
 
-A branch notes for each question which entities its query read. Where a revision moved, the commit asks only the
+For each question, a branch notes which entities its query read. If a revision has moved, the commit only asks those
 questions again that read its entity.
 
-- A question left unasked keeps the revisions of its last answer. The repeated commit depends on them too.
-- A question asked again notes the entities it reads this time.
+- A question that isn't asked again keeps the revisions of its last answer. The repeated commit depends on them too.
+- A question that is asked again notes the entities it reads this time.
 
 ## Why
 
-We do not want a commit to pay for a question whose entities nobody wrote. ADR-0038 let the questions of a branch rest
-on the revisions together, so one new user made a branch count its posts again.
+A commit should not pay for a question if nobody wrote its entities. With ADR-0038, all questions of a branch depended
+on all its revisions together. So one new user made a branch count its posts again.
 
 ## Consequences
 
 - `IStagings` has a method `SharedStagings`, which keeps the reads of some entities.
-- A stream that a query asks for and never reads notes nothing.
+- If a query asks for a stream and never reads it, nothing is noted.
 - A commit without a conflict reads as many revisions as before.
 
 ## Rejected
 
-- Revisions of its own for each question: ten questions about posts would read 640 revisions, where the branch reads 64.
+- Separate revisions for each question: ten questions about posts would read 640 revisions, and today the branch reads
+  64.
 
 ## Measured
 

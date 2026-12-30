@@ -1,31 +1,31 @@
 # Rebuild plan
 
-Settled in the design session of 2026-09-11 and landed in full. This file records what was
-decided that day and why. Later decisions changed many of the names and shapes below. What holds today stands in
-GLOSSARY.md, docs/adr/ and CLAUDE.md.
+We agreed on this plan in the design session of 2026-09-11, and all of it is done. This file records what we decided
+that day and why. Later decisions changed many of the names and shapes below. For what is true today, see GLOSSARY.md,
+docs/adr/ and CLAUDE.md.
 
-The starting point was a solution that did not compile: one `CS1961` in `src/Apia/IAggregateSource.cs`,
-in the core project, so nothing downstream built. Two of three backends had no tests at all, and the
-Postgres write path was a silent no-op.
+We started with a solution that did not compile. There was one `CS1961` in `src/Apia/IAggregateSource.cs`, in the core
+project, so no project that depends on it could be built. Two of three backends had no tests at all. Writing to Postgres
+did nothing, and nobody was told.
 
 ## Decisions
 
 | # | Question | Decision |
 |---|---|---|
-| 1 | Breaking changes | Free. No consumers, no published package |
-| 2 | Untyped `object query` | A query carries its result type and its own storage-agnostic implementation. Backend warps are optional and registered where the memory is composed. See ADR-0002 |
-| 3 | Scope versus warp | A scope holds for warps, and a scoped memory is a complete boundary. See ADR-0006 and issue #12 |
-| 4 | Reading inside a branch | `IBranch.Memory()` returns a memory whose entities layer staged changes over committed state |
-| 5 | Commit atomicity | Delivered per backend as far as the medium allows, with the limits written down |
-| 6 | Concurrent branches | Optimistic. Stores carry versions, `Commit` returns `OneOf<Committed, Stale>`, `Conflict<T>` is replaced |
-| 7 | Behaviourless value carriers | Allowed as `record` / `record struct`. Rule amended |
-| 8 | Verb-named accessors | `Build` → `Memory`, `Load`/`Get` → `Entity`, `AsLinq` → `Condition`. Bool methods state a fact and stay verbs |
-| 9 | The stored thing | **Entity**. `record` leaves the vocabulary, `PostRecord` becomes `Post`. See GLOSSARY.md |
-| 10 | Default interface implementations | Forbidden. Every scope states its own write and delete policy |
-| 11 | The memory map | Gone. A memory is constructed from `EmptyIdentities` and `EmptyOverrides`, both fluent through extension methods over decorators. See ADR-0003 |
-| 12 | Tonga | Style only, no dependency. The async gap is tracked in Meerownymous/Tonga#52 |
-| 13 | Backend coverage | One contract suite over all three backends, Postgres in CI, a faked `IDocumentSession` as the immediate guard |
-| 14 | Dead code | Three scope mechanisms exist and one is alive. The other two go, along with `Conflict.cs`. The blog article is marked stale now and rewritten after the rebuild |
+| 1 | Breaking changes | Allowed. Nobody uses Apia yet, and no package is published |
+| 2 | Untyped `object query` | A query has a result type and its own implementation, which works with any storage. Warps for a backend are optional, and we register them where we compose the memory. See ADR-0002 |
+| 3 | Scope versus warp | A scope also applies to warps, and a scoped memory is a complete boundary. See ADR-0006 and issue #12 |
+| 4 | Reading inside a branch | `IBranch.Memory()` returns a memory whose entities show the staged changes on top of the committed state |
+| 5 | Commit atomicity | Each backend commits as atomically as its medium allows, and we write down the limits |
+| 6 | Concurrent branches | Optimistic. Stores have versions, `Commit` returns `OneOf<Committed, Stale>`, `Conflict<T>` is replaced |
+| 7 | Behaviourless value carriers | Allowed as `record` / `record struct`. We changed the rule |
+| 8 | Verb-named accessors | `Build` → `Memory`, `Load`/`Get` → `Entity`, `AsLinq` → `Condition`. Bool methods state a fact and keep their verbs |
+| 9 | The stored thing | **Entity**. We no longer use the word `record`, and `PostRecord` becomes `Post`. See GLOSSARY.md |
+| 10 | Default interface implementations | Forbidden. Every scope defines its own write and delete policy |
+| 11 | The memory map | Removed. A memory is constructed from `EmptyIdentities` and `EmptyOverrides`. Both are fluent, with extension methods that add decorators. See ADR-0003 |
+| 12 | Tonga | We only follow its style and don't depend on it. Meerownymous/Tonga#52 tracks what it lacks for async |
+| 13 | Backend coverage | One contract suite runs on all three backends, with Postgres in CI. A faked `IDocumentSession` protects us right away |
+| 14 | Dead code | There are three scope mechanisms, and only one is in use. We delete the other two, along with `Conflict.cs`. We mark the blog article as outdated now and rewrite it after the rebuild |
 | 15 | Landing | Four pull requests, below |
 
 ## Target shape
@@ -58,7 +58,7 @@ public interface IAggregateQuery<T>  { IAsyncEnumerable<T> Results(IMemory memor
 public interface IProjectionQuery<T> { Task<T> Result(IMemory memory); }
 ```
 
-Composition, the same identities across every backend:
+This is how we compose a memory, with the same identities on every backend:
 
 ```csharp
 var identities = new EmptyIdentities().With(new UserId()).With(new PostId()).With(new CommentId());
@@ -69,35 +69,45 @@ var pg  = new PostgresMemory(documentStore, identities, new EmptyOverrides().Wit
 
 ## Landed
 
-All four steps below are in the source tree.
+All four steps below are in the source code.
 
 ### 1. Heal and clear out — landed
 
-Pure subtraction: the variance error removed so the solution builds, the truncate-then-write in
-`FileStore` replaced by a pending file and a rename, `src/Apia.Scoped/` and the parallel policy
-mechanism and `Conflict.cs` deleted, dead `<see cref>` tags removed and documentation generation
-switched on so they cannot come back, the readme corrected and the blog article marked stale.
+In this step we mostly removed things:
+
+- We removed the variance error, so the solution builds.
+- `FileStore` used to truncate a file and then write it. Now it writes a pending file and renames it.
+- We deleted `src/Apia.Scoped/`, the parallel policy mechanism and `Conflict.cs`.
+- We removed dead `<see cref>` tags and switched on documentation generation, so they cannot come back.
+- We corrected the readme and marked the blog article as outdated.
 
 ### 2. Core and Ram — landed
 
-`IAggregateQuery<T>` / `IProjectionQuery<T>`, `IIdentities` and `IOverrides` as decorators with fluent
-extension methods, `StagedEntities` so a branch reads its own writes, versions in every store, `Stale` on
-commit, `IScope` with `Condition` and no default implementations — with one deviation from the plan
-above: rollback on Ram is delivered by resolving every staged change to its id before the first store
-is written. Applying already-resolved changes in process cannot fail, so the snapshot the plan called
-for had nothing left to protect, the entity vocabulary, and the
-contract suite as a `[SkippableTheory]` over a `ClassData` backend provider.
+This step added:
+
+- `IAggregateQuery<T>` / `IProjectionQuery<T>`
+- `IIdentities` and `IOverrides` as decorators with fluent extension methods
+- `StagedEntities`, so a branch reads its own writes
+- versions in every store, and `Stale` on commit
+- `IScope` with `Condition` and no default implementations
+- the entity vocabulary
+- the contract suite as a `[SkippableTheory]` over a `ClassData` backend provider
+
+We deviated from the plan above in one point, the rollback on Ram. We resolve every staged change to its id before we
+write to the first store. After that, applying the changes in process cannot fail. So the snapshot from the plan had
+nothing left to protect.
 
 ### 3. File — landed
 
-Shrunk to `FileStore` plus `FileStores` and `FileMemory`. One write per type per commit, rename
-atomicity per type, and the note that atomicity across types is not reachable on this medium written
-into `FileMemory`'s own documentation. Joined the contract suite.
+This backend is now just `FileStore`, `FileStores` and `FileMemory`. A commit writes once per type, and the rename makes
+that write atomic for each type. This medium can't make a commit atomic across types, and the documentation of
+`FileMemory` says so. The backend is now part of the contract suite.
 
 ### 4. Postgres — landed
 
-Rewritten against the Marten session: `PostgresStore` writes into the session and
-`PostgresBranch` saves it, so a commit is one transaction. A substituted `IDocumentSession` guards the
-class of bug that shipped — a call built into a value and never invoked — without Docker; the contract
-entry runs wherever `APIA_POSTGRES_CONNECTION` is set, and is reported as skipped by name where it is
-not.
+We rewrote this backend on top of the Marten session. `PostgresStore` writes into the session and `PostgresBranch` saves
+it, so a commit is one transaction.
+
+The bug that shipped was a call that was built into a value and never invoked. A substituted `IDocumentSession` protects
+us from this kind of bug without Docker. The contract tests for Postgres run wherever `APIA_POSTGRES_CONNECTION` is set.
+Everywhere else, they are reported as skipped, by name.

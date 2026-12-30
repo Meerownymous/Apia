@@ -3,7 +3,7 @@ using OneOf;
 namespace Apia.Identity;
 
 /// <summary>Several identities as one.</summary>
-// The last one that knows an entity gives its id.
+// The last one that knows an entity provides its id.
 public sealed class JoinedIdentities(params IIdentities[] given) : IIdentities
 {
     public OneOf<EntityId<T>, None> Identity<T>()

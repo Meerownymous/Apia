@@ -5,7 +5,7 @@ using Apia.Query;
 namespace ResourcePlanning.UseCases.Allocations.SharedQueries;
 
 /// <summary>Peak load of each given employee in a period.</summary>
-// First and last day belong to the period.
+// The first and the last day are part of the period.
 public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOnly firstDay, DateOnly lastDay)
     : AggregateQueryEnvelope<PeakLoad>(
         new TermedAggregateQuery<PeakLoadsQuery.Terms, PeakLoad>(
@@ -15,7 +15,7 @@ public sealed class PeakLoadsQuery(IReadOnlyCollection<Guid> employeeIds, DateOn
         )
     )
 {
-    /// <summary>Employees and period.</summary>
+    /// <summary>Employees and period to look at.</summary>
     public sealed record Terms(IReadOnlyCollection<Guid> EmployeeIds, DateOnly FirstDay, DateOnly LastDay);
 
     private static async IAsyncEnumerable<PeakLoad> PeakLoads(

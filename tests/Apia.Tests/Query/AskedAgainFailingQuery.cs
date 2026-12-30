@@ -2,7 +2,7 @@ using Apia.Query;
 
 namespace Apia.Tests.Query;
 
-/// <summary>Query that gives 1 the first time and throws every later time.</summary>
+/// <summary>Query that gives 1 the first time and throws every time after that.</summary>
 public sealed class AskedAgainFailingQuery(List<int> askings) : ProjectionQueryEnvelope<int>(_ =>
 {
     askings.Add(askings.Count + 1);

@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 namespace Apia.Memory.Branch.Questions;
 
 /// <summary>Whether a class has its own Equals.</summary>
-// An inherited Equals does not count, for it knows nothing of what the class adds.
+// An inherited Equals does not count, because it knows nothing about what the class adds.
 public sealed class DefinesEquality(Type holder)
     : FactEnvelope(() =>
         new IsWrittenByHand(holder)

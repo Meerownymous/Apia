@@ -1,6 +1,6 @@
 namespace Apia.Memory.Store;
 
-/// <summary>Guard whose turn a function takes before the work and gives back after it.</summary>
+/// <summary>Guard with a function that takes a turn before the work and gives it back afterwards.</summary>
 public sealed class LambdaGuard(Func<Func<Task>, Task> workAsTurn) : IGuard
 {
     public async Task<TOutcome> Run<TOutcome>(Func<Task<TOutcome>> work)

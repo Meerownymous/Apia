@@ -319,14 +319,14 @@ public sealed class ReadableValues : IShownValues
                 .GetInterfaces()
                 .Any(shape => shape.IsGenericType && shape.GetGenericTypeDefinition() == typeof(IGrouping<,>));
 
-    /// <summary>Member a caller can read, with how it is written.</summary>
+    /// <summary>Member that a caller can read, and how to write it.</summary>
     private sealed record ReadableMember(MemberInfo Source, Action<ResultJson, object> MemberWriter);
 
-    /// <summary>JSON of one result while it is written.</summary>
-    // Equal values of a class share one id.
+    /// <summary>JSON of one result while it is being written.</summary>
+    // Equal values of a class share the same id.
     private sealed record ResultJson(Utf8JsonWriter Writer, Func<Type, object, Guid> SharedId);
 
-    /// <summary>How each class met so far is written.</summary>
+    /// <summary>How to write each class seen so far.</summary>
     private sealed record KnownWriters(
         Lazy<JsonSerializerOptions> JsonOptions,
         Lazy<JsonSerializerOptions> NothingRequiringOptions,

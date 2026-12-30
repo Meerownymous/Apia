@@ -10,7 +10,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Apia.Modelling;
 
-/// <summary>Rule that warns if a saved entity computes a number or collection from its own old value.</summary>
+/// <summary>Rule that warns if a saved entity calculates a number or collection from its own old value.</summary>
 // Example: <c>account with { Total = account.Total + 1 }</c>.
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AccumulatingMemberRule : DiagnosticAnalyzer

@@ -6,7 +6,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.File;
 
-/// <summary>Memory in a directory, whose posts are seldom written.</summary>
+/// <summary>Memory in a directory, with seldom written posts.</summary>
 public sealed class SeldomWrittenFileMemory(string directory)
     : MemoryEnvelope(
         new FileMemory(

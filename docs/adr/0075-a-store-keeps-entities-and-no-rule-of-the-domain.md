@@ -2,14 +2,14 @@
 status: accepted
 ---
 
-# A store keeps entities and no rule of the domain
+# A store keeps entities and no domain rules
 
-Amends [ADR-0008](0008-four-seams-one-transaction.md): a hot counter is counted from its facts.
+Amends [ADR-0008](0008-four-seams-one-transaction.md): a hot counter is now counted from its facts.
 
 ## Decision
 
-A store of one entity decides where and how its entities are kept. It derives nothing from them. A count, a sum or
-any other answer of the domain is a query, and a warp answers it from the stored facts.
+The store of an entity decides where and how its entities are kept. It derives nothing from them. A count, a sum or any
+other answer about the domain is a query, and a warp answers it from the stored facts.
 
 ```sql
 -- The store keeps each like. The warp counts them in the database.
@@ -18,20 +18,20 @@ select count(*)::int from mt_doc_like_664886e3 where (data ->> 'PostId')::uuid =
 
 ## Why
 
-We want every rule of the domain in one place, the use cases and their queries. If a store also kept a like count, a
-new rule for likes would change the query and the store. A test alone would notice the one we forgot.
+We want every domain rule in one place: the use cases and their queries. If a store also kept a like count, a new rule
+for likes would change both the query and the store. If we forgot one of them, only a test would notice.
 
-We do not want a hot counter back in the database. A count kept in one row for each post is changed by every like of
-that post, so concurrent likes compete for it again.
+A stored count would also bring the hot counter back into the database. Every like of a post would change the same row,
+so likes at the same time would compete for it again.
 
 ## Consequences
 
-- `LikeCountingStore` is gone from `examples/SocialNetwork`. `CountQuery`
-  counts the stored likes ([ADR-0082](0082-a-count-needs-no-warp-of-its-own.md)).
-- A count over many facts costs a read of their index on each query.
-- A store of our own still keeps an entity in another place, such as an audit table or another system.
+- `LikeCountingStore` is gone from `examples/SocialNetwork`. `CountQuery` counts the stored likes
+  ([ADR-0082](0082-a-count-needs-no-warp-of-its-own.md)).
+- Each query that counts many facts has to read their index.
+- You can still write your own store to keep an entity somewhere else, such as in an audit table or another system.
 
 ## Rejected
 
-- A sum the store keeps beside the facts: the rule of the count stands twice, once in the query and once in the store.
+- A store that keeps a sum next to the facts: the rule for the count would exist twice, in the query and in the store.
 - A commutative write on the branch: [.out-of-scope/commutative-write.md](../../.out-of-scope/commutative-write.md).

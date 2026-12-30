@@ -9,7 +9,7 @@ public sealed class AscendingIds(IEnumerable<Guid> ids)
             .ToList()
     )
 {
-    /// <summary>This many new ids.</summary>
+    /// <summary>New ids, as many as given.</summary>
     public AscendingIds(int count)
         : this(
             Enumerable.Range(0, count)

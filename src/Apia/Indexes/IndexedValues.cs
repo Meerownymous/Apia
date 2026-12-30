@@ -6,8 +6,8 @@ using Apia.Null;
 
 namespace Apia.Indexes;
 
-/// <summary>Values that conditions ask for by == or Contains on the first member of an index.</summary>
-// Parts under || or ! are left out, for an entity can satisfy the condition without them.
+/// <summary>Values that conditions look for with == or Contains in the first member of an index.</summary>
+// Parts under || or ! are left out, because an entity can satisfy the condition without them.
 public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnumerable<Expression<Func<T, bool>>> conditions)
     : ReadOnlyCollectionEnvelope<MemberValues>(() =>
         conditions.SelectMany(condition =>

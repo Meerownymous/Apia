@@ -10,7 +10,7 @@ using Marten;
 
 namespace Comparison;
 
-/// <summary>Posts in a memory of Apia, counted by warps.</summary>
+/// <summary>Posts in an Apia memory, counted by warps.</summary>
 public sealed class ApiaPosts(string connection) : IPosts
 {
     private readonly IMemory memory =

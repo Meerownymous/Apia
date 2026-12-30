@@ -2,8 +2,9 @@ using System.Net.Mail;
 
 namespace Apia.Tests.Foreign;
 
-/// <summary>Mail address with a label.</summary>
-// Breaks the rules on purpose: stands for a result of an app without Snippers. No model for our code.
+/// <summary>Email address with a label.</summary>
+// This breaks the rules on purpose, because it stands for a result from an app without Snippers. Don't use it as a model
+// for our code.
 #pragma warning disable SNIP1003_InterfaceRequired, SNIP1010_PublicMember
 public sealed class LabelledAddress(string address, string label) : MailAddress(address), IEquatable<LabelledAddress>
 {

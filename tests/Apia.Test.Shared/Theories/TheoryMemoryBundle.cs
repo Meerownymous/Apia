@@ -5,7 +5,7 @@ using Xunit;
 namespace Apia.Test.Shared.Theories;
 
 /// <summary>Theory memories of every backend.</summary>
-// Postgres only if APIA_POSTGRES_CONNECTION names a database.
+// Postgres is only used if APIA_POSTGRES_CONNECTION names a database.
 public sealed class TheoryMemoryBundle : TheoryData<ITheoryMemory>
 {
     /// <summary>Theory memories without warps.</summary>

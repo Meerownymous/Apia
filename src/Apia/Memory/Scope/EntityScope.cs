@@ -1,7 +1,7 @@
 namespace Apia.Memory.Scope;
 
 /// <summary>Scope of one entity, picked from the given scopes.</summary>
-// If none covers the entity, everyone may read it and no one may change it.
+// If no scope covers the entity, everyone may read it and no one may change it.
 public sealed class EntityScope<T>(IScopes scopes)
     : ScopeEnvelope<T>(
         entity =>

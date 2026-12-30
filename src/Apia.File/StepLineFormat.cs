@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Moves, erasures and deletions of files as lines, whose first field names the kind of step.</summary>
+/// <summary>Moves, erasures and deletions of files as lines, where the first field names the kind of step.</summary>
 public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsFormat)
     : LineFormatEnvelope<OneOf<PendingMove, Erasure, Leftover>>(
         step =>
@@ -14,7 +14,7 @@ public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsForm
                 .Match(StepOrNone, none => none)
     )
 {
-    /// <summary>Steps as lines of escaped fields.</summary>
+    /// <summary>Steps as lines with escaped fields.</summary>
     public StepLineFormat() : this(new FieldsLineFormat()) { }
 
     private static string[] Fields(OneOf<PendingMove, Erasure, Leftover> step) =>

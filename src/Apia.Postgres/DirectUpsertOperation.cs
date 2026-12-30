@@ -8,8 +8,8 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>Operation that inserts or updates many entities of one table in one statement.</summary>
-// Soft deleted entities among them become visible again.
+/// <summary>Operation that inserts or updates many entities in one table with one statement.</summary>
+// If some of the entities are soft deleted, they become visible again.
 public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues columnValues, object[] entities, Guid[] ids) : IStorageOperation
 {
     public Type DocumentType =>

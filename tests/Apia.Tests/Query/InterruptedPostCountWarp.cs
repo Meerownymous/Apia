@@ -5,7 +5,7 @@ using Apia.Query;
 namespace Apia.Tests.Query;
 
 /// <summary>Warp of <see cref="PostCountQuery"/> that does something else after each count.</summary>
-// It counts no posts for an author of all zeroes, and asks for no scope then.
+// For an author id of all zeroes, it counts no posts and asks for no scope.
 public sealed class InterruptedPostCountWarp(IMemory memory, Func<Task> interruption)
     : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
         async (terms, recall, scopes) =>

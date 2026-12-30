@@ -9,7 +9,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.ImagePosting;
 
-/// <summary>Posts a picture with a caption into a person's timeline.</summary>
+/// <summary>Posts a picture with a caption to a person's timeline.</summary>
 public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> now, IContent picture)
     : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {

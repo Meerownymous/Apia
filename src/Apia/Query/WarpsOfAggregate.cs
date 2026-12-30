@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>Warps made of one aggregate warp.</summary>
+/// <summary>Warps that contain only one aggregate warp.</summary>
 public sealed class WarpsOfAggregate<TTerms, TResult>(IAggregateWarp<TTerms, TResult> warp) : IWarps
 {
     private readonly EmptyWarps noWarps = new();

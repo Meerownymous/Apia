@@ -8,8 +8,8 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>Warps that throw if a warp and its query answer differently.</summary>
-// They also throw if the query reads an entity the warp neither read nor asked a scope for.
+/// <summary>Warps that throw if a warp gives a different answer than its query.</summary>
+// They also throw if the query reads an entity that the warp didn't read and didn't ask a scope for.
 public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
 {
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes)

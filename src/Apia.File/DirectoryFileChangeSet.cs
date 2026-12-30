@@ -5,8 +5,8 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Change set of the files of one directory.</summary>
-// Publishing it empty overwrites and deletes what earlier publications replaced.
+/// <summary>Change set for the files of one directory.</summary>
+// If you publish it while it is empty, it overwrites and deletes what earlier publications replaced.
 public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 {
     private const string COMPLETE_MARK = ".";
@@ -626,13 +626,13 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     private static string UnfinishedWaitingStepsPath(string directory) => Path.Combine(directory, ".apia.deferred.written");
 
-    /// <summary>Staged changes of entities, other staged steps, and the steps of the log already carried out.</summary>
+    /// <summary>Staged changes of entities, other staged steps, and the steps from the log that are already done.</summary>
     private sealed record StagedSteps(
         List<OneOf<EntitySave, EntityRemoval>> Changes,
         List<OneOf<PendingMove, Erasure, Leftover>> KeptSteps,
         SettledSteps[] SettledSteps
     );
 
-    /// <summary>Steps of one log already carried out, the first ones as a count, later ones as lines.</summary>
+    /// <summary>Steps from one log that are already done, the first ones as a count, later ones as lines.</summary>
     private sealed record SettledSteps(long Generation, int FirstCount, ImmutableHashSet<string> Lines);
 }

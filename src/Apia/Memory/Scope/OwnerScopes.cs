@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>Scopes in which only its owner sees, changes and removes an entity.</summary>
+/// <summary>Scopes that let only the owner see, change and remove an entity.</summary>
 public sealed class OwnerScopes<T> : ScopesEnvelope
 {
     public OwnerScopes(Expression<Func<T, Guid>> entityAsOwnerId, Guid ownerId)

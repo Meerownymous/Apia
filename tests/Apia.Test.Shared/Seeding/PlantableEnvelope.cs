@@ -5,13 +5,13 @@ using OneOf;
 
 namespace Apia.Test.Shared.Seeding;
 
-/// <summary>Plantable whose entities a function stages.</summary>
+/// <summary>Plantable whose entities are staged by a function.</summary>
 // Planting saves them in one commit.
 public abstract class PlantableEnvelope(Func<IBranch, Task> stage) : IPlantable
 {
     public PlantableEnvelope(IPlantable inner) : this(inner.Stage) { }
 
-    /// <summary>Plantable, made by the function on first use.</summary>
+    /// <summary>Plantable that the function creates on first use.</summary>
     public PlantableEnvelope(Func<IPlantable> inner)
         : this(new Lazy<IPlantable>(inner))
     {

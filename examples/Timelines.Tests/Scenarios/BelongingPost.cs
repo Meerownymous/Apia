@@ -4,7 +4,7 @@ using Timelines.UseCases.Timelines;
 
 namespace Timelines.Tests.Scenarios;
 
-/// <summary>Text post in the timeline it belongs to, with belongings of its own.</summary>
+/// <summary>Text post in the timeline it belongs to, with its own belongings.</summary>
 public sealed class BelongingPost : BelongingEnvelope<Timeline>
 {
     /// <summary>Post with a new id, posted on 1 January 2026.</summary>

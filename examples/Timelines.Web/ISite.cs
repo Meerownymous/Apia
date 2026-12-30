@@ -1,6 +1,6 @@
 namespace Timelines.Web;
 
-/// <summary>Website visitors can use while it is open.</summary>
+/// <summary>Website that visitors can use while it is open.</summary>
 public interface ISite
 {
     /// <summary>Opens the site for visitors.</summary>

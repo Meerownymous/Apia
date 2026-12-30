@@ -8,15 +8,15 @@ using EntityReads = System.Collections.Concurrent.ConcurrentDictionary<System.Ty
 
 namespace Apia.Memory;
 
-/// <summary>Memory that answers a query by its warp, if there is one.</summary>
+/// <summary>Memory that answers a query with its warp, if it has one.</summary>
 /// <remarks>Scopes added to this memory hold for its warps.</remarks>
-// Scopes the given memory has already do not.
+// Scopes that the given memory already has don't apply to the warps.
 public sealed class WarpedMemory : MemoryEnvelope
 {
-    /// <summary>Memory whose recall and branches use the same warps.</summary>
+    /// <summary>Memory with the same warps for its recall and its branches.</summary>
     public WarpedMemory(IWarps warps, IMemory inner) : this(warps, warps, inner) { }
 
-    /// <summary>Memory whose recall and branches use warps of their own.</summary>
+    /// <summary>Memory with separate warps for its recall and its branches.</summary>
     public WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory inner)
         : this(recallWarps, branchWarps, inner, new ConcurrentDictionary<Type, EntityReads>())
     {
@@ -41,7 +41,7 @@ public sealed class WarpedMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>Recall that answers a query by its warp, if there is one.</summary>
+    /// <summary>Recall that answers a query with its warp, if it has one.</summary>
     private sealed class WarpedRecall(IWarps warps, IRecall inner) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
@@ -53,7 +53,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         public IEntities<T> Entities<T>() => inner.Entities<T>();
     }
 
-    /// <summary>Aggregate query, answered by its warp if there is one.</summary>
+    /// <summary>Aggregate query that is answered by its warp, if it has one.</summary>
     private sealed class WarpedAggregateQuery<T>(IWarps warps, IAggregateQuery<T> query) : IAggregateQuery<T>
     {
         public IAsyncEnumerable<T> Results(IRecall recall) =>
@@ -86,7 +86,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         }
     }
 
-    /// <summary>Projection query, answered by its warp if there is one.</summary>
+    /// <summary>Projection query that is answered by its warp, if it has one.</summary>
     private sealed class WarpedProjectionQuery<T>(IWarps warps, IProjectionQuery<T> query) : IProjectionQuery<T>
     {
         public Task<T> Result(IRecall recall) =>
@@ -114,7 +114,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                 .Match(result => result, _ => query.Result(recall));
     }
 
-    /// <summary>Memorizing whose branches answer a query by its warp, if there is one.</summary>
+    /// <summary>Memorizing whose branches answer a query with its warp, if it has one.</summary>
     private sealed class WarpedMemorizing(IWarps warps, IMemorizing inner)
         : MemorizingEnvelope(() =>
             new WarpedBranch(
@@ -123,7 +123,7 @@ public sealed class WarpedMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>Branch that answers a query by its warp, if there is one.</summary>
+    /// <summary>Branch that answers a query with its warp, if it has one.</summary>
     private sealed class WarpedBranch(IWarps warps, IBranch inner)
         : BranchEnvelope(
             inner,
@@ -135,8 +135,8 @@ public sealed class WarpedMemory : MemoryEnvelope
             inner.Commit
         );
 
-    /// <summary>Warps that read the entities they answer from through the recall first.</summary>
-    // Revisions noted after the answer could be newer than it.
+    /// <summary>Warps that read their entities through the recall before they answer.</summary>
+    // If the revisions were noted after the answer, they could be newer than the answer.
     private sealed class ReadNotingWarps(IWarps inner, ConcurrentDictionary<Type, EntityReads> knownReads) : IWarps
     {
         public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes)
@@ -273,7 +273,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         }
     }
 
-    /// <summary>Scopes that note a read of each entity they are asked for.</summary>
+    /// <summary>Scopes that note a read for each entity they are asked for.</summary>
     private sealed class ReadNotingScopes(IScopes inner, EntityReads reads) : IScopes
     {
         public OneOf<IScope<T>, None> Scope<T>()

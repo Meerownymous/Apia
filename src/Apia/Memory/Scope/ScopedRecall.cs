@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>Recall that reads only what the scopes include, through its warps too.</summary>
+/// <summary>Recall that reads only what the scopes include, even through its warps.</summary>
 public sealed class ScopedRecall(IRecall inner, IScopes scopes) : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>

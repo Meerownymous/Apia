@@ -1,6 +1,6 @@
 namespace Apia.Identity;
 
-/// <summary>Identity of an entity, or InvalidOperationException on first use if unknown.</summary>
+/// <summary>Identity of an entity, which throws InvalidOperationException on first use if it is unknown.</summary>
 public sealed class KnownIdentity<T>(IIdentities identities)
     : IdentityEnvelope<T>(() =>
         identities.Identity<T>()

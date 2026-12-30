@@ -3,9 +3,9 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>Limit a scope puts on the reads of one entity.</summary>
+/// <summary>Limit that a scope puts on the reads of one entity.</summary>
 public interface INarrowing<T>
 {
-    /// <summary>Condition each entity has to satisfy, or <see cref="AllIncluded"/> without a limit.</summary>
+    /// <summary>Condition that each entity has to satisfy, or <see cref="AllIncluded"/> if there is no limit.</summary>
     OneOf<ICondition<T>, AllIncluded> Condition();
 }

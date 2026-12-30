@@ -3,10 +3,10 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>Commit log whose waiting callers share one flush.</summary>
+/// <summary>Commit log that does one flush for all callers waiting for it.</summary>
 public sealed class FlushSharingCommitLog : CommitLogEnvelope
 {
-    /// <summary>Commit log whose flush waits for its turn at the guard.</summary>
+    /// <summary>Commit log that waits for its turn at the guard before it flushes.</summary>
     public FlushSharingCommitLog(IGuard guard, ICommitLog inner)
         : this(
             guard,

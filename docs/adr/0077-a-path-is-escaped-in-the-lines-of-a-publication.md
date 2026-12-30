@@ -6,12 +6,11 @@ status: accepted
 
 ## Decision
 
-On the file backend one format writes every line of the commit log, the publication record and the list of waiting
-steps.
+On the file backend, the commit log, the publication record and the list of waiting steps share one line format.
 
-- A field may hold any text. Tabs and line breaks in it are escaped.
-- A line that names no change or step throws `InvalidOperationException`. A complete record that an earlier run left
-  is read whole before its first move, and it stays where it is.
+- A field may contain any text. Tabs and line breaks in it are escaped.
+- A line that names no change or step throws `InvalidOperationException`. A complete record from an earlier run is read
+  whole before its first move, and stays where it is.
 - An incomplete record is discarded.
 
 This amends [ADR-0019](0019-a-file-commit-appends-what-it-changed.md) and
@@ -19,29 +18,30 @@ This amends [ADR-0019](0019-a-file-commit-appends-what-it-changed.md) and
 
 ## Why
 
-We do not want a commit to answer `Committed` while its entities are gone. A tab in the path of the directory split
-a line into too many fields, and the reader skipped it. A carriage return lost each merge.
+A commit could answer `Committed` although its entities were gone. If the path of the directory had a tab, a line was
+split into too many fields, and the reader skipped it. If the path had a carriage return, every merge was lost.
 
 ## Consequences
 
-- A directory under a usual path opens as before, and its lines keep their bytes.
-- A directory whose path has a tab, a newline or U+001B, written by an earlier version, is not supported. What it lost is not restored.
-- A commit reads the list of waiting steps first. A damaged list throws, and nothing of the commit is stored.
-- After a carriage return in the path, the list of an earlier version is damaged: reads go on, and commits throw.
+- A directory with a usual path opens as before, and its lines keep their bytes.
+- A directory is not supported if its path has a tab, a newline or U+001B and an earlier version wrote it. What it lost
+  is not restored.
+- A commit reads the list of waiting steps first. If the list is damaged, the commit throws and stores nothing.
+- If the path has a carriage return, the list of an earlier version is damaged: reads still work, and commits throw.
 
 ## Rejected
 
-- JSON lines: every directory written so far would need a second reader.
-- A backslash or a percent sign as the escape: paths of today hold both.
-- A refusal of such paths: they are valid on Linux and macOS.
+- JSON lines: we would need a second reader for every directory written so far.
+- A backslash or a percent sign as the escape: existing paths contain both.
+- Refusing such paths: they are valid on Linux and macOS.
 
 ## Format
 
-- A tab stands between two fields, and a newline ends a line.
+- A tab separates two fields, and a newline ends a line.
 - The escape is the control character U+001B, followed by a letter: `e` for itself, `t` for a tab, `n` for a newline,
   `r` for a carriage return.
 
 ## Measured
 
-Every second of 50 000 posts deleted in one commit, so 25 000 erasures go into the record. Release, macOS, 20 runs
-each, median: 213 ms before, 230 ms after. Commits a second at 1, 8 and 64 writers stay as they were.
+One commit deleted every second one of 50 000 posts, so 25 000 erasures go into the record. Release, macOS, 20 runs
+each, median: 213 ms before, 230 ms after. Commits a second at 1, 8 and 64 writers didn't change.

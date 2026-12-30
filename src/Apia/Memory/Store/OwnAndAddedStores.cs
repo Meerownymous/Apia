@@ -2,7 +2,7 @@ using Apia.Sources;
 
 namespace Apia.Memory.Store;
 
-/// <summary>Added store of each entity that has one, own store for every other.</summary>
+/// <summary>Stores that prefer the added store of an entity and otherwise use their own.</summary>
 public sealed class OwnAndAddedStores<TChangeSet>(
     IStores ownStores,
     IChangeStagingStores<TChangeSet> addedStores,

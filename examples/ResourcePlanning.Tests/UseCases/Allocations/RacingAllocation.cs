@@ -6,7 +6,7 @@ using ResourcePlanning.UseCases.Allocations.Creation;
 namespace ResourcePlanning.Tests.UseCases.Allocations;
 
 /// <summary>Use case that plans several wishes at once and counts how many came true.</summary>
-// Every wish is decided before the first commit.
+// All wishes are decided before the first commit starts.
 public sealed class RacingAllocation(IMemory memory)
     : UseCaseEnvelope<IReadOnlyCollection<AllocationCreation.Wish>, int>(async wishes =>
     {

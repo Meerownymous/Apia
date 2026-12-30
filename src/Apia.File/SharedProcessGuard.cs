@@ -3,8 +3,8 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>Turn in this process that many callers have at the same time.</summary>
-// A caller that needs the turn alone waits for them, and later callers wait for it.
+/// <summary>Turn in this process that many callers can have at the same time.</summary>
+// If a caller needs the turn exclusively, it waits for the current callers, and later callers wait for it.
 public sealed class SharedProcessGuard : GuardEnvelope
 {
     public SharedProcessGuard(SemaphoreSlim arrivals, SemaphoreSlim room)

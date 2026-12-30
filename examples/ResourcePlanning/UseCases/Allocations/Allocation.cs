@@ -1,6 +1,6 @@
 namespace ResourcePlanning.UseCases.Allocations;
 
-/// <summary>Employee planned onto a project for some days, with a share of their capacity.</summary>
+/// <summary>Plan for an employee to work on a project for some days, with a share of their capacity.</summary>
 public sealed record Allocation(
     Guid AllocationId,
     Guid EmployeeId,

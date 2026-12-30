@@ -14,9 +14,9 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>Commit in one serializable Postgres transaction.</summary>
-// Stale if Postgres refuses it and the moved reads are known, otherwise it throws.
-// Commits to other rows do not disturb it.
+/// <summary>Commit that runs in one serializable Postgres transaction.</summary>
+// If Postgres refuses it and the moved reads are known, it is Stale. Otherwise it throws. Commits to other rows don't
+// affect it.
 public sealed class PostgresCommit(
     IDocumentStore store,
     IIdentities identities,
@@ -53,7 +53,7 @@ public sealed class PostgresCommit(
         return published;
     })
 {
-    /// <summary>Commit with column values of its own.</summary>
+    /// <summary>Commit with its own column values.</summary>
     public PostgresCommit(
         IDocumentStore store,
         IIdentities identities,
@@ -215,7 +215,7 @@ public sealed class PostgresCommit(
                 );
     }
 
-    /// <summary>Change staging stores that note each kind of entity they have no store for.</summary>
+    /// <summary>Change staging stores that note each kind of entity they don't have a store for.</summary>
     private sealed class AbsenceNotingStagingStores(IChangeStagingStores<IDocumentSession> inner, ICollection<Type> documents)
         : IChangeStagingStores<IDocumentSession>
     {

@@ -6,7 +6,7 @@ using Apia.Sources;
 namespace Apia.Indexes;
 
 /// <summary>
-/// Indexes of one entity, each a member or several: <c>new EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId,
+/// Indexes of one entity, each with one or more members: <c>new EntityIndexes&lt;Follow&gt;(follow => follow.FollowedId,
 /// follow => new { follow.FollowerId, follow.FollowedId })</c>.
 /// </summary>
 public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, object>>[] indexes) : IIndexes

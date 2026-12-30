@@ -3,9 +3,9 @@ using Apia.Identity;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>Identity that gives results with the same readable values one id.</summary>
-// A result that may hide a value gets a new id each time.
-// Only ids of the same identity can be compared, for another one may give equal values other ids.
+/// <summary>Identity that gives results with the same readable values the same id.</summary>
+// A result that may hide a value gets a new id each time. Only ids of the same identity can be compared, because another
+// one may give equal values different ids.
 public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 {
     /// <summary>Identity that has seen no class yet.</summary>
@@ -14,7 +14,7 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
     {
     }
 
-    /// <summary>Identity by the given shown values.</summary>
+    /// <summary>Identity based on the given shown values.</summary>
     public ShownValuesIdentity(IShownValues shownValues)
         : this(
             shownValues,

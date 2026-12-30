@@ -11,10 +11,10 @@ public abstract class CommitLogEnvelope(
 )
     : ICommitLog
 {
-    /// <summary>Commit log that behaves as the given one.</summary>
+    /// <summary>Commit log that behaves like the given one.</summary>
     public CommitLogEnvelope(ICommitLog inner) : this(inner, inner.Flush) { }
 
-    /// <summary>Commit log, flushed by the function.</summary>
+    /// <summary>Commit log that uses the function to flush.</summary>
     public CommitLogEnvelope(ICommitLog inner, Func<Task> flush) : this(inner.State, inner.Append, flush, inner.Successor) { }
 
     public Task<LogState> State() => state();

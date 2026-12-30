@@ -13,7 +13,7 @@ public sealed class FeedQuery(Guid memberId) : AggregateQueryEnvelope<Post>(
     )
 )
 {
-    /// <summary>Member who follows the authors.</summary>
+    /// <summary>Member whose feed is read.</summary>
     public sealed record Terms(Guid MemberId);
 
     private static async IAsyncEnumerable<Post> Feed(Terms terms, IRecall recall)

@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Ram;
 
-/// <summary>Turn for many callers at once, after the running publication ends.</summary>
+/// <summary>Guard that lets many callers in at once, after the running publication has ended.</summary>
 public sealed class PublicationAwaitingGuard(IReplaceableValue<Task> publication)
     : GuardEnvelope(
         new LambdaPairGuard(

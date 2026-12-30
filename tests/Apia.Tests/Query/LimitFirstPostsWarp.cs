@@ -6,7 +6,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>Faulty warp of <see cref="LatestPostsQuery"/> that applies the limit before the scope of posts.</summary>
-// So it may give too few posts.
+// This means it may return too few posts.
 public sealed class LimitFirstPostsWarp(IMemory memory) : AggregateWarpEnvelope<LatestPostsQuery.Terms, Post>(
     (terms, _, scopes) =>
         memory.Entities<Post>()

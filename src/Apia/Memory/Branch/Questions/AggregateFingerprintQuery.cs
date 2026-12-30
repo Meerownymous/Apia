@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>One number for all results of a query, in any order.</summary>
+/// <summary>One number for all results of a query, regardless of their order.</summary>
 // Equal results give the same number.
 public sealed class AggregateFingerprintQuery<T>(IAggregateQuery<T> query, IIdentity<T> identity)
     : ProjectionQueryEnvelope<UInt128>(recall =>

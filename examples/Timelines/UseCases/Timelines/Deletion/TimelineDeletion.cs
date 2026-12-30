@@ -13,8 +13,8 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
-/// <summary>Deletes a person's timeline with its posts and their tags.</summary>
-// Images and videos go too, unless a post in another timeline shows them.
+/// <summary>Deletes a person's timeline, with its posts and their tags.</summary>
+// Images and videos are deleted too, unless a post in another timeline shows them.
 public sealed class TimelineDeletion(IMemorizing memorizing)
     : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async (wish, answer) =>
     {

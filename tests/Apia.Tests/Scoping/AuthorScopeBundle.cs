@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Apia.Tests.Scoping;
 
-/// <summary>Two scopes of one author's posts, one with a condition and one without.</summary>
+/// <summary>Scopes of one author's posts, with and without a condition.</summary>
 public sealed class AuthorScopeBundle : TheoryData<Func<Guid, IScope<Post>>>
 {
     public AuthorScopeBundle()

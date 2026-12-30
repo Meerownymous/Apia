@@ -1,6 +1,6 @@
 namespace Timelines.UseCases;
 
-/// <summary>Answer no requirement has refused yet.</summary>
+/// <summary>Answer that no requirement has refused yet.</summary>
 public sealed class UnrefusedAnswer<TOutcome>()
     : AnswerEnvelope<TOutcome>(
         (holds, refusal) =>

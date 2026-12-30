@@ -1,7 +1,7 @@
 // An analyzer targets netstandard2.0 and cannot reference Apia, so it has this copy of Apia.IFact.
 namespace Apia.Rules;
 
-/// <summary>Fact about code, true or false.</summary>
+/// <summary>Fact about code that is either true or false.</summary>
 public interface IFact
 {
     /// <summary>Whether the fact is true.</summary>

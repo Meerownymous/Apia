@@ -4,8 +4,8 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>Stores of one Marten session.</summary>
-// An entity without an added store is in a table of Marten.
+/// <summary>Stores that use one Marten session.</summary>
+// If an entity has no added store, it is in one of Marten's tables.
 public sealed class PostgresStores(
     IDocumentSession session,
     IIdentities identities,
@@ -14,7 +14,7 @@ public sealed class PostgresStores(
 )
     : IStores
 {
-    /// <summary>Stores with column values of their own.</summary>
+    /// <summary>Stores with their own column values.</summary>
     public PostgresStores(
         IDocumentSession session, IIdentities identities, IChangeStagingStores<IDocumentSession> changeStagingStores
     )

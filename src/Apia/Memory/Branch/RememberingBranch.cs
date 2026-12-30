@@ -50,7 +50,7 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
             );
     }
 
-    /// <summary>Entities that remember each one read by id.</summary>
+    /// <summary>Entities that remember each entity read by id.</summary>
     private sealed class RememberingEntities<T> : EntitiesEnvelope<T>
     {
         public RememberingEntities(IEntities<T> inner)

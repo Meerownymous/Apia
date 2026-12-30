@@ -3,8 +3,8 @@ using Apia.Query;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>Whether two answers have the same results, in any order.</summary>
-// Where an answer may hide a value, the function decides.
+/// <summary>Whether two answers have the same results, regardless of their order.</summary>
+// If an answer may hide a value, the function decides.
 public sealed class AreAnswersEqualQuery<T>(
     IReadOnlyList<T> first, IReadOnlyList<T> second, Func<bool> undecidedAnswersEqual
 )

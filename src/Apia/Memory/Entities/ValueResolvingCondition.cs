@@ -5,7 +5,7 @@ using OneOf;
 namespace Apia.Memory.Entities;
 
 /// <summary>
-/// Condition that keeps one <c>DateTime.UtcNow</c> for the whole read.
+/// Condition that uses the same <c>DateTime.UtcNow</c> for the whole read.
 /// </summary>
 public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> condition) : ConditionEnvelope<T>(
     () =>

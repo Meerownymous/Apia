@@ -19,9 +19,9 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>Memory in Postgres, which stores its entities with Marten.</summary>
+/// <summary>Memory in Postgres that uses Marten to store its entities.</summary>
 /// <remarks>
-/// Throws InvalidOperationException if the document store uses another id member for an entity than its identity names.
+/// Throws InvalidOperationException if the document store uses a different id member for an entity than its identity names.
 /// </remarks>
 public sealed class PostgresMemory : MemoryEnvelope
 {
@@ -34,7 +34,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     private const int KEPT_ALIAS_LETTERS =
         PostgresqlIdentifier.DefaultMaxLength - MARTEN_AFFIX_LETTERS - DIGEST_DIGITS - 1;
 
-    /// <summary>Memory in the public schema, which creates and updates its tables there.</summary>
+    /// <summary>Memory in the public schema, where it creates and updates its own tables.</summary>
     public PostgresMemory(string connection, params IBlueprint[] blueprints)
         : this(connection, "public", blueprints)
     {
@@ -52,7 +52,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>Memory in a schema of the database, with warps made from its Marten store.</summary>
+    /// <summary>Memory in a schema of the database, with warps that are made from its Marten store.</summary>
     public PostgresMemory(
         string connection, string schema, Func<IDocumentStore, IWarps> documentsAsWarps, params IBlueprint[] blueprints
     )
@@ -60,7 +60,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>Memory in a schema of the database, with added stores in a Marten session.</summary>
+    /// <summary>Memory in a schema of the database, with added stores that use a Marten session.</summary>
     public PostgresMemory(
         string connection,
         string schema,
@@ -86,7 +86,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>Memory that recalls from one Marten store, while its branches read and commit in another.</summary>
+    /// <summary>Memory that recalls from one Marten store, while its branches read from and commit to another.</summary>
     public PostgresMemory(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
@@ -105,7 +105,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>Memory in a Marten store, with added stores in a Marten session.</summary>
+    /// <summary>Memory in a Marten store, with added stores that use a Marten session.</summary>
     public PostgresMemory(
         IDocumentStore store,
         IWarps warps,
@@ -117,7 +117,7 @@ public sealed class PostgresMemory : MemoryEnvelope
     {
     }
 
-    /// <summary>Memory with one Marten store for the recall, one for its branches, and added stores.</summary>
+    /// <summary>Memory with one Marten store for the recall, another for its branches, and added stores.</summary>
     public PostgresMemory(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
@@ -458,7 +458,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             )
         );
 
-    /// <summary>Stores that create missing tables before every read.</summary>
+    /// <summary>Stores that create missing tables before each read.</summary>
     private sealed class TableCreatingStores(IDocumentStore documents, IStores inner) : IStores
     {
         public IStore<T> Store<T>() =>
@@ -467,7 +467,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                 inner.Store<T>()
             );
 
-        /// <summary>Store that creates missing tables before every read.</summary>
+        /// <summary>Store that creates missing tables before each read.</summary>
         private sealed class TableCreatingStore<T>(IDocumentStore documents, IStore<T> inner)
             : StoreEnvelope<T>(
                 id =>

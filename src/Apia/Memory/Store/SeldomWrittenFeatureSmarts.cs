@@ -6,7 +6,7 @@ namespace Apia.Memory.Store;
 public static class SeldomWrittenFeatureSmarts
 {
     /// <summary>Blueprint whose store remembers all its entities until one changes.</summary>
-    // It answers an EntityBlueprint, so that the next one can follow.
+    // It returns an EntityBlueprint, so that another call can follow.
 #pragma warning disable SNIP1025_InstantiatingSmart
     public static EntityBlueprint<T> SeldomWritten<T>(this EntityBlueprint<T> blueprint) =>
         new(blueprint, new SeldomWrittenFeature());

@@ -2,10 +2,10 @@ using OneOf;
 
 namespace Apia.Sources;
 
-/// <summary>Source of objects, one of each class.</summary>
+/// <summary>Source of objects, with one object for each class.</summary>
 public interface IObjectSource
 {
-    /// <summary>Object of the class, made from the state if there is none.</summary>
+    /// <summary>Object of the class, created from the state if there is none yet.</summary>
     TObject Object<TObject, TState>(TState state, Func<TState, TObject> stateAsObject)
         where TObject : notnull;
 

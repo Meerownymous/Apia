@@ -16,7 +16,7 @@ public interface IBlueprint
     IIndexes Indexes();
 
     /// <summary>Memory with the features of these entities added.</summary>
-    // Raw data of a feature lies in the contents.
+    // The raw data of a feature is stored in the contents.
     IMemory Imprinted(IMemory memory, IContents contents);
 
     /// <summary>Store with the features of its entity added.</summary>

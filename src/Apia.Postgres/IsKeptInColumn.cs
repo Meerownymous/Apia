@@ -3,7 +3,7 @@ using JasperFx.Core.Reflection;
 
 namespace Apia.Postgres;
 
-/// <summary>Whether a column of its own can keep the exact value of the member.</summary>
+/// <summary>Whether the exact value of the member can be kept in its own column.</summary>
 public sealed class IsKeptInColumn(MemberInfo member)
     : FactEnvelope(() => RoundTripsAsText(member))
 {

@@ -44,7 +44,7 @@ public sealed class PostTagging(IMemorizing memorizing)
             wish.Label
         );
 
-    /// <summary>Same id for the same post and label.</summary>
+    /// <summary>Identity that gives the same post and label the same id.</summary>
     private sealed class TagPairIdentity() : IdentityEnvelope<Wish>(
         new AsIdentity<Wish>(wish =>
             new Guid(

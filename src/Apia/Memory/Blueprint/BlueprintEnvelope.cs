@@ -6,7 +6,7 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>Blueprint that behaves as the given one.</summary>
+/// <summary>Blueprint that behaves like the given one.</summary>
 public abstract class BlueprintEnvelope(IBlueprint inner) : IBlueprint
 {
     /// <summary>Several blueprints as one.</summary>

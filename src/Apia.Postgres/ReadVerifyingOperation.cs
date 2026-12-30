@@ -10,8 +10,8 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>Operation in which the database checks the reads of one kind of entity.</summary>
-// Throws DBConcurrencyException if a read has moved, with the moved reads in its data under <c>typeof(Changed)</c>.
+/// <summary>Operation that lets the database check the reads of one kind of entity.</summary>
+// Throws DBConcurrencyException if a read has moved. The moved reads are in its data under <c>typeof(Changed)</c>.
 public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, Reads reads) : IStorageOperation
 {
     private const string MOVED_READ_SETTING = "apia.moved_read";

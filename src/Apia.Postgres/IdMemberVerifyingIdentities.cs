@@ -8,8 +8,8 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>Identities, compared with the id members of the document store.</summary>
-// Throws InvalidOperationException if the store uses another member than the identity names.
+/// <summary>Identities that are checked against the id members of the document store.</summary>
+// Throws InvalidOperationException if the store uses a different member than the one the identity names.
 public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentities inner) : IIdentities
 {
     private const string NO_MEMBER = "no member";

@@ -9,7 +9,7 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Timelines.VideoPosting;
 
-/// <summary>Posts a video with a caption into a person's timeline.</summary>
+/// <summary>Posts a video with a caption to a person's timeline.</summary>
 public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> now, IContent footage)
     : UseCaseEnvelope<TimelineVideoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {

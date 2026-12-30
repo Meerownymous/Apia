@@ -2,12 +2,11 @@ using System.Text.RegularExpressions;
 using Marten;
 using Npgsql;
 
-// Marten accepts only notnull types. The warning is turned off here, so the library above does not need this
-// constraint.
+// Marten only accepts notnull types. The warning is turned off here, so the library above doesn't need this constraint.
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>Rows a Marten query reads, limited by the function.</summary>
+/// <summary>Rows that a Marten query reads, narrowed by the function.</summary>
 public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, IQueryable<T>> entitiesAsNarrowed)
     : RowsEnvelope(parameters => QueryAsRowsSource(documents, entitiesAsNarrowed, parameters))
 {

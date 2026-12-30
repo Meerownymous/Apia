@@ -2,13 +2,13 @@
 status: accepted
 ---
 
-# An index stands in the blueprint beside the id
+# An index is in the blueprint, next to the id
 
 Amended by [ADR-0064](0064-an-indexed-member-has-a-column-on-postgres.md): on Postgres an indexed member has a column.
 
 ## Decision
 
-An entity's blueprint names the members a memory finds it by, beside its id:
+The blueprint of an entity names the members by which a memory finds it, next to its id:
 
 ```csharp
 new EntityBlueprint<Follow>(
@@ -21,27 +21,28 @@ new EntityBlueprint<Follow>(
 )
 ```
 
-Each argument of `EntityIndexes<T>` is one index: a member, or several as an anonymous object in column order. Every
-backend uses the indexes. On Ram and File an index serves an `==` or a `Contains` over an array or a list on its first
-member.
+Each argument of `EntityIndexes<T>` is one index. It is one member, or several as an anonymous object in column order.
+Every backend uses the indexes. On Ram and File, an index is used for conditions on its first member: an `==`, or a
+`Contains` over an array or a list.
 
 ## Why
 
-Every read of the social network example beyond a read by id narrows by one member. A Postgres memory of a connection
-string had no way to index it. The member an entity is asked by is a fact of the entity, as its id is.
+In the social network example, every read narrows by one member, unless it reads by id. If you composed a Postgres
+memory from a connection string, you couldn't index that member. The member you search an entity by is a fact of the
+entity, just like its id.
 
 ## Consequences
 
-- An index changes speed alone: every backend answers the same.
-- An identity written as a class is a member identity (#96). `IIdentity<T>` answers its `Statement()`.
+- An index only changes speed: every backend gives the same answers.
+- An identity written as a class is a member identity (#96). `IIdentity<T>` gives its expression with `Statement()`.
 
 ## Rejected
 
-- `MemberIndexingPolicy<T>` handed to the Postgres constructor: every indexed member stands twice.
-- An index as an `IFeature`: an index of one entity in the blueprint of another compiles.
-- A unique index: Postgres refuses a duplicate where Ram and File keep it.
-- Postgres indexing a member at its first `Matching`: a read changes the schema.
-- A warning at a read without an index: a check on every read, for advice.
+- Passing `MemberIndexingPolicy<T>` to the Postgres constructor: you'd write every indexed member twice.
+- An index as an `IFeature`: you could put an index of one entity into the blueprint of another, and it would compile.
+- A unique index: Postgres refuses a duplicate, but Ram and File keep it.
+- Postgres indexes a member at its first `Matching`: a read would change the schema.
+- A warning when a read has no index: every read would pay for a check that only gives advice.
 
 ## Measured
 
@@ -54,7 +55,7 @@ with `authors.Contains(post.AuthorId)` over 50 authors, about 500 posts. Median 
 | File     |     39,14 |       0,30 |           40,52 |             2,51 |                     334 |                      276 |
 | Postgres |     11,64 |       0,35 |           18,87 |             1,80 |                   1 359 |                    1 019 |
 
-- Ram pays 27 ms for keeping the ids of 100 000 saves.
-- File's `Contains` with every entity read one by one: 8,83 ms.
-- Ram compiling the condition over the entities found: 1,35 ms for `==`, 1,57 ms for `Contains`.
-- File's first read of a member after its log went into the index of ids reads every entity.
+- Ram needs 27 ms to keep the ids of 100 000 saves.
+- If File reads every entity one by one, `Contains` takes 8,83 ms.
+- If Ram compiles the condition for the entities it found, `==` takes 1,35 ms and `Contains` 1,57 ms.
+- After File's log was merged into the index of ids, the first read of a member reads every entity.

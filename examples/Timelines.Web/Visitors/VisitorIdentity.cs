@@ -4,7 +4,7 @@ using Apia.Identity;
 
 namespace Timelines.Web.Visitors;
 
-/// <summary>Identity of a visitor: same id for the same name.</summary>
+/// <summary>Identity that gives visitors with the same name the same id.</summary>
 public sealed class VisitorIdentity() : IdentityEnvelope<Visitor>(
     new AsIdentity<Visitor>(entity =>
         new Guid(

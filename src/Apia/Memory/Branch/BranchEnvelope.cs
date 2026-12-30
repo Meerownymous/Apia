@@ -11,13 +11,13 @@ public abstract class BranchEnvelope(
 )
     : IBranch
 {
-    /// <summary>Branch with another recall and commit.</summary>
+    /// <summary>Branch with a different recall and commit.</summary>
     public BranchEnvelope(IBranch inner, Func<IRecall> recall, Func<Task<OneOf<Committed, Stale>>> commit)
         : this(() => inner, recall, commit)
     {
     }
 
-    /// <summary>Branch that behaves as the given one.</summary>
+    /// <summary>Branch that behaves like the given one.</summary>
     public BranchEnvelope(IBranch inner) : this(inner, inner.Recall, inner.Commit) { }
 
     /// <summary>Branch, made by the function on first use.</summary>

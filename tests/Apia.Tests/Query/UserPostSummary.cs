@@ -1,6 +1,6 @@
 namespace Apia.Tests.Query;
 
-/// <summary>Post with the name of its author and its counts of likes and comments.</summary>
+/// <summary>Post with the name of its author and its number of likes and comments.</summary>
 public sealed record UserPostSummary(
     Guid PostId,
     string AuthorName,
