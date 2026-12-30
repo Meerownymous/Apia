@@ -12,7 +12,7 @@ public abstract class FileChangeSetEnvelope(
 )
     : IFileChangeSet
 {
-    /// <summary>File change set that behaves as the given one.</summary>
+    /// <summary>File change set that behaves like the given one.</summary>
     public FileChangeSetEnvelope(IFileChangeSet inner)
         : this(inner.Stage, inner.Publish, inner.Discard, inner.Resume, inner.LogState)
     {

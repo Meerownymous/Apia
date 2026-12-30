@@ -14,7 +14,7 @@ namespace Apia.File;
 
 /// <summary>Memory in files under one directory.</summary>
 /// <remarks>A directory that an earlier version wrote throws InvalidOperationException.</remarks>
-// Several memories and processes may share the directory, for they take turns.
+// Several memories and processes can share the directory, because they take turns.
 public sealed class FileMemory(
     string directory, IWarps warps, IChangeStagingStores<IFileChangeSet> changeStagingStores, params IBlueprint[] blueprints
 )
@@ -46,7 +46,7 @@ public sealed class FileMemory(
     {
     }
 
-    /// <summary>Memory that answers queries through warps.</summary>
+    /// <summary>Memory that uses warps to answer queries.</summary>
     public FileMemory(string directory, IWarps warps, params IBlueprint[] blueprints)
         : this(directory, warps, new EmptyChangeStagingStores<IFileChangeSet>(), blueprints)
     {

@@ -6,7 +6,7 @@ using Apia.Memory.Entities;
 namespace Apia.Memory.Blobs;
 
 /// <summary>Memory that stores blobs too.</summary>
-// Details and location of a blob are entities, its raw data lies in the contents.
+// The details and the location of a blob are entities, and its raw data is stored in the contents.
 public sealed class BlobMemory<TDetails> : MemoryEnvelope
 {
     public BlobMemory(IContents contents, IIdentity<TDetails> identity, IMemory inner)

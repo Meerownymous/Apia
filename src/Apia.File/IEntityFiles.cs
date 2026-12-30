@@ -10,19 +10,19 @@ public interface IEntityFiles<T>
     /// <summary>Entity with its version, or NotFound.</summary>
     Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logState);
 
-    /// <summary>Stored versions by id, without ids that are not stored.</summary>
+    /// <summary>Stored version of each id, leaving out ids that are not stored.</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids, LogState logState);
 
     /// <summary>Every stored entity with its version.</summary>
-    // The stream shows one state, even if later ones are written meanwhile.
+    // The stream shows one state, even if newer ones are written in the meantime.
     Task<IAsyncEnumerable<Versioned<T>>> Entities(LogState logState);
 
-    /// <summary>Entities whose member has one of the values, ascending by id.</summary>
-    // The stream shows one state, even if later ones are written meanwhile.
+    /// <summary>Entities whose member has one of the values, sorted by id in ascending order.</summary>
+    // The stream shows one state, even if newer ones are written in the meantime.
     Task<IAsyncEnumerable<Versioned<T>>> Holding(MemberValues asked, LogState logState);
 
     /// <summary>Steps that save and remove entities in the files.</summary>
-    // An id both saved and removed is removed.
+    // If an id is both saved and removed, it is removed.
     Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>> Changes(
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed,

@@ -4,7 +4,7 @@ using SocialNetwork.Discussion.UseCases.Posts;
 
 namespace SocialNetwork.Discussion;
 
-/// <summary>Scopes of a member who sees public posts, their own, and those of authors they follow.</summary>
+/// <summary>Scopes of a member who sees public posts, their own posts, and posts by authors they follow.</summary>
 public sealed class FollowerScopes : ScopesEnvelope
 {
     public FollowerScopes(Guid memberId, IReadOnlyCollection<Guid> followedIds)

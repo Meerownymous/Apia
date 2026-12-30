@@ -1,11 +1,11 @@
 namespace Apia.File;
 
 /// <summary>
-/// Index of ids that throws InvalidOperationException if an earlier version left files of its entity.
+/// Index of ids that throws InvalidOperationException if an earlier version left files for its entity.
 /// </summary>
 public sealed class FormatVerifyingIdIndex : IdIndexEnvelope
 {
-    /// <summary>Index, refused on first use if a file has the name that an earlier version used.</summary>
+    /// <summary>Index that fails on first use if there is a file with the name an earlier version used.</summary>
     public FormatVerifyingIdIndex(string directory, string earlierFileName, IIdIndex inner)
         : this(
             new Lazy<IIdIndex>(

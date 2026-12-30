@@ -731,15 +731,15 @@ public sealed class SortedIdIndex(string directory, string entity)
     /// <summary>Bytes of a saved entity, with its id and version.</summary>
     private sealed record FreshBody(Guid Id, Guid Version, byte[] Body);
 
-    /// <summary>Changed id as digits, with the saved entity, or None if removed.</summary>
+    /// <summary>Changed id as digits, with the saved entity, or None if it was removed.</summary>
     private sealed record IndexChange(byte[] Id, OneOf<FreshBody, None> Entry);
 
-    /// <summary>Place of one entity in the file, with its id and version.</summary>
+    /// <summary>Place of an entity in the file, with its id and version.</summary>
     private sealed record BodyPlace(Guid Id, Guid Version, long Offset, int Length);
 
-    /// <summary>Neighbouring bytes of the file, and the places they cover.</summary>
+    /// <summary>Bytes that are next to each other in the file, and the places they cover.</summary>
     private readonly record struct StoredRun(long Offset, int Length, int First, int Count);
 
-    /// <summary>Head of an index: count and bytes of its entities, generations of index and entity file.</summary>
+    /// <summary>Head of an index: count and size of its entities, and the generations of the index and the entity file.</summary>
     private sealed record IndexHead(long Count, long Live, long Generation, long BodiesGeneration);
 }

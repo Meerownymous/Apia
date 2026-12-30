@@ -4,7 +4,7 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>Stores that read Marten's tables and throw InvalidOperationException at every write.</summary>
+/// <summary>Stores that read Marten's tables and throw InvalidOperationException on every write.</summary>
 public sealed class WriteForbiddingPostgresStores(
     IDocumentSession session,
     IIdentities identities,
@@ -14,7 +14,7 @@ public sealed class WriteForbiddingPostgresStores(
 {
     public IStore<T> Store<T>() => new WriteForbiddingPostgresStore<T>(session, identities, changeStagingStores);
 
-    /// <summary>Store that reads Marten's table and throws InvalidOperationException at every write.</summary>
+    /// <summary>Store that reads Marten's table and throws InvalidOperationException on every write.</summary>
     private sealed class WriteForbiddingPostgresStore<T>(
         IDocumentSession session,
         IIdentities identities,

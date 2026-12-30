@@ -2,7 +2,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Branch.Revisions;
 
-/// <summary>Store that notes the revisions of its entity as read before its first read.</summary>
+/// <summary>Store that marks the revisions of its entity as read before its first read.</summary>
 public sealed class RevisionNotingStore<T> : StoreEnvelope<T>
 {
     public RevisionNotingStore(IStore<T> inner, IStore<Revision<T>> revisions, IStaging<Revision<T>> staging)

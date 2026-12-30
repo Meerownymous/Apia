@@ -3,8 +3,8 @@ using OneOf;
 
 namespace Apia.Memory.Entities;
 
-/// <summary>Condition within Apia's condition language, or else one that a function makes.</summary>
-// The function gets the first part the language lacks.
+/// <summary>Condition within Apia's condition language, or otherwise one made by a function.</summary>
+// The function gets the first part that the language doesn't support.
 public sealed class LanguageHeldCondition<T>(
     Expression<Func<T, bool>> condition,
     Func<string, Expression<Func<T, bool>>> constructAsCondition

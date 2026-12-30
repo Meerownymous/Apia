@@ -2,7 +2,7 @@ using Apia.Memory;
 
 namespace Apia.Query;
 
-/// <summary>Query asked of a decorated recall.</summary>
+/// <summary>Query that reads from a decorated recall.</summary>
 public sealed class RecallDecoratingAggregateQuery<T>(Func<IRecall, IRecall> recallAsDecoratedRecall, IAggregateQuery<T> inner)
     : AggregateQueryEnvelope<T>(recall =>
         inner.Results(

@@ -4,8 +4,8 @@ using OneOf;
 namespace Apia.Memory.Scope;
 
 /// <summary>Several scopes as one.</summary>
-// The first that covers an entity decides.
-// A scope for blobs themselves goes ahead of one taken from their details.
+// The first scope that covers an entity decides. A scope for the blobs themselves takes precedence over one taken from
+// their details.
 public sealed class JoinedScopes(params IScopes[] given) : IScopes
 {
     public OneOf<IScope<T>, None> Scope<T>()

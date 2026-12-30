@@ -1,8 +1,8 @@
 namespace Apia.Tests.Foreign;
 
 /// <summary>Title with a year.</summary>
-// Two are equal if the years are the same and only capital and small letters differ.
-// Breaks the rules on purpose: stands for a result of an app without Snippers. No model for our code.
+// Two titles are equal if their years match and their texts differ at most in upper and lower case. This breaks the rules
+// on purpose, because it stands for a result from an app without Snippers. Don't use it as a model for our code.
 #pragma warning disable SNIP1003_InterfaceRequired, SNIP1009_RecordBehaviour, SNIP1028_Inheritance
 public sealed record DatedTitle(string Title, int Year) : CaselessTitle(Title)
 #pragma warning restore SNIP1003_InterfaceRequired, SNIP1009_RecordBehaviour, SNIP1028_Inheritance

@@ -2,7 +2,7 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Several texts as one line, separated by tabs.</summary>
+/// <summary>Several texts on one line, separated by tabs.</summary>
 // Tabs and line breaks inside a text are escaped.
 public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string>>(
     fields =>

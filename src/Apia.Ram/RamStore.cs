@@ -12,7 +12,7 @@ using OneOf;
 
 namespace Apia.Ram;
 
-/// <summary>Store in this process that stages its writes in a change set.</summary>
+/// <summary>In-process store that stages its writes in a change set.</summary>
 public sealed class RamStore<T> : StoreEnvelope<T>
 {
     private const int MIN_LOG_ENTITIES = 1024;
@@ -426,7 +426,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     );
 
     /// <summary>Sorted entities after one commit, with their ids by indexed member.</summary>
-    // Walks counts the streams that read this state. Listed is its list, once made.
+    // Walks counts the streams that read this state. Listed is the list of its entities, once it has been made.
     private sealed record StoredState(
         long Sequence,
         ImmutableSortedDictionary<Guid, Versioned<T>> Entities,
@@ -439,7 +439,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     private sealed record MemberIds(ImmutableDictionary<object, ImmutableSortedSet<Guid>> Ids);
 
     /// <summary>Changes of every commit after the start, latest first.</summary>
-    // Beyond a limit of changed entities, the log starts again.
+    // The log starts over when it exceeds a limit of changed entities.
     private sealed record ChangeLog(
         long Start,
         ImmutableStack<LoggedChange> Changes,
@@ -448,7 +448,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         int Limit
     );
 
-    /// <summary>Entities one commit saved, and ids it removed.</summary>
+    /// <summary>Entities that one commit saved, and ids that it removed.</summary>
     private sealed record LoggedChange(
         long Sequence,
         KeyValuePair<Guid, Versioned<T>>[] Saved,
@@ -456,7 +456,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     );
 
     /// <summary>Writing that saves entities with new versions and removes others.</summary>
-    // A stream sees all of it or nothing.
+    // A stream sees either all of it or nothing.
     private sealed class LoggedWriting(
         ConcurrentDictionary<Guid, Versioned<T>> latest,
         ChangeLog[] log,

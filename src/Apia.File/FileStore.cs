@@ -8,8 +8,8 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Store of entities in files, which stages its writes in a change set.</summary>
-// All streams the entities of one state, even if commits follow meanwhile.
+/// <summary>Store that keeps entities in files and stages its writes in a change set.</summary>
+// All streams the entities from one state, even if there are commits in the meantime.
 public sealed class FileStore<T>(
     IIdentity<T> identity,
     IReadOnlyList<EntityIndex<T>> indexes,

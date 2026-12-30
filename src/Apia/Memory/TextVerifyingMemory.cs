@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace Apia.Memory;
 
-/// <summary>Memory that throws InvalidOperationException for a saved text that not every backend can store.</summary>
+/// <summary>Memory that throws InvalidOperationException if you save a text that not every backend can store.</summary>
 public sealed class TextVerifyingMemory(IMemory inner)
     : MemoryEnvelope(() =>
         new AsMemory(
@@ -15,7 +15,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
         )
     )
 {
-    /// <summary>Memorizing whose branches check every text before they save.</summary>
+    /// <summary>Memorizing whose branches check every text before saving.</summary>
     private sealed class TextVerifyingMemorizing : MemorizingEnvelope
     {
         public TextVerifyingMemorizing(IMemorizing inner)
@@ -40,7 +40,7 @@ public sealed class TextVerifyingMemory(IMemory inner)
         }
     }
 
-    /// <summary>Branch that checks every text of an entity before it saves.</summary>
+    /// <summary>Branch that checks every text of an entity before saving it.</summary>
     private sealed class TextVerifyingBranch(IBranch inner, JsonSerializerOptions options) : IBranch
     {
         public IRecall Recall() => inner.Recall();

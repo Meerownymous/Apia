@@ -4,7 +4,7 @@ using Xunit;
 namespace Apia.Test.Shared.Theories;
 
 /// <summary>Theory memories that keep their data after the process ends.</summary>
-// File, and Postgres if APIA_POSTGRES_CONNECTION names a database.
+// These are File and, if APIA_POSTGRES_CONNECTION names a database, Postgres.
 public sealed class DurableTheoryMemoryBundle : TheoryData<ITheoryMemory>
 {
     public DurableTheoryMemoryBundle()

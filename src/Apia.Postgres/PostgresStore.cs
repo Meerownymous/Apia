@@ -12,12 +12,11 @@ using Marten.Storage;
 using Npgsql;
 using OneOf;
 
-// Marten accepts only notnull types. The warning is turned off here, so the library above does not need this
-// constraint.
+// Marten only accepts notnull types. The warning is turned off here, so the library above doesn't need this constraint.
 #pragma warning disable CS8714
 namespace Apia.Postgres;
 
-/// <summary>Store of entities in Marten's table, which queues its writes in the session.</summary>
+/// <summary>Store that keeps entities in Marten's table and queues its writes in the session.</summary>
 public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> identity, IColumnValues columnValues)
     : StoreEnvelope<T>(
         async id => id == Guid.Empty ? new NotFound(id) : await EntityOrNotFound(session, id),
@@ -46,8 +45,9 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     private const string AVOID_LOCKING_WHOLE_TABLE = "set local enable_seqscan = off; ";
 
-    /// <summary>Store with column values of its own.</summary>
-    // They are slow for the first entities. Stores of many sessions save faster if they share one CompiledColumnValues.
+    /// <summary>Store with its own column values.</summary>
+    // They are slow for the first entities. If you have stores in many sessions, they save faster when they share one
+    // CompiledColumnValues.
     public PostgresStore(IDocumentSession session, IIdentity<T> identity) : this(session, identity, new CompiledColumnValues()) { }
 
     private static async Task QueueWrite(

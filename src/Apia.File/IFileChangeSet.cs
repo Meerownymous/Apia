@@ -2,22 +2,22 @@ using OneOf;
 
 namespace Apia.File;
 
-/// <summary>Changes to the files of one directory, staged to become visible at once.</summary>
+/// <summary>Changes to the files of one directory, staged so they all become visible at once.</summary>
 public interface IFileChangeSet
 {
-    /// <summary>Stages steps, in their order.</summary>
+    /// <summary>Stages the steps in the given order.</summary>
     void Stage(IEnumerable<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>> steps);
 
     /// <summary>Makes all staged changes visible at once.</summary>
-    // They are on the disk only after the log is flushed.
+    // They are only on the disk after the log is flushed.
     Task Publish();
 
     /// <summary>Deletes the files of the change set.</summary>
     Task Discard();
 
-    /// <summary>Finishes an interrupted publication.</summary>
+    /// <summary>Finishes a publication that was interrupted.</summary>
     Task Resume();
 
-    /// <summary>State of the log with everything published.</summary>
+    /// <summary>State of the log, including everything published.</summary>
     Task<LogState> LogState();
 }

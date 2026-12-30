@@ -9,38 +9,38 @@ Amends [ADR-0033](0033-a-memory-is-composed-of-blueprints.md) and
 
 ## Decision
 
-A feature gets the store of one entity and gives it back decorated:
+A feature gets the store of one entity and returns it decorated:
 
 ```csharp
 IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts);
 ```
 
-`EntityBlueprint` finds its imprint by the kind of the entity asked. `ImprintedStores` imprints a store on its first
-ask and keeps it.
+`EntityBlueprint` finds its imprint by the kind of entity that is asked for. `ImprintedStores` imprints a store when it
+is first asked for, and keeps it.
 
-`PresetObjectSource` has one object from the start. Identities, indexes, blobs and added stores find
-their own object in it.
+`PresetObjectSource` has one object from the start. Identities, indexes, blobs and added stores find their own object in
+it.
 
 ## Why
 
-We do not want each layer to ask on every read whether the store asked for is its own. We do not want a reader to
-learn an interface that only holds a cast.
+Each layer had to check on every read whether the requested store was its own. Readers also had to learn an interface
+that only contained a cast.
 
 ## Consequences
 
-- A feature meets its own entity alone. Before, its stores met every entity of the memory.
-- An `IFeature`, `IBlueprint` or `ICountedReads` of an application takes the new signature. An `IObjectSource` also
-  answers without a state.
-- `StickyObjectSource` holds the cast that ties an object to its type.
-- A feature imprints a store when it is first asked for, so a commit makes only the stores it needs.
-  A feature that throws there throws at the first read or commit of its entity.
-- First asks that race may each imprint a store, and one of these stores is kept.
-- `EntityScopes` compares and casts by itself: a map took 62–63 ns, not 48–51.
+- A feature only sees its own entity. Before, its stores saw every entity of the memory.
+- If an application has its own `IFeature`, `IBlueprint` or `ICountedReads`, it needs the new signature. An
+  `IObjectSource` must also answer without a state.
+- `StickyObjectSource` contains the cast that ties an object to its type.
+- A feature imprints a store when it is first asked for, so a commit only creates the stores it needs. If a feature
+  throws there, the first read or commit of its entity throws.
+- If several callers first ask at the same time, each may imprint a store, and one is kept.
+- `EntityScopes` compares and casts by itself: a map took 62–63 ns, compared to 48–51.
 
 ## Rejected
 
 - An `IStores` decorator per entity: every read passes the layers of all entities.
-- A cast in each class that holds a value of its own: about nine classes would stand as exceptions to our rules.
+- A cast in each class that has a value of its own: about nine classes would be exceptions to our rules.
 
 ## Measured
 
@@ -55,4 +55,4 @@ Release, Ram, one worker, fastest and slowest of three runs:
 | make four scopes | 2,628–2,858 ns | 2,345–2,546 ns |
 | ask kept scopes | 51–58 ns | 44–52 ns |
 
-File and Postgres show no difference beyond the spread of their runs.
+On File and Postgres, any difference is within the spread of the runs.

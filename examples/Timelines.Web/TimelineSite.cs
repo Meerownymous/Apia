@@ -10,7 +10,7 @@ using Timelines.Web.Routes;
 namespace Timelines.Web;
 
 /// <summary>Website that shows the timelines in a memory.</summary>
-// Asks for no password and believes the name a visitor gives.
+// It doesn't ask for a password and believes any name a visitor gives.
 public sealed class TimelineSite : SiteEnvelope
 {
     /// <summary>Website at this URL, built when it opens.</summary>

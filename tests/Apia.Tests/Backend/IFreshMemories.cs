@@ -9,7 +9,7 @@ namespace Apia.Tests.Backend;
 /// <summary>Empty memories of the example entities, each with its own storage.</summary>
 public interface IFreshMemories
 {
-    /// <summary>New memory that answers queries through the given warps.</summary>
+    /// <summary>New memory that answers queries with the given warps.</summary>
     IMemory Memory(IWarps warps);
 
     /// <summary>New memory with these warps that keeps one entity in the given store.</summary>

@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>Number of posts and measurements together.</summary>
-// Asks <see cref="MeasurementCountQuery"/> for the measurements.
+// It asks <see cref="MeasurementCountQuery"/> for the measurements.
 public sealed class TotalCountQuery() : ProjectionQueryEnvelope<int>(
     new UntermedProjectionQuery<TotalCountQuery, int>(async recall =>
     {

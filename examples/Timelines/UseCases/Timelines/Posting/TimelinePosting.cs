@@ -7,7 +7,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Posting;
 
-/// <summary>Posts a place, a link or a text into a person's timeline.</summary>
+/// <summary>Posts a place, a link or a text to a person's timeline.</summary>
 public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
     : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {

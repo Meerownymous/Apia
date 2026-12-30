@@ -3,10 +3,10 @@ using Apia.Null;
 
 namespace Apia.File;
 
-/// <summary>Entities as System.Text.Json writes them, each on one line.</summary>
+/// <summary>Entities in the JSON of System.Text.Json, each on one line.</summary>
 public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
 {
-    /// <summary>JSON whose property names are read in any mix of capitals and small letters.</summary>
+    /// <summary>JSON whose property names can be read in any mix of upper and lower case.</summary>
     public SystemTextEntityJson()
         : this(new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
     {

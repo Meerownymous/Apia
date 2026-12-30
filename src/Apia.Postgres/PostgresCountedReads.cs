@@ -6,7 +6,7 @@ using Marten.Services;
 
 namespace Apia.Postgres;
 
-/// <summary>Counted reads of a Marten store, each in a transaction of its own.</summary>
+/// <summary>Counted reads from a Marten store, each in its own transaction.</summary>
 // Entities and their commit count come from the same state.
 public sealed class PostgresCountedReads(
     IDocumentStore documents, Func<IDocumentSession, IStores> sessionAsStores, ICountTable table

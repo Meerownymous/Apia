@@ -4,8 +4,8 @@ using Dapper;
 using Npgsql;
 using NpgsqlTypes;
 
-// dotnet run -c Release -- CONNECTION POSTS
-// Creates a database of its own on the server, measures there, and drops it.
+// dotnet run -c Release -- CONNECTION POSTS Creates its own database on the server, measures there, and drops it
+// afterwards.
 const int AUTHORS = 1000;
 const int WORKERS = 8;
 const int ROUNDS = 5;
@@ -84,7 +84,7 @@ async Task Run(string connection, string statement)
     await opened.ExecuteAsync(statement, commandTimeout: LONG_SECONDS);
 }
 
-// The same posts for each way, with an index by author.
+// Each way gets the same posts, with an index by author.
 async Task Seed(NpgsqlDataSource database, ApiaPosts apia)
 {
     foreach (var chunk in Enumerable.Range(0, posts).Chunk(POSTS_PER_COMMIT))
@@ -115,7 +115,7 @@ async Task Seed(NpgsqlDataSource database, ApiaPosts apia)
     }
 }
 
-// Removes the posts that a round saved: their ids are random, and those of the seed begin with zeros.
+// Removes the posts that a round saved. Their ids are random, while the ids of the seed begin with zeros.
 async Task Clean()
 {
     foreach (var posted in new[] { "apia.mt_doc_post_7f3f0552 where id", "ef_posts where post_id", "dapper_posts where post_id" })
@@ -123,7 +123,7 @@ async Task Clean()
     await Run(own, "vacuum (analyze, parallel 0)");
 }
 
-// Every way answers the same, and lets one of two changes at once win.
+// Every way gives the same answers, and if two changes happen at once, one of them wins.
 async Task Check(string way, IPosts checkedPosts)
 {
     var likes = (await checkedPosts.Post(Id(6))).LikeCount;

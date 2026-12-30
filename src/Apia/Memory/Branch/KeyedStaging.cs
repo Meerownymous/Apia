@@ -8,7 +8,7 @@ using OneOf;
 namespace Apia.Memory.Branch;
 
 /// <summary>Staging that keeps each change under the id of its entity.</summary>
-// Several tasks may stage and read at once.
+// Several tasks may stage and read at the same time.
 public sealed class KeyedStaging<T> : StagingEnvelope<T>
 {
     public KeyedStaging(IIdentity<T> identity)
@@ -108,7 +108,7 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
             staged.AbsentIds.Add(id);
     }
 
-    /// <summary>Staged saves and removals, version of each id found, and each id not found.</summary>
+    /// <summary>Staged saves and removals, with the version of each id found and every id not found.</summary>
     private sealed record StagedState(
         Dictionary<Guid, T> Saved,
         HashSet<Guid> Removed,

@@ -4,7 +4,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Memory.Blueprint;
 
-/// <summary>Stores with the features the blueprint gives each entity.</summary>
+/// <summary>Stores with the features that the blueprint gives each entity.</summary>
 public sealed class ImprintedStores(IBlueprint blueprint, IStores inner, ICountedReads reads, ICommitCounts counts) : IStores
 {
     private readonly StickyObjectSource imprintedStores = new();

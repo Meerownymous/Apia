@@ -6,7 +6,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Images.ByPost;
 
-/// <summary>First image a post shows, as a blob.</summary>
+/// <summary>First image in a post, as a blob.</summary>
 public sealed class ImageByPost(IRecall recall)
     : UseCaseEnvelope<ImageByPost.Wish, OneOf<IBlob<Image>, NoSuchImage>>(async wish =>
     {

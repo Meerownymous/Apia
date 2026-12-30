@@ -4,6 +4,6 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Membership;
 
-/// <summary>Scopes that allow changes only to members.</summary>
+/// <summary>Scopes that only allow changes to members.</summary>
 // Every other entity can only be read.
 public sealed class MembershipScopes() : ScopesEnvelope(new ContextScopes(typeof(Member)));

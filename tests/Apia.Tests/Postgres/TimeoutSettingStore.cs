@@ -6,7 +6,7 @@ using Npgsql;
 namespace Apia.Tests.Postgres;
 
 /// <summary>Store of posts that changes the statement timeout of the session at each write.</summary>
-// Notes the old timeout first.
+// It notes the old timeout first.
 public sealed class TimeoutSettingStore(IDocumentSession session, ICollection<string> timeouts, IStore<Post> inner)
     : StoreEnvelope<Post>(
         inner.Entity,

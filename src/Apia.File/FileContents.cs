@@ -2,7 +2,7 @@ using Apia.Memory.Blobs;
 
 namespace Apia.File;
 
-/// <summary>Contents that keep the raw data of each location in a file of its own.</summary>
+/// <summary>Contents that keep the raw data of each location in its own file.</summary>
 public sealed class FileContents(string directory)
     : ContentsEnvelope(
         (location, raw) => Write(directory, location, raw),

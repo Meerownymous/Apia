@@ -10,7 +10,7 @@ public abstract class MemoryEnvelope(
     Func<IScopes, IMemory> scopesAsMemory
 ) : IMemory
 {
-    /// <summary>Memory that limits recall and memorizing itself when scoped.</summary>
+    /// <summary>Memory that applies scopes itself, to its recall and memorizing.</summary>
     public MemoryEnvelope(Func<IRecall> recall, Func<IMemorizing> memorizing)
         : this(
             recall,
@@ -20,7 +20,7 @@ public abstract class MemoryEnvelope(
     {
     }
 
-    /// <summary>Memory that behaves as the given one.</summary>
+    /// <summary>Memory that behaves like the given one.</summary>
     public MemoryEnvelope(IMemory inner) : this(inner.Recall, inner.Memorizing, inner.Scoped) { }
 
     /// <summary>Memory, composed by the function on first use.</summary>

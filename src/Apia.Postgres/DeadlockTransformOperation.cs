@@ -10,8 +10,8 @@ using Weasel.Postgresql;
 namespace Apia.Postgres;
 
 /// <summary>Operation that turns a deadlock of its batch into a <see cref="DBConcurrencyException"/>.</summary>
-// It reads and writes nothing.
-// Marten asks the operation itself to translate its failure, and offers no other way.
+// It doesn't read or write anything. Marten asks the operation itself to translate its failure, and there is no other way
+// to do it.
 #pragma warning disable SNIP1002_InterfaceCount
 public sealed class DeadlockTransformOperation : IStorageOperation, IExceptionTransform
 #pragma warning restore SNIP1002_InterfaceCount

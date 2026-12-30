@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Scoping;
 
 /// <summary>Scopes of one author's posts, with a condition outside the condition language.</summary>
-// It calls a method.
+// The condition calls a method.
 public sealed class MethodCallingAuthorScopes(Guid authorId) : ScopesEnvelope(
     new EntityScopes<Post>(
         post => post.AuthorId == authorId,

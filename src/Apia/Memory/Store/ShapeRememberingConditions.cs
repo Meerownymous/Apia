@@ -7,7 +7,7 @@ using Apia.Null;
 
 namespace Apia.Memory.Store;
 
-/// <summary>Conditions that remember each shape they have met.</summary>
+/// <summary>Conditions that remember each shape they have seen.</summary>
 // A shape is a condition without its values: post.AuthorId == ada and post.AuthorId == bob share one.
 public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, Shape<T>> shapes)
     : ConditionsEnvelope<T>(condition => CompiledThroughShape(shapes, condition))
@@ -193,7 +193,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     private readonly record struct Lifted(ConstantExpression Constant, bool Searched);
 
     /// <summary>Visitor that writes the shape of a condition into the key and collects its values.</summary>
-    // It refuses a node the key cannot describe.
+    // It refuses a node that the key cannot describe.
     private sealed class ShapeNotingVisitor(
         StringBuilder key,
         List<Lifted> lifted,
@@ -392,7 +392,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 or ExpressionType.Coalesce;
     }
 
-    /// <summary>Visitor that replaces each value by its expression, and each search by one in a hash set.</summary>
+    /// <summary>Visitor that replaces each value with its expression, and each search with one in a hash set.</summary>
     private sealed class ConstantReplacingVisitor(IReadOnlyDictionary<ConstantExpression, Expression> replacements)
         : ExpressionVisitor
     {
@@ -416,5 +416,5 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
     }
 }
 
-/// <summary>Shape of a condition: a function that prepares its values, and the test in use now.</summary>
+/// <summary>Shape of a condition: a function that prepares its values, and the test currently in use.</summary>
 public sealed record Shape<T>(Func<object[], object[]> ValuesAsReady, Func<Func<object[], T, bool>> Test);

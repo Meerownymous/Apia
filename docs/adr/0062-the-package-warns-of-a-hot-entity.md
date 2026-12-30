@@ -2,12 +2,12 @@
 status: accepted
 ---
 
-# The package warns of a hot entity
+# The package warns about a hot entity
 
 ## Decision
 
-The package of Apia brings the analyzer `Apia.Modelling`. APIA7001 warns where a `with` gives a saved entity a number
-or a collection made from its own old value:
+The Apia package includes the analyzer `Apia.Modelling`. APIA7001 warns if a `with` gives a saved entity a number or a
+collection that is made from its own old value:
 
 ```csharp
 post with { Likes = post.Likes + 1 }
@@ -18,26 +18,27 @@ The message names both ways out: one entity for each event, or one for each unit
 
 ## Why
 
-Apia warns the consumers of the library of a wrong model. A hot entity compiles and passes its tests, and every backend
-answers it with `Stale` once many change it. The build tells the consumer while the model is still easy to change.
+Apia warns the users of the library about a wrong model. A hot entity compiles and passes its tests. But once many
+people change it at the same time, every backend answers with `Stale`. The build tells you while the model is still easy
+to change.
 
 ## Consequences
 
-- It is a warning. A cart that its owner alone fills is right as it is, and the project suppresses the warning there.
-- The analyzer sees the shape of a `with` alone. A status that many set at once passes, and so does a copy through
-  `new Post(…)`.
-- The backends hand the analyzer on, so a project that names `Apia.Postgres` alone gets it.
+- It is only a warning. A cart that only its owner fills is fine as it is, so the project suppresses the warning there.
+- The analyzer only looks at the shape of a `with`. It doesn't report a status that many people set at once, or a copy
+  through `new Post(…)`.
+- The backends pass the analyzer on, so a project that only references `Apia.Postgres` gets it too.
 
 ## Rejected
 
-- Hot entities named at the composition: the marker would make the hot entity official, and a kind of entity is never
-  hot as a whole.
-- The rule in `Apia.Rules`: that project serves this repo alone.
-- An error: the analyzer cannot count the writers.
+- Marking hot entities where the memory is composed: the marker would make the hot entity official, and a kind of entity
+  is never hot as a whole.
+- The rule in `Apia.Rules`: that project only serves this repo.
+- An error: the analyzer cannot count how many people write.
 
 ## Measured
 
-Three language models wrote nine use cases each, from the README without its section on modelling.
+Three language models wrote nine use cases each. They had the README without its section on modelling.
 
 | What they wrote | Warnings |
 | --- | --- |

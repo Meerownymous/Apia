@@ -2,8 +2,8 @@ using OneOf;
 
 namespace Apia.Sources;
 
-/// <summary>Source that makes each object once and keeps it.</summary>
-// Two calls at once may each make an object. One is kept, and both calls get it.
+/// <summary>Source that creates each object once and keeps it.</summary>
+// Two calls at the same time may each create an object. Only one is kept, and both calls get it.
 public sealed class StickyObjectSource : IObjectSource
 {
     private const int LISTED_OBJECTS = 4;
@@ -11,13 +11,13 @@ public sealed class StickyObjectSource : IObjectSource
     private const ulong HASH_FACTOR = 0x9E3779B97F4A7C15;
     private readonly ((nint Handle, object Object)[] Entries, int Count)[] kept;
 
-    /// <summary>No objects yet.</summary>
+    /// <summary>Source without any objects yet.</summary>
     public StickyObjectSource() : this([])
     {
     }
 
-    /// <summary>One object from the start, for its class.</summary>
-    // The handle must be the one of the type of the object.
+    /// <summary>Source that starts with one object, for its class.</summary>
+    // The handle must belong to the type of the object.
     public StickyObjectSource((nint Handle, object Object) given) : this([given])
     {
     }

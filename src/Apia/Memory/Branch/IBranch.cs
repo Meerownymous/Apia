@@ -11,10 +11,10 @@ public interface IBranch
     /// <summary>Stored entities, with the staged changes applied.</summary>
     IRecall Recall();
 
-    /// <summary>Stages the entity to be saved, in place of any with the same id.</summary>
+    /// <summary>Stages the entity to be saved, replacing any other with the same id.</summary>
     /// <remarks>
-    /// An id of all zeroes, an entity without an identity, and a text with a NUL or half a surrogate pair throw
-    /// InvalidOperationException.
+    /// Throws InvalidOperationException for an id of all zeroes, an entity without an identity, or a text with a NUL or half
+    /// a surrogate pair.
     /// </remarks>
     Task Save<T>(T entity);
 
@@ -22,12 +22,12 @@ public interface IBranch
     // Throws InvalidOperationException for an entity without an identity.
     Task Delete<T>(Guid id);
 
-    /// <summary>Id the entity is saved under.</summary>
+    /// <summary>Id that the entity is saved under.</summary>
     /// <remarks>An id of all zeroes and an entity without an identity throw InvalidOperationException.</remarks>
     Guid Id<T>(T entity);
 
     /// <summary>
-    /// Writes all staged changes, or nothing and gives <see cref="Stale"/> if something read has changed since.
+    /// Writes all staged changes, or writes nothing and returns <see cref="Stale"/> if something read has changed since.
     /// </summary>
     Task<OneOf<Committed, Stale>> Commit();
 }

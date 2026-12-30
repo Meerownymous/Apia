@@ -3,8 +3,8 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>Turn on a directory that many callers have at the same time.</summary>
-// It waits for a DirectoryGuard of the same name, and throws TimeoutException after thirty seconds.
+/// <summary>Turn to use a directory that many callers can have at the same time.</summary>
+// It waits while a DirectoryGuard with the same name has its turn, and throws TimeoutException after thirty seconds.
 public sealed class SharedDirectoryGuard(string directory, string name)
     : GuardEnvelope(
         new LambdaGuard(async work =>

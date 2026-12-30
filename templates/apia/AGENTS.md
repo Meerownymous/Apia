@@ -1,10 +1,11 @@
 # Working with Apia
 
-A use case reads and writes entities through a memory. The memory is composed once, in RAM, on files or on Postgres.
+A use case reads and writes entities through a memory. You compose the memory once: in RAM, on files or on Postgres.
 
 ## Before you add a member to an entity
 
-Ask: may many people change it at once? Then all but one of the commits that overlap are `Stale`, and APIA7001 warns.
+Ask: may many people change it at once? If so, all but one of the overlapping commits are `Stale`, and APIA7001 warns
+you.
 
 | You have | Model it as |
 | --- | --- |
@@ -14,8 +15,8 @@ Ask: may many people change it at once? Then all but one of the commits that ove
 
 ## Before you finish a use case that writes
 
-Write a test in which two wishes overlap, and count what is stored. Here Bob's like runs whole between the reads and the
-commit of the like around it:
+Write a test in which two wishes overlap, and count what is stored. In this example, Bob's whole like runs after the
+other like has done its reads and before it commits:
 
 ```csharp
 new CommitDelayingMemorizing(
@@ -26,12 +27,12 @@ new CommitDelayingMemorizing(
 
 ## Read the outcome of a commit
 
-A commit that is `Stale` has written nothing. Answer it with `Match`, or write `memory.CommitOrThrow(async branch => …)`.
-APIA7002 warns of a commit whose outcome nothing reads.
+If a commit is `Stale`, it has written nothing. Handle it with `Match`, or write `memory.CommitOrThrow(async branch => …)`.
+APIA7002 warns you if nothing reads the outcome of a commit.
 
 ## Match on an answer still on its way
 
-Where the result has to be named, name every type argument:
+If you have to name the result type, name every type argument:
 
 ```csharp
 await branch.Recall()
@@ -45,7 +46,7 @@ await branch.Recall()
 
 ## Namespaces
 
-| Namespace | Holds |
+| Namespace | Contains |
 | --- | --- |
 | `Apia` | `memory.CommitOrThrow(…)`, `memory.NewBranch()`, and `Match` on an answer still on its way |
 | `Apia.Memory` | `IMemory`, `IRecall` |

@@ -6,9 +6,9 @@ status: accepted
 
 ## Decision
 
-A `DeterminismVerifyingMemory` stands around a memory and asks each query twice. It compares the answers as a commit
-does ([ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md)). Where they differ, it throws an
-`InvalidOperationException` naming the query. The fixtures of the tests put it around the memories of every backend.
+A `DeterminismVerifyingMemory` wraps a memory and asks each query twice. It compares the answers as a commit does
+([ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md)). If they differ, it throws an
+`InvalidOperationException` that names the query. The test fixtures put it around the memories of every backend.
 
 ```csharp
 new DeterminismVerifyingMemory(new RamMemory(new ShopBlueprint()));
@@ -16,28 +16,28 @@ new DeterminismVerifyingMemory(new RamMemory(new ShopBlueprint()));
 
 ## Why
 
-A query that reads a clock answers differently each time and sends commits stale for no write. A commit asks again only
-after a revision moved, so a test of one process never shows it.
+A query that reads a clock gives a different answer each time, so commits become stale although nobody wrote anything. A
+commit only asks again after a revision moved, so a test with one process never shows it.
 
 ## Consequences
 
-- Answers that differ beside a write of the verifying memory pass.
+- Answers may differ if the verifying memory writes in the meantime.
 - `Entity`, `All` and `Matching` are asked once.
-- A write past the verifying memory is uncounted: a query that reads it between its asks throws.
+- A write past the verifying memory isn't counted. If a query reads that write only the second time, the memory throws.
 
 ## Rejected
 
-- Ram asks every query twice: every read of a memory in use doubles.
-- Ram asks the first query of each kind twice: a later difference passes.
-- The check at the commit: a quiet process moves no revision.
-- A blueprint imprints the check: it reaches only blueprints the test hands in.
-- One turn over both asks: a query whose branch commits meanwhile waits forever.
-- The first ask's reads replayed: another read order diverges.
-- A third ask on a difference: a query flipping between two answers passes.
+- Ram asks every query twice: every read of a memory in production costs double.
+- Ram asks only the first query of each kind twice: it misses a later difference.
+- Checking at the commit: in a quiet process, no revision moves.
+- A blueprint adds the check: it only reaches blueprints that the test passes in.
+- One turn for both asks: if the branch of a query commits meanwhile, the query waits forever.
+- Replaying the reads of the first ask: a different read order breaks it.
+- A third ask after a difference: a query that flips between two answers passes.
 
 ## Measured
 
-Release, milliseconds a call, without → with the verifying memory, one run.
+Release, milliseconds per call, without → with the verifying memory, one run.
 
 | Call | Ram, 1 000 posts | Ram, 50 000 posts | File, 1 000 posts | Postgres, 1 000 posts |
 | --- | --- | --- | --- | --- |

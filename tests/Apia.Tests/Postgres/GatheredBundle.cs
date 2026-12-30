@@ -10,7 +10,7 @@ using OneOf;
 namespace Apia.Tests.Postgres;
 
 /// <summary>
-/// Several members that wait at a bundling commit at the same time, until the last one leads them all.
+/// Several members that wait at a bundling commit together, until the last one leads them all.
 /// </summary>
 public sealed class GatheredBundle(
     IDocumentStore documents,
@@ -22,7 +22,7 @@ public sealed class GatheredBundle(
 {
     private const int RUNNING_BUNDLES = 3;
 
-    /// <summary>Members in front of a commit whose posts are seldom written.</summary>
+    /// <summary>Members that go through a commit whose posts are seldom written.</summary>
     public GatheredBundle(IDocumentStore documents, params IPlantable[] members)
         : this(
             documents,
@@ -32,7 +32,7 @@ public sealed class GatheredBundle(
     {
     }
 
-    /// <summary>Members in front of the given commit, without added stores.</summary>
+    /// <summary>Members that go through the given commit, without added stores.</summary>
     public GatheredBundle(IDocumentStore documents, ICommit bundledCommit, params IPlantable[] members)
         : this(documents, bundledCommit, new EmptyChangeStagingStores<IDocumentSession>(), members)
     {

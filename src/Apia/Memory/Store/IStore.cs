@@ -9,7 +9,7 @@ public interface IStore<T>
     /// <summary>Stored entity with its version, or <see cref="NotFound"/>.</summary>
     Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id);
 
-    /// <summary>Stored version of each id, without ids that hold nothing.</summary>
+    /// <summary>Stored version of each id, except for ids without an entity.</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids);
 
     /// <summary>Every stored entity, ascending by id.</summary>
@@ -17,12 +17,12 @@ public interface IStore<T>
     IAsyncEnumerable<T> All();
 
     /// <summary>Stored entities that satisfy all conditions, ascending by id.</summary>
-    // Without a condition it gives every entity.
+    // Without a condition, you get every entity.
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 
     /// <summary>
-    /// Saves and removes together, or throws <see cref="System.Data.DBConcurrencyException"/> if something read has
-    /// changed since.
+    /// Saves and removes everything together, or throws <see cref="System.Data.DBConcurrencyException"/> if something read
+    /// has changed since.
     /// </summary>
     // Each saved entity gets a new version.
     Task Write(IReadOnlyCollection<T> saved, IReadOnlyCollection<Guid> removed, Reads reads);

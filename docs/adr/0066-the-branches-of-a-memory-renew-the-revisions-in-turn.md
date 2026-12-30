@@ -6,33 +6,34 @@ status: accepted
 
 ## Decision
 
-The branches of one memory renew the revisions of an entity in turn. The first branch renews a revision picked at
-random, the next one the revision after it, and so on round the 64.
+The branches of one memory renew the revisions of an entity in turn. The first branch picks a revision at random and
+renews it. The next branch renews the one after it, and so on around all 64.
 
-This amends [ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md): a branch renewed one picked at random.
+This amends [ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md): before, each branch renewed a
+revision picked at random.
 
 ## Why
 
-On Postgres two commits that renew the same revision at once collide. One waits for the other's `COMMIT`, and the
-serializable transaction then refuses it. Eight writers that each picked at random met that way in one commit of
-twenty.
+On Postgres, two commits collide if they renew the same revision at once. One waits for the other's `COMMIT`, and then
+Postgres refuses its serializable transaction. When eight writers each picked at random, this happened in one of twenty
+commits.
 
-Taken in turn, two commits of one memory renew the same revision only where more than 64 run at once.
+When they take turns, two commits of one memory only renew the same revision if more than 64 run at once.
 
 ## Consequences
 
-- `StoreMemorizing` hands its branches one `RotatedRevisionIds`. `RevisionTurnTests` holds that 64 commits one after
-  another renew 64 revisions, on every backend.
-- Memories in other processes begin at a revision of their own picking, and may still meet.
+- `StoreMemorizing` gives all its branches the same `RotatedRevisionIds`. `RevisionTurnTests` checks on every backend
+  that 64 commits in a row renew 64 revisions.
+- Memories in other processes start at a random revision of their own, so they may still collide.
 - A query reads 64 revisions, as before.
 
 ## Rejected
 
-- More revisions: 256 gave 6 % more saves and 19 % fewer decisions that count before they save, 1 024 gave 64 % fewer.
+- More revisions: 256 gave 6 % more saves, but 19 % fewer decisions that count before they save. 1 024 gave 64 % fewer.
 
 ## Measured
 
-Postgres, Release, macOS, 50 000 posts, eight writers, median of five rounds of 2 s, two runs. A second:
+Postgres, Release, macOS, 50 000 posts, eight writers, median of five rounds of 2 s, two runs. Operations a second:
 
 | Postgres | Picked at random | In turn |
 | --- | --- | --- |
@@ -40,5 +41,5 @@ Postgres, Release, macOS, 50 000 posts, eight writers, median of five rounds of 
 | Rollbacks per post saved | 0,05 | 0,00 |
 | Read a post, change it, commit | 4 525, 4 537 | 4 806, 4 833 |
 
-Decisions that count the posts of an author in a branch, then save one: 689 with 64 revisions, 559 with 256, 252
-with 1 024.
+Decisions that count the posts of an author in a branch and then save one: 689 with 64 revisions, 559 with 256, 252 with
+1 024.

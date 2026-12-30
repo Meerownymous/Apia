@@ -1,6 +1,6 @@
 namespace Apia.Ram;
 
-/// <summary>Change set that keeps a task ending with its latest publication.</summary>
+/// <summary>Change set that keeps a task, which ends when its latest publication ends.</summary>
 public sealed class PublicationNotingChangeSet(IReplaceableValue<Task> publication, IWritingChangeSet inner)
     : WritingChangeSetEnvelope(
         inner.Stage,

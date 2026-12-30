@@ -2,24 +2,25 @@
 status: accepted
 ---
 
-# An id of all zeroes identifies nothing
+# An id of all zeroes is refused
 
-Amended by [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a connection string refuses the id too.
+Amended by [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a
+connection string refuses this id too.
 
 ## Decision
 
-An entity whose id is all zeroes is refused on every backend. `IdVerifyingIdentity` refuses it where a branch stages
-the entity, so the save fails. The `InvalidOperationException` names the entity and the reason.
+Every backend refuses an entity whose id is all zeroes. `IdVerifyingIdentity` refuses it when a branch stages the
+entity, so the save fails. The `InvalidOperationException` names the entity and the reason.
 
 ## Why
 
-Marten stores a document with an empty `Guid` id under a fresh id of its own. So Postgres answered `NotFound`. Ram
-and File read the entity back. Marten's configuration belongs to the use case
+If a document has an empty `Guid` as its id, Marten stores it under a new id that it makes up. So Postgres answered
+`NotFound`, while Ram and File found the entity. Marten's configuration belongs to the use case
 ([ADR-0003](0003-memory-is-constructed.md)). So Apia refuses the id everywhere.
 
 ## Consequences
 
-- A save under a default id, or one counted up from zero, fails on every backend.
-- `Branch_Save_Fails_WhenAnEntitysIdIdentifiesNothing` holds every backend to it.
-- A removal under an id of all zeroes removes nothing, and no commit names it.
-- An id is whatever the entity's identity reads off the entity. Apia assigns none.
+- A save with a default id fails on every backend. So does one with an id that is counted up from zero.
+- `Branch_Save_Fails_WhenAnEntitysIdIdentifiesNothing` checks this on every backend.
+- If you remove an id of all zeroes, nothing is removed, and no commit mentions it.
+- An id is whatever the entity's identity reads from the entity. Apia never assigns one.

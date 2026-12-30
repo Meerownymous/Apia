@@ -1,23 +1,23 @@
 # Apia
 
-Apia implements the **External Memory Pattern**: all state of an application goes through one
-**Memory**, and use cases model only the domain. Every **Backend** behaves the same, so an application
-starts in RAM, moves to files and a database by recomposing, and replaces parts at **Seams** as it grows.
-One memory, one transaction.
+Apia implements the **External Memory Pattern**: all state of an application goes through one **Memory**, and use cases
+only model the domain. Every **Backend** behaves the same. So an application can start in RAM and move to files and a
+database by composing its memory anew. As it grows, it replaces parts at **Seams**. One memory, one transaction.
 
 ## Language
 
 **Entity**:
-Everything a **Memory** stores, identified by a Guid.
+Anything that a **Memory** stores, identified by a Guid.
 _Avoid_: Record, document, item, content
 
 **Blob**:
-An **Entity** of opaque raw data of any size, read and written as a stream; an entity of its own,
-referred to by id.
+An **Entity** of opaque raw data of any size, read and written as a stream. It is a separate entity, and others refer to
+it by its id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
 **Contents**:
-Where the raw data of **Blobs** lies: a **Memory** brings its own, and a `BlobFeature` may name others (`IContents`).
+The place where the raw data of **Blobs** is stored (`IContents`). A **Memory** has its own, and a `BlobFeature` may
+name others.
 _Avoid_: Blob store, bucket
 
 **Blueprint**:
@@ -26,23 +26,23 @@ The plan of a **Memory**: each **Entity** with its id, its **Indexes** and its *
 _Avoid_: Mapping, schema, registration, model, setup, configuration
 
 **Feature**:
-A service a **Memory** gives an **Entity** on top of storing it: `BlobFeature` keeps its blobs, `SeldomWrittenFeature`
-answers a read of all of them again (`IFeature`).
+Something a **Memory** does for an **Entity** besides storing it (`IFeature`): `BlobFeature` keeps its blobs,
+`SeldomWrittenFeature` remembers a read of all its entities.
 _Avoid_: Plugin, extension, capability
 
 **Index**:
-One member of an **Entity**, or several together, by which a **Memory** finds the entities carrying given values;
-the id is one. It changes only how fast a **Memory** answers.
+One member of an **Entity**, or several together, that a **Memory** uses to find the entities with given values. The id
+is an index too. An index only changes how fast a **Memory** answers.
 _Avoid_: Lookup, key
 
 **Memory**:
-The one object an application's state goes through, handed out as a **Recall** or as a **Memorizing**
+The one object that all state of an application goes through. You use it as a **Recall** or as a **Memorizing**
 (`IMemory`; `RamMemory`, `FileMemory`, `PostgresMemory`).
 _Avoid_: Repository, context, store
 
 **Theory memory**:
-A **Backend** at one location, such as a directory or a database schema, in which a test builds a **Blueprint**
-into a **Memory** (`ITheoryMemory`, in `Apia.Test.Shared`).
+A **Backend** at one location, such as a directory or a database schema, where a test turns a **Blueprint** into a
+**Memory** (`ITheoryMemory`, in `Apia.Test.Shared`).
 _Avoid_: Storage, storage technique, provider
 
 **Scenario**:
@@ -53,140 +53,140 @@ _Avoid_: Fixture, priming, test data
 One **Entity** of a **Scenario**.
 
 **Belonging**:
-Entities planted along with a seeded **Entity** and built from it: a timeline's posts take its id.
+Entities that are planted along with a seeded **Entity** and built from it: the posts of a timeline take its id.
 
 **Recall**:
-A **Memory** to read from: it answers a **Query** and reads its **Entities**. Reading use cases get it from the
-memory, writing ones from a **Branch** ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).
+The side of a **Memory** to read from: it answers a **Query** and reads **Entities**. Use cases that read get it from
+the memory, and those that write get it from a **Branch** ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).
 _Avoid_: Reader, read model, read side, query side
 
 **Backend**:
-The medium a **Memory** keeps its entities in: process, disk or database; they differ in speed,
-durability and scale.
+The medium where a **Memory** keeps its entities: process, disk or database. Backends differ in speed, durability and
+scale.
 _Avoid_: Provider, adapter, storage technique
 
 **Seam**:
-A place beneath the **Memory** where a part is replaced by a specialised one: the **Backend**, a
-**Store**, a **Query** through a **Warp**, the **Scope**.
+A place beneath the **Memory** where you can replace a part with a specialised one: the **Backend**, a **Store**, a
+**Query** through a **Warp**, the **Scope**.
 _Avoid_: Theme, hook, plug-in point
 
 **Entities**:
-Read access to what a **Memory** keeps of one **Entity**; the store keeps them, the entities ask it. A read of
-several answers them ascending by id, on every backend alike.
+Read access to everything a **Memory** keeps of one **Entity**. The store keeps the data, and the entities ask the
+store. A read of several entities returns them in ascending order of their ids, on every backend.
 _Avoid_: Vault, repository
 
 **Condition**:
-A rule that picks the entities a read returns: `post.AuthorId == author`. Every backend answers a condition in Apia's
-**Condition language** alike, and an entity that allows **Unwarped filtering** answers every other one too.
+A rule that picks the entities a read returns: `post.AuthorId == author`. Every backend gives the same answer to a
+condition in Apia's **Condition language**. An entity that allows **Unwarped filtering** answers every other condition
+too.
 _Avoid_: Predicate, filter, expression, where clause
 
 **Unwarped filtering**:
-A read loads what the backend narrows by the **Condition language** and tests the rest of a **Condition** in the
-app. An entity allows it in its **Blueprint**: `.AllowingUnwarpedFiltering()`.
+The backend narrows a read by the part of a **Condition** in the **Condition language**, and the app checks the rest. An
+entity allows this in its **Blueprint**: `.AllowingUnwarpedFiltering()`.
 _Avoid_: Sifting, in-memory filtering
 
 **Store**:
-The persistence of one **Entity** in one backend, committing in its memory's one transaction.
+The persistence of one **Entity** in one backend. It commits in the one transaction of its memory.
 
 **Change set**:
-The changes of several **Stores**, staged together and written as one: the files of a directory
-(`IFileChangeSet`), the writings in the process (`IWritingChangeSet`), a session of Marten
-(`IDocumentSession`).
+The changes of several **Stores** that are staged together and written as one: the files of a directory
+(`IFileChangeSet`), the writings in the process (`IWritingChangeSet`) or a Marten session (`IDocumentSession`).
 _Avoid_: Target, staged files, staged writings
 
 **Added store**:
-The **Store** an application adds for one **Entity**, staging in the **Change set** of its memory
+A **Store** that an application adds for one **Entity**. It stages in the **Change set** of its memory
 (`IChangeStagingStores`).
 _Avoid_: Specialised store, targeted store, change set store
 
 **Branch**:
-A unit of work and the way to write: reads through it see its staged changes, and a commit makes them
-real (`IMemorizing` gives a new one).
+A unit of work, and the way to write. Reads through a branch see its staged changes, and a commit makes them real.
+`IMemorizing` gives you a new branch.
 
 **Memorizing**:
-The side of a **Memory** that takes changes: it gives a new **Branch** for each unit of work (`IMemorizing`).
+The side of a **Memory** that takes changes: it gives you a new **Branch** for each unit of work (`IMemorizing`).
 _Avoid_: Branches, entry, writing
 
 **Turn**:
-The use of a memory's stores for one piece of work, shared by as many pieces as the medium carries, among every memory
-on one process, directory or database (`IGuard`; `ProcessGuard`, `DirectoryGuard`, `SharedDirectoryGuard`,
-`DatabaseGuard`, `SharedProcessGuard`, `PublicationAwaitingGuard`, `JoinedGuard`, `LambdaGuard`, `LambdaPairGuard`). Every read sees a commit whole
+The right of one piece of work to use the stores of a memory. The medium limits how many pieces of work have a turn at
+once, counted across all memories on one process, directory or database (`IGuard`; `ProcessGuard`, `DirectoryGuard`,
+`SharedDirectoryGuard`, `DatabaseGuard`, `SharedProcessGuard`, `PublicationAwaitingGuard`, `JoinedGuard`, `LambdaGuard`,
+`LambdaPairGuard`). Every read sees a commit completely or not at all
 ([ADR-0012](docs/adr/0012-a-read-waits-for-a-publication.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)).
 
 **Commit**:
-The flush of a branch, all or nothing, its comparison and its write made one step in each **Backend**'s own way
-(`ICommit`); of two commits racing for one entity, one commits and one is
-**Stale**.
+The step that writes everything in a branch, or nothing (`ICommit`). Each **Backend** has its own way to make the
+comparison and the write one step. If two commits race for one entity, one commits and the other is **Stale**.
 
 **Stale**:
-The outcome of a commit whose reads went out of date, naming each **Changed** entity and each **Changed answer**;
-the use case decides what follows, and Apia never repeats a branch.
+The outcome of a commit whose reads are out of date. It names each **Changed** entity and each **Changed answer**. The
+use case decides what happens next, and Apia never repeats a branch.
 
 **Changed**:
-An entity a branch read that another branch has written since, named by what it is and its id.
+An entity that a branch read and another branch has written since. It is named by its type and its id.
 
 **Context**:
-A bounded context: a **Scope** over the one **Memory** under which use cases save and remove their own entities and
+A bounded context: a **Scope** over the one **Memory**. Under it, use cases save and remove their own entities and can
 read every other one (`ContextScopes`).
 _Avoid_: Module, subdomain, separate memory
 
 **Question**:
-A **Query**, answered by itself or its **Warp**, or a stream of **Entities**, asked through a **Branch** and remembered
-with its answer and the entities it read, so the commit asks it again
+A **Query**, answered by itself or by its **Warp**, or a stream of **Entities**, asked through a **Branch**. The branch
+remembers it with its answer and the entities it read, so that the commit can ask it again
 ([ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md),
 [ADR-0039](docs/adr/0039-a-query-its-warp-answers-is-a-question-too.md)).
 
 **Changed answer**:
-A **Question** whose answer differs at commit, named by its query as the query prints.
+A **Question** that has a different answer at the commit. It is named by the text its query prints.
 
 **Revision**:
-Stands for everything stored of one **Entity** (`Revision<Post>` for all posts), written anew by every commit that
-writes one; a **Question** is asked again where a revision of its entities moved
+Stands for everything stored of one **Entity**, such as `Revision<Post>` for all posts. Every commit that writes such an
+entity writes the revision anew. A **Question** is asked again if a revision of its entities has changed
 ([ADR-0038](docs/adr/0038-a-decision-rests-on-the-revisions-of-its-entities.md)).
 
 **Commit count**:
-How many commits have written one seldom written **Entity**, raised by its store as each of them writes it (`ICommitCounts`)
-([ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md)).
+The number of commits that have written one seldom written **Entity** (`ICommitCounts`). Its store raises the number
+with each commit that writes it ([ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md)).
 _Avoid_: Counter, version of the whole
 
 **Absent**:
-An id a branch read as empty, remembered so that an entity arriving under it makes the commit **Stale**.
+An id that a branch read and found empty. The branch remembers it, so if an entity with this id is stored in the
+meantime, the commit is **Stale**.
 _Avoid_: Missing, empty, not found (NotFound is a read's answer)
 
 **Query**:
-A question asked of a **Memory**, carrying its own implementation. The entities it reads are noted
-each time it answers.
+A question to a **Memory** that contains its own implementation. Each time it answers, the entities it reads are noted.
 
 **Aggregate**:
-A **Query** returning many results.
+A **Query** that returns many results.
 
 **Projection**:
-A **Query** returning one computed result.
+A **Query** that returns one computed result.
 _Avoid_: View
 
 **Hot entity**:
-An **Entity** many writers decide on at once, so all but one are **Stale**. A vote, like or stock movement is an
-**Entity** of its own, and its count is a **Projection**, `CountQuery`, answered through a **Warp**.
+An **Entity** that many writers decide on at once, so all but one are **Stale**. To avoid this, each vote, like or stock
+movement is a separate **Entity**. Their count is a **Projection**, `CountQuery`, answered through a **Warp**.
 
 **Warp**:
-A backend-specific implementation of a **Query**, chosen at composition, which reaches the same answer by a shorter way
-and narrows every entity it reads by the **Scopes** it is handed. A **Query** it answers in a **Branch** is a
-**Question**.
+A backend-specific implementation of a **Query**, chosen at composition. It gets to the same answer in a shorter way,
+and narrows every entity it reads by the **Scopes** it is given. If it answers a **Query** in a **Branch**, that query
+is a **Question**.
 _Avoid_: Override, Boost, Speedup
 
 **Terms**:
-The values a **Query** asks with, as a record nested in it, handed to the **Warp** made for them. A **Query** that asks
-with no values has the `NoTerms` of its name ([ADR-0088](docs/adr/0088-a-query-without-values-names-itself.md)). A
-**Query** that no **Warp** answers has none
-([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)), and those of `CountQuery` stand outside it, for
-one **Warp** counts every **Entity** ([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md)).
+The values a **Query** asks with, as a record nested in the query. The **Warp** made for these terms receives them. A
+**Query** that asks with no values has the `NoTerms` of its name
+([ADR-0088](docs/adr/0088-a-query-without-values-names-itself.md)). A **Query** that no **Warp** answers has none
+([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)), and those of `CountQuery` are declared outside
+it, because one **Warp** counts every **Entity** ([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md)).
 _Avoid_: Parameters, Arguments, Wish (the request of a use case)
 
 **Scope**:
-The rule deciding which entities of a **Memory** and its **Warps** are visible, writable and deletable, such as those of
-the signed-in user (`memory.Scoped(scopes)`). An entity no **Scope** covers is visible, and a scoped **Branch** refuses
-every change to it.
+The rule that decides which entities of a **Memory** and its **Warps** are visible, writable and deletable, such as
+those of the signed-in user (`memory.Scoped(scopes)`). An entity that no **Scope** covers is visible, but a scoped
+**Branch** refuses every change to it.
 
 **Narrowing**:
 How far a **Scope** narrows the reads of a **Warp**: by a **Condition**, or not at all (`ScopeNarrowing<T>`,

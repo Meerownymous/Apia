@@ -2,18 +2,18 @@
 status: accepted
 ---
 
-# A Postgres save is a statement of Apia
+# Apia saves to Postgres with its own statement
 
 ## Decision
 
 `DirectUpsertOperation` saves entities with `insert … on conflict do update`. It fills each column from the entity.
-Marten's upsert function saves only where `IsUpsertedDirectly` does not hold, for example:
+Marten's upsert function only saves if `IsUpsertedDirectly` does not hold, for example:
 
 - Marten compares a version or a revision,
-- a time, an enum or a collection has a column of its own,
-- the table has further columns of Marten, such as headers.
+- a time, an enum or a collection has its own column,
+- the table has more Marten columns, such as headers.
 
-Marten also saves where the session has a listener. A plain bulk save passes by the listener, as before.
+Marten also saves if the session has a listener. A plain bulk save skips the listener, as before.
 
 This amends [ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md),
 [ADR-0030](0030-a-bulk-save-reads-each-row-back-by-index.md) and
@@ -21,21 +21,21 @@ This amends [ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-
 
 ## Why
 
-Marten's function reads each row back. Postgres takes that read for a conflict and refuses commits that save entities of
-their own.
+Marten's function reads each row back. Postgres treats that read as a conflict, so it refuses commits even if each one
+saves different entities.
 
 ## Consequences
 
-- Apia names the columns that Marten fills. A new version of Marten may add one: the tests named `AsMartenWrites`
+- Apia names the columns that Marten fills. A new version of Marten may add one, so the tests named `AsMartenWrites`
   compare the rows.
-- A bulk save no longer asks `pg_proc`, and takes tenants and hierarchies too. A failed one keeps its connection's
-  prepared statements.
-- Marten sorts a batch over foreign keys, deletions first. A commit that moves 64 entities off a removed one now fails, as
-  a smaller one did.
+- A bulk save no longer asks `pg_proc`, and now supports tenants and hierarchies too. If it fails, its connection keeps
+  its prepared statements.
+- With foreign keys, Marten sorts a batch and puts deletions first. If a commit moves 64 entities away from a removed
+  one, it now fails, as a smaller one already did.
 
 ## Rejected
 
-- The statement for soft deleted entities alone: eight writers would save every other entity at half the pace.
+- The statement only for soft deleted entities: eight writers would save all other entities at half the speed.
 
 ## Measured
 

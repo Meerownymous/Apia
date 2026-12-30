@@ -11,7 +11,7 @@ public sealed class TimelinesByOwner(IRecall recall) : UseCaseEnvelope<Timelines
         )
 )
 {
-    /// <summary>Wish to see all own timelines.</summary>
+    /// <summary>Wish to see all your own timelines.</summary>
     public sealed record Wish(Guid OwnerId);
 
     private static async Task<IReadOnlyList<Timeline>> Owned(IRecall recall, Guid ownerId) => await

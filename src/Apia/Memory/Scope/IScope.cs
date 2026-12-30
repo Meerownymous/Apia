@@ -7,7 +7,7 @@ namespace Apia.Memory.Scope;
 public interface IScope<T>
 {
     /// <summary>Whether the entity may be read.</summary>
-    // Otherwise it reads as not found.
+    // If not, it reads as not found.
     bool CanRead(T entity);
 
     /// <summary>Whether the entity may be saved.</summary>
@@ -20,6 +20,6 @@ public interface IScope<T>
     /// Rule of <see cref="CanRead"/> as a condition, or <see cref="None"/> if Apia's condition language cannot express
     /// it.
     /// </summary>
-    // AllIncluded means every entity, NoneIncluded none.
+    // AllIncluded means every entity, and NoneIncluded means no entity.
     OneOf<ICondition<T>, AllIncluded, NoneIncluded, None> Condition();
 }

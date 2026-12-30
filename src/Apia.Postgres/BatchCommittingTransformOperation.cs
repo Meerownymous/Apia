@@ -10,8 +10,8 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>Operation that commits its batch's transaction, unless a read has moved.</summary>
-// Marten asks the operation itself to translate its failure, and offers no other way.
+/// <summary>Operation that commits the transaction of its batch, unless a read has moved.</summary>
+// Marten asks the operation itself to translate its failure, and there is no other way to do it.
 #pragma warning disable SNIP1002_InterfaceCount
 public sealed class BatchCommittingTransformOperation : IStorageOperation, IExceptionTransform
 #pragma warning restore SNIP1002_InterfaceCount

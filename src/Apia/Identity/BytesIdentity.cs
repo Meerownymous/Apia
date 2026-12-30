@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 namespace Apia.Identity;
 
-/// <summary>Identity of bytes, the same for equal bytes.</summary>
+/// <summary>Identity that gives equal bytes the same id.</summary>
 public sealed class BytesIdentity()
     : IdentityEnvelope<byte[]>(
         new AsIdentity<byte[]>(bytes =>

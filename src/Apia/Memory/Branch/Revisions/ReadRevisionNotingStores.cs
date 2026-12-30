@@ -12,7 +12,7 @@ public sealed class ReadRevisionNotingStores(IStores inner, Action<Type> note) :
             () => note(typeof(Revision<T>))
         );
 
-    /// <summary>Store that notes the revision of its kind at each read.</summary>
+    /// <summary>Store that notes the revision of its kind on each read.</summary>
     private sealed class ReadRevisionNotingStore<T>(IStore<T> inner, Action note)
         : StoreEnvelope<T>(
             id =>

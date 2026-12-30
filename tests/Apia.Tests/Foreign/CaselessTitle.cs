@@ -1,7 +1,8 @@
 namespace Apia.Tests.Foreign;
 
-/// <summary>Title that equals another one if only capital and small letters differ.</summary>
-// Breaks the rules on purpose: stands for a result of an app without Snippers. No model for our code.
+/// <summary>Title that ignores upper and lower case when it is compared.</summary>
+// This breaks the rules on purpose, because it stands for a result from an app without Snippers. Don't use it as a model
+// for our code.
 #pragma warning disable SNIP1003_InterfaceRequired, SNIP1009_RecordBehaviour
 public record CaselessTitle(string Title)
 #pragma warning restore SNIP1003_InterfaceRequired, SNIP1009_RecordBehaviour

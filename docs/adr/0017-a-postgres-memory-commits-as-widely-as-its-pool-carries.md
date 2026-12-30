@@ -2,33 +2,35 @@
 status: accepted
 ---
 
-# A Postgres memory commits as widely as its pool carries
+# A turn limits how many commits a Postgres memory runs at once
 
-Amended by [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a connection string chooses pool and turn width.
+Amended by [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a
+connection string chooses the size of the pool and the width of the turn.
 
 ## Decision
 
-A Postgres memory is composed with an `IGuard`, a turn its commits take. The composition chooses how wide the turn
-is. The turn wraps each attempt inside the patience of [ADR-0010](0010-a-refusal-is-asked-about.md). A refused commit
-gives the turn back while it asks whether its reads still hold.
+You compose a Postgres memory with an `IGuard`, a turn that its commits take. The composition chooses how wide the turn
+is. The width sets how many commits run at once. A commit takes the turn for each attempt, within the waiting time of
+[ADR-0010](0010-a-refusal-is-asked-about.md). If it is refused, it gives the turn back while Apia checks whether its
+reads still hold.
 
 ## Why
 
-A transaction holds a connection. Once more commits run than the pool has connections, refused ones queue for a
-connection and throughput collapses.
+A transaction needs a connection for as long as it runs. If more commits run than the pool has connections, refused
+commits queue for a connection, and throughput collapses.
 
 ## Consequences
 
-- A turn wider than the pool collapses. The best width depends on the workload.
-- Reads stay outside the turn ([ADR-0012](0012-a-read-waits-for-a-publication.md)).
-- `PostgresMemoryTests` holds that a turn of two runs at most two transactions at once.
-- A `ProcessGuard` binds one process. A `DatabaseGuard` binds every process over one database to one width
+- If the turn is wider than the pool, throughput collapses. The best width depends on the workload.
+- Reads don't take the turn ([ADR-0012](0012-a-read-waits-for-a-publication.md)).
+- `PostgresMemoryTests` checks that a turn of two never runs more than two transactions at once.
+- A `ProcessGuard` limits one process. A `DatabaseGuard` sets one width for all processes that use the same database
   ([ADR-0073](0073-a-turn-on-a-database-stays-with-the-process-that-uses-it.md)).
 
 ## Rejected
 
-- Longer waits between attempts: 9,1 commits a second.
-- Size the turn from the connection string: the best width differs from the pool size.
+- Longer waits between attempts: only 9,1 commits a second.
+- Take the width of the turn from the connection string: the best width differs from the pool size.
 
 ## Measured
 

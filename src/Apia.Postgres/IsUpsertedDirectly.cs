@@ -4,7 +4,7 @@ using Marten.Schema;
 
 namespace Apia.Postgres;
 
-/// <summary>Whether a <see cref="DirectUpsertOperation"/> writes the same row for a document as Marten.</summary>
+/// <summary>Whether a <see cref="DirectUpsertOperation"/> writes the same row for a document as Marten does.</summary>
 public sealed class IsUpsertedDirectly(IDocumentType mapping)
     : FactEnvelope(() =>
         mapping is DocumentMapping { UseNumericRevisions: false, UseOptimisticConcurrency: false } document

@@ -3,7 +3,7 @@ namespace Apia.File;
 /// <summary>Entity JSON made of functions.</summary>
 public abstract class EntityJsonEnvelope<T>(Func<byte[], T> bodyAsEntity, Func<T, byte[]> entityAsBody) : IEntityJson<T>
 {
-    /// <summary>Entity JSON that behaves as the given one.</summary>
+    /// <summary>Entity JSON that behaves like the given one.</summary>
     public EntityJsonEnvelope(IEntityJson<T> inner) : this(inner.Entity, inner.Body) { }
 
     public T Entity(byte[] body) => bodyAsEntity(body);

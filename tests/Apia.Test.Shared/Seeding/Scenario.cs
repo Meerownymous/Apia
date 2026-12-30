@@ -1,7 +1,7 @@
 namespace Apia.Test.Shared.Seeding;
 
 /// <summary>Several plantables as one.</summary>
-// Of two entities with the same id, the later one is saved.
+// If two entities have the same id, the later one is saved.
 public sealed class Scenario(params IPlantable[] parts)
     : PlantableEnvelope(async branch =>
     {

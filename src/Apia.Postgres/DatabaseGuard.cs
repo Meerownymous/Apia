@@ -6,8 +6,8 @@ using OneOf;
 
 namespace Apia.Postgres;
 
-/// <summary>Turn on a database for a limited number of callers, across all processes.</summary>
-// Guards with the same name share it. If a process loses its connection, its turns are free again.
+/// <summary>Turn to use a database, for a limited number of callers across all processes.</summary>
+// Guards with the same name share it. If a process loses its connection, its turns become free again.
 public sealed class DatabaseGuard : GuardEnvelope
 {
     private const int LONGEST_WAIT_SECONDS = 30;
@@ -19,7 +19,7 @@ public sealed class DatabaseGuard : GuardEnvelope
         "select slot from generate_series(0, $2 - 1) as slot where case when slot = any($3) "
         + "then false else pg_try_advisory_lock(hashtext($1), slot) end limit 1";
 
-    /// <summary>Turn that this many callers have at the same time.</summary>
+    /// <summary>Turn that this many callers can have at the same time.</summary>
     public DatabaseGuard(NpgsqlDataSource database, string name, int width)
         : this(
             database,
@@ -30,7 +30,7 @@ public sealed class DatabaseGuard : GuardEnvelope
     {
     }
 
-    /// <summary>Turn whose callers in this process first pass the semaphore.</summary>
+    /// <summary>Turn whose callers in this process have to pass the semaphore first.</summary>
     public DatabaseGuard(NpgsqlDataSource database, string name, int width, SemaphoreSlim gate)
         : this(
             new ProcessGuard(gate),
@@ -290,14 +290,14 @@ public sealed class DatabaseGuard : GuardEnvelope
         await command.ExecuteNonQueryAsync();
     }
 
-    /// <summary>Slot of this process, with the time it was taken.</summary>
+    /// <summary>Slot that this process holds, with the time it was taken.</summary>
     private sealed record Lease(int Slot, long Taken);
 
-    /// <summary>Slots of a turn: their database, name and number.</summary>
+    /// <summary>Slots for a turn: their database, their name and how many there are.</summary>
     // A slot is an advisory lock.
     private sealed record DatabaseSlots(NpgsqlDataSource Database, string Name, int Width);
 
-    /// <summary>Connection of this process, the turn to use it, its slots, and those given back lately.</summary>
+    /// <summary>Connection of this process, the turn to use it, its slots, and the slots it recently gave back.</summary>
     private sealed record HeldSlots(
         SemaphoreSlim ConnectionTurn,
         ConcurrentDictionary<string, Lazy<Task<NpgsqlConnection>>> Connection,
@@ -305,7 +305,7 @@ public sealed class DatabaseGuard : GuardEnvelope
         ConcurrentDictionary<int, long> Yielded
     );
 
-    /// <summary>Idle slots of this process, a permit for each, and the turn to sweep them.</summary>
+    /// <summary>Unused slots of this process, a permit for each, and the turn to clean them up.</summary>
     private sealed record IdleSlots(
         ConcurrentQueue<(Lease Lease, long IdleSince)> Queue,
         SemaphoreSlim Permits,

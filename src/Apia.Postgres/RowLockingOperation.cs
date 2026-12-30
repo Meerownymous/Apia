@@ -6,7 +6,7 @@ using Weasel.Postgresql;
 
 namespace Apia.Postgres;
 
-/// <summary>Operation that locks the stored rows with these ids, in Postgres's order of ids.</summary>
+/// <summary>Operation that locks the stored rows with these ids, in the order in which Postgres sorts ids.</summary>
 public sealed class RowLockingOperation(IDocumentType mapping, Guid[] ids) : IStorageOperation
 {
     public Type DocumentType =>

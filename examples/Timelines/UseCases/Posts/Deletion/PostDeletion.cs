@@ -12,8 +12,8 @@ using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
-/// <summary>Deletes a person's post with its tags.</summary>
-// Its images and videos go too, unless another post shows them.
+/// <summary>Deletes a person's post and its tags.</summary>
+// Its images and videos are deleted too, unless another post shows them.
 public sealed class PostDeletion(IMemorizing memorizing)
     : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async (wish, answer) =>
     {

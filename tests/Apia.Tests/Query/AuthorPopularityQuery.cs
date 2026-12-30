@@ -4,7 +4,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Query;
 
 /// <summary>Likes of an author's posts.</summary>
-// JSON leaves out the likes in its answer.
+// JSON leaves the likes out of its answer.
 public sealed class AuthorPopularityQuery(Guid authorId) : ProjectionQueryEnvelope<AuthorPopularity>(
     new TermedProjectionQuery<AuthorPopularityQuery.Terms, AuthorPopularity>(
         new Terms(authorId),

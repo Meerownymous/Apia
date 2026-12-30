@@ -3,7 +3,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Seeding;
 
-/// <summary>Post, saved after the branch has read the post with another id.</summary>
+/// <summary>Post that is saved after the branch has read the post with another id.</summary>
 public sealed class PostAfterReading(Guid readId, Post post)
     : PlantableEnvelope(async branch =>
     {

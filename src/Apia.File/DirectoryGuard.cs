@@ -3,8 +3,8 @@ using Apia.Memory.Store;
 
 namespace Apia.File;
 
-/// <summary>Turn on a directory for one caller at a time, across memories and processes.</summary>
-// Throws TimeoutException if the lock file stays taken for thirty seconds.
+/// <summary>Turn to use a directory, for one caller at a time, across memories and processes.</summary>
+// Throws TimeoutException if the lock file is still taken after thirty seconds.
 public sealed class DirectoryGuard(string directory, string name, SemaphoreSlim gate)
     : GuardEnvelope(
         new LambdaGuard(async work =>

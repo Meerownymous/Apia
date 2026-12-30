@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>Aggregate query that behaves as the given one.</summary>
+/// <summary>Aggregate query that behaves like the given one.</summary>
 public abstract class AggregateQueryEnvelope<T>(IAggregateQuery<T> inner) : IAggregateQuery<T>
 {
     /// <summary>Query made of a function, without a warp.</summary>

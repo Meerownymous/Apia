@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Memory.Scope;
 
-/// <summary>Projection query that sees only what the scopes include, through its warp too.</summary>
+/// <summary>Projection query that sees only what the scopes include, even through its warp.</summary>
 public sealed class ScopedProjectionQuery<T>(IProjectionQuery<T> query, IScopes scopes) : IProjectionQuery<T>
 {
     public Task<T> Result(IRecall recall) =>

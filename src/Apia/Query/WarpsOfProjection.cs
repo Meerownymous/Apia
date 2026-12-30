@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>Warps made of one projection warp.</summary>
+/// <summary>Warps that contain only one projection warp.</summary>
 public sealed class WarpsOfProjection<TTerms, TResult>(IProjectionWarp<TTerms, TResult> warp) : IWarps
 {
     private readonly EmptyWarps noWarps = new();

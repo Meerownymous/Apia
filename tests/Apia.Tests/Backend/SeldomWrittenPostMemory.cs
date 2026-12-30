@@ -6,8 +6,8 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Memory whose posts are seldom written, with a feature that notes the reads of the stored posts.</summary>
-// Reads answered by the kept entities are not noted.
+/// <summary>Memory with seldom written posts and a feature that notes the reads of the stored posts.</summary>
+// Reads that are answered from the kept entities aren't noted.
 public sealed class SeldomWrittenPostMemory(IFreshMemories memories, IFeature notingFeature)
     : MemoryEnvelope(() =>
         WithRecallAskedFirst(

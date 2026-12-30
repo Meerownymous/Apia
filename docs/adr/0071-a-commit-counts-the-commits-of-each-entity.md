@@ -2,46 +2,46 @@
 status: accepted
 ---
 
-# A commit counts the commits of each seldom written entity
+# A memory counts the commits of each seldom written entity
 
 Amends guardrail 4 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md).
 
 ## Decision
 
-A memory counts the commits that wrote each seldom written entity (`ICommitCounts`). Its store raises the count in
-each commit that writes into it.
+For each seldom written entity, a memory counts the commits that wrote it (`ICommitCounts`). The entity's store raises
+the count in each commit that writes into it.
 
-- The blueprint imprints each commit store with its counts (`IFeature.Imprinted`,
+- The blueprint adds the counts to each commit store (`IFeature.Imprinted`,
   [ADR-0080](0080-a-feature-decorates-the-store-of-its-entity.md)).
 - Each commit of a bundle raises the count once ([ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md)).
   A Stale commit raises nothing.
 - Ram and File keep each count as a `CommitCount` in a store.
-- Postgres spreads each count over 64 rows of `apia_commit_counts`, and a raise upserts a random row in the batch of
-  the commit.
+- Postgres spreads each count over 64 rows of `apia_commit_counts`. To raise it, the commit upserts a random row in its
+  batch.
 
 ## Why
 
-We want to know if a seldom written entity was written since we last read it, without reading it again. We do not
-want a commit to pay for a count that nobody reads.
+We want to know whether a seldom written entity has changed, without reading it again. If nobody reads a count, no
+commit should pay for it.
 
 ## Consequences
 
-- A Postgres commit sends one command more for each seldom written entity it writes.
+- A Postgres commit sends one more command for each seldom written entity it writes.
 - The first raise on Postgres creates the table and writes again (`CountTableCreatingCommit`).
-- Every memory over one storage gives an entity `.SeldomWritten()` alike.
+- All memories over the same storage must agree on whether an entity is `.SeldomWritten()`.
 
 ## Rejected
 
-- A count of every entity: Postgres saved 9 230 posts a second where it saved 9 778.
-- A count compared inside the commit: every two commits of one entity refused each other.
+- A count for every entity: Postgres saved 9 230 posts a second, compared to 9 778 without counts.
+- Comparing a count inside the commit: any two commits of one entity refused each other.
 - One row for each entity: two commits of one entity would wait for each other.
-- A count read through the Marten session: Marten repeats a command on a missing table three times.
+- Reading the count through the Marten session: Marten tries three times if the table is missing.
 - A list of counted entities in the blueprint: a blueprint answers nothing at run time.
 
 ## Measured
 
-Commits a second of writers that each read and rewrite a post of their own, Debug, the same build with and without
-the raise, alternating, three runs each, every entity counted:
+Commits a second. Each writer reads and rewrites its own post. Debug, the same build with and without the raise,
+alternating, three runs each, every entity counted:
 
 | Backend | Writers | Without raise | With raise |
 | --- | --- | --- | --- |
@@ -52,9 +52,10 @@ the raise, alternating, three runs each, every entity counted:
 | Postgres | 1 | 1 082–1 159 | 1 096–1 128 |
 | Postgres | 8 | 3 228–3 406 | 3 169–3 272 |
 
-No run turned a commit Stale. Ram pays about 3 µs a commit, and File and Postgres stay within the spread of the runs.
+No run made a commit Stale. Ram pays about 3 µs per commit. On File and Postgres, the difference is within the spread of
+the runs.
 
-`measurements/Comparison` on Postgres, operations a second, main without counts against a count of every entity:
+`measurements/Comparison` on Postgres, operations a second, main without counts compared to a count for every entity:
 
 | Operation | No entity counted | Every entity counted |
 | --- | --- | --- |

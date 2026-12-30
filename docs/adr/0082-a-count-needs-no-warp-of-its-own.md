@@ -9,7 +9,7 @@ Amends [ADR-0046](0046-a-warp-is-made-for-the-terms-of-its-query.md) and
 
 ## Decision
 
-Apia brings the query that counts:
+Apia includes a query that counts:
 
 ```csharp
 await recall.Projection(
@@ -17,34 +17,35 @@ await recall.Projection(
 );
 ```
 
-Its terms are an `ICountTerms`, which knows its entity and hands it to whoever counts, an `IEntityCounts`. So one
-`PostgresCountWarp` answers for every entity, and each `PostgresMemory` brings it.
+Its terms are an `ICountTerms`. They pass their entity to an `IEntityCounts`, which counts. So one `PostgresCountWarp`
+answers for every entity, and every `PostgresMemory` includes it.
 
-The warp counts in SQL within the scopes. It counts through its recall where SQL would answer something else:
+The warp counts in SQL within the scopes. It counts through its recall if SQL would give a different answer:
 
-- An added store keeps the entity, or it has no id, as a blob.
-- A condition of the query or of a scope lies outside the condition language. The store refuses it unless the blueprint
-  allows it by `.AllowingUnwarpedFiltering()` ([ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md)).
+- An added store keeps the entity, or the entity has no id, as with a blob.
+- A condition of the query or of a scope is outside the condition language. The store refuses it unless the blueprint
+  allows it with `.AllowingUnwarpedFiltering()`
+  ([ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md)).
 
-Where a scope states no condition, the query answers in place of the warp. A branch loads the entities it
-counts, for a statement sees no change the branch has staged.
+If a scope states no condition, the query answers in place of the warp. A branch loads the entities it counts, because
+SQL cannot see the changes that the branch has staged.
 
 ## Why
 
-Two count warps of the social network differed in entity and column alone. Every app would write them again.
+The two count warps of the social network only differed in entity and column. Every app would have to write them again.
 
 ## Consequences
 
-- `CountQuery` and `PostgresCountWarp` suppress APIA6001 and APIA6002: their terms stand outside the query.
-- A feature that changes what the store of an entity answers does not reach the count in SQL.
-- On a replica, the primary creates a missing table before the count.
-- `PostgresRows<T>` without a condition gives all rows. `AllPostgresRows<T>` is gone.
+- `CountQuery` and `PostgresCountWarp` suppress APIA6001 and APIA6002, because their terms are outside the query.
+- The count in SQL ignores a feature that changes what an entity's store returns.
+- With a replica, the primary creates a missing table before the count.
+- `PostgresRows<T>` without a condition returns all rows. `AllPostgresRows<T>` is gone.
 
 ## Rejected
 
-- A count warp registered for each entity: a forgotten one is silently slow.
-- `Count` on `IStore`: the interface has five members already.
-- A count in SQL inside a branch: it misses what the branch saved.
+- Registering a count warp for each entity: a forgotten one is slow without a warning.
+- `Count` on `IStore`: the interface already has five members.
+- A count in SQL inside a branch: it would miss what the branch saved.
 
 ## Measured
 

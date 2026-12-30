@@ -6,7 +6,7 @@ using Apia.Memory.Store;
 
 namespace Apia.Ram;
 
-/// <summary>Stores in this process that stage their writes in a change set.</summary>
+/// <summary>In-process stores that stage their writes in a change set.</summary>
 public sealed class RamStores(IIdentities identities, IIndexes indexes, IWritingChangeSet changeSet) : IStores
 {
     private readonly StickyObjectSource stores = new();

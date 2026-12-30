@@ -6,7 +6,7 @@ using Marten;
 namespace Apia.Tests.Query;
 
 /// <summary>Warp of <see cref="PostCountQuery"/> that counts in a Marten store.</summary>
-// Notes each author it counts for.
+// It notes each author it counts for.
 public sealed class DocumentPostCountWarp(IDocumentStore documents, List<Guid> authors) : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
     async (terms, _, scopes) =>
     {

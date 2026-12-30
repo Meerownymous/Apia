@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Apia.Tests.Postgres;
 
-/// <summary>All reads and commits treat soft deletes and hierarchies alike.</summary>
+/// <summary>All reads and commits treat soft deletes and hierarchies the same way.</summary>
 public sealed class PostgresReadAgreementTests
 {
     [SkippableFact]

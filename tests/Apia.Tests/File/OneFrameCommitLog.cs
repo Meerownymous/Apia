@@ -4,7 +4,7 @@ using Apia.File;
 
 namespace Apia.Tests.File;
 
-/// <summary>Commit log with one frame that has the given line, even a wrong one.</summary>
+/// <summary>Commit log with a single frame that contains the given line, even if the line is wrong.</summary>
 public sealed class OneFrameCommitLog : CommitLogEnvelope
 {
     public OneFrameCommitLog(string directory, string line)

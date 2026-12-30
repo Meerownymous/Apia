@@ -6,7 +6,7 @@ using Apia.Query;
 namespace Apia.Memory.Blueprint;
 
 /// <summary>Memory of a blueprint, with its features and the given warps.</summary>
-// It refuses a text that not every backend can store.
+// It refuses a text if any backend can't store it.
 public sealed class ImprintedMemory(
     IWarps recallWarps,
     IWarps branchWarps,

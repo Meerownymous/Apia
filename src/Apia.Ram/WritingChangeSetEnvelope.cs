@@ -3,7 +3,7 @@ namespace Apia.Ram;
 /// <summary>Change set made of functions.</summary>
 public abstract class WritingChangeSetEnvelope(Action<IWriting> stage, Func<Task> publish, Func<Task> discard) : IWritingChangeSet
 {
-    /// <summary>Change set that behaves as the given one.</summary>
+    /// <summary>Change set that behaves like the given one.</summary>
     public WritingChangeSetEnvelope(IWritingChangeSet inner) : this(inner.Stage, inner.Publish, inner.Discard)
     {
     }

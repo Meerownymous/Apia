@@ -8,8 +8,8 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>Counts of entities, made by Postgres in SQL.</summary>
-// For an added store or a condition outside the condition language, the inner counts answer.
+/// <summary>Counts of entities that Postgres works out in SQL.</summary>
+// The inner counts answer if the entity has an added store or a condition is outside the condition language.
 public sealed class PostgresEntityCounts(
     IDocumentStore recallDocuments,
     IDocumentStore memorizingDocuments,

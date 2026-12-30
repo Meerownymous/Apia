@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Memories on a Postgres server, whose recall uses connections that can only read.</summary>
+/// <summary>Memories on a Postgres server whose recall uses read-only connections.</summary>
 public sealed class ReadOnlyRecallMemories(IServer server) : FreshMemoriesEnvelope(
     new FreshPostgresMemories(
         server,

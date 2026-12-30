@@ -5,8 +5,8 @@ using SocialNetwork.UseCases;
 
 namespace SocialNetwork.Tests.Racing;
 
-/// <summary>Use case that runs several wishes at once, for twenty rounds.</summary>
-// In each round, no commit starts before all are ready.
+/// <summary>Use case that runs several wishes at the same time, in twenty rounds.</summary>
+// In each round, no commit starts until all of them are ready.
 public sealed class RacingUseCase<TWish, TOutcome>(
     IMemorizing memorizing,
     Func<IMemorizing, IUseCase<TWish, TOutcome>> memorizingAsUseCase
@@ -43,12 +43,12 @@ public sealed class RacingUseCase<TWish, TOutcome>(
         );
     }
 
-    /// <summary>Memorizing whose commits wait until a given number has arrived.</summary>
+    /// <summary>Memorizing whose commits wait until a given number of them has arrived.</summary>
     private sealed class CommitHoldingMemorizing : MemorizingEnvelope
     {
         private const int MAX_WAIT_SECONDS = 60;
 
-        /// <summary>Memorizing before the first commit arrives.</summary>
+        /// <summary>Memorizing that no commit has reached yet.</summary>
         public CommitHoldingMemorizing(IMemorizing inner, int count)
             : this(
                 inner,

@@ -7,13 +7,13 @@ using OneOf;
 
 namespace Apia.Memory.Branch;
 
-/// <summary>Memorizing whose branches read by id only.</summary>
+/// <summary>Memorizing whose branches can only read by id.</summary>
 // A query or a stream of entities throws UnauthorizedAccessException.
 public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : MemorizingEnvelope(() =>
     new QuestionForbiddingBranch(inner.NewBranch())
 )
 {
-    /// <summary>Branch whose recall reads by id only.</summary>
+    /// <summary>Branch whose recall can only read by id.</summary>
     private sealed class QuestionForbiddingBranch(IBranch inner)
         : BranchEnvelope(
             inner,
@@ -22,7 +22,7 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
             inner.Commit
         );
 
-    /// <summary>Recall that reads by id only.</summary>
+    /// <summary>Recall that can only read by id.</summary>
     private sealed class QuestionForbiddingRecall(IRecall inner) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) => throw new UnauthorizedAccessException();
@@ -33,7 +33,7 @@ public sealed class QuestionForbiddingMemorizing(IMemorizing inner) : Memorizing
             new QuestionForbiddingEntities<T>(inner.Entities<T>());
     }
 
-    /// <summary>Entities read by id only.</summary>
+    /// <summary>Entities that can only be read by id.</summary>
     private sealed class QuestionForbiddingEntities<T>(IEntities<T> inner)
         : EntitiesEnvelope<T>(
             inner.Entity,

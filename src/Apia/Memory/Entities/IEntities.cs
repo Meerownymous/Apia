@@ -18,7 +18,7 @@ public interface IEntities<T>
     /// <remarks>
     /// A condition outside Apia's condition language throws, unless the entity allows unwarped filtering.
     /// </remarks>
-    // Without a condition it gives every entity.
-    // The exception names the part at fault (docs/adr/0074). A blob cannot be read by condition.
+    // Without a condition, you get every entity. The exception names the part at fault (docs/adr/0074). A blob cannot be
+    // read by condition.
     IAsyncEnumerable<T> Matching(params Expression<Func<T, bool>>[] conditions);
 }

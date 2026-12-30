@@ -4,7 +4,7 @@ using Npgsql;
 namespace Apia.Tests.Postgres;
 
 /// <summary>Rows of an entity's table as text, ordered by id.</summary>
-// Without versions and times of writing, for they always differ.
+// Versions and write times are left out, because they always differ.
 public sealed class StoredRows<T>(IDocumentSession session) : IAsyncEnumerable<string>
 {
     public async IAsyncEnumerator<string> GetAsyncEnumerator(CancellationToken cancellationToken = default)

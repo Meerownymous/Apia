@@ -7,7 +7,7 @@ using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Reposting;
 
-/// <summary>Posts the images and videos of a post again, in a timeline of the same person with a new caption.</summary>
+/// <summary>Posts the images and videos of a post again, with a new caption, to a timeline of the same person.</summary>
 public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now)
     : UseCaseEnvelope<TimelineReposting.Wish, OneOf<Post, NoSuchTimeline, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {

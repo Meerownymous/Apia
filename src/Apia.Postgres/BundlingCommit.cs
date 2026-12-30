@@ -21,8 +21,8 @@ using Profiled = (
 
 namespace Apia.Postgres;
 
-/// <summary>Commit that writes the staged changes of several waiting callers as one bundle.</summary>
-// Each caller gets the outcome its changes would have alone.
+/// <summary>Commit that bundles the staged changes of several waiting callers into one write.</summary>
+// Each caller gets the outcome it would get if its changes were written on their own.
 public sealed class BundlingCommit : CommitEnvelope
 {
     private const int MAX_BUNDLE_MEMBERS = 64;
@@ -33,7 +33,7 @@ public sealed class BundlingCommit : CommitEnvelope
 
     private const int MIN_WAITING_MEMBERS = 3;
 
-    /// <summary>Commit that bundles all staged changes, except those of an added store.</summary>
+    /// <summary>Commit that bundles all staged changes, except those for an added store.</summary>
     public BundlingCommit(
         IDocumentStore store, IChangeStagingStores<IDocumentSession> changeStagingStores, ICommit inner
     )
@@ -46,7 +46,7 @@ public sealed class BundlingCommit : CommitEnvelope
     {
     }
 
-    /// <summary>Commit that writes as many bundles at once as the semaphore admits.</summary>
+    /// <summary>Commit that writes as many bundles at the same time as the semaphore allows.</summary>
     public BundlingCommit(
         IDocumentStore store,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
@@ -218,7 +218,7 @@ public sealed class BundlingCommit : CommitEnvelope
         return accepted;
     }
 
-    /// <summary>Stores that note the entities read, and the kinds of entity in an added store.</summary>
+    /// <summary>Stores that note which entities are read and which kinds of entity have an added store.</summary>
     private sealed class ReadNotingStores(
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IDocumentSession asking,
@@ -235,7 +235,7 @@ public sealed class BundlingCommit : CommitEnvelope
         }
     }
 
-    /// <summary>Empty store that notes the ids whose versions it is asked for.</summary>
+    /// <summary>Empty store that notes the ids it is asked to give versions for.</summary>
     private sealed class ReadNotingStore<T>(ICollection<Changed> reads)
         : StoreEnvelope<T>(
             id =>

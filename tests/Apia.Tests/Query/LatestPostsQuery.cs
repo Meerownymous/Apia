@@ -16,6 +16,6 @@ public sealed class LatestPostsQuery(int limit) : AggregateQueryEnvelope<Post>(
     )
 )
 {
-    /// <summary>Most posts to give.</summary>
+    /// <summary>Highest number of posts to return.</summary>
     public sealed record Terms(int Limit);
 }

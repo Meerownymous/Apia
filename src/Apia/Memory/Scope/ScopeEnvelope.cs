@@ -14,11 +14,11 @@ public abstract class ScopeEnvelope<T>(
 )
     : IScope<T>
 {
-    /// <summary>Scope that behaves as the given one.</summary>
+    /// <summary>Scope that behaves like the given one.</summary>
     public ScopeEnvelope(IScope<T> inner) : this(inner.CanRead, inner.CanWrite, inner.CanDelete, inner.Condition) { }
 
-    /// <summary>Scope made of functions, the condition as an expression.</summary>
-    // A lambda that gives None fits two constructors, the priority picks this one.
+    /// <summary>Scope made of functions, with the condition as an expression.</summary>
+    // A lambda that returns None fits two constructors, and the priority picks this one.
     [OverloadResolutionPriority(1)]
     public ScopeEnvelope(
         Func<T, bool> canRead,
@@ -36,14 +36,14 @@ public abstract class ScopeEnvelope<T>(
     {
     }
 
-    /// <summary>One rule for reading, saving and removing, the condition as an expression.</summary>
+    /// <summary>One rule for reading, saving and removing, with the condition as an expression.</summary>
     [OverloadResolutionPriority(1)]
     public ScopeEnvelope(Func<T, bool> holds, Func<OneOf<Expression<Func<T, bool>>, None>> statement)
         : this(holds, holds, holds, statement)
     {
     }
 
-    /// <summary>Reading, saving and removing are allowed if the statement holds.</summary>
+    /// <summary>Reading, saving and removing are allowed if the statement is true.</summary>
     public ScopeEnvelope(Expression<Func<T, bool>> statement)
         : this(
             statement,

@@ -10,7 +10,7 @@ using Xunit;
 namespace Apia.Test.Shared.Backends;
 
 /// <summary>Empty memories, one for each backend.</summary>
-// Postgres only if APIA_POSTGRES_CONNECTION names a database.
+// Postgres is only used if APIA_POSTGRES_CONNECTION names a database.
 public sealed class FreshMemoriesPerBackend(
     Func<IMemory> ramMemory,
     Func<string, IMemory> directoryAsMemory,

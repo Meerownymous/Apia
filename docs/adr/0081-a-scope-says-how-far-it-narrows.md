@@ -11,8 +11,8 @@ Amends [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md) and
 
 ## Decision
 
-`IScope<T>.Condition()` answers a condition, `AllIncluded`, `NoneIncluded` or `None`. A warp in SQL reads from
-`ScopedPostgresRows<T>`, the rows within the scope, which stand behind `from`:
+`IScope<T>.Condition()` returns a condition, `AllIncluded`, `NoneIncluded` or `None`. A warp in SQL reads from
+`ScopedPostgresRows<T>`. These are the rows within the scope, and you put them after `from`:
 
 ```csharp
 new PostgresNumber(
@@ -22,35 +22,34 @@ new PostgresNumber(
 ).Value()
 ```
 
-`ScopeNarrowing<T>` answers a condition or `AllIncluded`. By it, the scoped rows are `PostgresRows<T>` or
+`ScopeNarrowing<T>` returns a condition or `AllIncluded`. Depending on that, the scoped rows are `PostgresRows<T>` or
 `AllPostgresRows<T>`.
 
 ## Why
 
-We do not want someone who writes a warp to read an expression tree. We want them to write it in SQL, also where a scope
-narrows it.
+Nobody should have to read an expression tree to write a warp. SQL should be enough, even with a scope.
 
 ## Consequences
 
-- The author of a scope still writes a statement, or answers `None`.
-- `post => true` written as a statement counts as narrowing. `UnrestrictedScope<T>` answers `AllIncluded`.
-- Two scopes join by their answers. Where one includes nothing, both together include nothing.
+- The author of a scope still writes a statement, or returns `None`.
+- `post => true` written as a statement counts as narrowing. `UnrestrictedScope<T>` returns `AllIncluded`.
+- Two scopes are joined by what they return. If one includes nothing, both together include nothing.
 - `PostgresRows<T>` refuses a condition outside the condition language, as a store does. A warp over such an entity
-  narrows in C# by `IsInScope<T>`.
-- The table of an entity exists once its rows are asked for, so a warp catches no missing table.
-- Asking for the rows may take a connection from the pool. `PostgresNumber` opens its own after it, for first counts in
-  parallel would wait for each other until they time out.
+  narrows in C# with `IsInScope<T>`.
+- Asking for the rows creates the table of an entity, so a warp doesn't handle a missing table.
+- Asking for the rows may take a connection from the pool. `PostgresNumber` only opens its own afterwards. Otherwise
+  first counts in parallel would wait for each other until they time out.
 
 ## Rejected
 
-- The choice between the two rows in each warp: a wrong choice would read past the scope.
+- Each warp chooses between the two kinds of rows: with a wrong choice, it would read past the scope.
 - `PostgresRows<T>` for every scope: a scope that includes everything would pay for the translation of a condition.
-- A translation of our own from expression to SQL: Marten has one, and the stores read by it.
+- Our own translation from expression to SQL: Marten has one, and the stores use it to read.
 
 ## Measured
 
-Counts a second in the social network at 50 000 likes and 50 000 follows, one and eight at work. Release, Postgres 16 in
-Docker on macOS, median of three rounds of 0.4 s, one run each.
+Counts a second in the social network with 50 000 likes and 50 000 follows, with one and eight workers. Release,
+Postgres 16 in Docker on macOS, median of three rounds of 0.4 s, one run each.
 
 | Postgres | One | Eight |
 | --- | --- | --- |
@@ -60,6 +59,6 @@ Docker on macOS, median of three rounds of 0.4 s, one run each.
 | Followers, no scope | 72 → 2 105 | 155 → 5 766 |
 | Followers, scope of one member | 61 → 3 863 | 144 → 14 793 |
 
-The arrow leads from dade002d to this change, run one after the other. The warps now read the indexed column of
-[ADR-0064](0064-an-indexed-member-has-a-column-on-postgres.md) as well, and the numbers hold both gains. RAM and File have
-no warp here, and their numbers stay within the noise.
+The arrow goes from dade002d to this change, and the two ran one after the other. The warps now also read the indexed
+column of [ADR-0064](0064-an-indexed-member-has-a-column-on-postgres.md), so the numbers include both gains. RAM and
+File have no warp here, and their numbers stay within the noise.

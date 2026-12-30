@@ -15,17 +15,17 @@ public static class CommitSmarts
         memory.Memorizing()
             .Commit(work);
 
-    /// <summary>Commits the work's changes and gives its result, or writes nothing if the work throws.</summary>
+    /// <summary>Commits the work's changes and returns its result, or writes nothing if the work throws.</summary>
     public static Task<OneOf<TResult, Stale>> Commit<TResult>(this IMemory memory, Func<IBranch, Task<TResult>> branchAsResult) =>
         memory.Memorizing()
             .Commit(branchAsResult);
 
-    /// <summary>Commits all changes of the work, or throws DBConcurrencyException if <see cref="Stale"/>.</summary>
+    /// <summary>Commits all changes of the work, or throws DBConcurrencyException if the commit is <see cref="Stale"/>.</summary>
     public static Task<Committed> CommitOrThrow(this IMemory memory, Func<IBranch, Task> work) =>
         memory.Memorizing()
             .CommitOrThrow(work);
 
-    /// <summary>Result of the committed work, or DBConcurrencyException if <see cref="Stale"/>.</summary>
+    /// <summary>Result of the committed work, or a DBConcurrencyException if the commit is <see cref="Stale"/>.</summary>
     public static Task<TResult> CommitOrThrow<TResult>(this IMemory memory, Func<IBranch, Task<TResult>> branchAsResult) =>
         memory.Memorizing()
             .CommitOrThrow(branchAsResult);
@@ -37,7 +37,7 @@ public static class CommitSmarts
             work
         );
 
-    /// <summary>Commits the work's changes and gives its result, or writes nothing if the work throws.</summary>
+    /// <summary>Commits the work's changes and returns its result, or writes nothing if the work throws.</summary>
     public static Task<OneOf<TResult, Stale>> Commit<TResult>(
         this IMemorizing memorizing, Func<IBranch, Task<TResult>> branchAsResult
     ) =>
@@ -46,14 +46,14 @@ public static class CommitSmarts
             branchAsResult
         );
 
-    /// <summary>Commits all changes of the work, or throws DBConcurrencyException if <see cref="Stale"/>.</summary>
+    /// <summary>Commits all changes of the work, or throws DBConcurrencyException if the commit is <see cref="Stale"/>.</summary>
     public static Task<Committed> CommitOrThrow(this IMemorizing memorizing, Func<IBranch, Task> work) =>
         CommittedChangesOrThrow(
             memorizing.NewBranch(),
             work
         );
 
-    /// <summary>Result of the committed work, or DBConcurrencyException if <see cref="Stale"/>.</summary>
+    /// <summary>Result of the committed work, or a DBConcurrencyException if the commit is <see cref="Stale"/>.</summary>
     public static Task<TResult> CommitOrThrow<TResult>(
         this IMemorizing memorizing, Func<IBranch, Task<TResult>> branchAsResult
     ) =>

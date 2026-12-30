@@ -16,7 +16,7 @@ public interface IStagings
     /// <summary>Copy of all staged saves and removals, without the reads.</summary>
     IStagings Snapshot();
 
-    /// <summary>Stagings of these kinds alone, with their reads.</summary>
-    // What is staged in the result is staged here too.
+    /// <summary>Stagings of only these kinds, with their reads.</summary>
+    // Anything staged in the result is staged here too.
     IStagings SharedStagings(IReadOnlyCollection<Type> kinds);
 }

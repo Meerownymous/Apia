@@ -10,7 +10,7 @@ using ResourcePlanning.UseCases.Teams;
 namespace ResourcePlanning.UseCases.Allocations.Creation;
 
 /// <summary>Plans an employee onto a project, unless a day would exceed their capacity.</summary>
-// The scopes decide who may be planned.
+// The scopes decide who can be planned.
 public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
     : UseCaseEnvelope<AllocationCreation.Wish, OneOf<Allocation, NoSuchProject, NotInTeam, Unacceptable, Overbooked, StalePlan>>(async (wish, answer) =>
     {

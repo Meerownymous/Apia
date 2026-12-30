@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>Whether a class has a field whose value no given member shows.</summary>
+/// <summary>Whether a class has a field whose value isn't shown by any of the given members.</summary>
 public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers)
     : FactEnvelope(() =>
         ClassAndBases(holder)

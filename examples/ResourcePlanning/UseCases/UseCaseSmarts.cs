@@ -7,7 +7,7 @@ namespace ResourcePlanning.UseCases;
 // Example: <c>memory.ScopedUseCase(wish => wish.ViewerId, scoped => new EmployeesByPeakLoad(scoped.Recall()))</c>.
 public static class UseCaseSmarts
 {
-    /// <summary>Use case, run in this memory with the scopes of the employee the wish names.</summary>
+    /// <summary>Use case that runs in this memory with the scopes of the employee named in the wish.</summary>
     public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
         this IMemory memory,
         Func<TWish, Guid> wishAsEmployeeId,
@@ -15,8 +15,8 @@ public static class UseCaseSmarts
     ) =>
         new ScopedUseCase<TWish, TOutcome>(memory, wishAsEmployeeId, memoryAsUseCase);
 
-    /// <summary>Use case, run in this memory with the scopes of the employee the wish names.</summary>
-    // The function gets these scopes too.
+    /// <summary>Use case that runs in this memory with the scopes of the employee named in the wish.</summary>
+    // The function also gets these scopes.
     public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
         this IMemory memory,
         Func<TWish, Guid> wishAsEmployeeId,
@@ -24,7 +24,7 @@ public static class UseCaseSmarts
     ) =>
         new ScopedUseCase<TWish, TOutcome>(memory, wishAsEmployeeId, useCase);
 
-    /// <summary>Use case, run a second time if its first outcome is outdated.</summary>
+    /// <summary>Use case that runs a second time if its first outcome is outdated.</summary>
     public static IUseCase<TWish, TOutcome> RetryingWhen<TWish, TOutcome>(
         this IUseCase<TWish, TOutcome> useCase, Func<TOutcome, bool> outdated
     ) =>

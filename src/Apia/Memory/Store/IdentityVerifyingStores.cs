@@ -4,7 +4,7 @@ using Apia.Sources;
 namespace Apia.Memory.Store;
 
 /// <summary>Stores that throw InvalidOperationException for an entity without an identity.</summary>
-// A read of an id of all zeroes needs no identity.
+// Reading an id of all zeroes doesn't need an identity.
 public sealed class IdentityVerifyingStores(IIdentities identities, IStores inner) : IStores
 {
     private readonly StickyObjectSource verifyingStores = new();
@@ -20,7 +20,7 @@ public sealed class IdentityVerifyingStores(IIdentities identities, IStores inne
         );
 
     /// <summary>Store that throws InvalidOperationException if its entity has no identity.</summary>
-    // A read of an id of all zeroes needs no identity.
+    // Reading an id of all zeroes doesn't need an identity.
     private sealed class IdentityVerifyingStore<T>(IIdentity<T> identity, IStore<T> inner)
         : StoreEnvelope<T>(
             id =>

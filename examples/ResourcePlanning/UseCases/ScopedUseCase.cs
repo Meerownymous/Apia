@@ -8,7 +8,7 @@ using ResourcePlanning.UseCases.Employees;
 
 namespace ResourcePlanning.UseCases;
 
-/// <summary>Use case that runs with the scopes of the employee who wishes it.</summary>
+/// <summary>Use case that runs with the scopes of the employee who makes the wish.</summary>
 /// <remarks>If the teams of the employee change in the meantime, its commit is Stale.</remarks>
 public sealed class ScopedUseCase<TWish, TOutcome>(
     IMemory memory,
@@ -31,7 +31,7 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
         ).Run(wish);
     })
 {
-    /// <summary>Use case made of the scoped memory alone.</summary>
+    /// <summary>Use case that only needs the scoped memory.</summary>
     public ScopedUseCase(
         IMemory memory,
         Func<TWish, Guid> wishAsEmployeeId,

@@ -11,7 +11,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in files, each in a new directory, with an added store for posts.</summary>
-// The added store has a folder of its own.
+// The added store has its own folder.
 public sealed class PostStoreFileMemories : IFreshMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, Array.Empty<IFeature>());

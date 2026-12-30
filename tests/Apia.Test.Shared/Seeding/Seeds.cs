@@ -1,7 +1,7 @@
 namespace Apia.Test.Shared.Seeding;
 
 /// <summary>Several entities of one kind to plant.</summary>
-// Replace stored entities with the same ids.
+// They replace stored entities with the same ids.
 public sealed class Seeds<T>(params T[] entities)
     : PlantableEnvelope(async branch =>
     {

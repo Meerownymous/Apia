@@ -9,7 +9,7 @@ namespace Apia.Memory.Scope;
 /// <summary>Scopes that cover one entity and its blobs.</summary>
 public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 {
-    /// <summary>Reading, saving and removing are allowed if the statement holds.</summary>
+    /// <summary>Reading, saving and removing are allowed if the statement is true.</summary>
     public EntityScopes(Expression<Func<TEntity, bool>> statement)
         : this(new GivenScope(statement))
     {
@@ -32,8 +32,8 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     {
     }
 
-    /// <summary>Rules made of functions, the condition as an expression.</summary>
-    // A lambda that gives None fits two constructors, the priority picks this one.
+    /// <summary>Rules made of functions, with the condition as an expression.</summary>
+    // A lambda that returns None fits two constructors, and the priority picks this one.
     [OverloadResolutionPriority(1)]
     public EntityScopes(
         Func<TEntity, bool> canRead,

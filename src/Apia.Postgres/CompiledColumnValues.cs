@@ -8,12 +8,12 @@ using Marten.Linq.Members;
 
 namespace Apia.Postgres;
 
-/// <summary>Column values that are read faster after many entities.</summary>
+/// <summary>Column values that can be read faster after many entities.</summary>
 public sealed class CompiledColumnValues(Lazy<ConcurrentDictionary<DuplicatedField, Action<object, Array, int>>> valueWriters) : IColumnValues
 {
     private const int VALUES_BEFORE_COMPILING = 1024;
 
-    /// <summary>Column values with no column known yet.</summary>
+    /// <summary>Column values that don't know any column yet.</summary>
     public CompiledColumnValues()
         : this(new Lazy<ConcurrentDictionary<DuplicatedField, Action<object, Array, int>>>(() => new()))
     {

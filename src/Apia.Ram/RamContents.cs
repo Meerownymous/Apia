@@ -3,7 +3,7 @@ using Apia.Memory.Blobs;
 
 namespace Apia.Ram;
 
-/// <summary>Contents in this process.</summary>
+/// <summary>In-process contents.</summary>
 public sealed class RamContents : ContentsEnvelope
 {
     private const int CHUNK_BYTES = 80 * 1024;

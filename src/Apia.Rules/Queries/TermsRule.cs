@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Apia.Rules.Queries;
 
-/// <summary>Rule that a query passes on its own nested Terms or names itself, and no other query.</summary>
-// A class whose Terms go to no query breaks it too.
+/// <summary>Rule that a query either passes on its own nested Terms or names itself, but never another query.</summary>
+// A class that doesn't pass its Terms to a query breaks the rule too.
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TermsRule : DiagnosticAnalyzer
 {

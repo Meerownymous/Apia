@@ -2,8 +2,8 @@ using System.Collections;
 
 namespace Apia.Postgres;
 
-/// <summary>Exception, followed by its inner exception, and so on.</summary>
-// Of an AggregateException, only the first inner one counts.
+/// <summary>Exception, followed by its inner exception, then the inner exception of that one, and so on.</summary>
+// For an AggregateException, only the first inner exception is included.
 public sealed class ExceptionChain(Exception outermost) : IEnumerable<Exception>
 {
     public IEnumerator<Exception> GetEnumerator()

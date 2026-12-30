@@ -1,12 +1,12 @@
 # Detecting conflicts on query reads: answer comparison and its alternatives
 
-Research notes, December 2026. The question: can a commit protect decisions made on query results
-(write skew, phantoms) by re-asking every query at commit and comparing answers, and what else could do
-this job? The notes check that idea against the literature and production systems and weigh it against
-the alternatives for Apia's three backends.
+Research notes, December 2026. A decision made on a query result can go wrong through write skew or
+phantoms. Can a commit protect it by asking every query again and comparing the answers? And what else
+could do this job? The notes check that idea against the literature and production systems, and weigh it
+against the alternatives for Apia's three backends.
 
 Each claim is cited inline. Claims I could not check against the primary source are marked
-**[unverified]**, along with what they rest on instead. "Apia today" statements come from the source in
+**[unverified]**, and I say what they rest on instead. "Apia today" statements come from the source in
 this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChanges.cs`,
 `src/Apia.Postgres/PostgresBranch.cs`, `PostgresStore.cs`, `src/Apia.Ram/RamStore.cs`,
 `src/Apia.File/FileStore.cs`).
@@ -16,16 +16,16 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChange
 ## Verdict in brief
 
 - **Answer comparison is established. It is value-based validation applied at query granularity.**
-  Re-running reads at commit and checking they would still return what they returned is how Hekaton
-  (the SQL Server In-Memory OLTP engine) detects phantoms. Its serializable transactions keep a *scan
+  Hekaton, the SQL Server In-Memory OLTP engine, detects phantoms this way. It runs the reads again at
+  commit and checks that they would still return the same. Its serializable transactions keep a *scan
   set* and repeat every index scan at commit
   ([Diaconu et al., SIGMOD 2013, §6.2.1](https://www.microsoft.com/en-us/research/wp-content/uploads/2013/06/Hekaton-Sigmod2013-final.pdf);
   [Larson et al., PVLDB 5(4) 2011, §1, §3.2](https://vldb.org/pvldb/vol5/p298_per-akelarson_vldb2012.pdf)).
-  Comparing *values*, where the techniques above compare versions, is "value-based validation" (VBV) in software transactional
-  memory. NOrec is the reference design
+  The techniques above compare versions. Comparing *values* is called "value-based validation" (VBV) in
+  software transactional memory. NOrec is the reference design
   ([Dalessandro, Spear, Scott, PPoPP 2010, §2.1](https://www.cs.rochester.edu/u/scott/papers/2010_ppopp_NOrec.pdf)).
-  Comparing a query's *computed result* (a count, a projection) in place of the rows it scanned is a
-  small generalisation. I found no production database that does exactly that. Calvin's OLLP is the
+  It is a small generalisation to compare a query's *computed result* (a count, a projection) in place
+  of the rows it scanned. I found no production database that does exactly that. Calvin's OLLP is the
   closest: it re-checks the results of a "reconnaissance query" before running the real transaction
   ([Thomson et al., SIGMOD 2012, §3.2.1](http://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf)).
 - **The approach is sound, including under ABA, on three conditions.** All remembered reads must be
@@ -43,8 +43,8 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChange
      ([Fekete et al., TODS 30(2) 2005, §5.1](https://www.cse.iitb.ac.in/infolab/Data/Courses/CS632/2009/Papers/p492-fekete.pdf)).
 - **Recommendation:** first make the commit's check and write one atomic step in every backend. That is
   a prerequisite for anything here and also closes today's TOCTOU (time-of-check to time-of-use) gap.
-  Then keep answer comparison as the contract, with the guards in §3. Add a per-type commit-counter
-  fast path so unchanged types are not re-queried. On Postgres, run the commit section (re-ask, compare,
+  Then keep answer comparison as the contract, with the guards in §3. Add a fast path with a commit
+  counter per type, so that unchanged types are not queried again. On Postgres, run the commit section (re-ask, compare,
   write) as one short transaction, either serialised by an advisory lock or at SERIALIZABLE. Do not hold
   a SERIALIZABLE transaction open for the whole branch. See §4.
 
@@ -58,7 +58,7 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChange
   that satisfies it)
   ([Berenson et al., "A Critique of ANSI SQL Isolation Levels", SIGMOD 1995, §2 and §4](https://arxiv.org/pdf/cs/0701157)).
 - Eswaran et al. had already named the phantom in 1976. Locking only the tuples that exist is not
-  enough: to keep a "does not exist" answer true, a transaction has to lock "nonexistent tuples", which
+  enough. To keep a "does not exist" answer true, a transaction has to lock "nonexistent tuples", which
   they call *phantoms*
   ([Eswaran, Gray, Lorie, Traiger, CACM 19(11):624–633, 1976, section "Predicate Locks"](https://www.csd.uoc.gr/~hy460/pdf/p624-eswaran.pdf)).
 - MySQL's manual defines a phantom almost word for word as answer comparison: the phantom problem
@@ -81,8 +81,7 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChange
 
   Marten documents both the default isolation level and the per-operation connection
   ([Marten docs: Sessions](https://martendb.io/documents/sessions.html)). Marten only checks versions at
-  save when optimistic concurrency is opted into per document type. When it is, the check is part of the
-  save: "nothing in the batch is committed" if one document fails it
+  save if you turn on optimistic concurrency for the document type. Then the check is part of the save: "nothing in the batch is committed" if one document fails it
   ([Marten docs: Optimistic Concurrency](https://martendb.io/documents/concurrency.html)).
   `PostgresMemory` states that "Apia does not configure Marten".
 
@@ -101,8 +100,7 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChange
   question in §3.7 below.
 - Validation compares the read set with the **write sets** of transactions that committed in the
   meantime. It does not re-read anything. The read set is a set of object names, so on its own it cannot
-  see phantoms; Kung & Robinson's application is B-trees, where the read set is chosen as tree nodes
-  (§6).
+  see phantoms. Kung & Robinson apply it to B-trees, where they choose tree nodes as the read set (§6).
 - Write sets can only be kept for a bounded time. Kung & Robinson's rule: "if old write sets are
   unavailable, validation fails, and the transaction is backed up" (§3.3). The same rule applies to
   predicate validation in Apia (§4.2).
@@ -112,7 +110,7 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChange
   validation checks the committing transaction's reads against the writes of transactions that already
   committed. Forward validation checks its writes against the reads of transactions still running.
   **[unverified]**: I did not obtain Härder's text. The attribution and definitions rest on secondary
-  summaries. Kung & Robinson do not use these terms. Under that terminology, answer comparison is a
+  summaries. Kung & Robinson do not use these terms. In these terms, answer comparison is a
   *backward* scheme: it looks at the effect of already-committed writes on the committing branch's
   reads.
 
@@ -129,10 +127,10 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChange
 - **Silo phantoms (node-set validation):**
   - A range scan adds the B+-tree leaf nodes that overlap the range, with their version numbers, to a
     *node-set*.
-  - Phase 2 checks that those versions are unchanged, "which ensures that no new keys have been added or
+  - Phase 2 checks that those versions haven't changed, "which ensures that no new keys have been added or
     removed within the ranges examined".
-  - A failed lookup adds "the node that would contain the missing key" (§4.6). Apia's "absent" memory is
-    the per-id analogue of this.
+  - A failed lookup adds "the node that would contain the missing key" (§4.6). When Apia remembers an id
+    as "absent", it does the same for a single id.
   - Node-set validation compares *structure versions*. It is sound but coarser than the
     predicate: any insert into the same leaf counts as a conflict.
 - **Hekaton** (SQL Server In-Memory OLTP):
@@ -148,7 +146,7 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChange
     product docs describe validation as checking "whether the transaction inserted a row into any data
     range it scanned"
     ([Microsoft Learn: Transactions with Memory-Optimized Tables](https://learn.microsoft.com/en-us/sql/relational-databases/in-memory-oltp/transactions-with-memory-optimized-tables)).
-  - Cost reported by the authors: the optimistic multiversion scheme loses 10–19% throughput for
+  - The authors report this cost: the optimistic multiversion scheme loses 10–19% throughput for
     serializability, because it "has to repeat each scan during validation". A transaction that asks for
     the higher isolation level "bears the full cost" ([Larson et al. 2011, §5.1](https://vldb.org/pvldb/vol5/p298_per-akelarson_vldb2012.pdf)).
 - **How Hekaton differs from answer comparison:** the repeated scan looks for *new visible versions in
@@ -166,9 +164,9 @@ this worktree (`src/Apia/StoreBranch.cs`, `StagedEntities.cs`, `StagedTypeChange
   parallelisation) and JudoSTM (§2.1). It says VBV "introduces no false conflicts above the level of a
   word".
 - Atomicity in NOrec comes from a global sequence lock. It "provides for only a single active committing
-  writer at a time". Validation is arranged to happen *before* the lock is taken, and is repeated if
+  writer at a time". Validation happens *before* the lock is taken, and is repeated if
   another writer committed in between (§2.1, commit protocol).
-- This is the closest named technique to the proposal. Answer comparison is VBV where the "location" is
+- Of all named techniques, this one is closest to the proposal. Answer comparison is VBV where the "location" is
   a query and the "value" is its answer.
 
 ### 1.4 Other systems that re-check read *results*
@@ -249,8 +247,8 @@ of both (§3.3). I found no named production system that does it, which is where
     predicate `true`.
   - Testing a written entity against a C# predicate is just evaluating it, so it is decidable. Eswaran's
     undecidability does not apply.
-  - What is missing: a log of recently committed writes with before and after images, and a way to
-    cover overrides, whose predicates are opaque (§4.2).
+  - Two things are missing. We would need a log of recently committed writes with before and after
+    images. We would also need a way to cover overrides, whose predicates are opaque (§4.2).
 
 ### 2.3 Range and next-key locks (ARIES/KVL; InnoDB)
 
@@ -269,9 +267,9 @@ of both (§3.3). I found no named production system that does it, which is where
     ([MySQL 8.4, §17.7.4](https://dev.mysql.com/doc/refman/8.4/en/innodb-next-key-locking.html)).
 - **Cost and precision:**
   - Pessimistic, so blocking and deadlocks are possible.
-  - Precision depends on the index: a range scan locks key ranges, so its reach is the index's.
-  - Needs an ordered index on the predicate's attribute.
-  - Not available in PostgreSQL, which uses SIREAD index-range locks for SSI instead (§2.4).
+  - Precision depends on the index, because a range scan locks key ranges of that index.
+  - It needs an ordered index on the predicate's attribute.
+  - PostgreSQL doesn't have it. It uses SIREAD index-range locks for SSI instead (§2.4).
 - **Fit for Apia:** none of the three backends has an ordered index Apia controls. It also conflicts
   with Apia's optimistic `Commit() -> Stale` contract.
 
@@ -347,22 +345,23 @@ of both (§3.3). I found no named production system that does it, which is where
   ([FoundationDB Developer Guide, "Atomic operations"](https://apple.github.io/foundationdb/developer-guide.html)).
 - **Precision and cost:** no conflicts on hot counters as long as the bound holds. It only works for
   quantities with commutative updates and bound tests, and needs a typed "expert" store.
-- **Fit for Apia:** a special case, like "seats remaining". It is not a general answer for queries.
+- **Fit for Apia:** it fits a special case such as "seats remaining". It is not a general answer for
+  queries.
 
 ### 2.8 Materialising the conflict, and promotion (Fekete et al. 2005)
 
 - **Mechanism:** "invent a new data item that materializes the conflict, and add to each program
   involved a statement that updates this item". This "works particularly well for predicate conflicts".
-- The item should be factored by parameters, for example a `TotalHours(eid, day, total)` row in place of
-  one global row. Inserting that row when absent lets "the system-enforced primary key constraint …
+- Split the item by its parameters, for example into `TotalHours(eid, day, total)` rows in place of one
+  global row. Inserting that row when absent lets "the system-enforced primary key constraint …
   guarantee that there are no cases of write skew".
 - *Promotion* turns a read into an identity write, or `SELECT FOR UPDATE` in Oracle
   ([Fekete, Liarokapis, O'Neil, O'Neil, Shasha, "Making Snapshot Isolation Serializable", ACM TODS 30(2):492–528, 2005, §5.1–5.2, pp. 525–526](https://www.cse.iitb.ac.in/infolab/Data/Courses/CS632/2009/Papers/p492-fekete.pdf)).
 - **Fit for Apia:** this already works with Apia's id-version check, once commit is atomic:
   - **Concert:** each booking use case reads a `ConcertCapacity` entity by id (version remembered) and
-    saves it with the count incremented. The second committer goes Stale.
+    saves it with the count incremented. The second one to commit goes Stale.
   - **Username:** derive the id deterministically from the username, for example a name-based GUID, and
-    read it with `Entity(id)`. The id comes back absent and is remembered. The second inserter goes
+    read it with `Entity(id)`. The id comes back absent and is remembered. The second one to insert goes
     Stale through the existing "arrived" check.
 - **Cost and precision:** exact and cheap: one entity read and one write. The cost moves to the domain
   model, because every writer of the invariant has to touch the materialised entity.
@@ -412,8 +411,8 @@ of both (§3.3). I found no named production system that does it, which is where
   inserts of unique values" (Claim 3). A row-level less-than threshold is not I-confluent under increment
   (Claims 11–14). Not I-confluent means these invariants *require* coordination
   ([Bailis et al., "Coordination Avoidance in Database Systems", PVLDB 8(3) 2014, §5; extended version arXiv:1402.2237](https://arxiv.org/pdf/1402.2237)).
-- **Fit for Apia:** both motivating examples, the seat cap and a user-chosen unique name, are exactly the
-  invariants that cannot be coordination-free. CRDTs are not an alternative for them. Bailis et al. do
+- **Fit for Apia:** our two examples are the seat cap and a unique name that the user chooses. These are
+  exactly the invariants that cannot do without coordination. CRDTs are not an alternative for them. Bailis et al. do
   note that system-assigned unique ids *can* be coordination-free (Claim 4), which is why Apia's fresh
   GUIDs cause no trouble.
 
@@ -432,26 +431,26 @@ of both (§3.3). I found no named production system that does it, which is where
   the repeated scans as the main serializability overhead
   ([Larson et al. 2011, §5.1](https://vldb.org/pvldb/vol5/p298_per-akelarson_vldb2012.pdf)).
 - **Apia-specific:** `FileStore.Read` deserialises the whole type file on every `Entity`, `All` or
-  `Matching` call, so re-running a File query costs a full file read per type it touches.
+  `Matching` call. So running a File query again costs a full file read for each type it touches.
 - **Mitigation, modelled on NOrec's sequence number and Kung & Robinson's `tnc`:**
   - Keep a commit counter per entity type, incremented inside the commit section.
   - Record the counters of the types a query touched when it was asked.
-  - At commit, skip re-execution when none of those counters moved, because the answer cannot have
-    changed.
+  - At commit, don't run the query again if none of those counters moved, because the answer cannot
+    have changed.
   - Which types a default-implementation query touches can be observed by running it against a
     recording `IMemory` decorator. An override may read past the memory, so it must either declare its
     types or always be re-run.
-  - This is a design proposal of mine, carrying no citation.
+  - This is my own design proposal, without a citation.
 
 ### 3.2 False positives: the answer changed but the decision would not have
 
-- Answer comparison only fires when the answer changed. Among the optimistic options it has the best
-  precision short of comparing *decisions*:
+- Answer comparison only fires when the answer changed. Only comparing *decisions* would be more precise.
+  The other optimistic options are less precise:
   - Version or node checks (Silo) also fire on unrelated changes in the same leaf or record.
   - Predicate validation fires on *any* matching write (HyPer §2.3).
   - SSI fires on dangerous structures that are not cycles, and on page-level or relation-level lock
     promotion (Ports & Grittner §3, §5.2.1).
-- It still fires when the answer is finer than the decision needed. A query returning the full list of
+- It still fires when the answer has more detail than the decision needed. A query returning the full list of
   bookings goes Stale on any new booking, even at 10 of 100 seats.
 - Mitigation: tell query authors to return what the decision needs, for example
   `HasFreeSeat: bool` or a count in place of the list.
@@ -466,7 +465,7 @@ of both (§3.3). I found no named production system that does it, which is where
   had it run entirely at *t*. The commit history is then equivalent to a serial one in which the branch
   runs at *t*. An answer going 99 → 100 → 99 in between is harmless, because the branch's decision is a
   function of the answer.
-- This is my argument, an application of NOrec's, and it carries no citation for query-level answers.
+- This is my argument. It applies NOrec's to answers of queries, and I have no citation for that step.
   Its conditions:
   1. **All** reads the decision used are remembered: `Entity(id)`, `All`, `Matching`, and queries,
      overrides included. A read that is not remembered breaks the argument, as with `All()` today.
@@ -475,8 +474,8 @@ of both (§3.3). I found no named production system that does it, which is where
   3. The re-check asks the *same* question (§3.4, §3.5).
   4. The branch has no other inputs from the store. Data fetched outside Apia, such as an HTTP call or
      raw SQL outside an override, is not protected.
-- **Opacity.** Between reads, a branch can see answers that were never true together, for example query
-  A before another commit and query B after it. Such a branch is "doomed" and will go Stale at commit.
+- **Opacity.** Between reads, a branch can see answers that were never true together. For example, it asks
+  query A before another commit and query B after it. Such a branch is "doomed" and will go Stale at commit.
   Before that, it may hit an exception or take an odd path. NOrec validates after every read to prevent
   this ("Opacity is crucial for unmanaged … languages", §2.1). Apia would only check at commit. The
   likely effect is a spurious exception in a doomed use case, with the commit itself staying correct.
@@ -486,19 +485,18 @@ of both (§3.3). I found no named production system that does it, which is where
 
 - Queries run through the branch memory, so an answer includes the branch's own staged changes
   (`StagedEntities.Overlay`).
-- If the re-run at commit uses the overlay *as it is at commit*, then any branch that asks
-  "count = 99" and then stages a booking re-gets 100 and goes Stale against itself. Every such branch
-  would fail. This matches the reasoning `StagedEntities.Entity` already applies to a branch's own
+- Suppose the re-run at commit uses the overlay *as it is at commit*. A branch asks, gets "count = 99"
+  and stages a booking. At commit it gets 100 and goes Stale against itself. Every such branch would fail. This matches the reasoning `StagedEntities.Entity` already applies to a branch's own
   removals.
 - **Options:**
   - **(a)** Snapshot the staged state when the query is asked, and re-run against the current store
     with that snapshot overlaid.
-  - **(b)** Record and compare the answer against the committed state only, by running the query a
-    second time without the overlay when it is asked.
+  - **(b)** Record and compare the answer against the committed state only. For that, the query runs a
+    second time, without the overlay, when it is asked.
 - (b) doubles the read-time cost. (a) costs a copy of the staging per query, which can be kept cheap if
   the staging is persistent or append-only.
 - **Overrides:** an override that reads the database directly does not see the overlay in the first
-  place. Its answer is committed-state-only, and its re-run must be the same.
+  place. Its answer covers only the committed state, and so must its re-run.
 
 ### 3.5 Nondeterministic queries
 
@@ -514,7 +512,7 @@ of both (§3.3). I found no named production system that does it, which is where
   order, comparing the page is correct: the decision saw that page.
 - **Floating point:** a sum of doubles can differ in its last bits when the summation order differs.
 - **Partially consumed streams:** if a use case reads only the first element of an `IAsyncEnumerable`,
-  remembering the full answer over-approximates (safe, more false positives). Remembering the consumed
+  remembering the full answer covers more than it read. That is safe but gives more false positives. Remembering the consumed
   prefix needs a deterministic order.
 - **Captured variables:**
   - `Matching(x => x.N > min)` and record queries capture values. If `min`, or a mutable collection
@@ -527,15 +525,16 @@ of both (§3.3). I found no named production system that does it, which is where
 
 ### 3.6 Value equality of results
 
-- C# records give *shallow* value equality. A record holding a `List<T>` or an array compares that
-  member by reference, so an answer containing collections would never compare equal. Every branch that
-  asked it would go Stale, every time.
-- Options: require `IEquatable<T>` with deep semantics, wrap answers in structural-equality collections,
-  or compare a canonical serialisation, for example sorted JSON or a 128- or 256-bit hash of it.
-- Hashing saves memory for large answers. It carries a negligible but non-zero chance that a collision
+- C# records only have *shallow* value equality. A record with a `List<T>` or an array compares that
+  member by reference, so an answer that contains collections would never compare equal. Every branch
+  that asked for it would go Stale, every time.
+- There are three options. Require `IEquatable<T>` with deep semantics, or wrap answers in collections
+  with structural equality. Or compare a canonical serialisation, for example sorted JSON or a 128- or
+  256-bit hash of it.
+- Hashing saves memory for large answers. There is a negligible but non-zero chance that a collision
   hides a change. **[design assessment]**
-- **Memory:** remembering the answer to `All()` over a large type holds the whole type per branch. Hash
-  it, or prefer predicate validation for raw scans of entities (§4.2).
+- **Memory:** if a branch remembers the answer to `All()` over a large type, it keeps the whole type in
+  memory. Hash it, or prefer predicate validation for raw scans of entities (§4.2).
 - **Stale payload:** `Stale` today names `Changed(type, id)`. A stale query has no id. `Stale` needs a
   second kind of entry that names the query, whose records print readably.
 
@@ -555,9 +554,9 @@ of both (§3.3). I found no named production system that does it, which is where
 - **Ram and File (single process):** a single asynchronous mutex per memory around "re-check
   everything, then write everything" is the Kung & Robinson critical section. The File store's per-type
   `SemaphoreSlim` is not enough, because a commit spans types.
-- **Side observation, beside the question:** File writes one file per type in sequence, so a crash
-  between two type files leaves a partial commit. `StoreBranch`'s "all or nothing" covers identification
-  failures, and a crash is outside what it promises.
+- **An observation outside the question:** File writes one file per type in sequence, so a crash
+  between two type files leaves a partial commit. The "all or nothing" of `StoreBranch` covers
+  identification failures. It makes no promise about a crash.
 - **Postgres:** the re-runs, the comparison and the writes must happen in **one** database transaction,
   with either:
   - **(i)** a global `pg_advisory_xact_lock` taken by every Apia commit. Transaction-level advisory
@@ -575,9 +574,9 @@ of both (§3.3). I found no named production system that does it, which is where
 There are two different readings, and both work, with different trade-offs.
 
 **(A) The whole branch runs in one SERIALIZABLE transaction.**
-- Every read of entities, every query and every override runs on it, from first read to commit. SSI then
-  tracks the predicate reads itself through SIREAD index-range locks, including those of raw SQL
-  overrides. Answer comparison and Apia's own version check become redundant
+- Every read of entities, every query and every override runs on it, from the first read to the commit.
+  SSI then tracks the predicate reads itself through SIREAD index-range locks. That includes the reads of
+  raw SQL overrides. Answer comparison and Apia's own version check become redundant
   ([Ports & Grittner 2012, §3, §5.2.1](https://vldb.org/pvldb/vol5/p1850_danrkports_vldb2012.pdf)).
 - Marten supports this. `LightweightSerializableSessionAsync()` opens a session whose connection "is
   opened immediately and sticky throughout"
@@ -589,8 +588,8 @@ There are two different readings, and both work, with different trade-offs.
     would have to remember the failure and return `Stale` at `Commit`. The read itself still needs some
     value to return, so this probably means throwing or changing the API.
   - `Stale` can no longer name what changed.
-  - Marten's jsonb predicates without a matching index cause sequential scans, which take
-    relation-level predicate locks, so any write to the table counts as a conflict.
+  - Marten's jsonb predicates cause sequential scans if no index matches. Those take relation-level
+    predicate locks, so any write to the table counts as a conflict.
   - Only writers that are also SERIALIZABLE are covered.
 
 **(B) Only the commit section runs at SERIALIZABLE.**
@@ -639,8 +638,8 @@ check is not sound today either (§0).
 
 Library requirements: remembered (query, answer, staged snapshot) tuples; canonical answer equality;
 captured values frozen; a new stale-entry kind. Precision is the highest of the optimistic options
-(§3.2). Cost: a second execution of every query that changed type since it was asked. The use-case API
-is unchanged. The query contract tightens: deterministic, comparable results.
+(§3.2). Cost: every query runs a second time if one of its types changed since it was asked. The use-case
+API stays the same. The query contract gets stricter: results must be deterministic and comparable.
 
 **B. Predicate validation** (precision locking, HyPer-style).
 - Remember `(type, predicate)` for each `Matching` (and `true` for `All`), with captured values frozen.
@@ -653,13 +652,13 @@ is unchanged. The query contract tightens: deterministic, comparable results.
   - Bound the log. If it no longer reaches back to a branch's start, go Stale (Kung & Robinson §3.3).
     Abandoned branches (`IBranch` has no dispose) make "oldest active branch" unknowable, so the bound
     has to be by size or age.
-- **Overrides:** opaque. They must declare their conditions, or fall back to answer comparison.
+- **Overrides:** they are opaque. They must declare their conditions, or fall back to answer comparison.
 - **Default-implementation queries:** covered for free, because their reads of entities are recorded
   underneath.
 - **Precision:** entity-level, so it produces more false positives than A on aggregates.
 - **Cost:** validation is proportional to concurrent writes, independent of data size (HyPer §2.3). It is
   better than A for big scans and needs no value equality.
-- API unchanged.
+- The API stays the same.
 
 **C. Delegate to Postgres SERIALIZABLE for the whole branch** (§3.8 A).
 - Postgres only. Ram and File still need A or B, so behaviour differs between backends.
@@ -674,7 +673,7 @@ is unchanged. The query contract tightens: deterministic, comparable results.
 - Precision is exact and cost is minimal.
 - The burden falls on domain modelling. It does not protect a query that a use-case author forgot to
   materialise.
-- API unchanged. This is a guideline for domain modelling.
+- The API stays the same. This is a guideline for domain modelling.
 
 **E. Pessimistic predicate or next-key locks** (§2.1, §2.3).
 - Ram and File only, in theory: an in-process predicate lock manager. PostgreSQL has no gap locks, and
@@ -714,10 +713,13 @@ general mechanism.
    - It is sound: value-based validation, the §3.3 argument.
    - It is the most precise optimistic option.
    - It is the only option that treats overrides the same way as everything else.
-   - Implement it with the guards from §3: answers compared as canonical multisets or with an order the
-     query imposes; deep equality or a canonical hash; captured values frozen; re-runs against the
-     staged snapshot taken when the query was asked; a new `Stale` entry naming the query; and the
-     per-type commit counter fast path so untouched types are never re-queried.
+   - Implement it with the guards from §3:
+     - Compare answers as canonical multisets, or in an order the query imposes.
+     - Use deep equality or a canonical hash.
+     - Freeze captured values.
+     - Run the query again against the staged snapshot taken when it was asked.
+     - Add a new `Stale` entry that names the query.
+     - Add the fast path with a commit counter per type, so that untouched types are never queried again.
 3. **Postgres:** start with the advisory-lock commit transaction from §3.7 (i). Its semantics are
    identical to Ram/File, so the backend contract tests stay common.
    - If one global commit lock becomes a throughput problem, move to the SERIALIZABLE commit section
@@ -733,8 +735,8 @@ general mechanism.
    it cannot cover overrides without declared conditions.
 
 **Trade-offs accepted with this recommendation:**
-- Commits serialise, in-process or across processes on Postgres.
-- Commit latency grows with the cost of re-running queries whose types changed.
+- Commits run one after another, in the process or, on Postgres, across processes.
+- A commit takes longer the more it costs to run the queries again whose types changed.
 - Query authors must keep queries deterministic and results comparable.
 - Writers outside Apia are not protected under the advisory-lock variant. The SERIALIZABLE variant
   protects against them only if they also run at SERIALIZABLE.

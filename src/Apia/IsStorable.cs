@@ -1,7 +1,7 @@
 namespace Apia;
 
 /// <summary>Whether every backend can store the text.</summary>
-// A NUL or half a surrogate pair cannot be stored everywhere.
+// Not every backend can store a NUL or half a surrogate pair.
 public sealed class IsStorable(string text) : FactEnvelope(() => !text.Contains(NUL) && PairsEverySurrogate(text))
 {
     private const char NUL = '\0';

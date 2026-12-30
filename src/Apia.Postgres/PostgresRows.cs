@@ -3,8 +3,8 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>Rows of the entities that satisfy every condition.</summary>
-// Throws InvalidOperationException for a condition outside the condition language.
+/// <summary>Rows of the entities that meet every condition.</summary>
+// Throws InvalidOperationException if a condition is outside the condition language.
 public sealed class PostgresRows<T>(IDocumentStore documents, params ICondition<T>[] conditions)
     : RowsEnvelope(
         new QueryRows<T>(

@@ -6,35 +6,36 @@ status: accepted
 
 ## Decision
 
-`All` and `Matching` stream entities ascending by id, as the 32 hexadecimal digits of the ids compare. This is the
-order of a Postgres `uuid`, of `Guid.CompareTo` and of a File index.
+`All` and `Matching` stream entities in ascending order of their ids, compared by their 32 hexadecimal digits. A
+Postgres `uuid`, `Guid.CompareTo` and a File index use the same order.
 
 - Ram sorts the entities at each read, after the conditions narrowed them.
-- File joins the entities its log saved into the sorted stream of its index.
+- File merges the entities that its log saved into the sorted stream of its index.
 - Postgres asks with `order by id`.
-- A branch merges each staged save into the stored entities at the place of its id.
+- A branch merges each staged save into the stored entities, at the place of its id.
 
 ## Why
 
-Each backend answered in an order of its own. A use case that listed without sorting was green on one backend and
-unsorted on another (#95). [ADR-0005](0005-every-backend-behaves-the-same.md) counts every divergence as a defect.
+Each backend had its own order. If a use case listed entities without sorting, its test was green on one backend and the
+list was unsorted on another (#95). [ADR-0005](0005-every-backend-behaves-the-same.md) counts every difference as a
+defect.
 
 ## Consequences
 
 - A use case that shows a list in another order sorts it itself.
-- An `IStore` an application writes yields ascending by id.
-- An iterator yields where its elements come from. A join with one `yield return` puts a further stream between the
-  source and the reader.
+- If an application writes its own `IStore`, the store must yield entities in ascending order of their ids.
+- An iterator yields right where it gets its elements. A join with only one `yield return` puts another stream between
+  the source and the reader.
 
 ## Rejected
 
-- `IEntities` documents that its reads have no order: a test stays green by the accident of one backend's order.
-- The order of the first commit that saved an entity: every backend keeps a sequence beside each entity.
+- `IEntities` documents that its reads have no order: a test would stay green because one backend happens to sort.
+- The order of the first commit that saved an entity: every backend would have to keep a sequence for each entity.
 
 ## Measured
 
-Medians of five reads, milliseconds, two runs each, 200 000 posts and 150 more in three commits, a branch staging
-1 000:
+Medians of five reads in milliseconds, two runs each. 200 000 posts and 150 more in three commits. The branch stages 1
+000:
 
 | Backend | Read | Before | After |
 | --- | --- | --- | --- |
@@ -48,14 +49,14 @@ Medians of five reads, milliseconds, two runs each, 200 000 posts and 150 more i
 | | `Matching`, a tenth | 33–34 | 28–36 |
 | | branch `All` | 318–372 | 321–391 |
 
-- At 50 000 posts Postgres reads `All` in 86–87 ms, 88–89 before.
-- Ram sorting with `OrderBy` ahead of the conditions: `All` 115 ms, `Matching` 67 ms at 200 000.
+- At 50 000 posts, Postgres reads `All` in 86–87 ms. It took 88–89 before.
+- If Ram sorts with `OrderBy` before the conditions, `All` takes 115 ms and `Matching` 67 ms at 200 000.
 
-The shapes of the join of two id-ordered sources, on a busier machine, 200 000 posts, milliseconds:
+Ways to join two sources that are sorted by id, on a busier machine, 200 000 posts, milliseconds:
 
 | Shape | File `All` | File branch `All` | Postgres branch `All` |
 | --- | --- | --- | --- |
 | A queue, yielding in three places | 203–206 | 454–455 | 573–577 |
 | An enumerator advanced by `for`, yielding in three places | 207–208 | 461–509 | 532–589 |
-| One loop with one `yield return`, the join an object of its own | 229–232 | 546–549 | 592–611 |
+| One loop with one `yield return`, the join in its own object | 229–232 | 546–549 | 592–611 |
 | One `yield return`, each entity through `SelectMany` | 304 | 702–746 | 679–704 |

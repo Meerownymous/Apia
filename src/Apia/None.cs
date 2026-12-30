@@ -1,4 +1,4 @@
 namespace Apia;
 
-/// <summary>Answer if nothing was found, with what was sought.</summary>
+/// <summary>Answer when nothing was found, with what was searched for.</summary>
 public readonly record struct None(Type Sought);

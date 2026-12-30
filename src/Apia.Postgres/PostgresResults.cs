@@ -3,7 +3,7 @@ using Npgsql;
 
 namespace Apia.Postgres;
 
-/// <summary>Results an SQL statement selects from rows, read again each time.</summary>
+/// <summary>Results that an SQL statement selects from rows, read again each time.</summary>
 public sealed class PostgresResults<T>(
     IDocumentStore documents,
     IReadOnlyList<IRows> rows,
@@ -12,7 +12,7 @@ public sealed class PostgresResults<T>(
     IReadOnlyList<NpgsqlParameter> parameters
 ) : IAsyncEnumerable<T>
 {
-    /// <summary>Entities an SQL statement selects from the rows of two kinds of entity.</summary>
+    /// <summary>Entities that an SQL statement selects from the rows of two kinds of entity.</summary>
     public PostgresResults(
         IDocumentStore documents,
         IRows firstRows,

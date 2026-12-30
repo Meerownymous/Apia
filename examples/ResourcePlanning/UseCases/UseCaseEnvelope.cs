@@ -5,7 +5,7 @@ public abstract class UseCaseEnvelope<TRequest, TOutcome>(Func<TRequest, Task<TO
 {
     public UseCaseEnvelope(IUseCase<TRequest, TOutcome> inner) : this(inner.Run){ }
 
-    /// <summary>Use case whose function starts with an answer nothing has refused yet.</summary>
+    /// <summary>Use case made of a function, which gets an answer that nothing has refused yet.</summary>
     public UseCaseEnvelope(Func<TRequest, IAnswer<TOutcome>, Task<TOutcome>> outcome)
         : this(request =>
             outcome(

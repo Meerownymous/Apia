@@ -4,7 +4,7 @@ using OneOf;
 
 namespace Apia.Query;
 
-/// <summary>Projection query that behaves as the given one.</summary>
+/// <summary>Projection query that behaves like the given one.</summary>
 public abstract class ProjectionQueryEnvelope<T>(IProjectionQuery<T> inner) : IProjectionQuery<T>
 {
     /// <summary>Query made of a function, without a warp.</summary>
