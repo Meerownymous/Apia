@@ -69,6 +69,44 @@ public sealed class PostgresCountWarpTests
     }
 
     [SkippableFact]
+    public async Task Result_CountsAnUnreadablePost_InABranch()
+    {
+        var connection = new PostgresServer()
+            .ConnectionString();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memory = new IndexedPostMemory(connection, schema);
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+            .Plant(memory);
+        await new PostTimeDamage(connection, schema)
+            .Happen();
+
+        Assert.Equal(
+            1,
+            await memory.NewBranch()
+                .Recall()
+                .Projection(new CountQuery<Post>())
+        );
+    }
+
+    [SkippableFact]
+    public async Task Result_CountsWhereTheBranchesCommit_InABranch()
+    {
+        var memory = new ExamplePostgresMemory(
+            new ExampleDocumentStore(new PostgresServer()),
+            new ExampleDocumentStore(new PostgresServer())
+        );
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+            .Plant(memory);
+
+        Assert.Equal(
+            1,
+            await memory.NewBranch()
+                .Recall()
+                .Projection(new CountQuery<Post>())
+        );
+    }
+
+    [SkippableFact]
     public async Task Result_Throws_WhereTheDocumentStoreNamesAnotherIdMember()
     {
         var memory = new ExamplePostgresMemory(
