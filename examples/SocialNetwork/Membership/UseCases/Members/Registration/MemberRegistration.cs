@@ -10,7 +10,7 @@ namespace SocialNetwork.Membership.UseCases.Members.Registration;
 /// <summary>Registers a person as a member under a username.</summary>
 // Capital letters and surrounding spaces make no difference.
 public sealed class MemberRegistration(IMemorizing membership)
-    : UseCaseEnvelope<MemberRegistration.Wish, OneOf<Member, Unacceptable, UsernameTaken>>(async (wish, answer) =>
+    : UseCaseEnvelope<MemberRegistration.Wish, OneOf<MemberRegistration.Registered, Unacceptable, UsernameTaken>>(async (wish, answer) =>
     {
         var branch = membership.NewBranch();
         var member = NewMember(wish);
@@ -26,12 +26,15 @@ public sealed class MemberRegistration(IMemorizing membership)
                 return await branch.Commit()
                     .Match(_ => false, stale => true)
                         ? new UsernameTaken(member.Username)
-                        : member;
+                        : new Registered(member.MemberId);
             });
     })
 {
     /// <summary>Wish to join under a username.</summary>
     public sealed record Wish(string Username);
+
+    /// <summary>Outcome: the person is a member.</summary>
+    public readonly record struct Registered(Guid MemberId);
 
     private static Member NewMember(Wish wish) =>
         new(

@@ -33,6 +33,29 @@ public sealed class PostCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersTheIdOfThePost(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var postId = await memory.ScopedUseCase(
+            wish => wish.AuthorId,
+            discussion => new PostCreation(
+                discussion.Memorizing(),
+                () => new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+            )
+        ).Run(new(Guid.NewGuid(), "Hello", Audience.Everyone))
+            .Match(created => created.PostId, _ => Guid.Empty, _ => Guid.Empty);
+
+        Assert.Equal(
+            [postId],
+            await memory.Entities<Post>()
+                .All()
+                .Select(post => post.PostId)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsThePostForTheFollowers_WhenTheMemberWishesIt(IFreshMemories memories)
     {
         var memory = memories.Memory();

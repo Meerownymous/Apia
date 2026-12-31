@@ -58,7 +58,7 @@ public sealed class PostLikingTests
                 wish => wish.MemberId,
                 discussion => new PostLiking(discussion.Memorizing())
             ).Run(new(adaId, postId))
-                .Match(like => true, _ => false, _ => false)
+                .Match(liked => true, _ => false, _ => false)
         );
     }
 
@@ -148,7 +148,7 @@ public sealed class PostLikingTests
 
         Assert.True(
             await liking.Run(new(graceId, otherPostId))
-                .Match(like => true, _ => false, _ => false)
+                .Match(liked => true, _ => false, _ => false)
         );
     }
 
@@ -202,7 +202,7 @@ public sealed class PostLikingTests
                             RACERS
                         ).ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(like => true, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(liked => true, _ => false, _ => false)))
                 .Distinct()
         );
     }
@@ -227,7 +227,7 @@ public sealed class PostLikingTests
                             .Select(_ => new PostLiking.Wish(Guid.NewGuid(), postId))
                             .ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(like => true, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(liked => true, _ => false, _ => false)))
                 .Distinct()
         );
     }

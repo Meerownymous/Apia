@@ -80,7 +80,7 @@ public sealed class FollowCreationTests
 
         Assert.True(
             await creation.Run(new(grace.MemberId, ada.MemberId))
-                .Match(follow => true, _ => false, _ => false, _ => false)
+                .Match(followed => true, _ => false, _ => false, _ => false)
         );
     }
 
@@ -193,7 +193,7 @@ public sealed class FollowCreationTests
                             RACERS
                         ).ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(followed => true, _ => false, _ => false, _ => false)))
                 .Distinct()
         );
     }
@@ -219,7 +219,7 @@ public sealed class FollowCreationTests
                             .Select(_ => new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId))
                             .ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(followed => true, _ => false, _ => false, _ => false)))
                 .Distinct()
         );
     }

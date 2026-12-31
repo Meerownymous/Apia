@@ -7,7 +7,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 
 /// <summary>Posts a member's text for an audience.</summary>
 public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
-    : UseCaseEnvelope<PostCreation.Wish, OneOf<Post, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostCreation.Wish, OneOf<PostCreation.Created, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = discussion.NewBranch();
         var post = NewPost(wish, now);
@@ -17,12 +17,15 @@ public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
         ).Then(async () =>
         {
             await branch.Save(post);
-            return await branch.Commit() is { Value: Stale stale } ? stale : post;
+            return await branch.Commit() is { Value: Stale stale } ? stale : new Created(post.PostId);
         });
     })
 {
     /// <summary>Wish to post a text for an audience.</summary>
     public sealed record Wish(Guid AuthorId, string Text, Audience Audience);
+
+    /// <summary>Outcome: the audience can read the new post.</summary>
+    public readonly record struct Created(Guid PostId);
 
     private static Post NewPost(Wish wish, Func<DateTime> now) =>
         new(Guid.NewGuid(), wish.AuthorId, wish.Text, now(), wish.Audience);
