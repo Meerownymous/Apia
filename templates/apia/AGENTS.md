@@ -10,7 +10,8 @@ records. Otherwise the stored model shapes the API and its clients, and data get
 | You write | It contains |
 | --- | --- |
 | `Wish`, nested in the use case | Only what the use case needs |
-| The outcome, nested in the same use case: `PostLiking.Liked` | Only values whose reader you can name. An enum may pass |
+| The outcome, nested in the same use case | Only values whose reader you can name. An enum may pass |
+| `Success`, if the caller needs no value: `PostLiking` | Nothing |
 | A refusal, which several use cases may share: `NoSuchPost` | What was refused |
 
 ## Before you add a member to an entity
@@ -67,4 +68,5 @@ await branch.Recall()
 | `Apia.Memory.Blueprint` | `EntityBlueprint`, `BlueprintEnvelope` |
 | `Apia.Indexes` | `EntityIndexes` |
 | `Apia.Query` | `CountQuery`, `ProjectionQueryEnvelope`, `AggregateQueryEnvelope` |
+| `OneOf.Types` | `Success` |
 | `Apia.Ram`, `Apia.File`, `Apia.Postgres` | `RamMemory`, `FileMemory`, `PostgresMemory` |
