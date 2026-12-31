@@ -9,18 +9,11 @@ public sealed class HasOwnTable<T>(
     IDocumentStore documents,
     IIdentities identities,
     IChangeStagingStores<IDocumentSession> changeStagingStores
-) : FactEnvelope(() => HasOnlyOwnStore(documents, identities, changeStagingStores))
+) : FactEnvelope(() =>
 {
-    private static bool HasOnlyOwnStore(
-        IDocumentStore documents,
-        IIdentities identities,
-        IChangeStagingStores<IDocumentSession> changeStagingStores
-    )
-    {
-        using var session = documents.LightweightSession();
-        return identities.Identity<T>()
-            .Match(_ => true, _ => false)
-                && changeStagingStores.Store<T>(session)
-                    .Match(_ => false, _ => true);
-    }
-}
+    using var session = documents.LightweightSession();
+    return identities.Identity<T>()
+        .Match(_ => true, _ => false)
+            && changeStagingStores.Store<T>(session)
+                .Match(_ => false, _ => true);
+});

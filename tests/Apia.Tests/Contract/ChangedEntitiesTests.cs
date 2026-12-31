@@ -78,4 +78,22 @@ public sealed class ChangedEntitiesTests
                 .Entity(Guid.NewGuid())
                 .Match(_ => false, _ => true)
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entity_IsTheChangeWithTheId(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .NewBranch();
+        var user = new User(Guid.NewGuid(), "staged");
+        await branch.Save(new User(Guid.NewGuid(), "another"));
+        await branch.Save(user);
+
+        Assert.True(
+            await branch.Recall()
+                .Entities<Changed>()
+                .Entity(user.UserId)
+                .Match(change => change.Id == user.UserId, _ => false)
+        );
+    }
 }

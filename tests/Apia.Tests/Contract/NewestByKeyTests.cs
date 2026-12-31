@@ -521,6 +521,28 @@ public sealed class NewestByKeyTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreTheNewestTick_WithinAMicrosecond(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        await new Seeds<Reading>(
+            [
+                .. new[] { 1, 4, 2 }
+                    .Select(tick => DateTimeOffset.UnixEpoch.AddTicks(tick))
+                    .Select(moment => new Reading(Guid.NewGuid(), roof, moment))
+            ]
+        ).Plant(memory);
+
+        Assert.Equal(
+            DateTimeOffset.UnixEpoch.AddTicks(4),
+            await memory.Aggregate(new NewestReadingsQuery(roof))
+                .Select(reading => reading.MeasuredAt)
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Results_HoldTheOneBeforeTheStart_WhenALaterOneIsWithinItsMicrosecond(ITheoryMemory memories)
     {
         var start = DateTimeOffset.UnixEpoch.AddTicks(12);
@@ -538,6 +560,98 @@ public sealed class NewestByKeyTests
             await memory.Aggregate(new NewestReadingsQuery(start, roof))
                 .Select(reading => reading.MeasuredAt)
                 .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_LackTheStoredOne_WhenTheBranchMovedItBeforeTheStart(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var later = start.AddHours(1);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var stored = new Reading(Guid.NewGuid(), roof, later);
+        await new Seeds<Reading>(stored)
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        var moved = stored with { MeasuredAt = start };
+        await branch.Save(moved);
+
+        Assert.Equal(
+            [moved],
+            await branch.Aggregate(new NewestReadingsQuery(start, roof))
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreRight_ForAComputedMoment(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var newest = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
+        await new Seeds<Reading>(newest)
+            .Plant(memory);
+
+        Assert.Equal(
+            newest,
+            await memory.Aggregate(
+                new NewestByKeyQuery<Reading, Guid>(
+                    reading => reading.SensorId,
+                    [roof],
+                    reading => reading.MeasuredAt.AddHours(1)
+                )
+            ).SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreRight_ForAComputedKey(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var newest = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
+        await new Seeds<Reading>(newest)
+            .Plant(memory);
+
+        Assert.Equal(
+            newest,
+            await memory.Aggregate(
+                new NewestByKeyQuery<Reading, Guid?>(
+                    reading => reading.SensorId,
+                    [roof],
+                    reading => reading.MeasuredAt
+                )
+            ).SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreRight_ForAnEnumAsKey(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(
+            new EntityBlueprint<Alarm>(
+                alarm => alarm.AlarmId,
+                new EntityIndexes<Alarm>(alarm => new { alarm.Level, alarm.RaisedAt })
+            )
+        );
+        var newest = new Alarm(Guid.NewGuid(), AlarmLevel.High, DateTimeOffset.UnixEpoch);
+        await new Seeds<Alarm>(newest)
+            .Plant(memory);
+
+        Assert.Equal(
+            newest,
+            await memory.Aggregate(
+                new NewestByKeyQuery<Alarm, AlarmLevel>(
+                    alarm => alarm.Level,
+                    [AlarmLevel.High],
+                    alarm => alarm.RaisedAt
+                )
+            ).SingleAsync()
         );
     }
 
