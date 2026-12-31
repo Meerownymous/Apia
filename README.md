@@ -827,6 +827,21 @@ give its query a warp.
 Details: [ADR-0074](docs/adr/0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md),
 [ADR-0016](docs/adr/0016-a-condition-reaches-a-backend-as-members-and-values.md).
 
+## Health check
+
+If our server has a health check, it can ask our memory whether its storage answers. We name any of our entities, and
+Apia looks for one of them:
+
+```csharp
+// We get true, or the exception that says what is wrong.
+var reachable = await memory.Recall()
+    .Projection(new IsBackendReachableQuery<Post>());
+```
+
+We do the same on every backend, and need no second connection to our database. In files, a deleted directory is no
+failure, because the read creates it again. Details:
+[ADR-0090](docs/adr/0090-a-query-asks-whether-the-backend-answers.md).
+
 ## Postgres
 
 `new PostgresMemory(connection, blueprints)` creates its tables and indexes. We create one memory per process.
