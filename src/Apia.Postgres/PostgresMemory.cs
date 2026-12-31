@@ -128,8 +128,8 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
         : base(
             new ImprintedMemory(
-                CountingWarps(warps, recallDocuments, memorizingDocuments, changeStagingStores, blueprints),
-                CountingWarps(warps, memorizingDocuments, memorizingDocuments, changeStagingStores, blueprints),
+                CountingWarps(warps, recallDocuments, memorizingDocuments, changeStagingStores, new JoinedBlueprint(blueprints)),
+                CountingWarps(warps, memorizingDocuments, memorizingDocuments, changeStagingStores, new JoinedBlueprint(blueprints)),
                 new PostgresContents(memorizingDocuments),
                 (identities, _) =>
                     MemoryOfTwoStores(
@@ -205,6 +205,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                                 documents.Value,
                                 documents.Value,
                                 new MemberVerifyingIdentities(blueprint.Identities()),
+                                blueprint,
                                 changeStagingStores
                             ).AsWarps()
                         )
@@ -233,7 +234,7 @@ public sealed class PostgresMemory : MemoryEnvelope
         IDocumentStore countedDocuments,
         IDocumentStore memorizingDocuments,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
-        IBlueprint[] blueprints
+        IBlueprint blueprint
     ) =>
         new JoinedWarps(
             warps,
@@ -242,12 +243,9 @@ public sealed class PostgresMemory : MemoryEnvelope
                 memorizingDocuments,
                 new IdMemberVerifyingIdentities(
                     countedDocuments,
-                    new IdMemberVerifyingIdentities(
-                        memorizingDocuments,
-                        new JoinedBlueprint(blueprints)
-                            .Identities()
-                    )
+                    new IdMemberVerifyingIdentities(memorizingDocuments, blueprint.Identities())
                 ),
+                blueprint,
                 changeStagingStores
             ).AsWarps()
         );
