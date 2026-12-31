@@ -171,7 +171,8 @@ new AsMemory(
 - A use case packs internal data anew: no wish and no outcome contains an entity, a record inside one or its id type.
   Otherwise the stored model shapes the API, and data gets out that nobody needs. An enum may pass.
 - The outcome is nested in its use case like the `Wish`, with only the values the caller needs:
-  `TimelineCreation.Created`. If the caller needs none, it is `Success` of OneOf, as in `PostTagging`.
+  `TimelineCreation.Created`. A single value, such as a count, goes out as it is.
+- If the caller needs no value, the outcome is `Success` of OneOf, as in `PostTagging`.
 - A use case has at most these two nested types. A part of one sits inside it:
   `PostsByTimeline.LabelledPost.ShownPost`.
 - Every refusal has a file of its own beside the use cases, which may share it: `NoSuchPost`.
