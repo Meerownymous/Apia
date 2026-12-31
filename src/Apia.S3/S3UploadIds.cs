@@ -4,7 +4,7 @@ using Apia.Null;
 
 namespace Apia.S3;
 
-/// <summary>Ids that S3 gave the open uploads to a location.</summary>
+/// <summary>Ids of the open uploads to a location.</summary>
 public sealed class S3UploadIds(IAmazonS3 client, string bucket, Guid location) : IAsyncEnumerable<string>
 {
     public async IAsyncEnumerator<string> GetAsyncEnumerator(CancellationToken cancellation = default)

@@ -1,3 +1,4 @@
+using Apia.Memory.Blobs;
 using Apia.Postgres;
 using Apia.Test.Shared.Databases;
 using Npgsql;
@@ -55,5 +56,35 @@ public sealed class PostgresContentsTests
             await stream.DisposeAsync();
 
         Assert.IsType<NpgsqlException>(refusal);
+    }
+
+    [SkippableFact]
+    public async Task Remove_LeavesNoRows_OfAPartThatArrivesMeanwhile()
+    {
+        var location = Guid.NewGuid();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var connectionString = new PostgresServer()
+            .ConnectionString();
+        var contents = new PostgresContents(connectionString, schema);
+        await contents.Upload(location, new AwaitedSize(3, 5_500_000))
+            .Begin();
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var arriving = await connection.BeginTransactionAsync();
+        await new NpgsqlCommand(
+            $"select from {schema}.apia_uploads where id = '{location}' for update; "
+            + $"insert into {schema}.apia_contents (id, part, data) values ('{location}', 0, 'abc')",
+            connection
+        ).ExecuteNonQueryAsync();
+        var removal = contents.Remove([location]);
+        await Task.Delay(500);
+        await arriving.CommitAsync();
+        await removal;
+
+        Assert.Equal(
+            0L,
+            await new NpgsqlCommand($"select count(*) from {schema}.apia_contents", connection)
+                .ExecuteScalarAsync()
+        );
     }
 }

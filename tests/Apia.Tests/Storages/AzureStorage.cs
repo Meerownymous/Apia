@@ -2,7 +2,6 @@ using Apia.Azure;
 using Apia.Memory.Blobs;
 using Apia.Test.Shared.Databases;
 using Azure.Storage.Blobs;
-using Xunit;
 
 namespace Apia.Tests.Storages;
 
@@ -12,10 +11,8 @@ public sealed class AzureStorage : IStorage
     private readonly Lazy<BlobContainerClient> container = new(() =>
         Created(
             new BlobContainerClient(
-                ConnectionOrSkip(
-                    new EnvironmentVariables()
-                        .GetValueOrDefault("APIA_AZURE_CONNECTION", "")
-                ),
+                new EnvironmentServer("Azure", "APIA_AZURE_CONNECTION")
+                    .ConnectionString(),
                 $"apia-{Guid.NewGuid():N}"
             )
         )
@@ -24,11 +21,6 @@ public sealed class AzureStorage : IStorage
     public IContents Contents() => new AzureContents(container.Value);
 
     public IBlobUrls Urls(TimeSpan validFor) => new AzureUrls(container.Value, validFor);
-
-    private static string ConnectionOrSkip(string connection) =>
-        connection.Length == 0
-            ? throw new SkipException("Azure was not exercised: APIA_AZURE_CONNECTION is not set, so no storage was available to run against")
-            : connection;
 
     private static BlobContainerClient Created(BlobContainerClient container)
     {

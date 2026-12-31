@@ -9,7 +9,7 @@ public sealed class DirectPartSeed<TDetails>(HttpClient browser, IBlobUrls urls,
     {
         var blob = await branch.Entities<IBlob<TDetails>>()
             .EntityOrThrow(blobId);
-        var url = await urls.Part(blob, part);
+        var url = await urls.UploadUrl(blob, part);
         using var answer = await browser.PutAsync(
             url,
             new ByteArrayContent(raw)

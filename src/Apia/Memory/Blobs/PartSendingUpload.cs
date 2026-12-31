@@ -8,7 +8,7 @@ public sealed class PartSendingUpload(IUpload inner, IBlobUrls urls, HttpClient 
         inner.Begin,
         async (part, raw) =>
         {
-            var url = await urls.Part(new LocatedBlob(location), part);
+            var url = await urls.UploadUrl(new LocatedBlob(location), part);
             await Send(http, url, raw);
         },
         inner.ArrivedParts,

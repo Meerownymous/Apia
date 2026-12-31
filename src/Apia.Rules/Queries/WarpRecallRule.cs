@@ -78,7 +78,7 @@ public sealed class WarpRecallRule : DiagnosticAnalyzer
             .ToImmutableHashSet<ISymbol>(SymbolEqualityComparer.Default);
 
     private static bool BelongsToWarp(ISymbol owner, ImmutableHashSet<ISymbol> warps) =>
-        owner is { ContainingType: { IsAbstract: false } declared } && declared.AllInterfaces.Any(worn => warps.Contains(worn.OriginalDefinition));
+        owner is { ContainingType: { } declared } && declared.AllInterfaces.Any(worn => warps.Contains(worn.OriginalDefinition));
 
     private static IEnumerable<ISymbol> UsedRecalls(
         ImmutableArray<IOperation> operations,
@@ -87,9 +87,14 @@ public sealed class WarpRecallRule : DiagnosticAnalyzer
     ) =>
         operations.SelectMany(operation => operation.DescendantsAndSelf())
             .OfType<IParameterReferenceOperation>()
+            .Where(reference => !IsHandedOn(reference))
             .Select(reference => reference.Parameter)
             .Where(parameter => recalls.Contains(parameter.Type) && TakesScopes(parameter.ContainingSymbol, scopes))
             .Distinct<ISymbol>(SymbolEqualityComparer.Default);
+
+    private static bool IsHandedOn(IParameterReferenceOperation reference) =>
+        reference.Parameter.ContainingType.IsAbstract
+            && reference.Parent is IArgumentOperation { Parent: IInvocationOperation { TargetMethod.MethodKind: MethodKind.DelegateInvoke } };
 
     private static bool TakesScopes(ISymbol function, ImmutableHashSet<ISymbol> scopes) =>
         function is IMethodSymbol { Parameters: var parameters } && parameters.Any(parameter => scopes.Contains(parameter.Type));

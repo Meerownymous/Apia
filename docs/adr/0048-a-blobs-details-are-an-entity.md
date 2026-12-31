@@ -12,7 +12,7 @@ A store keeps a blob as two entities with the same id:
 
 - Its details, stored as their own type. You read and search them through `Entities<Poster>()`, and scope them with an
   `IScope<Poster>`.
-- Its location, `BlobLocation<T>(Id, Complete, Awaited, DetailsFingerprint)`: where the raw data is, and the hash of the details'
+- Its location, `BlobLocation<T>(Id, CompleteLocations, AwaitedLocations, DetailsFingerprint)`: where the raw data is, and the hash of the details'
   JSON.
 
 A branch writes both in one commit. A blob is read as `IBlob<T>`.

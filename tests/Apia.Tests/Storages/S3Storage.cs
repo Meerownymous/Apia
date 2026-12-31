@@ -3,7 +3,6 @@ using Amazon.S3.Model;
 using Apia.Memory.Blobs;
 using Apia.S3;
 using Apia.Test.Shared.Databases;
-using Xunit;
 
 namespace Apia.Tests.Storages;
 
@@ -19,10 +18,8 @@ public sealed class S3Storage : IStorage
             WithBucket(
                 Client(
                     new UriBuilder(
-                        ConnectionOrSkip(
-                            new EnvironmentVariables()
-                                .GetValueOrDefault("APIA_S3_CONNECTION", "")
-                        )
+                        new EnvironmentServer("S3", "APIA_S3_CONNECTION")
+                            .ConnectionString()
                     )
                 ),
                 bucket
@@ -33,11 +30,6 @@ public sealed class S3Storage : IStorage
     public IContents Contents() => new S3Contents(client.Value, bucket);
 
     public IBlobUrls Urls(TimeSpan validFor) => new S3Urls(client.Value, bucket, validFor);
-
-    private static string ConnectionOrSkip(string connection) =>
-        connection.Length == 0
-            ? throw new SkipException("S3 was not exercised: APIA_S3_CONNECTION is not set, so no storage was available to run against")
-            : connection;
 
     private static IAmazonS3 Client(UriBuilder server) =>
         new AmazonS3Client(

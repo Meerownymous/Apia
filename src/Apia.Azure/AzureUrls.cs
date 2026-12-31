@@ -1,4 +1,3 @@
-using System.Text;
 using Apia.Memory.Blobs;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Specialized;
@@ -10,20 +9,19 @@ namespace Apia.Azure;
 // The client of the container has to know the key of its account, which signs the urls.
 public sealed class AzureUrls(BlobContainerClient container, TimeSpan validFor) : IBlobUrls
 {
-    public async Task<Uri> Part<TDetails>(IBlob<TDetails> blob, int part)
+    private const int MOST_PARTS = 10_000;
+
+    public async Task<Uri> UploadUrl<TDetails>(IBlob<TDetails> blob, int part)
     {
         var location = await blob.Location();
         var client = container.GetBlockBlobClient($"{location:N}");
         var url = await client.ExistsAsync()
             ? throw new InvalidOperationException($"No upload to {location} is open: it is complete.")
             : client.GenerateSasUri(BlobSasPermissions.Write, DateTimeOffset.UtcNow + validFor);
-        var blockId = Convert.ToBase64String(
-            Encoding.ASCII.GetBytes($"{part:D5}")
-        );
-        return new Uri($"{url}&comp=block&blockid={Uri.EscapeDataString(blockId)}");
+        return new Uri($"{url}&comp=block&blockid={Uri.EscapeDataString(new BlockIds(MOST_PARTS)[part])}");
     }
 
-    public async Task<Uri> RawData<TDetails>(IBlob<TDetails> blob)
+    public async Task<Uri> DownloadUrl<TDetails>(IBlob<TDetails> blob)
     {
         var location = await blob.Location();
         var client = container.GetBlockBlobClient($"{location:N}");

@@ -13,7 +13,7 @@ public sealed class BlobUrlsTests
 {
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Part_GivesAUrl_ThatTakesThePart(IStorage storage)
+    public async Task UploadUrl_TakesThePart(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
@@ -42,7 +42,7 @@ public sealed class BlobUrlsTests
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Part_GivesUrls_WhosePartsMakeTheWholeRawData(IStorage storage)
+    public async Task UploadUrl_GivesUrls_WhosePartsMakeTheWholeRawData(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
@@ -72,7 +72,7 @@ public sealed class BlobUrlsTests
 
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        var url = await urls.RawData(blob);
+        var url = await urls.DownloadUrl(blob);
         Assert.Equal(
             raw,
             await browser.GetByteArrayAsync(url)
@@ -109,7 +109,7 @@ public sealed class BlobUrlsTests
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Part_GivesAUrl_ThatExpires(IStorage storage)
+    public async Task UploadUrl_Expires(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
@@ -120,7 +120,7 @@ public sealed class BlobUrlsTests
             .EntityOrThrow(id);
         var url = await storage.Urls(
             TimeSpan.FromSeconds(1)
-        ).Part(blob, 0);
+        ).UploadUrl(blob, 0);
         await Task.Delay(4_000);
 
         using var browser = new HttpClient();
@@ -130,7 +130,7 @@ public sealed class BlobUrlsTests
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task RawData_GivesAUrl_ThatExpires(IStorage storage)
+    public async Task DownloadUrl_Expires(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
@@ -141,7 +141,7 @@ public sealed class BlobUrlsTests
             .EntityOrThrow(id);
         var url = await storage.Urls(
             TimeSpan.FromSeconds(1)
-        ).RawData(blob);
+        ).DownloadUrl(blob);
         await Task.Delay(4_000);
 
         using var browser = new HttpClient();
@@ -151,7 +151,7 @@ public sealed class BlobUrlsTests
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Part_Throws_OnceTheRawDataIsComplete(IStorage storage)
+    public async Task UploadUrl_Throws_OnceTheRawDataIsComplete(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
@@ -164,13 +164,13 @@ public sealed class BlobUrlsTests
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             storage.Urls(
                 TimeSpan.FromMinutes(5)
-            ).Part(blob, 0)
+            ).UploadUrl(blob, 0)
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task RawData_Throws_WhileTheUploadIsOpen(IStorage storage)
+    public async Task DownloadUrl_Throws_WhileTheUploadIsOpen(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
@@ -183,13 +183,13 @@ public sealed class BlobUrlsTests
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             storage.Urls(
                 TimeSpan.FromMinutes(5)
-            ).RawData(blob)
+            ).DownloadUrl(blob)
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Part_GivesUrls_ThatTakeAThousandUploadsAtOnce(IStorage storage)
+    public async Task UploadUrl_TakeAThousandUploadsAtOnce(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
@@ -223,6 +223,35 @@ public sealed class BlobUrlsTests
             await memory.Entities<BlobUpload<Poster>>()
                 .Matching(upload => upload.SizeBytes > 0)
                 .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(StorageBundle))]
+    public async Task UploadUrl_LetsTheUploadComplete_AfterAPartThatDoesNotExist(IStorage storage)
+    {
+        var memory = new StorageMemories(new FreshRamMemories(), storage)
+            .Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
+            .Plant(memory);
+        using var browser = new HttpClient();
+        var urls = storage.Urls(
+            TimeSpan.FromMinutes(5)
+        );
+        await new DirectPartSeed<Poster>(browser, urls, id, 0, [1, 2, 3])
+            .Plant(memory);
+        await new DirectPartSeed<Poster>(browser, urls, id, 1, [4, 5, 6])
+            .Plant(memory);
+        await new CompletedBlobSeed<Poster>(id)
+            .Plant(memory);
+
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .EntityOrThrow(id);
+        var url = await urls.DownloadUrl(blob);
+        Assert.Equal(
+            [1, 2, 3],
+            await browser.GetByteArrayAsync(url)
         );
     }
 }

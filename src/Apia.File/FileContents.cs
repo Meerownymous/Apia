@@ -199,18 +199,28 @@ public sealed class FileContents(string directory)
                     raw
                 ),
             () =>
-                ArrivedParts(
-                    Directory.Exists(completeDirectory) ? completeDirectory : openDirectory
-                ).ToAsyncEnumerable(),
+                PartsUnlessCompletedMeanwhile(openDirectory, completeDirectory)
+                    .ToAsyncEnumerable(),
             () =>
             {
-                if (!Directory.Exists(completeDirectory))
-                    Directory.Move(openDirectory, completeDirectory);
+                MoveUnlessMoved(openDirectory, completeDirectory);
                 DeleteDirectory(arrivingDirectory);
                 return Task.CompletedTask;
             }
         )
     {
+        private static void MoveUnlessMoved(string openDirectory, string completeDirectory)
+        {
+            try
+            {
+                if (!Directory.Exists(completeDirectory))
+                    Directory.Move(openDirectory, completeDirectory);
+            }
+            catch (IOException) when (Directory.Exists(completeDirectory))
+            {
+            }
+        }
+
         private static async Task WritePart(string arrivingPath, string path, Stream raw)
         {
             try
@@ -229,24 +239,31 @@ public sealed class FileContents(string directory)
             }
         }
 
-        private static IReadOnlyCollection<ArrivedPart> ArrivedParts(string directory)
+        private static IReadOnlyCollection<ArrivedPart> PartsUnlessCompletedMeanwhile(string openDirectory, string completeDirectory)
         {
+            IReadOnlyCollection<ArrivedPart> parts;
             try
             {
-                return new DirectoryInfo(directory)
-                    .EnumerateFiles()
-                    .Select(part =>
-                        new ArrivedPart(
-                            int.Parse(part.Name),
-                            part.Length
-                        )
-                    ).ToList();
+                parts = PartsIn(openDirectory);
             }
-            catch (DirectoryNotFoundException exception)
+            catch (IOException exception) when (exception is DirectoryNotFoundException or FileNotFoundException)
             {
-                throw ClosedUploadException(directory, exception);
+                parts = Directory.Exists(completeDirectory)
+                    ? PartsIn(completeDirectory)
+                    : throw ClosedUploadException(openDirectory, exception);
             }
+            return parts;
         }
+
+        private static IReadOnlyCollection<ArrivedPart> PartsIn(string directory) =>
+            new DirectoryInfo(directory)
+                .EnumerateFiles()
+                .Select(part =>
+                    new ArrivedPart(
+                        int.Parse(part.Name),
+                        part.Length
+                    )
+                ).ToList();
 
         private static InvalidOperationException ClosedUploadException(string path, Exception exception) =>
             new($"The upload to {path} takes no parts: it is complete, or a commit has replaced or aborted it.", exception);

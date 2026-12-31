@@ -14,7 +14,7 @@ public sealed class AzureContents(BlobContainerClient container, HttpClient http
         location => SeekableStream(container, location),
         (location, size) =>
             new SizeVerifyingUpload(
-                new AzureUpload(container, http, location),
+                new AzureUpload(container, http, location, size),
                 size
             ),
         locations => Remove(container, locations)
@@ -23,6 +23,7 @@ public sealed class AzureContents(BlobContainerClient container, HttpClient http
     private const int BLOCK_BYTES = 4 * 1024 * 1024;
     private const int REMOVALS_AT_ONCE = 16;
 
+    /// <summary>Contents that send parts with an HTTP client of their own.</summary>
     public AzureContents(BlobContainerClient container)
         : this(container, new HttpClient { Timeout = Timeout.InfiniteTimeSpan })
     {
@@ -86,28 +87,18 @@ public sealed class AzureContents(BlobContainerClient container, HttpClient http
 
     private static async Task RemoveWithBlocks(BlockBlobClient blob)
     {
-        var isDeleted = await blob.DeleteIfExistsAsync();
-        if (!isDeleted && await HasOpenBlocks(blob))
+        if (!await blob.DeleteIfExistsAsync())
+            await RemoveBlocks(blob);
+    }
+
+    private static async Task RemoveBlocks(BlockBlobClient blob)
+    {
+        var hasBlocks = await new AzureBlocks(blob)
+            .AnyAsync();
+        if (hasBlocks)
         {
             await blob.CommitBlockListAsync([]);
             await blob.DeleteIfExistsAsync();
         }
-    }
-
-    private static async Task<bool> HasOpenBlocks(BlockBlobClient blob)
-    {
-        var hasOpenBlocks = false;
-        try
-        {
-            hasOpenBlocks = (
-                await blob.GetBlockListAsync(BlockListTypes.Uncommitted)
-            ).Value
-                .UncommittedBlocks
-                .Any();
-        }
-        catch (RequestFailedException exception) when (exception.Status == 404)
-        {
-        }
-        return hasOpenBlocks;
     }
 }

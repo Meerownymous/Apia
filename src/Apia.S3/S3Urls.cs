@@ -9,7 +9,7 @@ namespace Apia.S3;
 /// <summary>Urls to a bucket that expire after the given time.</summary>
 public sealed class S3Urls(IAmazonS3 client, string bucket, TimeSpan validFor) : IBlobUrls
 {
-    public async Task<Uri> Part<TDetails>(IBlob<TDetails> blob, int part)
+    public async Task<Uri> UploadUrl<TDetails>(IBlob<TDetails> blob, int part)
     {
         var location = await blob.Location();
         var uploadId = await new S3UploadIds(client, bucket, location)
@@ -30,7 +30,7 @@ public sealed class S3Urls(IAmazonS3 client, string bucket, TimeSpan validFor) :
         );
     }
 
-    public async Task<Uri> RawData<TDetails>(IBlob<TDetails> blob)
+    public async Task<Uri> DownloadUrl<TDetails>(IBlob<TDetails> blob)
     {
         var location = await blob.Location();
         await VerifyComplete(location);

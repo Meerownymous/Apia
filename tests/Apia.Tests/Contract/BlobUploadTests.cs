@@ -768,4 +768,22 @@ public sealed class BlobUploadTests
                 .Indexes()
                 .Of<BlobUpload<Poster>>()
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blob_WritePart_Throws_WhenAnotherUploadReplacedTheOneItWasReadWith(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
+            .Plant(memory);
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .EntityOrThrow(id);
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
+            .Plant(memory);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            blob.WritePart(0, new MemoryStream([1, 2, 3]))
+        );
+    }
 }

@@ -30,7 +30,7 @@ public sealed class ImprintedEntityCounts(IBlueprint blueprint, IEntityCounts ba
         var entities = blueprint
             .Imprinted(
                 new ConditionNotingStore<T>(reads),
-                new StoreCountedReads(new UnreadStores(), counts),
+                new StoreCountedReads(new EmptyStores(), counts),
                 counts
             ).Matching(
                 conditions.Select(condition =>
@@ -44,7 +44,7 @@ public sealed class ImprintedEntityCounts(IBlueprint blueprint, IEntityCounts ba
     }
 
     /// <summary>Stores without entities.</summary>
-    private sealed class UnreadStores : IStores
+    private sealed class EmptyStores : IStores
     {
         public IStore<T> Store<T>() => new ConditionNotingStore<T>([]);
     }

@@ -801,10 +801,10 @@ new EntityBlueprint<Video>(video => video.VideoId)
 var urls = new S3Urls(client, "videos", TimeSpan.FromMinutes(15));
 
 // The browser sends the first part here, with PUT.
-var target = await urls.Part(blob, 0);
+var target = await urls.UploadUrl(blob, 0);
 
 // Once the video is complete, the browser loads it here.
-var source = await urls.RawData(blob);
+var source = await urls.DownloadUrl(blob);
 ```
 
 For Azure we take `AzureContents(container)` and `AzureUrls(container, …)` from `Apia.Azure`. On both, we allow the
