@@ -267,8 +267,9 @@ var newest = await memory
     ).ToListAsync();
 ```
 
-With a start as the fourth value, we also get everything after it. On Postgres, an index on the key and the moment makes
-it fast ([ADR-0092](docs/adr/0092-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
+With a start as the fourth value, we also get everything after it. Give the entity an index on key **and** moment,
+`post => new { post.AuthorId, post.PostedAt }`: without one that begins with the key, Postgres reads every post of these
+authors ([ADR-0092](docs/adr/0092-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
 
 A query is plain C#. So we can run it on every backend, and test it in RAM.
 

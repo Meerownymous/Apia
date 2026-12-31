@@ -25,8 +25,9 @@ Marten, so an index on key and moment finds the rows.
 
 - SQL leaves out what the branch has staged, and the warp adds it in C#. `Entities<Changed>()` of a recall lists it.
 - Postgres rounds to a microsecond, so SQL returns every candidate and C# picks.
+- A scope decides about entities only, so it never hides a staged change.
 
-The query answers if no index begins with the key, or in the cases of ADR-0082.
+The query answers if no index begins with the key, if a JSON converter writes the moment, or in the cases of ADR-0082.
 
 ## Why
 
@@ -46,11 +47,12 @@ An app that records each change needs the current state often, and had to write 
 
 | 360 keys, median ms | 18,000 | 180,000 |
 | --- | --- | --- |
-| Newest: query without a warp | 370 | 1,044 |
-| Newest: warp of the app | 19 | 15 |
-| Newest: `NewestByKeyQuery` | 17 | 14 |
-| Newest: in a branch, ten staged | 18 | 19 |
-| Since a start: warp of the app | 45 | 19 |
-| Since a start: `NewestByKeyQuery` | 72 | 26 |
+| Newest: query without a warp | 116 | 821 |
+| Newest: warp of the app | 11 | 11 |
+| Newest: `NewestByKeyQuery` | 10 | 12 |
+| Newest: in a branch, ten staged | 14 | 16 |
+| Since a start: query without a warp | 102 | 848 |
+| Since a start: warp of the app | 22 | 22 |
+| Since a start: `NewestByKeyQuery` | 26 | 28 |
 
-Release, with other work on the machine.
+Release, 40 rounds, each in random order, with other work on the machine.
