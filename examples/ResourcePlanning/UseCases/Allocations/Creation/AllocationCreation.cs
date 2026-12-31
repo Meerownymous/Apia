@@ -12,7 +12,7 @@ namespace ResourcePlanning.UseCases.Allocations.Creation;
 /// <summary>Plans an employee onto a project, unless a day would exceed their capacity.</summary>
 // The scopes decide who can be planned.
 public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
-    : UseCaseEnvelope<AllocationCreation.Wish, OneOf<Allocation, NoSuchProject, NotInTeam, Unacceptable, Overbooked, StalePlan>>(async (wish, answer) =>
+    : UseCaseEnvelope<AllocationCreation.Wish, OneOf<AllocationCreation.Planned, NoSuchProject, NotInTeam, Unacceptable, Overbooked, StalePlan>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -39,7 +39,7 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
                 return await branch.Commit()
                     .Match(_ => false, stale => true)
                         ? new StalePlan(wish.EmployeeId)
-                        : allocation;
+                        : new Planned(allocation.AllocationId);
             });
     })
 {
@@ -54,6 +54,9 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
         DateOnly LastDay,
         int CapacityPercent
     );
+
+    /// <summary>Outcome: the employee is planned onto the project.</summary>
+    public readonly record struct Planned(Guid AllocationId);
 
     private static bool HasDays(Wish wish) => wish.FirstDay <= wish.LastDay;
 
