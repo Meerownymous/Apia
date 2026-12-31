@@ -1,7 +1,6 @@
 using System.Reflection;
 using Apia.Identity;
 using Apia.Memory;
-using Apia.Memory.Branch.Commit;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Memory.Store;
@@ -36,7 +35,7 @@ public sealed class NewestByKeyWarp<T>(
             && new EntityMembers(terms.Key.Body)
                 .Any(key => IsFoundByIndex(memorizingDocuments, key))
                 ? new NewestByKeyEntities<T>(
-                    Candidates(readDocuments, memorizingDocuments, terms, recall, scopes),
+                    Candidates(readDocuments, memorizingDocuments, terms, scopes),
                     terms
                 )
                 : new NewestByKeyEntities<T>(recall, terms)
@@ -57,75 +56,29 @@ public sealed class NewestByKeyWarp<T>(
         IDocumentStore readDocuments,
         IDocumentStore memorizingDocuments,
         NewestByKeyTerms<T> terms,
-        IRecall recall,
         IScopes scopes
     )
     {
-        var stagedIds = await StagedIds(recall);
         await memorizingDocuments.Storage.Database.EnsureStorageExistsAsync(typeof(T));
-        await foreach (var candidate in
-            StoredCandidates(
-                readDocuments,
-                Mapping(memorizingDocuments),
-                terms,
-                scopes,
-                stagedIds
-            ).Concat(
-                StagedCandidates(terms, recall, stagedIds)
-            ).OrderBy(candidate => candidate.Id)
-        )
-            yield return candidate.Entity;
-    }
-
-    private static ValueTask<Guid[]> StagedIds(IRecall recall) =>
-        recall.Entities<Changed>()
-            .All()
-            .Where(change => change.Entity == typeof(T))
-            .Select(change => change.Id)
-            .ToArrayAsync();
-
-    private static async IAsyncEnumerable<(Guid Id, T Entity)> StagedCandidates(
-        NewestByKeyTerms<T> terms,
-        IRecall recall,
-        IReadOnlyCollection<Guid> stagedIds
-    )
-    {
-        var isAsked = new Lazy<Func<T, bool>>(() => terms.IsAsked.Compile());
-        foreach (var id in stagedIds)
-            foreach (var entity in await SavedEntity(recall, id))
-                if (isAsked.Value(entity))
-                    yield return (id, entity);
-    }
-
-    private static Task<T[]> SavedEntity(IRecall recall, Guid id) =>
-        recall.Entities<T>()
-            .Entity(id)
-            .Match<T, NotFound, T[]>(found => [found], _ => []);
-
-    private static PostgresResults<(Guid Id, T Entity)> StoredCandidates(
-        IDocumentStore documents,
-        IDocumentType mapping,
-        NewestByKeyTerms<T> terms,
-        IScopes scopes,
-        Guid[] stagedIds
-    ) =>
-        new(
-            documents,
-            [
-                new NewestByKeyRows<T>(
-                    new ScopedPostgresRows<T>(documents, scopes),
-                    mapping,
-                    terms,
-                    stagedIds
+        await foreach (
+            var candidate in
+                new PostgresResults<T>(
+                    readDocuments,
+                    [
+                        new NewestByKeyRows<T>(
+                            new ScopedPostgresRows<T>(readDocuments, scopes),
+                            Mapping(memorizingDocuments),
+                            terms
+                        )
+                    ],
+                    rows => $"select d.data from {rows[0]} d order by d.id",
+                    row =>
+                        readDocuments.Options.Serializer()
+                            .FromJsonAsync<T>(row, 0)
+                            .AsTask(),
+                    []
                 )
-            ],
-            rows => $"select d.data, d.id from {rows[0]} d",
-            async row =>
-                (
-                    row.GetGuid(1),
-                    await documents.Options.Serializer()
-                        .FromJsonAsync<T>(row, 0)
-                ),
-            []
-        );
+        )
+            yield return candidate;
+    }
 }

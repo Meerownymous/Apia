@@ -46,8 +46,7 @@ public sealed class NewestByKeyRowsTests
                     _ => true,
                     reading => reading.MeasuredAt,
                     DateTimeOffset.UnixEpoch
-                ),
-                []
+                )
             ).Source(statement.Parameters)
             + " newest";
 

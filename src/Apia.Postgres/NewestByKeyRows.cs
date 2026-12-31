@@ -10,8 +10,7 @@ namespace Apia.Postgres;
 public sealed class NewestByKeyRows<T>(
     IRows rows,
     IDocumentType mapping,
-    NewestByKeyTerms<T> terms,
-    Guid[] leftOutIds
+    NewestByKeyTerms<T> terms
 ) : RowsEnvelope(async parameters =>
 {
     parameters.Add(new NpgsqlParameter("asked_keys", terms.Keys));
@@ -21,7 +20,6 @@ public sealed class NewestByKeyRows<T>(
             WholeMicrosecondBefore(terms.Start)
         )
     );
-    parameters.Add(new NpgsqlParameter("left_out_ids", leftOutIds));
     return Statement(
         await rows.Source(parameters),
         new IndexExpressions(
@@ -48,16 +46,14 @@ public sealed class NewestByKeyRows<T>(
             cross join lateral (
                 (
                     select d.* from {rows} d
-                    where {expressions[0]} = asked.asked_key
-                        and {expressions[1]} <= @until and d.id <> all(@left_out_ids)
+                    where {expressions[0]} = asked.asked_key and {expressions[1]} <= @until
                     order by {expressions[1]} desc
                     fetch first 1 rows with ties
                 )
                 union all
                 (
                     select d.* from {rows} d
-                    where {expressions[0]} = asked.asked_key
-                        and {expressions[1]} > @until and d.id <> all(@left_out_ids)
+                    where {expressions[0]} = asked.asked_key and {expressions[1]} > @until
                 )
             ) found
         )

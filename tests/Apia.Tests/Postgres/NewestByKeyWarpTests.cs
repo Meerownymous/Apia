@@ -41,30 +41,6 @@ public sealed class NewestByKeyWarpTests
     }
 
     [SkippableFact]
-    public async Task Results_ReadNoOlderEntity_InABranchThatStagedAnother()
-    {
-        var connection = new PostgresServer()
-            .ConnectionString();
-        var schema = $"apia_{Guid.NewGuid():N}";
-        var memory = new PostgresMemory(connection, schema, new ReadingBlueprint());
-        var roof = Guid.NewGuid();
-        var later = DateTimeOffset.UnixEpoch.AddHours(1);
-        var newest = new Reading(Guid.NewGuid(), roof, later);
-        await new Seeds<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
-            .Plant(memory);
-        await new ReadingDamage(connection, schema, DateTimeOffset.UnixEpoch)
-            .Happen();
-        var branch = memory.NewBranch();
-        await branch.Save(new Reading(Guid.NewGuid(), Guid.NewGuid(), DateTimeOffset.UnixEpoch));
-
-        Assert.Equal(
-            newest,
-            await branch.Aggregate(new NewestReadingsQuery(roof))
-                .SingleAsync()
-        );
-    }
-
-    [SkippableFact]
     public async Task Results_ReadNoOlderEntity_WithinAScope()
     {
         var connection = new PostgresServer()
@@ -147,7 +123,7 @@ public sealed class NewestByKeyWarpTests
     }
 
     [SkippableFact]
-    public async Task Results_ReadNoOlderEntity_WithTheIdOfAStagedOneOfAnotherKind()
+    public async Task Results_ReadNoOlderEntity_InABranchThatStagedAnotherKind()
     {
         var connection = new PostgresServer()
             .ConnectionString();
@@ -156,13 +132,12 @@ public sealed class NewestByKeyWarpTests
         var roof = Guid.NewGuid();
         var later = DateTimeOffset.UnixEpoch.AddHours(1);
         var newest = new Reading(Guid.NewGuid(), roof, later);
-        var older = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
-        await new Seeds<Reading>(newest, older)
+        await new Seeds<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
             .Plant(memory);
         await new ReadingDamage(connection, schema, DateTimeOffset.UnixEpoch)
             .Happen();
         var branch = memory.NewBranch();
-        await branch.Save(new User(older.ReadingId, "same id"));
+        await branch.Save(new User(Guid.NewGuid(), "staged"));
 
         Assert.Equal(
             newest,
