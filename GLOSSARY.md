@@ -20,6 +20,11 @@ The place where the raw data of **Blobs** is stored (`IContents`). A **Memory** 
 name others.
 _Avoid_: Blob store, bucket
 
+**Upload**:
+The raw data of a **Blob** while it arrives in parts (`BlobUpload<T>`). It is open until the **Blob** is saved as
+complete.
+_Avoid_: Multipart, session, transfer, draft
+
 **Blueprint**:
 The plan of a **Memory**: each **Entity** with its id, its **Indexes** and its **Features** (`IBlueprint`,
 `EntityBlueprint<T>`). Every **Backend** builds its memory from the same blueprints.

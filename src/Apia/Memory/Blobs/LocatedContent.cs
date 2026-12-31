@@ -35,10 +35,15 @@ public sealed class LocatedContent<TDetails>(
     ) =>
         located.Match(
             location => location.DetailsFingerprint == Fingerprint(details)
-                ? contents.Stream(location.Location)
+                ? StreamedOrThrow(id, contents, location)
                 : throw OutdatedBlobException(id),
             _ => throw OutdatedBlobException(id)
         );
+
+    private static Task<Stream> StreamedOrThrow(Guid id, IContents contents, BlobLocation<TDetails> location) =>
+        location.Complete is [var complete]
+            ? contents.Stream(complete)
+            : throw new InvalidOperationException($"The raw data of the blob {id} is still arriving in parts. Complete its upload first.");
 
     private static Guid Fingerprint(TDetails details) =>
         new JsonIdentity<TDetails>()

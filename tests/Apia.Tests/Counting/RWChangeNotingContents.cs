@@ -12,6 +12,12 @@ public sealed class RWChangeNotingContents(IContents inner, ICollection<Guid> wr
             return inner.Write(location, raw);
         },
         inner.Stream,
+        (location, size) =>
+            new LocationNotingUpload(
+                inner.Upload(location, size),
+                location,
+                written
+            ),
         locations =>
         {
             lock (removed)

@@ -11,6 +11,7 @@ public sealed class ReadSizeNotingContents(IContents inner, List<int> asked)
                 await Bytes(inner, location),
                 asked
             ),
+        inner.Upload,
         inner.Remove
     )
 {

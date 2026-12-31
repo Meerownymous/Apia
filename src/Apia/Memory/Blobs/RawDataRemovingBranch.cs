@@ -15,7 +15,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
 )
     : IBranch
 {
-    private readonly Dictionary<Guid, Guid> saved = new();
+    private readonly Dictionary<Guid, BlobLocation<TDetails>> saved = new();
 
     public IRecall Recall() => inner.Recall();
 
@@ -25,7 +25,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
 #pragma warning disable SNIP1022_ClassQuestion
         if (entity is BlobLocation<TDetails> location)
             lock (saved)
-                saved[location.Id] = location.Location;
+                saved[location.Id] = location;
 #pragma warning restore SNIP1022_ClassQuestion
     }
 
@@ -85,7 +85,10 @@ public sealed class RawDataRemovingBranch<TDetails>(
         foreach (var (id, location) in saved)
             stands = stands || await committedRecall.Entities<BlobLocation<TDetails>>()
                 .Entity(id)
-                .Match(stored => stored.Location == location, _ => false);
+                .Match(stored => HasSameLocations(stored, location), _ => false);
         return stands;
     }
+
+    private static bool HasSameLocations(BlobLocation<TDetails> stored, BlobLocation<TDetails> given) =>
+        stored.Complete.SequenceEqual(given.Complete) && stored.Awaited.SequenceEqual(given.Awaited);
 }

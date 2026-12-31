@@ -11,6 +11,12 @@ public sealed class LocationNotingContents(IContents inner, ICollection<Guid> wr
             return inner.Write(location, raw);
         },
         inner.Stream,
+        (location, size) =>
+            new LocationNotingUpload(
+                inner.Upload(location, size),
+                location,
+                writtenLocations
+            ),
         locations =>
         {
             lock (removedLocations)

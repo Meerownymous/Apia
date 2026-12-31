@@ -8,6 +8,7 @@ Amended by [ADR-0047](0047-a-type-argument-is-an-interface-or-a-record.md): a bl
 Amended by [ADR-0048](0048-a-blobs-details-are-an-entity.md): the head is split into the details, which are an entity,
 and the location.
 Amended by [ADR-0083](0083-a-memory-brings-the-contents-of-its-blobs.md): a memory brings the contents of its blobs.
+Amended by [ADR-0091](0091-raw-data-arrives-in-parts.md): raw data may arrive in parts.
 
 ## Decision
 
