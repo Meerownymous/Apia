@@ -25,7 +25,9 @@ public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
             ).Then(async () =>
             {
                 await branch.Save(comment);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The post changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

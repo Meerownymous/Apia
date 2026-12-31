@@ -191,7 +191,8 @@ public sealed class PostLikingTests
         await new GreetingPost(postId)
             .Plant(memory);
 
-        Assert.IsType<Conflict>(
+        Assert.Equal<object>(
+            new Conflict("The post or your like changed in the meantime. Try again."),
             (
                 await memory.ScopedUseCase(
                     wish => wish.MemberId,

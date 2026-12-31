@@ -16,7 +16,9 @@ public sealed class TimelineCreation(IMemorizing memorizing)
         ).Then(async () =>
         {
             await branch.Save(timeline);
-            return await branch.Commit() is { Value: Stale } ? new Conflict() : new Created(timeline.TimelineId);
+            return await branch.Commit() is { Value: Stale }
+                ? new Conflict("Another change came first, so the timeline was not created. Try again.")
+                : new Created(timeline.TimelineId);
         });
     })
 {

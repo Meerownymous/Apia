@@ -211,7 +211,8 @@ public sealed class AllocationDeletionTests
             new BelongingAllocation(allocationId, monday, friday, 100)
         ).Plant(memory);
 
-        Assert.IsType<Conflict>(
+        Assert.Equal<object>(
+            new Conflict("The allocation or your team changed in the meantime. Try again."),
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,

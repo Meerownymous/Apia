@@ -29,7 +29,9 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             {
                 await branch.Delete<Timeline>(wish.TimelineId);
                 await DeletePostsAndBelongings(branch, wish.TimelineId);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The timeline or its posts changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

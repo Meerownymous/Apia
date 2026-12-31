@@ -65,7 +65,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
         ).Match(
             created => Results.Ok(created),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> Listed(IMemory memory, string person, Guid timelineId) =>
@@ -97,7 +97,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> AddImagePost(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
@@ -120,7 +120,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> AddVideoPost(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
@@ -143,7 +143,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> DeleteTimeline(IMemory memory, string person, Guid timelineId) =>
@@ -158,7 +158,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
         ).Match(
             _ => Results.NoContent(),
             _ => Results.NotFound(),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Guid Id(string person) =>

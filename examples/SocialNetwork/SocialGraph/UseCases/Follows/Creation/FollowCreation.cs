@@ -30,7 +30,9 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             .Then(async () =>
             {
                 await branch.Save(follow);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The member or your follow changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

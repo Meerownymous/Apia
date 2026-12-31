@@ -18,7 +18,9 @@ public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
         ).Then(async () =>
         {
             await branch.Save(post);
-            return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+            return await branch.Commit() is { Value: Stale }
+                ? new Conflict("Another change came first, so the post was not created. Try again.")
+                : new Success();
         });
     })
 {

@@ -1,4 +1,6 @@
+using Apia;
 using Apia.Memory;
+using Apia.Memory.Branch;
 using Apia.Ram;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
@@ -10,7 +12,9 @@ using System.Text.Json;
 using Timelines.Memory;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
+using Timelines.UseCases.Timelines;
 using Timelines.Web;
 using Timelines.Web.Visitors;
 using Xunit;
@@ -996,5 +1000,60 @@ public sealed class TimelineSiteTests
         await site.Close();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+    [Theory]
+    [InlineData("POST", "posts/22222222-2222-2222-2222-222222222222/tags", "application/json", "{\"label\":\"vienna\"}", "The post changed in the meantime. Try again.")]
+    [InlineData("POST", "posts/22222222-2222-2222-2222-222222222222/reposts", "application/json", "{\"timelineId\":\"11111111-1111-1111-1111-111111111111\",\"caption\":\"Again\"}", "The post or the timeline changed in the meantime. Try again.")]
+    [InlineData("DELETE", "posts/22222222-2222-2222-2222-222222222222", "application/json", "", "The post or its images and videos changed in the meantime. Try again.")]
+    [InlineData("POST", "timelines/11111111-1111-1111-1111-111111111111/posts", "application/json", "{\"kind\":\"Text\",\"text\":\"Vienna\"}", "The timeline changed in the meantime. Try again.")]
+    [InlineData("POST", "timelines/11111111-1111-1111-1111-111111111111/images?caption=Vienna", "image/png", "raw", "The timeline changed in the meantime. Try again.")]
+    [InlineData("POST", "timelines/11111111-1111-1111-1111-111111111111/videos?caption=Vienna", "video/mp4", "raw", "The timeline changed in the meantime. Try again.")]
+    [InlineData("DELETE", "timelines/11111111-1111-1111-1111-111111111111", "application/json", "", "The timeline or its posts changed in the meantime. Try again.")]
+    public async Task Open_SaysWhatChangedMeanwhile(string method, string path, string mediaType, string body, string reason)
+    {
+        var memory = new DeterminismVerifyingMemory(new RamMemory(new TimelineBlueprint()));
+        var timelineId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        var postId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingImagePost(postId, Guid.NewGuid(), "Vienna")
+        ).Plant(memory);
+        var site = new TimelineSite(
+            new AsMemory(
+                memory.Recall(),
+                new CommitDelayingMemorizing(
+                    memory.Memorizing(),
+                    () =>
+                        memory.CommitOrThrow(async branch =>
+                        {
+                            await branch.Delete<Post>(postId);
+                            await branch.Delete<Timeline>(timelineId);
+                        })
+                )
+            ),
+            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+            "http://127.0.0.1:0"
+        );
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var response = await client.SendAsync(
+            new HttpRequestMessage(new HttpMethod(method), $"/people/ada/{path}")
+            {
+                Content = new ByteArrayContent(
+                    Encoding.UTF8.GetBytes(body)
+                )
+                {
+                    Headers = { ContentType = new(mediaType) }
+                }
+            }
+        );
+        var answer = await response.Content.ReadAsStringAsync();
+        await site.Close();
+
+        Assert.Equal(
+            (HttpStatusCode.Conflict, $"{{\"reason\":\"{reason}\"}}"),
+            (response.StatusCode, answer)
+        );
     }
 }

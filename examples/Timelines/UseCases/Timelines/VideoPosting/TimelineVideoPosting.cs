@@ -29,7 +29,9 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
             {
                 await branch.Save(post);
                 await branch.Save(video);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The timeline changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

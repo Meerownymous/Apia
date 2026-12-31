@@ -25,7 +25,9 @@ public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
             ).Then(async () =>
             {
                 await branch.Save(post);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The timeline changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

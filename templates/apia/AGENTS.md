@@ -62,7 +62,7 @@ If a commit is `Stale`, it has written nothing. APIA7002 warns you if nothing re
 
 | You want | Write |
 | --- | --- |
-| A refusal, `Conflict` of this app. `Stale` stays inside the use case, because it names entities with their ids | `await branch.Commit() is { Value: Stale } ? new Conflict() : new Success()` |
+| A refusal, `Conflict` of this app, whose text says what happened and contains nothing stored. `Stale` stays inside the use case, because it names entities with their ids | `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Success()` |
 | An exception | `memory.CommitOrThrow(async branch => …)` |
 
 ## Match on an answer still on its way

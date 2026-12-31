@@ -38,7 +38,9 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
             .Then(async () =>
             {
                 await branch.Save(allocation);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The plan, the project or your team changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

@@ -28,7 +28,9 @@ public sealed class PostTagging(IMemorizing memorizing)
             ).Then(async () =>
             {
                 await branch.Save(tag);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The post changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

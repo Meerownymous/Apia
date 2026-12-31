@@ -26,7 +26,9 @@ public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
             ).Then(async () =>
             {
                 await branch.Delete<Allocation>(wish.AllocationId);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The allocation or your team changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

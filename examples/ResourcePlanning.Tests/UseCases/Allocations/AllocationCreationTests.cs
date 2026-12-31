@@ -873,7 +873,8 @@ public sealed class AllocationCreationTests
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
 
-        Assert.IsType<Conflict>(
+        Assert.Equal<object>(
+            new Conflict("The plan, the project or your team changed in the meantime. Try again."),
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,

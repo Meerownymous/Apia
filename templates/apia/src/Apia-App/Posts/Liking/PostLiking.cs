@@ -37,7 +37,7 @@ public sealed class PostLiking(IMemorizing memorizing)
             )
         );
         return await branch.Commit() is { Value: Stale }
-            ? new Conflict()
+            ? new Conflict("The post or your like changed in the meantime. Try again.")
             : new Success();
     }
 

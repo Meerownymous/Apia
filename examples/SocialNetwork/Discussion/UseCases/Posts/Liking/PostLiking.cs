@@ -28,7 +28,9 @@ public sealed class PostLiking(IMemorizing discussion)
             .Then(async () =>
             {
                 await branch.Save(like);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The post or your like changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

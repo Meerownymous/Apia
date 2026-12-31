@@ -31,7 +31,9 @@ public sealed class PostDeletion(IMemorizing memorizing)
             await branch.Delete<Post>(wish.PostId);
             await DeleteTags(branch, wish.PostId);
             await DeleteUnshownBlobs(branch, forgottenPosts);
-            return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
+            return await branch.Commit() is { Value: Stale }
+                ? new Conflict("The post or its images and videos changed in the meantime. Try again.")
+                : new Success();
         });
     })
 {

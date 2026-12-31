@@ -90,7 +90,7 @@
     });
     if (response.ok) return response.status === 204 ? {} : response.json();
     const answer = await response.json().catch(() => ({}));
-    const meaning = { 404: "That is gone already.", 409: "Someone else changed it first. Try again." };
+    const meaning = { 404: "That is gone already." };
     throw new Error(answer.reason || meaning[response.status] || `The request failed (${response.status}).`);
   };
 

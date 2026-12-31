@@ -181,7 +181,8 @@ public sealed class FollowCreationTests
         await new Seed<Member>(ada)
             .Plant(memory);
 
-        Assert.IsType<Conflict>(
+        Assert.Equal<object>(
+            new Conflict("The member or your follow changed in the meantime. Try again."),
             (
                 await new FollowCreation(
                     new CommitDelayingMemorizing(
