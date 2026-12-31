@@ -11,9 +11,9 @@ public sealed class NewestByKeyQuery<T, TKey>(
     DateTimeOffset start
 )
     : AggregateQueryEnvelope<T>(
-#pragma warning disable APIA6001
+#pragma warning disable APIA6001_ForeignTerms
         new TermedAggregateQuery<NewestByKeyTerms<T>, T>(
-#pragma warning restore APIA6001
+#pragma warning restore APIA6001_ForeignTerms
             new NewestByKeyTerms<T>(
                 BoxedKey(key),
                 keys.Distinct()

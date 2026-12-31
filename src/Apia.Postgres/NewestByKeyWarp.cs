@@ -12,15 +12,17 @@ namespace Apia.Postgres;
 
 /// <summary>Warp that finds the newest entities by key through an index that begins with the key.</summary>
 // The query answers if there is no such index, or if SQL would give a different answer.
-#pragma warning disable APIA6002
+#pragma warning disable APIA6002_WarpTerms
 public sealed class NewestByKeyWarp<T>(
     IDocumentStore readDocuments,
     IDocumentStore memorizingDocuments,
     IIdentities identities,
     IChangeStagingStores<IDocumentSession> changeStagingStores
 ) : AggregateWarpEnvelope<NewestByKeyTerms<T>, T>(
-#pragma warning restore APIA6002
+#pragma warning restore APIA6002_WarpTerms
+#pragma warning disable APIA7003_WarpRecall // it reads through its recall where SQL would answer differently
     (terms, recall, scopes) =>
+#pragma warning restore APIA7003_WarpRecall
         new AreInLanguage<T>([terms.IsAsked], scopes)
             .Holds()
             && new HasOwnTable<T>(readDocuments, identities, changeStagingStores)

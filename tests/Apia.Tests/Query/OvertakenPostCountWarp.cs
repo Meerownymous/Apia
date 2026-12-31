@@ -13,7 +13,9 @@ public sealed class OvertakenPostCountWarp(
     ConcurrentQueue<Post> overtakingPosts
 )
     : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
+#pragma warning disable APIA7003_WarpRecall // it hands its recall on to another warp
         async (terms, recall, scopes) =>
+#pragma warning restore APIA7003_WarpRecall
         {
             var count = await inner.Result(terms, recall, scopes);
             if (overtakingPosts.TryDequeue(out var post))

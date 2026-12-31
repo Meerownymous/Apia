@@ -21,30 +21,30 @@
       serves the build alone, so PrivateAssets keeps it out of the packages of Apia.
 
       Snippers.Harsh turns CS8032, CS8033, CS8034 and CS9057 into errors, which report an analyzer that failed to load.
-      A compiler older than the Roslyn version of Apia.Rules or Apia.Modelling fails the build for that reason.
+      A compiler older than the Roslyn version of Apia.Snippers or Apia.Modelling fails the build for that reason.
     -->
     <ItemGroup>
         <PackageReference Include="Snippers.Harsh" Version="0.1.0-preview.12" PrivateAssets="all" />
     </ItemGroup>
 
     <!--
-      Apia.Rules adds APIA6001 to APIA6003, the rules for queries and warps. docs/design-rules.md, Analyzers, says
-      what each of them asks.
+      Apia.Snippers adds APIA6001_ForeignTerms to APIA6003_UnhandedTerms, the rules for the terms of queries and warps.
+      docs/design-rules.md, Analyzers, says what each of them asks.
 
-      Apia.Rules itself builds without it, since a project cannot analyse itself with its own output. Apia.Rules.Tests
+      Apia.Snippers itself builds without it, since a project cannot analyse itself with its own output. Apia.Snippers.Tests
       references it as an analyser and as an assembly at once, so it states that reference in its own project file.
     -->
     <PropertyGroup>
-        <HeldToRules Condition="'$(MSBuildProjectName)' != 'Apia.Rules' And '$(MSBuildProjectName)' != 'Apia.Rules.Tests'">true</HeldToRules>
+        <HeldToRules Condition="'$(MSBuildProjectName)' != 'Apia.Snippers' And '$(MSBuildProjectName)' != 'Apia.Snippers.Tests'">true</HeldToRules>
     </PropertyGroup>
 
     <ItemGroup Condition="'$(HeldToRules)' == 'true'">
-        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Apia.Rules/Apia.Rules.csproj"
+        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Apia.Snippers/Apia.Snippers.csproj"
                           OutputItemType="Analyzer"
                           ReferenceOutputAssembly="false" />
     </ItemGroup>
 
-    <!-- Apia.Modelling goes out with the package of Apia and warns of hot entities and unread commits; the code here is held to it too. -->
+    <!-- Apia.Modelling goes out with the package of Apia and warns of hot entities, unread commits and slow warps; the code here is held to it too. -->
     <ItemGroup Condition="'$(HeldToRules)' == 'true' And '$(MSBuildProjectName)' != 'Apia.Modelling'">
         <ProjectReference Include="$(MSBuildThisFileDirectory)src/Apia.Modelling/Apia.Modelling.csproj"
                           OutputItemType="Analyzer"

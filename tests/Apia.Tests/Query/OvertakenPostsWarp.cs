@@ -14,7 +14,9 @@ public sealed class OvertakenPostsWarp(
     ConcurrentQueue<Post> overtakingPosts
 )
     : AggregateWarpEnvelope<NoTerms<AllPostsQuery>, Post>(
+#pragma warning disable APIA7003_WarpRecall // it hands its recall on to another warp
         (terms, recall, scopes) =>
+#pragma warning restore APIA7003_WarpRecall
             PlantAfterReading(
                 inner.Results(terms, recall, scopes),
                 memory,

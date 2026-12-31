@@ -1,7 +1,7 @@
-using Apia.Rules.Queries;
+using Apia.Snippers.Queries;
 using Xunit;
 
-namespace Apia.Rules.Tests.Queries;
+namespace Apia.Snippers.Tests.Queries;
 
 public sealed class TermsRuleTests
 {
@@ -25,7 +25,7 @@ public sealed class TermsRuleTests
     [Fact]
     public void Rule_ReportsTermsThatStandOutsideTheQuery() =>
         Assert.Contains(
-            "APIA6001",
+            "APIA6001_ForeignTerms",
             new ReportedIds(
                 new TermsRule(),
                 new QuerySnippet(
@@ -41,7 +41,7 @@ public sealed class TermsRuleTests
     [Fact]
     public void Rule_ReportsTheTermsOfAnotherQuery() =>
         Assert.Contains(
-            "APIA6001",
+            "APIA6001_ForeignTerms",
             new ReportedIds(
                 new TermsRule(),
                 new QuerySnippet(
@@ -61,7 +61,7 @@ public sealed class TermsRuleTests
     [Fact]
     public void Rule_ReportsTermsUnderAnotherName() =>
         Assert.Contains(
-            "APIA6001",
+            "APIA6001_ForeignTerms",
             new ReportedIds(
                 new TermsRule(),
                 new QuerySnippet(
@@ -79,7 +79,7 @@ public sealed class TermsRuleTests
     [Fact]
     public void Rule_ReportsTermsThatAreNoRecord() =>
         Assert.Contains(
-            "APIA6001",
+            "APIA6001_ForeignTerms",
             new ReportedIds(
                 new TermsRule(),
                 new QuerySnippet(
@@ -94,7 +94,7 @@ public sealed class TermsRuleTests
     [Fact]
     public void Rule_ReportsTermsTheQueryNeverHands() =>
         Assert.Contains(
-            "APIA6003",
+            "APIA6003_UnhandedTerms",
             new ReportedIds(
                 new TermsRule(),
                 new QuerySnippet(
@@ -144,7 +144,7 @@ public sealed class TermsRuleTests
     [InlineData("new Apia.Query.TermedAggregateQuery<Apia.Query.NoTerms<OtherQuery>, string>(new())")]
     public void Rule_ReportsAQueryThatNamesAnother(string made) =>
         Assert.Contains(
-            "APIA6001",
+            "APIA6001_ForeignTerms",
             new ReportedIds(
                 new TermsRule(),
                 new QuerySnippet(

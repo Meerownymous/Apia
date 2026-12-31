@@ -1,7 +1,7 @@
 using Apia.Modelling;
 using Xunit;
 
-namespace Apia.Rules.Tests.Modelling;
+namespace Apia.Snippers.Tests.Modelling;
 
 public sealed class AccumulatingMemberRuleTests
 {
@@ -15,7 +15,7 @@ public sealed class AccumulatingMemberRuleTests
     [InlineData("post with { Title = title, Likes = post.Likes + 1 }")]
     public void Rule_ReportsANumberMadeFromItsOldValue(string changedPost) =>
         Assert.Equal(
-            ["APIA7001"],
+            ["APIA7001_AccumulatingMember"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(changedPost)
@@ -32,7 +32,7 @@ public sealed class AccumulatingMemberRuleTests
     [InlineData("post with { Votes = post.Votes.SetItem(title, post.Votes[title] + 1) }")]
     public void Rule_ReportsACollectionMadeFromItsOldValue(string changedPost) =>
         Assert.Equal(
-            ["APIA7001"],
+            ["APIA7001_AccumulatingMember"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(changedPost)
@@ -67,7 +67,7 @@ public sealed class AccumulatingMemberRuleTests
     [InlineData("public Counter Next() => (this with { Sum = Sum + 1 });")]
     public void Rule_ReportsAnEntityThatChangesItself(string method) =>
         Assert.Equal(
-            ["APIA7001"],
+            ["APIA7001_AccumulatingMember"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(
@@ -83,7 +83,7 @@ public sealed class AccumulatingMemberRuleTests
     [Fact]
     public void Rule_ReportsAnInheritedMember() =>
         Assert.Equal(
-            ["APIA7001"],
+            ["APIA7001_AccumulatingMember"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(
@@ -105,7 +105,7 @@ public sealed class AccumulatingMemberRuleTests
     [InlineData("var names = post.LikedBy.ToList(); names.Add(\"ada\"); await branch.Save(post with { LikedBy = names });")]
     public void Rule_ReportsAValueKeptInALocal(string body) =>
         Assert.Equal(
-            ["APIA7001"],
+            ["APIA7001_AccumulatingMember"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(
@@ -118,7 +118,7 @@ public sealed class AccumulatingMemberRuleTests
     [Fact]
     public void Rule_ReportsARecordNestedInASavedOne() =>
         Assert.Equal(
-            ["APIA7001"],
+            ["APIA7001_AccumulatingMember"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(
@@ -154,7 +154,7 @@ public sealed class AccumulatingMemberRuleTests
     [Fact]
     public void Rule_ReportsTheSaveOfABranchNamedByItsClass() =>
         Assert.Equal(
-            ["APIA7001"],
+            ["APIA7001_AccumulatingMember"],
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(

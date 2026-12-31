@@ -22,25 +22,27 @@ for a backend in two steps. A scope's condition goes the same way.
 | Logic | `&&`, `\|\|`, `!` |
 | String | `Contains`, `StartsWith`, `EndsWith`, with values as arguments |
 | Collection of values | `Contains` |
-| Member array | `Any`, with such a `Contains` on an item's `Guid` or `string` member |
+| Member array | `Any` alone, or with such a `Contains` on an item's `Guid` or `string` member |
 
 ## Why
 
 We chose the set by trying it on a real Postgres. Marten refused `post.Content.Length`. It could only parse
 `new[] {…}.Contains(post.AuthorId)` if the array was already evaluated. Ram and File answered both.
 
-`Any` came with #63. Postgres gave a different answer for `==` on the time of an item, so `Any` only compares keys.
+`Any` came with #63. Postgres gave a different answer for `==` on the time of an item, so it only compares keys.
+
+`Any` alone finds an entity that stores a missing value as an empty array. A `byte[]` has no `Any`: Postgres
+stores it as text.
 
 ## Consequences
 
 - Times in a collection lose their zones, as a single time does
   ([ADR-0015](0015-a-conditions-times-reach-a-backend-without-a-zone.md)).
 - Npgsql refuses an array of an enum. So a Postgres store compares an enum member with each value of a collection.
-- Values are evaluated once per read.
+- Values are evaluated once a read.
 - A value that contains a lambda, like `ids.First(id => id != Guid.Empty)`, is refused.
 - If the rule of a scope is outside the language, `IScope.Condition` returns `None`, and `CanRead` applies the rule.
 
 ## Rejected
 
-- Let the backend filter what it can translate, and filter the rest in process: it reads every entity of the kind. An
-  entity can choose this in its blueprint ([ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md)).
+- Let the backend filter what it can translate, and filter the rest in process: it reads every entity of the kind.

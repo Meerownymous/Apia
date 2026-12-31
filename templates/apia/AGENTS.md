@@ -4,14 +4,14 @@ A use case reads and writes entities through a memory. You compose the memory on
 
 ## Before you add a member to an entity
 
-Ask: may many people change it at once? If so, all but one of the overlapping commits are `Stale`, and APIA7001 warns
-you.
+Ask: may many people change it at once? If so, all but one of the overlapping commits are `Stale`, and
+APIA7001_AccumulatingMember warns you.
 
 | You have | Model it as |
 | --- | --- |
 | A count, such as likes or views | One entity for each event, and a `CountQuery` over them |
 | A limited supply, such as a stock or seats | One entity for each unit |
-| A value that one person changes | A member of the entity; suppress APIA7001 there and say why |
+| A value that one person changes | A member of the entity; suppress APIA7001_AccumulatingMember there and say why |
 
 ## Before you finish a use case that writes
 
@@ -28,7 +28,7 @@ new CommitDelayingMemorizing(
 ## Read the outcome of a commit
 
 If a commit is `Stale`, it has written nothing. Handle it with `Match`, or write `memory.CommitOrThrow(async branch => …)`.
-APIA7002 warns you if nothing reads the outcome of a commit.
+APIA7002_UnreadCommit warns you if nothing reads the outcome of a commit.
 
 ## Match on an answer still on its way
 

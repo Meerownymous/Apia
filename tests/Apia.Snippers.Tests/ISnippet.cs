@@ -1,4 +1,4 @@
-namespace Apia.Rules.Tests;
+namespace Apia.Snippers.Tests;
 
 /// <summary>Piece of C# code.</summary>
 public interface ISnippet

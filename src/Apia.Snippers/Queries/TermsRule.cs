@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Apia.Rules.Queries;
+namespace Apia.Snippers.Queries;
 
 /// <summary>Rule that a query either passes on its own nested Terms or names itself, but never another query.</summary>
 // A class that doesn't pass its Terms to a query breaks the rule too.
@@ -13,7 +13,7 @@ namespace Apia.Rules.Queries;
 public sealed class TermsRule : DiagnosticAnalyzer
 {
     private readonly DiagnosticDescriptor foreignTerms = new(
-        "APIA6001",
+        "APIA6001_ForeignTerms",
         "A query hands its own terms",
         "'{0}' is handed '{1}' as its terms. A query hands its values as a record named Terms, nested in the query "
         + "itself: declare 'public sealed record Terms(...)' in '{0}'. A query without values names itself, as "
@@ -24,7 +24,7 @@ public sealed class TermsRule : DiagnosticAnalyzer
     );
 
     private readonly DiagnosticDescriptor unhandedTerms = new(
-        "APIA6003",
+        "APIA6003_UnhandedTerms",
         "A query hands the terms it declares",
         "'{0}' declares Terms and is made of no query of them, so no warp made for them ever answers. Make '{0}' of "
         + "a TermedAggregateQuery or TermedProjectionQuery of its Terms.",

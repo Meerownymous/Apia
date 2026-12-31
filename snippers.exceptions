@@ -18,8 +18,8 @@ SNIP1016_NullLiteral  src/Apia/Null/NullFallback.cs  a third-party API answers n
 SNIP1021_Cast  src/Apia/Sources/StickyObjectSource.cs  a source of objects of any type by design, which keeps each under its type
 SNIP1021_Cast  src/Apia/Memory/Scope/EntityScopes.cs  a source of scopes for any entity by design, which holds the one of its own
 SNIP1021_Cast  src/Apia.Postgres/PostgresStore.cs  Marten reads a document as an object if its class is known only at run time
-SNIP1021_Cast  src/Apia.Rules/Queries/TermsRule.cs  Roslyn hands over symbols and operations as their base interface
-SNIP1021_Cast  src/Apia.Rules/Queries/WarpTermsRule.cs  Roslyn hands over symbols as their base interface
+SNIP1021_Cast  src/Apia.Snippers/Queries/TermsRule.cs  Roslyn hands over symbols and operations as their base interface
+SNIP1021_Cast  src/Apia.Snippers/Queries/WarpTermsRule.cs  Roslyn hands over symbols as their base interface
 SNIP1021_Cast  src/Apia.Modelling/AccumulatingMemberRule.cs  Roslyn hands over operations as their base interface
 SNIP1021_Cast  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
 SNIP1022_ClassQuestion  src/Apia/Memory/Entities/LanguageHeldCondition.cs  System.Linq.Expressions tells its nodes apart by their class alone
@@ -31,7 +31,6 @@ SNIP1022_ClassQuestion  src/Apia.Postgres/DirectUpsertOperation.cs  Marten store
 SNIP1022_ClassQuestion  src/Apia.Postgres/IsDecidedByDatabase.cs  Marten tells its mappings and operations apart by their class alone
 SNIP1022_ClassQuestion  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
 SNIP1022_ClassQuestion  src/Apia/Memory/Blobs/BlobBranch.cs  made for any entity or query by design, and only the type tells whether one fits
-SNIP1022_ClassQuestion  src/Apia/Memory/Blobs/RawDataRemovingBranch.cs  made for any entity or query by design, and only the type tells whether one fits
 SNIP1022_ClassQuestion  src/Apia/Memory/Scope/EntityScopes.cs  made for any entity or query by design, and only the type tells whether one fits
 SNIP1022_ClassQuestion  src/Apia/Query/TermedAggregateQuery.cs  made for any entity or query by design, and only the type tells whether one fits
 SNIP1022_ClassQuestion  src/Apia/Query/TermedProjectionQuery.cs  made for any entity or query by design, and only the type tells whether one fits

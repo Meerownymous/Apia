@@ -1,4 +1,4 @@
-namespace Apia.Rules.Tests.Modelling;
+namespace Apia.Snippers.Tests.Modelling;
 
 /// <summary>Snippet with a use case that saves the changed post, followed by further code.</summary>
 public sealed class SaveSnippet(string changedPost, string furtherCode) : ISnippet

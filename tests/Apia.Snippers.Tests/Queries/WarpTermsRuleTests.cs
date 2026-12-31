@@ -1,7 +1,7 @@
-using Apia.Rules.Queries;
+using Apia.Snippers.Queries;
 using Xunit;
 
-namespace Apia.Rules.Tests.Queries;
+namespace Apia.Snippers.Tests.Queries;
 
 public sealed class WarpTermsRuleTests
 {
@@ -19,7 +19,7 @@ public sealed class WarpTermsRuleTests
     [Fact]
     public void Rule_ReportsAWarpMadeForAQuery() =>
         Assert.Contains(
-            "APIA6002",
+            "APIA6002_WarpTerms",
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet("public sealed class AllWarp() : Apia.Query.AggregateWarpEnvelope<AllQuery, string>();")
@@ -40,7 +40,7 @@ public sealed class WarpTermsRuleTests
     [Fact]
     public void Rule_ReportsAWarpOfAnotherResultThanItsQuery() =>
         Assert.Contains(
-            "APIA6002",
+            "APIA6002_WarpTerms",
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet(
@@ -52,7 +52,7 @@ public sealed class WarpTermsRuleTests
     [Fact]
     public void Rule_ReportsAWarpMadeForAQueryThatDeclaresTerms() =>
         Assert.Contains(
-            "APIA6002",
+            "APIA6002_WarpTerms",
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet(
@@ -64,7 +64,7 @@ public sealed class WarpTermsRuleTests
     [Fact]
     public void Rule_ReportsAWarpMadeForValuesOfNoQuery() =>
         Assert.Contains(
-            "APIA6002",
+            "APIA6002_WarpTerms",
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet("public sealed class LimitWarp() : Apia.Query.AggregateWarpEnvelope<int, string>();")
@@ -74,7 +74,7 @@ public sealed class WarpTermsRuleTests
     [Fact]
     public void Rule_ReportsAProjectionWarpMadeForTheTermsOfAnAggregate() =>
         Assert.Contains(
-            "APIA6002",
+            "APIA6002_WarpTerms",
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet(
@@ -95,7 +95,7 @@ public sealed class WarpTermsRuleTests
     [Fact]
     public void Rule_ReportsAWarpThatLeavesItsTermsOpen() =>
         Assert.Contains(
-            "APIA6002",
+            "APIA6002_WarpTerms",
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet(
@@ -118,7 +118,7 @@ public sealed class WarpTermsRuleTests
     [Fact]
     public void Rule_ReportsAWarpMadeOfAnAbstractWarpThatLeavesItsTermsOpen() =>
         Assert.Contains(
-            "APIA6002",
+            "APIA6002_WarpTerms",
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet(
@@ -158,7 +158,7 @@ public sealed class WarpTermsRuleTests
     [InlineData("AggregateWarpEnvelope<Apia.Query.NoTerms<string>, string>")]
     public void Rule_ReportsNoTermsThatNoQueryOfTheWarpHas(string envelope) =>
         Assert.Contains(
-            "APIA6002",
+            "APIA6002_WarpTerms",
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet($"public sealed class AllWarp() : Apia.Query.{envelope}();")

@@ -1,7 +1,7 @@
 using Apia.Modelling;
 using Xunit;
 
-namespace Apia.Rules.Tests.Modelling;
+namespace Apia.Snippers.Tests.Modelling;
 
 public sealed class UnreadCommitRuleTests
 {
@@ -12,7 +12,7 @@ public sealed class UnreadCommitRuleTests
     [InlineData("Func<Task> work = async () => await Commit(); await work();")]
     public void Rule_ReportsACommitThatNothingReads(string statements) =>
         Assert.Equal(
-            ["APIA7002"],
+            ["APIA7002_UnreadCommit"],
             new ReportedIds(
                 new UnreadCommitRule(),
                 new CommitSnippet(statements)

@@ -8,7 +8,7 @@ using Apia.Query;
 using OneOf;
 using EntityReads = System.Collections.Concurrent.ConcurrentDictionary<
     System.Type,
-    (System.Func<Apia.Memory.IRecall, System.Threading.Tasks.Task> Repeat, System.Type Blob)
+    System.Func<Apia.Memory.IRecall, System.Threading.Tasks.Task>
 >;
 
 namespace Apia.Memory;
@@ -16,7 +16,7 @@ namespace Apia.Memory;
 /// <summary>Memory that answers a query with its warp, if it has one.</summary>
 /// <remarks>Scopes added to this memory hold for its warps.</remarks>
 // Scopes that the given memory already has don't apply to the warps. A branch answers a query without its warp if it has
-// changed an entity that the warp reads.
+// changed an entity that the warp reads. A blob and its details count as one entity.
 public sealed class WarpedMemory : MemoryEnvelope
 {
     /// <summary>Memory with the same warps for its recall and its branches.</summary>
@@ -47,6 +47,18 @@ public sealed class WarpedMemory : MemoryEnvelope
     private static Type ClassOfQuery(object query) =>
         query.GetType();
 #pragma warning restore SNIP1022_ClassQuestion
+
+    private static Type DetailsOrEntity(Type entity) =>
+        entity.GetInterfaces()
+            .Append(entity)
+            .Where(BelongsToBlob)
+            .Select(part => part.GetGenericArguments()[0])
+            .FirstOrDefault(entity);
+
+    private static bool BelongsToBlob(Type entity) =>
+        entity.IsGenericType
+            && new[] { typeof(IBlob<>), typeof(BlobLocation<>) }
+                .Contains(entity.GetGenericTypeDefinition());
 
     /// <summary>Recall that answers a query with its warp, if it has one.</summary>
     private sealed class WarpedRecall(Func<IWarps> warps, IRecall inner) : IRecall
@@ -156,25 +168,25 @@ public sealed class WarpedMemory : MemoryEnvelope
 
         public Task Save<T>(T entity)
         {
-            NoteChange<T>();
+            changedEntities.TryAdd(
+                DetailsOrEntity(typeof(T)),
+                true
+            );
             return inner.Save(entity);
         }
 
         public Task Delete<T>(Guid id)
         {
-            NoteChange<T>();
+            changedEntities.TryAdd(
+                DetailsOrEntity(typeof(T)),
+                true
+            );
             return inner.Delete<T>(id);
         }
 
         public Guid Id<T>(T entity) => inner.Id(entity);
 
         public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
-
-        private void NoteChange<T>()
-        {
-            changedEntities.TryAdd(typeof(T), true);
-            changedEntities.TryAdd(typeof(IBlob<T>), true);
-        }
     }
 
     /// <summary>Warps that leave a query to itself if its warp reads a changed entity.</summary>
@@ -238,7 +250,9 @@ public sealed class WarpedMemory : MemoryEnvelope
                     ClassOfQuery(query),
                     out var reads
                 )
-                && reads.Any(read => changedEntities.Contains(read.Key) || changedEntities.Contains(read.Value.Blob));
+                && reads.Keys
+                    .Select(DetailsOrEntity)
+                    .Any(changedEntities.Contains);
     }
 
     /// <summary>Warps that read their entities through the recall before they answer.</summary>
@@ -369,7 +383,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         {
             var entityReads = reads.Values.ToList();
             foreach (var read in entityReads)
-                await read.Repeat(recall);
+                await read(recall);
             return entityReads.Count;
         }
     }
@@ -381,12 +395,9 @@ public sealed class WarpedMemory : MemoryEnvelope
         {
             reads.TryAdd(
                 typeof(T),
-                (
-                    recall =>
-                        recall.Entities<T>()
-                            .Entity(Guid.Empty),
-                    typeof(IBlob<T>)
-                )
+                recall =>
+                    recall.Entities<T>()
+                        .Entity(Guid.Empty)
             );
             return inner.Scope<T>();
         }

@@ -5,6 +5,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared.Seeding;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -1503,5 +1504,41 @@ public sealed class BlobTests
         await branch.CommitOrThrow();
 
         Assert.Equal(writtenLocations, removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_Stream_GivesTheStoredBytes_WhenACommitFailed_ThatAlsoSavedDetailsAlone(IFreshMemories memories)
+    {
+        var contents = new RamContents();
+        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
+        var inner = memories.Memory(new EmptyWarps());
+        var memory = new BlobMemory<Poster>(contents, identity, inner);
+        var id = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        await new Scenario(
+            new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3]),
+            new BlobSeed<Poster>(new Poster(otherId, "Dawn"), [4])
+        ).Plant(memory);
+        var branch = new BlobMemory<Poster>(
+            contents,
+            identity,
+            new CommitFailingMemory(inner)
+        ).NewBranch();
+        await branch.Save(new Poster(otherId, "Dusk"));
+        await branch.Save<IBlob<Poster>>(
+            new AsBlob<Poster>(
+                new Poster(id, "Night"),
+                new GivenContent(new MemoryStream([7, 8, 9]))
+            )
+        );
+        await Record.ExceptionAsync(branch.Commit);
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .EntityOrThrow(id);
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
     }
 }

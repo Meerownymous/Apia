@@ -12,7 +12,7 @@ public sealed class LanguageVerifyingCondition<T>(Expression<Func<T, bool>> cond
                 "does not hold. The language holds a member " +
                 "of the entity read, a value, comparisons of those joined by &&, || and !, the " +
                 "narrowing reads of a string, a containment test over a collection of values, and Any " +
-                "over a member array asking such a test of an item's Guid or string. " +
+                "over a member array, alone or asking such a test of an item's Guid or string. " +
                 "Narrow by what the language holds and work the rest out over what the read returns, " +
                 $"allow unwarped filtering with new EntityBlueprint<{typeof(T).Name}>(…)" +
                 ".AllowingUnwarpedFiltering(), or give the query a warp."

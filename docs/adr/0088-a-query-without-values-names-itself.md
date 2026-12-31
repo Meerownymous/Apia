@@ -31,8 +31,8 @@ exception for it. Now Apia has one empty record for all of them.
 
 ## Consequences
 
-- APIA6001 reports a query that names another one, because the warp of the other query would answer it.
-- APIA6002 reports `NoTerms` of a query that has `Terms`.
+- APIA6001_ForeignTerms reports a query that names another one, because the warp of the other query would answer it.
+- APIA6002_WarpTerms reports `NoTerms` of a query that has `Terms`.
 - SNIP1019_ClassArgument allows a class that only serves as a name.
 
 ## Rejected

@@ -140,6 +140,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                                 .Identities()
                         )
                     ),
+                    new JoinedBlueprint(blueprints),
                     changeStagingStores
                 ),
                 EntityWarps(
@@ -151,6 +152,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                         new JoinedBlueprint(blueprints)
                             .Identities()
                     ),
+                    new JoinedBlueprint(blueprints),
                     changeStagingStores
                 ),
                 new PostgresContents(memorizingDocuments),
@@ -227,6 +229,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                             documents.Value,
                             documents.Value,
                             new MemberVerifyingIdentities(blueprint.Identities()),
+                            blueprint,
                             changeStagingStores
                         )
                     )
@@ -254,11 +257,12 @@ public sealed class PostgresMemory : MemoryEnvelope
         IDocumentStore readDocuments,
         IDocumentStore memorizingDocuments,
         IIdentities identities,
+        IBlueprint blueprint,
         IChangeStagingStores<IDocumentSession> changeStagingStores
     ) =>
         new(
             given,
-            new PostgresCountWarp(readDocuments, memorizingDocuments, identities, changeStagingStores)
+            new PostgresCountWarp(readDocuments, memorizingDocuments, identities, blueprint, changeStagingStores)
                 .AsWarps(),
             new NewestByKeyWarps(readDocuments, memorizingDocuments, identities, changeStagingStores)
         );
