@@ -92,7 +92,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNotInTeam_WhenTheEmployeeIsInTheTeamOfAnotherManager(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchAllocation_WhenTheEmployeeIsInTheTeamOfAnotherManager(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -115,7 +115,7 @@ public sealed class AllocationDeletionTests
             )
         ).Plant(memory);
 
-        Assert.IsType<NotInTeam>(
+        Assert.IsType<NoSuchAllocation>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,

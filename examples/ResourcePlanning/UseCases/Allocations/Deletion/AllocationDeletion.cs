@@ -5,29 +5,24 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using OneOf;
 using OneOf.Types;
-using ResourcePlanning.UseCases.Teams;
 
 namespace ResourcePlanning.UseCases.Allocations.Deletion;
 
 /// <summary>Deletes an allocation if the scopes allow it.</summary>
 public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
-    : UseCaseEnvelope<AllocationDeletion.Wish, OneOf<Success, NoSuchAllocation, NotInTeam, Conflict>>(async (wish, answer) =>
+    : UseCaseEnvelope<AllocationDeletion.Wish, OneOf<Success, NoSuchAllocation, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var allocation = await branch.Recall()
             .Entities<Allocation>()
             .Entity(wish.AllocationId);
-        var employeeId = allocation.Match(foundAllocation => foundAllocation.EmployeeId, _ => Guid.Empty);
         return await answer
             .Require(
-                allocation.Match(foundAllocation => true, _ => false),
-                () => new NoSuchAllocation(wish.AllocationId)
-            ).Require(
                 allocation.Match(
                     new EntityScope<Allocation>(scopes).CanDelete,
                     _ => false
                 ),
-                () => new NotInTeam(employeeId)
+                () => new NoSuchAllocation(wish.AllocationId)
             ).Then(async () =>
             {
                 await branch.Delete<Allocation>(wish.AllocationId);
