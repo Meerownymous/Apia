@@ -5,6 +5,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Memory.Store;
 using Apia.Query;
+using Apia.Ram;
 using Apia.Test.Shared.Seeding;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
@@ -493,6 +494,68 @@ public sealed class NewestByKeyTests
             newest,
             await branch.Aggregate(new NewestReadingsQuery(roof))
                 .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_HoldBothSidesOfAStart_TicksBefore1970(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch.AddTicks(-9);
+        var tickLater = start.AddTicks(1);
+        var ticksEarlier = start.AddTicks(-11);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        await new Seeds<Reading>(
+            new Reading(Guid.NewGuid(), roof, tickLater),
+            new Reading(Guid.NewGuid(), roof, ticksEarlier)
+        ).Plant(memory);
+
+        Assert.Equal(
+            [tickLater, ticksEarlier],
+            await memory.Aggregate(new NewestReadingsQuery(start, roof))
+                .Select(reading => reading.MeasuredAt)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_HoldTheOneBeforeTheStart_WhenALaterOneIsWithinItsMicrosecond(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch.AddTicks(12);
+        var before = start.AddTicks(-9);
+        var after = start.AddTicks(2);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        await new Seeds<Reading>(
+            new Reading(Guid.NewGuid(), roof, before),
+            new Reading(Guid.NewGuid(), roof, after)
+        ).Plant(memory);
+
+        Assert.Equal(
+            [after, before],
+            await memory.Aggregate(new NewestReadingsQuery(start, roof))
+                .Select(reading => reading.MeasuredAt)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreThoseOfRam_ForRandomReadingsAndBranches(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(new ReadingBlueprint());
+        var ram = new RamMemory(new ReadingBlueprint());
+        var seeds = Enumerable.Range(1, 8)
+            .ToAsyncEnumerable();
+        var answersOfRam = await seeds.SelectMany(seed => new RandomNewestReadings(seed, ram))
+            .ToListAsync();
+
+        Assert.Equal(
+            answersOfRam,
+            await seeds.SelectMany(seed => new RandomNewestReadings(seed, memory))
+                .ToListAsync()
         );
     }
 }

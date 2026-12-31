@@ -18,7 +18,7 @@ public sealed class NewestByKeyRows<T>(
     parameters.Add(
         new NpgsqlParameter(
             "until",
-            MicrosecondBefore(terms.Start)
+            WholeMicrosecondBefore(terms.Start)
         )
     );
     parameters.Add(new NpgsqlParameter("left_out_ids", leftOutIds));
@@ -31,9 +31,12 @@ public sealed class NewestByKeyRows<T>(
     );
 })
 {
-    private static DateTimeOffset MicrosecondBefore(DateTimeOffset start) =>
+    private static DateTimeOffset WholeMicrosecondBefore(DateTimeOffset start) =>
         new(
-            Math.Max(start.UtcTicks - TimeSpan.TicksPerMicrosecond, 0),
+            Math.Max(
+                start.UtcTicks - start.UtcTicks % TimeSpan.TicksPerMicrosecond - TimeSpan.TicksPerMicrosecond,
+                0
+            ),
             TimeSpan.Zero
         );
 
