@@ -1,7 +1,7 @@
-using Apia.Rules.Queries;
+using Apia.Modelling;
 using Xunit;
 
-namespace Apia.Rules.Tests.Queries;
+namespace Apia.Snippers.Tests.Modelling;
 
 public sealed class WarpRecallRuleTests
 {
@@ -10,7 +10,7 @@ public sealed class WarpRecallRuleTests
     [InlineData("Projection")]
     public void Rule_ReportsAWarpThatUsesItsRecall(string kind) =>
         Assert.Equal(
-            ["APIA6004"],
+            ["APIA7003_WarpRecall"],
             new ReportedIds(
                 new WarpRecallRule(),
                 new RecallWarpSnippet(
@@ -49,7 +49,7 @@ public sealed class WarpRecallRuleTests
     [Fact]
     public void Rule_ReportsAWarpWhoseFunctionIsAMethodThatUsesItsRecall() =>
         Assert.Equal(
-            ["APIA6004"],
+            ["APIA7003_WarpRecall"],
             new ReportedIds(
                 new WarpRecallRule(),
                 new RecallWarpSnippet(
@@ -67,7 +67,7 @@ public sealed class WarpRecallRuleTests
     [Fact]
     public void Rule_ReportsAWarpWithoutAnEnvelopeThatUsesItsRecall() =>
         Assert.Equal(
-            ["APIA6004"],
+            ["APIA7003_WarpRecall"],
             new ReportedIds(
                 new WarpRecallRule(),
                 new RecallWarpSnippet(
@@ -85,7 +85,7 @@ public sealed class WarpRecallRuleTests
     [Fact]
     public void Rule_ReportsAnAbstractWarpThatUsesItsRecall() =>
         Assert.Equal(
-            ["APIA6004"],
+            ["APIA7003_WarpRecall"],
             new ReportedIds(
                 new WarpRecallRule(),
                 new RecallWarpSnippet(
@@ -101,7 +101,7 @@ public sealed class WarpRecallRuleTests
     [Fact]
     public void Rule_ReportsAWarpThatHandsItsRecallToAFunction() =>
         Assert.Equal(
-            ["APIA6004"],
+            ["APIA7003_WarpRecall"],
             new ReportedIds(
                 new WarpRecallRule(),
                 new RecallWarpSnippet(

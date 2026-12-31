@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace Apia.Rules.Queries;
+namespace Apia.Snippers.Queries;
 
 /// <summary>Whether a class is the NoTerms of Apia.</summary>
 public sealed class IsNoTerms(ITypeSymbol symbol) : IFact

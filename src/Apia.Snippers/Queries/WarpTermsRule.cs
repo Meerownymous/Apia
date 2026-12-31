@@ -4,7 +4,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Apia.Rules.Queries;
+namespace Apia.Snippers.Queries;
 
 /// <summary>Rule that a warp is made for the Terms of a query with the same kind and result.</summary>
 /// <remarks>A warp that leaves its terms open breaks the rule too, unless it is abstract.</remarks>
@@ -12,7 +12,7 @@ namespace Apia.Rules.Queries;
 public sealed class WarpTermsRule : DiagnosticAnalyzer
 {
     private readonly DiagnosticDescriptor descriptor = new(
-        "APIA6002",
+        "APIA6002_WarpTerms",
         "A warp is made for the terms of its query",
         "'{0}' is made for '{1}', {2}. A warp is made for the record named Terms nested in a query of its own result, "
         + "or for the NoTerms of a query without values.",

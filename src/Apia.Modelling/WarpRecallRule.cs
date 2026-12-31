@@ -5,20 +5,21 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Apia.Rules.Queries;
+namespace Apia.Modelling;
 
 /// <summary>Rule that warns of a warp that uses its recall.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WarpRecallRule : DiagnosticAnalyzer
 {
     private readonly DiagnosticDescriptor descriptor = new(
-        "APIA6004",
+        "APIA7003_WarpRecall",
         "A warp leaves its recall unused",
         "'{0}' reads through its recall '{1}', so it may load entities into the app. Read by a statement within the scopes, as "
         + "'(terms, _, scopes) =>' does. Where the warp needs its recall, suppress this warning and say why.",
-        "Queries",
+        "Modelling",
         DiagnosticSeverity.Warning,
-        isEnabledByDefault: true
+        isEnabledByDefault: true,
+        helpLinkUri: "https://github.com/Meerownymous/Apia#make-the-query-fast-with-a-warp"
     );
 
     private readonly ImmutableArray<string> warpNames =

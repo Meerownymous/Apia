@@ -45,7 +45,7 @@ A record of the values is pure data, like the `Wish` of a use case.
 
 ## Consequences
 
-- APIA6001 to APIA6003 enforce this in the build.
+- APIA6001_ForeignTerms to APIA6003_UnhandedTerms enforce this in the build.
 - A query without a warp stays a lambda and answers `None` to every warp.
 
 ## Rejected

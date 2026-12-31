@@ -12,8 +12,8 @@ A memory runs a block on a new branch and commits the branch when the block ends
 var post = await memory.CommitOrThrow(async branch => …);
 ```
 
-`Commit` returns `Stale` as a value, and `CommitOrThrow` throws it. Both do the same on a branch. APIA7002 warns about a
-commit if nothing reads its outcome.
+`Commit` returns `Stale` as a value, and `CommitOrThrow` throws it. Both do the same on a branch. APIA7002_UnreadCommit warns
+about a commit if nothing reads its outcome.
 
 ## Why
 
