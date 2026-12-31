@@ -2,6 +2,17 @@
 
 A use case reads and writes entities through a memory. You compose the memory once: in RAM, on files or on Postgres.
 
+## Before you write what a use case takes or returns
+
+A wish and an outcome never contain an entity, a record inside one or its id type, so pack their values into new
+records. Otherwise the stored model shapes the API and its clients, and data gets out that nobody needs.
+
+| You write | It contains |
+| --- | --- |
+| `Wish`, nested in the use case | Only what the use case needs |
+| The outcome, nested in the same use case: `PostLiking.Liked` | Only values whose reader you can name. An enum may pass |
+| A refusal, which several use cases may share: `NoSuchPost` | What was refused |
+
 ## Before you add a member to an entity
 
 Ask: may many people change it at once? If so, all but one of the overlapping commits are `Stale`, and APIA7001 warns
@@ -38,8 +49,8 @@ If you have to name the result type, name every type argument:
 await branch.Recall()
     .Entities<Post>()
     .Entity(postId)
-    .Match<Post, NotFound, OneOf<Post, NoSuchPost>>(
-        post => post,
+    .Match<Post, NotFound, OneOf<PostText, NoSuchPost>>(
+        post => new PostText(post.Content),
         _ => new NoSuchPost(postId)
     );
 ```

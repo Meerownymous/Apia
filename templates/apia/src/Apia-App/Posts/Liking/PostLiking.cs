@@ -9,12 +9,15 @@ namespace Apia_App.Posts.Liking;
 
 /// <summary>Likes a post, only once for each reader.</summary>
 public sealed class PostLiking(IMemorizing memorizing)
-    : IUseCase<PostLiking.Wish, OneOf<Like, NoSuchPost, Stale>>
+    : IUseCase<PostLiking.Wish, OneOf<PostLiking.Liked, NoSuchPost, Stale>>
 {
     /// <summary>Wish to like a post.</summary>
     public sealed record Wish(Guid ReaderId, Guid PostId);
 
-    public async Task<OneOf<Like, NoSuchPost, Stale>> Run(Wish wish)
+    /// <summary>Outcome: the reader likes the post.</summary>
+    public sealed record Liked(Guid PostId);
+
+    public async Task<OneOf<Liked, NoSuchPost, Stale>> Run(Wish wish)
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -26,17 +29,18 @@ public sealed class PostLiking(IMemorizing memorizing)
             : new NoSuchPost(wish.PostId);
     }
 
-    private static async Task<OneOf<Like, NoSuchPost, Stale>> SaveLike(IBranch branch, Wish wish)
+    private static async Task<OneOf<Liked, NoSuchPost, Stale>> SaveLike(IBranch branch, Wish wish)
     {
-        var like = new Like(
-            StableLikeId(wish),
-            wish.PostId,
-            wish.ReaderId
+        await branch.Save(
+            new Like(
+                StableLikeId(wish),
+                wish.PostId,
+                wish.ReaderId
+            )
         );
-        await branch.Save(like);
         return await branch.Commit() is { Value: Stale stale }
             ? stale
-            : like;
+            : new Liked(wish.PostId);
     }
 
     private static Guid StableLikeId(Wish wish) =>
