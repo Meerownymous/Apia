@@ -11,6 +11,7 @@ using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Marten;
+using Npgsql;
 using Xunit;
 
 namespace Apia.Tests.Postgres;
@@ -142,6 +143,92 @@ public sealed class NewestByKeyWarpTests
         await Assert.ThrowsAnyAsync<JsonException>(async () =>
             await memory.Aggregate(new NewestReadingsQuery(roof))
                 .ToListAsync()
+        );
+    }
+
+    [SkippableFact]
+    public async Task Results_ReadNoOlderEntity_WithTheIdOfAStagedOneOfAnotherKind()
+    {
+        var connection = new PostgresServer()
+            .ConnectionString();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memory = new PostgresMemory(connection, schema, new ReadingBlueprint(), new ExampleBlueprint());
+        var roof = Guid.NewGuid();
+        var later = DateTimeOffset.UnixEpoch.AddHours(1);
+        var newest = new Reading(Guid.NewGuid(), roof, later);
+        var older = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
+        await new Seeds<Reading>(newest, older)
+            .Plant(memory);
+        await new ReadingDamage(connection, schema, DateTimeOffset.UnixEpoch)
+            .Happen();
+        var branch = memory.NewBranch();
+        await branch.Save(new User(older.ReadingId, "same id"));
+
+        Assert.Equal(
+            newest,
+            await branch.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableFact]
+    public async Task Results_AreEmpty_ThroughRecallDocumentsThatOnlyRead_BeforeAnyTableStands()
+    {
+        var connection = new PostgresServer()
+            .ConnectionString();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        Action<StoreOptions> sensorsIndexed = options =>
+            options.Schema.For<Reading>()
+                .Identity(reading => reading.ReadingId)
+                .Index(reading => reading.SensorId);
+
+        Assert.Empty(
+            await new ExamplePostgresMemory(
+                new ExampleDocumentStore(
+                    new NpgsqlConnectionStringBuilder(connection)
+                    {
+                        Options = "-c default_transaction_read_only=on"
+                    }.ConnectionString,
+                    schema,
+                    sensorsIndexed
+                ),
+                new ExampleDocumentStore(connection, schema, sensorsIndexed),
+                new ReadingBlueprint()
+            ).Aggregate(new NewestReadingsQuery(Guid.NewGuid()))
+                .ToListAsync()
+        );
+    }
+
+    [SkippableFact]
+    public async Task Results_AreRight_WhenTheDocumentStoreConvertsEveryMoment()
+    {
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memory = new ExamplePostgresMemory(
+            new ExampleDocumentStore(
+                new PostgresServer()
+                    .ConnectionString(),
+                schema,
+                options =>
+                {
+                    options.UseSystemTextJsonForSerialization(configure: json =>
+                        json.Converters.Add(new WholeSecondsConverter())
+                    );
+                    options.Schema.For<Reading>()
+                        .Identity(reading => reading.ReadingId)
+                        .Index(reading => reading.SensorId);
+                }
+            ),
+            new ReadingBlueprint()
+        );
+        var roof = Guid.NewGuid();
+        var newest = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
+        await new Seeds<Reading>(newest)
+            .Plant(memory);
+
+        Assert.Equal(
+            newest,
+            await memory.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
         );
     }
 }

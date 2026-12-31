@@ -1,3 +1,4 @@
+using System.Reflection;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch.Commit;
@@ -25,8 +26,15 @@ public sealed class NewestByKeyWarp<T>(
             .Holds()
             && new HasOwnTable<T>(readDocuments, identities, changeStagingStores)
                 .Holds()
-            && AreComparableInSql(terms)
-            && IsKeyIndexed(memorizingDocuments, terms)
+            && new EntityMembers(terms.Moment.Body)
+                .Any(moment =>
+                    new IsWrittenAsMoment(
+                        memorizingDocuments.Options.Serializer(),
+                        moment
+                    ).Holds()
+                )
+            && new EntityMembers(terms.Key.Body)
+                .Any(key => IsFoundByIndex(memorizingDocuments, key))
                 ? new NewestByKeyEntities<T>(
                     Candidates(readDocuments, memorizingDocuments, terms, recall, scopes),
                     terms
@@ -34,27 +42,13 @@ public sealed class NewestByKeyWarp<T>(
                 : new NewestByKeyEntities<T>(recall, terms)
 )
 {
-    private static bool AreComparableInSql(NewestByKeyTerms<T> terms) =>
-        new IsEntityMember(terms.Moment.Body)
+    private static bool IsFoundByIndex(IDocumentStore documents, MemberInfo key) =>
+        new IsKeptInColumn(key)
             .Holds()
-            && new IsEntityMember(terms.Key.Body)
-                .Holds()
-            && new EntityMembers(terms.Key.Body)
-                .All(member =>
-                    new IsKeptInColumn(member)
-                        .Holds()
-                )
-            && terms.Keys.Cast<object>()
-                .All(key => key is { });
-
-    private static bool IsKeyIndexed(IDocumentStore documents, NewestByKeyTerms<T> terms) =>
-        new EntityMembers(terms.Key.Body)
-            .Any(key =>
-                new BeginsAnIndex(
-                    Mapping(documents),
-                    key
-                ).Holds()
-            );
+            && new BeginsAnIndex(
+                Mapping(documents),
+                key
+            ).Holds();
 
     private static IDocumentType Mapping(IDocumentStore documents) =>
         documents.Options.FindOrResolveDocumentType(typeof(T));

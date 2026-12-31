@@ -543,6 +543,33 @@ public sealed class NewestByKeyTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreRight_ForAMomentWithItsOwnConverter(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(
+            new EntityBlueprint<Shift>(
+                shift => shift.ShiftId,
+                new EntityIndexes<Shift>(shift => shift.WorkerId)
+            )
+        );
+        var worker = Guid.NewGuid();
+        var newest = new Shift(Guid.NewGuid(), worker, DateTimeOffset.UnixEpoch);
+        await new Seeds<Shift>(newest)
+            .Plant(memory);
+
+        Assert.Equal(
+            newest,
+            await memory.Aggregate(
+                new NewestByKeyQuery<Shift, Guid>(
+                    shift => shift.WorkerId,
+                    [worker],
+                    shift => shift.BeganAt
+                )
+            ).SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Results_AreThoseOfRam_ForRandomReadingsAndBranches(ITheoryMemory memories)
     {
         var memory = memories.Memory(new ReadingBlueprint());
