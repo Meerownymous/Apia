@@ -62,6 +62,13 @@ public static class CommitSmarts
             branchAsResult
         );
 
+    /// <summary>Same outcome, with <see cref="Conflict"/> instead of <see cref="Stale"/>.</summary>
+    public static Task<OneOf<TResult, Conflict>> StaleAsConflict<TResult>(this Task<OneOf<TResult, Stale>> outcome) =>
+        outcome.Match(
+            OneOf<TResult, Conflict>.FromT0,
+            _ => OneOf<TResult, Conflict>.FromT1(new Conflict())
+        );
+
 #pragma warning restore SNIP1025_InstantiatingSmart
 
     private static Task<OneOf<Committed, Stale>> CommittedChanges(IBranch branch, Func<IBranch, Task> work) =>

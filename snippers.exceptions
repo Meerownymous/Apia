@@ -8,6 +8,7 @@ SNIP1003_InterfaceRequired  tests/Apia.Tests/Foreign/LikeLevel.cs        stands 
 SNIP1003_InterfaceRequired  tests/Apia.Tests/Foreign/NumberOrTitle.cs    stands for a result of an app without Snippers
 SNIP1003_InterfaceRequired  tests/Apia.Tests/Foreign/TitleContent.cs     stands for a result of an app without Snippers
 SNIP1003_InterfaceRequired  tests/Apia.Tests/Foreign/ViewedPicture.cs    stands for a result of an app without Snippers
+SNIP1008_EmptyObject  src/Apia/Memory/Branch/Commit/Conflict.cs  a refusal without the changed entities, which stay inside the use case
 SNIP1008_EmptyObject  src/Apia/Query/NoTerms.cs  the query it names tells its terms from those of every other query
 SNIP1009_RecordBehaviour  tests/Apia.Tests/Foreign/CaselessTitle.cs  stands for a result of an app without Snippers
 SNIP1009_RecordBehaviour  tests/Apia.Tests/Foreign/DatedTitle.cs  stands for a result of an app without Snippers

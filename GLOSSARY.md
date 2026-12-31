@@ -123,6 +123,11 @@ comparison and the write one step. If two commits race for one entity, one commi
 The outcome of a commit whose reads are out of date. It names each **Changed** entity and each **Changed answer**. The
 use case decides what happens next, and Apia never repeats a branch.
 
+**Conflict**:
+The refusal that a use case returns instead of **Stale**. It is empty, because the entities that others changed are
+internal data ([ADR-0089](docs/adr/0089-a-use-case-answers-conflict.md)).
+_Avoid_: Stale for the outcome of a use case
+
 **Changed**:
 An entity that a branch read and another branch has written since. It is named by its type and its id.
 
