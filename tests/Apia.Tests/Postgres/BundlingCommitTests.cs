@@ -2,10 +2,10 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Test.Shared.Databases;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
-using Apia.Tests.Seeding;
+using Apia.Tests.Planting;
 using Marten;
 using Npgsql;
 using Xunit;
@@ -57,7 +57,7 @@ public sealed class BundlingCommitTests
                 [new SeldomWrittenFeature()]
             )
         );
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
 
         Assert.Equal(
@@ -89,7 +89,7 @@ public sealed class BundlingCommitTests
                         poisoned.PostId
                     ),
                     new AnyPost(),
-                    new Seed<Post>(poisoned),
+                    new PlantableEntity<Post>(poisoned),
                     new AnyPost()
                 ).Outcome()
             ).Outcomes
@@ -102,7 +102,7 @@ public sealed class BundlingCommitTests
         var documents = new ExampleDocumentStore(new PostgresServer());
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "stored", 0, DateTime.UnixEpoch);
         var absent = new Post(Guid.NewGuid(), Guid.NewGuid(), "absent", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(stored)
+        await new PlantableEntity<Post>(stored)
             .Plant(
                 new ExamplePostgresMemory(
                     documents,
@@ -152,7 +152,7 @@ public sealed class BundlingCommitTests
             await new GatheredBundle(
                 new ExampleDocumentStore(new PostgresServer()),
                 new AnyPost(),
-                new Seeds<Post>(
+                new PlantableEntities<Post>(
                     Enumerable.Range(0, LARGE_MEMBER_POSTS)
                         .Select(index =>
                             new Post(Guid.NewGuid(), Guid.NewGuid(), $"post {index}", 0, DateTime.UnixEpoch)
@@ -232,7 +232,7 @@ public sealed class BundlingCommitTests
                 new SeldomWrittenPostCommit(documents, addedStores),
                 addedStores,
                 new AnyPost(),
-                new Seed<User>(new User(Guid.NewGuid(), "Ada")),
+                new PlantableEntity<User>(new User(Guid.NewGuid(), "Ada")),
                 new AnyPost()
             ).Outcome()
         );

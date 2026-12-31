@@ -1,4 +1,4 @@
-namespace Apia.Test.Shared.Seeding;
+namespace Apia.Test.Shared.Planting;
 
 /// <summary>Entities that belong to another entity, for example the posts of a user.</summary>
 public interface IBelonging<T>

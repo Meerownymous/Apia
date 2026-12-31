@@ -2,7 +2,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Test.Shared.Databases;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Marten;
@@ -25,7 +25,7 @@ public sealed class PostgresReadAgreementTests
         );
         var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
 
@@ -49,7 +49,7 @@ public sealed class PostgresReadAgreementTests
         );
         var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
         await using var session = documents.LightweightSession();
@@ -71,7 +71,7 @@ public sealed class PostgresReadAgreementTests
         );
         var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
@@ -134,10 +134,10 @@ public sealed class PostgresReadAgreementTests
         );
         var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         await using var session = documents.LightweightSession();
 
@@ -160,7 +160,7 @@ public sealed class PostgresReadAgreementTests
         );
         var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
         var branch = memory.NewBranch();
@@ -222,7 +222,7 @@ public sealed class PostgresReadAgreementTests
     {
         var memory = new MediaPostgresMemory(new PostgresServer());
         var clip = new Clip(Guid.NewGuid());
-        await new Seed<Clip>(clip)
+        await new PlantableEntity<Clip>(clip)
             .Plant(memory);
 
         Assert.IsType<NotFound>(
@@ -239,7 +239,7 @@ public sealed class PostgresReadAgreementTests
     {
         var memory = new MediaPostgresMemory(new PostgresServer());
         var clip = new Clip(Guid.NewGuid());
-        await new Seed<Clip>(clip)
+        await new PlantableEntity<Clip>(clip)
             .Plant(memory);
 
         Assert.Equal<Medium>(
@@ -255,13 +255,13 @@ public sealed class PostgresReadAgreementTests
     {
         var memory = new MediaPostgresMemory(new PostgresServer());
         var photo = new Photo(Guid.NewGuid());
-        await new Seed<Photo>(photo)
+        await new PlantableEntity<Photo>(photo)
             .Plant(memory);
         var branch = memory.NewBranch();
         await branch.Entities<Photo>()
             .Entity(photo.MediumId);
         await branch.Save(photo);
-        await new Seed<Photo>(photo)
+        await new PlantableEntity<Photo>(photo)
             .Plant(memory);
 
         Assert.Equal(
@@ -276,13 +276,13 @@ public sealed class PostgresReadAgreementTests
     {
         var memory = new MediaPostgresMemory(new PostgresServer());
         var photo = new Photo(Guid.NewGuid());
-        await new Seed<Photo>(photo)
+        await new PlantableEntity<Photo>(photo)
             .Plant(memory);
         var branch = memory.NewBranch();
         await branch.Entities<Photo>()
             .Entity(photo.MediumId);
         await branch.Save(photo);
-        await new Seed<Clip>(new Clip(photo.MediumId))
+        await new PlantableEntity<Clip>(new Clip(photo.MediumId))
             .Plant(memory);
 
         Assert.IsType<Stale>((await branch.Commit()).Value);
@@ -370,7 +370,7 @@ public sealed class PostgresReadAgreementTests
             duplicating.Store(post);
             await duplicating.SaveChangesAsync();
         }
-        await new Seed<Post>(post with { Content = "rewritten" })
+        await new PlantableEntity<Post>(post with { Content = "rewritten" })
             .Plant(
                 new ExamplePostgresMemory(documents)
             );

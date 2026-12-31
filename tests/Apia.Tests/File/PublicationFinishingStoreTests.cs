@@ -48,9 +48,9 @@ public sealed class PublicationFinishingStoreTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read beside a publication", 0, DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var reading = memory.Entities<Post>()
             .Entity(post.PostId);
         var mergingBranch = memory.NewBranch();
@@ -98,10 +98,10 @@ public sealed class PublicationFinishingStoreTests
                 new ExampleBlueprint()
             )
         );
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 2))
-            await seedingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"seeded {number}", 0, DateTime.UnixEpoch));
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"stored {number}", 0, DateTime.UnixEpoch));
+        await plantingBranch.CommitOrThrow();
         var reading = memory.Entities<Post>()
             .All()
             .ToListAsync()

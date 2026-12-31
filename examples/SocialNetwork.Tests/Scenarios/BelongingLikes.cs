@@ -1,4 +1,4 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.Discussion.UseCases.Posts;
 
@@ -10,7 +10,7 @@ public sealed class BelongingLikes(int count)
         new Scenario(
             Enumerable.Range(0, count)
                 .Select(_ =>
-                    new Seed<Like>(new Like(Guid.NewGuid(), Guid.NewGuid(), post.PostId))
+                    new PlantableEntity<Like>(new Like(Guid.NewGuid(), Guid.NewGuid(), post.PostId))
                 ).ToArray<IPlantable>()
         )
     );

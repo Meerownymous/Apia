@@ -1,4 +1,4 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Scope;
