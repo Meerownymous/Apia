@@ -699,4 +699,54 @@ public sealed class NewestByKeyTests
                 .ToListAsync()
         );
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_StayWithinTheScope_ByAConditionOutsideTheLanguage(ITheoryMemory memories)
+    {
+        var nextYear = DateTimeOffset.UnixEpoch.AddYears(1);
+        var memory = memories.Memory(
+            new EntityBlueprint<Reading>(
+                reading => reading.ReadingId,
+                new EntityIndexes<Reading>(reading => reading.SensorId)
+            ).AllowingUnwarpedFiltering()
+        );
+        var roof = Guid.NewGuid();
+        var visible = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
+        await new Seeds<Reading>(visible, new Reading(Guid.NewGuid(), roof, nextYear))
+            .Plant(memory);
+
+        Assert.Equal(
+            visible,
+            await memory.Scoped(new EntityScopes<Reading>(reading => reading.MeasuredAt.Year == 1970))
+                .Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreRight_ForATextAsKeyThatPostgresCannotStore(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(
+            new EntityBlueprint<Delivery>(
+                delivery => delivery.DeliveryId,
+                new EntityIndexes<Delivery>(delivery => delivery.District)
+            ).AllowingUnwarpedFiltering()
+        );
+        var newest = new Delivery(Guid.NewGuid(), "north", DateTimeOffset.UnixEpoch);
+        await new Seeds<Delivery>(newest)
+            .Plant(memory);
+
+        Assert.Equal(
+            newest,
+            await memory.Aggregate(
+                new NewestByKeyQuery<Delivery, string>(
+                    delivery => delivery.District,
+                    ["north", "\0"],
+                    delivery => delivery.DeliveredAt
+                )
+            ).SingleAsync()
+        );
+    }
 }
