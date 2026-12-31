@@ -181,8 +181,10 @@ new AsMemory(
   `examples/ResourcePlanning`.
 - Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that
   project references Eluvion ([ADR-0089](adr/0089-steps-of-eluvion-over-a-branch.md)).
-- `Stale` stays in Apia, which may name what changed. `CommittedBranch` turns it into the empty `Conflict` of
-  `Apia.Eluvion`, because no internal data leaves a use case. An app without Eluvion declares its own refusal.
+- `Stale` stays in Apia, which may name what changed. `CommittedBranch` turns it into the `Conflict` of
+  Eluvion, because no internal data leaves a use case. An app without Eluvion declares its own refusal.
+- If the use case has other refusals, end the chain with
+  `.CraftOrElse(new CommittedBranch<Success>(branch), _ => new Conflict())`.
 
 ### Reading
 
@@ -301,7 +303,6 @@ An exception for a single place needs a pragma, and this table gives the reason:
 | Rule | What is allowed | Why |
 | --- | --- | --- |
 | [SNIP1008_EmptyObject](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1008_EmptyObject.md) | `NoTerms` | The query it names sets its terms apart from those of every other query. |
-| [SNIP1008_EmptyObject](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1008_EmptyObject.md) | `Conflict` of `Apia.Eluvion` | The entities that others changed stay inside the use case. |
 | [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) | an operation of Marten that translates failures too | Marten asks the operation itself and offers no other way. The class stays at that border and does nothing else. |
 | [SNIP1003_InterfaceRequired](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1003_InterfaceRequired.md), [SNIP1009_RecordBehaviour](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1009_RecordBehaviour.md), [SNIP1010_PublicMember](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1010_PublicMember.md) | the results in `tests/Apia.Tests/Foreign` | Each one stands for a result of an app without Snippers. It is not a model for our code. |
 | [SNIP1016_NullLiteral](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md) | `NullFallback` | A third-party API returns null, and only this class takes it: [Null](#null). |

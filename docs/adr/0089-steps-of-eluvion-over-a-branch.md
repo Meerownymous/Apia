@@ -13,10 +13,13 @@ branch:
 | --- | --- |
 | `InBranch<Post>` | stages an entity to be saved |
 | `DeletionsInBranch<Post>` | stages entities to be deleted |
-| `CommittedBranch<Posted>` | commits, and passes the value on or answers `Conflict` |
+| `CommittedBranch<Success>` | commits, and passes the value on or answers `Conflict` |
 
-`CommittedBranch<Posted, NoSuchPost>` leaves room for a refusal of an earlier step. `Conflict` is an empty refusal of
-this package.
+`Conflict` comes from Eluvion. If the use case has other refusals, `CraftOrElse` puts it beside them:
+
+```csharp
+.CraftOrElse(new CommittedBranch<Success>(branch), _ => new Conflict())
+```
 
 ## Why
 
@@ -29,15 +32,14 @@ In this package a commit becomes the outcome of a use case, so `CommittedBranch`
 ## Consequences
 
 - `Apia` and its backends know nothing of Eluvion or of `Conflict`.
-- The package needs Eluvion 0.3.0 or later.
+- The package needs Eluvion 0.4.0 or later, the first version with `Conflict`.
 - An app without Eluvion declares its own refusal, just like its own `IUseCase`.
-- `Conflict` is empty, so `snippers.exceptions` lists it for SNIP1008_EmptyObject.
 - A new step comes in when a second use case of any domain needs it.
 
 ## Rejected
 
-- `Conflict` in Apia: a memory doesn't decide what the caller of a use case learns.
+- A refusal in Apia: a memory doesn't decide what the caller of a use case learns.
+- A `CommittedBranch` for each number of refusals: `CraftOrElse` already serves up to eight cases.
 - The steps in Apia: every app would depend on a version of Eluvion.
 - The steps in Eluvion: every use case would depend on a version of Apia.
-- The steps as an example to copy: a fix would reach no app.
-- Steps that read, such as an entity by its id: whether a missing entity is a refusal or nothing depends on the use case.
+- Steps that read: whether a missing entity is a refusal depends on the use case.

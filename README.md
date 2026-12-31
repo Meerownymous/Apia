@@ -910,24 +910,29 @@ If a use case has many steps, we can write it as a chain with [Eluvion](https://
 package `Apia.Eluvion` has the steps that write through a branch:
 
 ```csharp
-public sealed class PostTagging(IBranch branch)
+public sealed class PostTagging(IMemorizing memorizing)
     : UseCaseEnvelope<
         PostTagging.Wish,
-        OneOf<PostTagging.Tagged, NoSuchPost, Conflict>
+        OneOf<Success, NoSuch<Guid>, Conflict>
     >(wish =>
-        wish
+    {
+        // Each run opens its own branch, so we can run it again.
+        var branch = memorizing.NewBranch();
+        return wish
             // If there is no such post, the chain ends here.
             .VerifiedAgainst(new UnknownPost(branch))
             .Craft(new WishAsTag())
             // We stage the tag.
             .Effect(new InBranch<Tag>(branch))
-            .Craft(new TagAsTagged())
+            .Craft(new TagAsSuccess())
             // We commit. If we are too late, we return a Conflict.
-            .Craft(new CommittedBranch<Tagged, NoSuchPost>(branch))
-    )
+            .CraftOrElse(
+                new CommittedBranch<Success>(branch),
+                _ => new Conflict()
+            );
+    })
 {
     public sealed record Wish(Guid PostId, string Label);
-    public sealed record Tagged(Guid TagId);
 }
 ```
 
@@ -935,12 +940,11 @@ public sealed class PostTagging(IBranch branch)
 |---|---|
 | `new InBranch<Tag>(branch)` | Stages an entity to be saved. |
 | `new DeletionsInBranch<Tag>(branch)` | Stages entities to be deleted. |
-| `new CommittedBranch<Tagged>(branch)` | Commits, for a use case without a refusal. |
-| `new CommittedBranch<Tagged, NoSuchPost>(branch)` | Commits, for a use case with one refusal. |
-| `new CommittedBranch<Tagged, NoSuchPost, Unacceptable>(branch)` | Commits, for a use case with two refusals. |
+| `new CommittedBranch<Success>(branch)` | Commits, and returns the value or a `Conflict`. |
 
-If somebody else was faster, `CommittedBranch` returns an empty `Conflict`. So our caller doesn't learn what others
-changed. Apia itself doesn't need Eluvion. Details: [ADR-0089](docs/adr/0089-steps-of-eluvion-over-a-branch.md).
+If our use case has no other refusal, we write `.Craft(new CommittedBranch<Success>(branch))`. `Conflict` comes from
+Eluvion and names nothing that others changed. Apia itself doesn't need Eluvion. Details:
+[ADR-0089](docs/adr/0089-steps-of-eluvion-over-a-branch.md).
 
 ## Start a project
 
@@ -955,7 +959,7 @@ We pack the templates and the packages from this repository:
 
 ```bash
 # We pack Apia and its templates.
-for project in Apia Apia.Ram; do
+for project in Apia Apia.Ram Apia.Eluvion; do
     dotnet pack src/$project -o packages
 done
 dotnet pack templates/Apia.Templates.csproj -o packages

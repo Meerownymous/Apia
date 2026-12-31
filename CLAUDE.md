@@ -103,7 +103,8 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - If several use cases share a step, each one has it as a private method.
 - If the commit of a use case is stale, the use case runs once more. It decides again on a new branch with new scopes, and returns the answer of that run. If the second commit is stale too, it returns the refusal. A decorator around the whole run does this: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })`.
 - Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that project references Eluvion (docs/adr/0089).
-- `Stale` stays in Apia, which may name what changed. `CommittedBranch` turns it into the empty `Conflict` of `Apia.Eluvion`, because no internal data leaves a use case. An app without Eluvion declares its own refusal.
+- `Stale` stays in Apia, which may name what changed. `CommittedBranch` turns it into the `Conflict` of Eluvion, because no internal data leaves a use case. An app without Eluvion declares its own refusal.
+- If the use case has other refusals, end the chain with `.CraftOrElse(new CommittedBranch<Success>(branch), _ => new Conflict())`.
 
 ### Reading
 
