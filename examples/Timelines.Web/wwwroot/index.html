@@ -135,15 +135,14 @@
 
   const card = ({ post, labels }, timelines) => {
     const where = state.label ? timelines.find(t => t.timelineId === post.timelineId)?.title : "";
-    const [first] = post.contents;
-    const shown = Boolean(first);
+    const shown = ["Image", "Video"].includes(post.kind);
     const content = post.kind === "Link"
       ? element("a", { href: post.text, target: "_blank", rel: "noopener noreferrer" }, post.text)
-      : first?.kind === "Image"
+      : post.kind === "Image"
         ? element("figure", {},
             element("img", { src: `${base()}/posts/${post.postId}/image`, alt: post.text }),
             element("figcaption", {}, post.text))
-        : first?.kind === "Video"
+        : post.kind === "Video"
           ? element("figure", {},
               element("video", { src: `${base()}/posts/${post.postId}/video`, controls: true, preload: "metadata" }),
               element("figcaption", {}, post.text))
@@ -166,7 +165,7 @@
       }
     }, label, element("button", {}, "Tag"));
     return element("article", {},
-      element("small", {}, [first?.kind ?? post.kind, new Date(post.postedAt).toLocaleString(), where].filter(Boolean).join(" · ")),
+      element("small", {}, [post.kind, new Date(post.postedAt).toLocaleString(), where].filter(Boolean).join(" · ")),
       shown ? content : element("p", {}, content),
       element("div", { className: "row" },
         ...labels.map(name => element("button", {

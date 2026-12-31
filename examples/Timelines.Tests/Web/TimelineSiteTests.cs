@@ -147,7 +147,7 @@ public sealed class TimelineSiteTests
         await site.Close();
 
         Assert.Equal(
-            $$"""[{"post":{"postId":"{{postId}}","timelineId":"{{timelineId}}","kind":"Text","text":"Vienna","postedAt":"2026-01-01T12:01:00Z","contents":[{"kind":"Image"}]},"labels":["coffee"]}]""",
+            $$"""[{"post":{"postId":"{{postId}}","timelineId":"{{timelineId}}","kind":"Image","text":"Vienna","postedAt":"2026-01-01T12:01:00Z"},"labels":["coffee"]}]""",
             posts
         );
     }
@@ -176,7 +176,7 @@ public sealed class TimelineSiteTests
         await site.Close();
 
         Assert.Equal(
-            $$"""[{"post":{"postId":"{{postId}}","timelineId":"{{timelineId}}","kind":"Text","text":"Vienna","postedAt":"2026-01-01T12:01:00Z","contents":[{"kind":"Image"}]},"labels":["coffee"]}]""",
+            $$"""[{"post":{"postId":"{{postId}}","timelineId":"{{timelineId}}","kind":"Image","text":"Vienna","postedAt":"2026-01-01T12:01:00Z"},"labels":["coffee"]}]""",
             posts
         );
     }
