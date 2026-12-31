@@ -12,7 +12,7 @@ namespace SocialNetwork.Tests.Discussion.UseCases.Posts;
 
 /// <summary>Use case that likes a post with the scopes of the member who makes the wish.</summary>
 public sealed class ScopedLiking(IRecall recall, IMemorizing memorizing)
-    : UseCaseEnvelope<PostLiking.Wish, OneOf<Success, NoSuchPost, AlreadyLiked>>(
+    : UseCaseEnvelope<PostLiking.Wish, OneOf<Success, NoSuchPost, AlreadyLiked, Conflict>>(
         new AsMemory(recall, memorizing)
             .ScopedUseCase(
                 wish => wish.MemberId,
