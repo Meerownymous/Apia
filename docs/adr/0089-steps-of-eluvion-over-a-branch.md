@@ -13,14 +13,14 @@ branch:
 | --- | --- |
 | `InBranch<Post>` | stages an entity to be saved |
 | `DeletionsInBranch<Post>` | stages entities to be deleted |
-| `CommittedBranch<Success>`, with a reason | commits, and passes the value on or answers `Conflict` |
+| `CommittedBranch<Success>` | commits, and passes the value on or answers `Conflict` |
 
 `Conflict` comes from Eluvion. If the use case has other refusals, `CraftOrElse` puts it beside them:
 
 ```csharp
 .CraftOrElse(
-    new CommittedBranch<Success>(branch),
-    _ => new Conflict("The post changed in the meantime.")
+    new CommittedBranch<Success>(branch, "The post changed in the meantime."),
+    (_, conflict) => conflict
 )
 ```
 
@@ -31,7 +31,7 @@ without Eluvion, and Eluvion works with any storage.
 
 Apia is the border of the storage, so `Stale` may name what others changed. But no internal data may leave a use case.
 In this package a commit becomes the outcome of a use case, so `CommittedBranch` turns `Stale` into `Conflict` here.
-Only the use case knows the words for its caller, so it gives the reason.
+Only the use case knows the words for its caller, so the reason is required.
 
 ## Consequences
 

@@ -203,10 +203,10 @@ new AsMemory(
 
 - Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that
   project references Eluvion ([ADR-0089](adr/0089-steps-of-eluvion-over-a-branch.md)).
-- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case always writes the reason:
+- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case writes the reason:
   `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals,
-  `CraftOrElse` makes the refusal, and the reason goes there:
-  `.CraftOrElse(new CommittedBranch<Success>(branch), _ => new Conflict("The post changed in the meantime."))`.
+  `CraftOrElse` puts the `Conflict` beside them:
+  `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
 
 ### Folders
 

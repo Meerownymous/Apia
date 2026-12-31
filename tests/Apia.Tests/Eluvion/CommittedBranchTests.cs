@@ -85,7 +85,7 @@ public sealed class CommittedBranchTests
             await new AsSeed<string>("saved")
                 .VerifiedAgainst(
                     new ConditionalCraft<string, OneOf<string, NotFound, None, Conflict>>(_ => false, _ => new NotFound(post.PostId))
-                ).CraftOrElse(new CommittedBranch<string>(branch), _ => new Conflict("too late"))
+                ).CraftOrElse(new CommittedBranch<string>(branch, "too late"), (_, conflict) => conflict)
                 .Settled()
                 .Yield()
                 .Match(

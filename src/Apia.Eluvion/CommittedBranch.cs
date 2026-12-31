@@ -12,10 +12,4 @@ public sealed class CommittedBranch<T>(IBranch branch, string reason) : CraftEnv
             _ => OneOf<T, Conflict>.FromT0(value),
             _ => new Conflict(reason)
         )
-)
-{
-    /// <summary>Value after the commit, or a Conflict without a reason.</summary>
-    public CommittedBranch(IBranch branch) : this(branch, "")
-    {
-    }
-}
+);

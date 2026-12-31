@@ -957,8 +957,10 @@ public sealed class PostTagging(IMemorizing memorizing)
             .Craft(new TagAsSuccess())
             // We commit. If we are too late, we say why.
             .CraftOrElse(
-                new CommittedBranch<Success>(branch),
-                _ => new Conflict("The post changed in the meantime.")
+                new CommittedBranch<Success>(
+                    branch, "The post changed in the meantime."
+                ),
+                (_, conflict) => conflict
             );
     })
 {
