@@ -5,6 +5,7 @@ using Apia.Test.Shared.Databases;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Apia.Tests.Postgres;
 using Npgsql;
 using Xunit;
 
@@ -57,13 +58,35 @@ public sealed class IsBackendReachableQueryTests
         );
     }
 
-    [Fact]
-    public async Task Result_Throws_WhenTheDirectoryIsAFile()
+    [SkippableFact]
+    public async Task Result_Throws_OnceThePoolIsUsedUp()
     {
+        await using var documents = new ExampleDocumentStore(
+            $"{new PostgresServer().ConnectionString()};Maximum Pool Size=1;Timeout=1"
+        );
+        var recall = new ExamplePostgresMemory(documents)
+            .Recall();
+        await recall.Projection(new IsBackendReachableQuery<User>());
+        await using var session = documents.LightweightSession();
+        await session.BeginTransactionAsync(CancellationToken.None);
+
+        await Assert.ThrowsAnyAsync<NpgsqlException>(() =>
+            recall.Projection(new IsBackendReachableQuery<User>())
+        );
+    }
+
+    [Fact]
+    public async Task Result_Throws_OnceAFileReplacesTheDirectory()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
+        var recall = new FileMemory(directory, new ExampleBlueprint())
+            .Recall();
+        await recall.Projection(new IsBackendReachableQuery<User>());
+        Directory.Delete(directory, true);
+        await System.IO.File.WriteAllTextAsync(directory, "no directory");
+
         await Assert.ThrowsAnyAsync<IOException>(() =>
-            new FileMemory(typeof(User).Assembly.Location, new ExampleBlueprint())
-                .Recall()
-                .Projection(new IsBackendReachableQuery<User>())
+            recall.Projection(new IsBackendReachableQuery<User>())
         );
     }
 }
