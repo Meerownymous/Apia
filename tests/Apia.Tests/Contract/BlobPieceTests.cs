@@ -830,6 +830,10 @@ public sealed class BlobPieceTests
             new BlobFeature()
         );
         var id = Guid.NewGuid();
+        await new PieceSeed<Poster>(new Poster(Guid.NewGuid(), "Day"), [0], 0, 1)
+            .Plant(
+                blueprint.In(backend)
+            );
         await Task.WhenAll(
             Enumerable.Range(0, 6)
                 .Select(index =>
