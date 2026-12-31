@@ -110,16 +110,14 @@ to it, and when the block ends, Apia writes all our changes at once:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
-    : IUseCase<PostCreation.Wish, PostCreation.Created>
+    : IUseCase<PostCreation.Wish, Success>
 {
     // What Ada asks for: her text, posted under her name.
     public sealed record Wish(Guid AuthorId, string Content);
 
-    // What she gets: the id of her new post.
-    public sealed record Created(Guid PostId);
-
-    // We save a new post, and commit when the block ends.
-    public Task<Created> Run(Wish wish) =>
+    // We save a new post, and commit when the block ends. Ada needs
+    // no value back, so she gets the Success of OneOf.
+    public Task<Success> Run(Wish wish) =>
         memorizing.CommitOrThrow(async branch =>
         {
             var post = new Post(
@@ -130,7 +128,7 @@ public sealed class PostCreation(IMemorizing memorizing)
                 DateTime.UtcNow
             );
             await branch.Save(post);
-            return new Created(post.PostId);
+            return new Success();
         });
 }
 ```
@@ -415,12 +413,11 @@ app.MapGet("/posts", async (User user) =>
 // We create a post: the use case gets the side for changes.
 app.MapPost("/posts", async (User user, string text) =>
 {
-    var created = await new PostCreation(
+    await new PostCreation(
         new SignedInMemory(memory, user)
             .Memorizing()
     ).Run(new(user.UserId, text));
-    // The id tells the browser where to find the new post.
-    return Results.Created($"/posts/{created.PostId}", null);
+    return Results.NoContent();
 });
 ```
 
