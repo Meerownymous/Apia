@@ -1,6 +1,7 @@
 using Apia.Azure;
 using Apia.Memory.Blobs;
 using Apia.Test.Shared.Databases;
+using Azure.Core.Pipeline;
 using Azure.Storage.Blobs;
 using Xunit;
 
@@ -9,6 +10,8 @@ namespace Apia.Tests.Storages;
 /// <summary>New container in the storage account that APIA_AZURE_CONNECTION names.</summary>
 public sealed class AzureStorage : IStorage
 {
+    private const int MOST_CONNECTIONS = 250;
+
     private readonly Lazy<BlobContainerClient> container = new(() =>
         Created(
             new BlobContainerClient(
@@ -16,7 +19,13 @@ public sealed class AzureStorage : IStorage
                     new EnvironmentVariables()
                         .GetValueOrDefault("APIA_AZURE_CONNECTION", "")
                 ),
-                $"apia-{Guid.NewGuid():N}"
+                $"apia-{Guid.NewGuid():N}",
+                new BlobClientOptions
+                {
+                    Transport = new HttpClientTransport(
+                        new SocketsHttpHandler { MaxConnectionsPerServer = MOST_CONNECTIONS }
+                    )
+                }
             )
         )
     );
