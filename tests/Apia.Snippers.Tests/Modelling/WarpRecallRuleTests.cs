@@ -1,7 +1,7 @@
-using Apia.Rules.Queries;
+using Apia.Modelling;
 using Xunit;
 
-namespace Apia.Rules.Tests.Queries;
+namespace Apia.Snippers.Tests.Modelling;
 
 public sealed class WarpRecallRuleTests
 {
@@ -10,7 +10,7 @@ public sealed class WarpRecallRuleTests
     [InlineData("Projection")]
     public void Rule_ReportsAWarpThatUsesItsRecall(string kind) =>
         Assert.Equal(
-            ["APIA6004"],
+            ["APIA7003_WarpRecall"],
             new ReportedIds(
                 new WarpRecallRule(),
                 new RecallWarpSnippet(
@@ -49,7 +49,7 @@ public sealed class WarpRecallRuleTests
     [Fact]
     public void Rule_ReportsAWarpWhoseFunctionIsAMethodThatUsesItsRecall() =>
         Assert.Equal(
-            ["APIA6004"],
+            ["APIA7003_WarpRecall"],
             new ReportedIds(
                 new WarpRecallRule(),
                 new RecallWarpSnippet(
@@ -67,7 +67,7 @@ public sealed class WarpRecallRuleTests
     [Fact]
     public void Rule_ReportsAWarpWithoutAnEnvelopeThatUsesItsRecall() =>
         Assert.Equal(
-            ["APIA6004"],
+            ["APIA7003_WarpRecall"],
             new ReportedIds(
                 new WarpRecallRule(),
                 new RecallWarpSnippet(
@@ -77,6 +77,37 @@ public sealed class WarpRecallRuleTests
                         public int Result(string terms, Apia.Memory.IRecall recall, Apia.Memory.Scope.IScopes scopes) =>
                             recall.Count();
                     }
+                    """
+                )
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAnAbstractWarpThatUsesItsRecall() =>
+        Assert.Equal(
+            ["APIA7003_WarpRecall"],
+            new ReportedIds(
+                new WarpRecallRule(),
+                new RecallWarpSnippet(
+                    """
+                    public abstract class CountWarp<TTerms>()
+                        : Apia.Query.ProjectionWarpEnvelope<TTerms, int>((_, recall, _) => recall.Count());
+                    public sealed class TextCountWarp() : CountWarp<string>;
+                    """
+                )
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAWarpThatHandsItsRecallToAFunction() =>
+        Assert.Equal(
+            ["APIA7003_WarpRecall"],
+            new ReportedIds(
+                new WarpRecallRule(),
+                new RecallWarpSnippet(
+                    """
+                    public sealed class CountWarp(System.Func<Apia.Memory.IRecall, int> count)
+                        : Apia.Query.ProjectionWarpEnvelope<string, int>((_, recall, _) => count(recall));
                     """
                 )
             )

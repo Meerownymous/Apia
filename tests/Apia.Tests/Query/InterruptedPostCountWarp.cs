@@ -8,9 +8,9 @@ namespace Apia.Tests.Query;
 // For an author id of all zeroes, it counts no posts and asks for no scope.
 public sealed class InterruptedPostCountWarp(IMemory memory, Func<Task> interruption)
     : ProjectionWarpEnvelope<PostCountQuery.Terms, int>(
-#pragma warning disable APIA6004 // it hands its recall on to another warp
+#pragma warning disable APIA7003_WarpRecall // it hands its recall on to another warp
         async (terms, recall, scopes) =>
-#pragma warning restore APIA6004
+#pragma warning restore APIA7003_WarpRecall
         {
             var count = 0;
             if (terms.AuthorId != Guid.Empty)

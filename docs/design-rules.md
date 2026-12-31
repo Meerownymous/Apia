@@ -42,8 +42,8 @@ the page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds and
   to handle it. A signature never has a `?` (SNIP1026_NullableSignature).
 - An entity of an app may still have a `?`, and Apia stores it. `Booking` and `MeasuredPicture` in the tests check this.
 - If an exception should report the refusal, use `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
-- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002
-  warns if nothing reads the outcome of a commit.
+- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it.
+  APIA7002_UnreadCommit warns if nothing reads the outcome of a commit.
 
 ## Names
 
@@ -169,8 +169,8 @@ new AsMemory(
 `examples/Timelines/UseCases/Posts/Tagging/PostTagging.cs` shows one.
 
 - `UseCaseEnvelope` gives a use case the `IAnswer` that it states its requirements with.
-- Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`. APIA7001 warns about the second form
-  ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
+- Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`.
+  APIA7001_AccumulatingMember warns about the second form ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the
   owner: `new OwnerScopes<Post>(post => post.OwnerId, ownerId)`.
@@ -268,22 +268,24 @@ await recall
 a page with its reason, an example and its severity:
 [docs/rules](https://github.com/Meerownymous/Snippers/tree/main/docs/rules).
 
-`Apia.Rules` runs on every project of the solution except itself, and contains the rules for queries and warps:
+The id of a rule ends in its name, as in Snippers.
+
+`Apia.Snippers` runs on every project of the solution except itself, and contains the rules for the terms of queries and warps:
 
 | ID | Build | Rule |
 | --- | --- | --- |
-| APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query, or it names itself. |
-| APIA6002 | fails | A warp is made for the `Terms` of a query of its own kind and result, or for its `NoTerms`; only an abstract warp leaves them open as a type parameter. |
-| APIA6003 | fails | A query that declares `Terms` is made of a termed query of them. |
-| APIA6004 | warns | A warp leaves its recall unused and reads by a statement within the scopes, or says beside a suppression why it needs the recall. |
+| APIA6001_ForeignTerms | fails | A query is made of terms that are a record named `Terms`, nested in that query, or it names itself. |
+| APIA6002_WarpTerms | fails | A warp is made for the `Terms` of a query of its own kind and result, or for its `NoTerms`; only an abstract warp leaves them open as a type parameter. |
+| APIA6003_UnhandedTerms | fails | A query that declares `Terms` is made of a termed query of them. |
 
 `Apia.Modelling` ships with the Apia package. It runs on every project here except the analyzers and their tests
 ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
 
 | ID | Build | Rule |
 | --- | --- | --- |
-| APIA7001 | warns | A saved entity gets no number and no collection made from its own old value. |
-| APIA7002 | warns | The outcome of a commit is read. |
+| APIA7001_AccumulatingMember | warns | A saved entity gets no number and no collection made from its own old value. |
+| APIA7002_UnreadCommit | warns | The outcome of a commit is read. |
+| APIA7003_WarpRecall | warns | A warp leaves its recall unused and reads by a statement within the scopes, or says beside a suppression why it needs the recall. |
 
 ### Exceptions to Snippers
 

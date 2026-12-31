@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Apia.Rules.Tests;
+namespace Apia.Snippers.Tests;
 
 /// <summary>What a rule and the compiler report about a snippet.</summary>
 // From the compiler, it includes only errors.

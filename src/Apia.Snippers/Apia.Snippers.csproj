@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <IsRoslynComponent>true</IsRoslynComponent>
         <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
-        <!-- Apia.Rules serves this repository alone, so it tracks no releases. -->
+        <!-- Apia.Snippers serves this repository alone, so it tracks no releases. -->
         <NoWarn>$(NoWarn);RS2008</NoWarn>
     </PropertyGroup>
 

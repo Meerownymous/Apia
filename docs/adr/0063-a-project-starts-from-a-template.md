@@ -36,7 +36,7 @@ Three language models wrote nine use cases each from the README without its sect
 | | Without | With |
 | --- | --- | --- |
 | A stock kept as one number | 3 of 3 | 0 of 3 |
-| Warnings APIA7001 | 7 | 0 |
+| Warnings APIA7001_AccumulatingMember | 7 | 0 |
 | Names the compiler could not find | 81 | 19 |
 
 All 19 names were `EntityIndexes`. In each round, one model gave `Match` one type argument, but it takes three. We added

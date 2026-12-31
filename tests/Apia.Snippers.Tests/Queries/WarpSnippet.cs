@@ -1,4 +1,4 @@
-namespace Apia.Rules.Tests.Queries;
+namespace Apia.Snippers.Tests.Queries;
 
 /// <summary>Snippet with a warp, some queries, and the parts of Apia they use.</summary>
 public sealed class WarpSnippet(string warp) : ISnippet

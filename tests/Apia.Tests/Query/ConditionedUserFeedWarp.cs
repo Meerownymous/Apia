@@ -6,9 +6,9 @@ namespace Apia.Tests.Query;
 
 /// <summary>Warp of <see cref="UserFeedQuery"/> that reads through its recall, with a condition.</summary>
 public sealed class ConditionedUserFeedWarp() : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
-#pragma warning disable APIA6004 // stands for a warp that reads through its recall
+#pragma warning disable APIA7003_WarpRecall // stands for a warp that reads through its recall
     (terms, recall, _) => Feed(terms, recall)
-#pragma warning restore APIA6004
+#pragma warning restore APIA7003_WarpRecall
 )
 {
     private static async IAsyncEnumerable<UserPostSummary> Feed(UserFeedQuery.Terms terms, IRecall recall)

@@ -38,7 +38,7 @@ The count warps of the social network only differed in entity and column. Every 
 
 ## Consequences
 
-- `CountQuery` and `PostgresCountWarp` suppress APIA6001 and APIA6002, because their terms are outside the query.
+- `CountQuery` and `PostgresCountWarp` suppress APIA6001_ForeignTerms and APIA6002_WarpTerms, because their terms are outside the query.
 - `ImprintedEntityCounts` gives the features an empty store and reads it. If the stream comes back untouched, SQL counts
   by the conditions that they passed on.
 - A feature that decorates the memory doesn't change the count.

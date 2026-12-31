@@ -1,4 +1,4 @@
-namespace Apia.Rules.Tests.Modelling;
+namespace Apia.Snippers.Tests.Modelling;
 
 /// <summary>Snippet with a method that contains the given statements, and the commit they await.</summary>
 public sealed class CommitSnippet(string statements) : ISnippet
