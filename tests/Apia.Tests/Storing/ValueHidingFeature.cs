@@ -1,0 +1,42 @@
+using Apia.Identity;
+using Apia.Memory;
+using Apia.Memory.Blobs;
+using Apia.Memory.Blueprint;
+using Apia.Memory.Branch.Counts;
+using Apia.Memory.Entities;
+using Apia.Memory.Store;
+
+namespace Apia.Tests.Storing;
+
+/// <summary>Feature that hides the entities with this value, by a condition.</summary>
+public sealed class ValueHidingFeature(string member, object value) : IFeature
+{
+    public IIdentities Identities<T>() => new EmptyIdentities();
+
+    public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) => memory;
+
+    public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
+        new ValueHidingStore<T>(
+            store,
+            new HasOtherValue<T>(member, value)
+        );
+
+    /// <summary>Store that gives only the entities that meet the condition.</summary>
+    private sealed class ValueHidingStore<T>(IStore<T> inner, ICondition<T> visible)
+        : StoreEnvelope<T>(
+            async id =>
+                await inner.Entity(id) is { Value: Versioned<T> found } && IsVisible(visible, found.Entity)
+                    ? found
+                    : new NotFound(id),
+            inner.Versions,
+            () => inner.Matching(visible.Statement()),
+            conditions => inner.Matching([.. conditions, visible.Statement()]),
+            inner.Write
+        )
+    {
+        private static bool IsVisible(ICondition<T> visible, T entity) =>
+            visible.Statement()
+                .Compile()
+                .Invoke(entity);
+    }
+}

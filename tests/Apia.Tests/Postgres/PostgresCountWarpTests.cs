@@ -1,5 +1,6 @@
 using Apia.Memory.Blueprint;
 using Apia.Memory.Scope;
+using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Test.Shared.Databases;
@@ -7,6 +8,7 @@ using Apia.Test.Shared.Seeding;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Apia.Tests.Storing;
 using Xunit;
 
 namespace Apia.Tests.Postgres;
@@ -64,6 +66,55 @@ public sealed class PostgresCountWarpTests
             1,
             await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
                 .Recall()
+                .Projection(new CountQuery<Post>())
+        );
+    }
+
+    [SkippableFact]
+    public async Task Result_CountsInSql_WhereAFeatureHidesByACondition()
+    {
+        var connection = new PostgresServer()
+            .ConnectionString();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memory = new PostgresMemory(
+            connection,
+            schema,
+            new EntityBlueprint<Post>(post => post.PostId, new ValueHidingFeature("Content", "archived"))
+        );
+        await new Seeds<Post>(
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 0, DateTime.UnixEpoch),
+            new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 0, DateTime.UnixEpoch)
+        ).Plant(memory);
+        await new PostTimeDamage(connection, schema)
+            .Happen();
+
+        Assert.Equal(
+            1,
+            await memory.Recall()
+                .Projection(new CountQuery<Post>())
+        );
+    }
+
+    [SkippableFact]
+    public async Task Result_CountsInSql_WhereThePostsAreSeldomWritten()
+    {
+        var connection = new PostgresServer()
+            .ConnectionString();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memory = new PostgresMemory(
+            connection,
+            schema,
+            new EntityBlueprint<Post>(post => post.PostId)
+                .SeldomWritten()
+        );
+        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+            .Plant(memory);
+        await new PostTimeDamage(connection, schema)
+            .Happen();
+
+        Assert.Equal(
+            1,
+            await memory.Recall()
                 .Projection(new CountQuery<Post>())
         );
     }
