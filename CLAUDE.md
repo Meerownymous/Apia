@@ -88,7 +88,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - A warp's name ends in `Warp`: GivenPostCountWarp.
 - A query keeps the values it asks with private. If a warp answers the query, the values are a record named `Terms`, nested in the query. The query passes them to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
 - If a warp answers a query that asks with no values, the query names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0088). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`, and only an abstract warp leaves them open as a type parameter. If it reads an entity without its recall, it always narrows it by the scopes it gets: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). APIA6001 to APIA6003 check this in the build.
-- A count is a `CountQuery`, and an app writes no warp for it. Only its terms are declared outside the query (docs/adr/0082).
+- A count is a `CountQuery`, and the newest entity of each key is a `NewestByKeyQuery`. An app writes no warp for them, and only their terms are declared outside the query (docs/adr/0082, docs/adr/0092).
 
 ## Application
 

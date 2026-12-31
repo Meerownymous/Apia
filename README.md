@@ -253,6 +253,23 @@ var count = await memory.Recall()
 A count in a branch includes what we saved there, so it has to load the posts it counts. Details:
 [ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md).
 
+Apia also has a query for the newest entity of each key, such as the last post of each author:
+
+```csharp
+// PostedAt is a DateTimeOffset.
+var newest = await memory
+    .Aggregate(
+        new NewestByKeyQuery<Post, Guid>(
+            post => post.AuthorId,
+            authorIds,
+            post => post.PostedAt
+        )
+    ).ToListAsync();
+```
+
+With a start as the fourth value, we also get everything after it. On Postgres, an index on the key and the moment makes
+it fast ([ADR-0092](docs/adr/0092-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
+
 A query is plain C#. So we can run it on every backend, and test it in RAM.
 
 ## Make the query fast with a warp
