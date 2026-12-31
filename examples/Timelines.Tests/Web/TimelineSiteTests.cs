@@ -202,12 +202,11 @@ public sealed class TimelineSiteTests
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         var tagging = await client.PostAsJsonAsync($"/people/ada/posts/{postId}/tags", new { label = "vienna" });
-        var answer = await tagging.Content.ReadAsStringAsync();
         await site.Close();
 
         Assert.Equal(
-            "{}",
-            answer
+            HttpStatusCode.NoContent,
+            tagging.StatusCode
         );
     }
 

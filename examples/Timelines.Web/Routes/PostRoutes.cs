@@ -60,7 +60,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 tag.Label
             )
         ).Match(
-            tagged => Results.Ok(tagged),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
             _ => Results.Conflict()
