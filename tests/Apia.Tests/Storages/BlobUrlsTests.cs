@@ -200,7 +200,9 @@ public sealed class BlobUrlsTests
             ids.Select(id => new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 100_000, 5_500_000))
                 .ToArray<IPlantable>()
         ).Plant(memory);
-        using var browser = new HttpClient();
+        using var browser = new HttpClient(
+            new SocketsHttpHandler { MaxConnectionsPerServer = 250 }
+        );
         await Task.WhenAll(
             ids.Select(id =>
                 new DirectPartSeed<Poster>(
