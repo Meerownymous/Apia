@@ -31,7 +31,6 @@ SNIP1022_ClassQuestion  src/Apia.Postgres/DirectUpsertOperation.cs  Marten store
 SNIP1022_ClassQuestion  src/Apia.Postgres/IsDecidedByDatabase.cs  Marten tells its mappings and operations apart by their class alone
 SNIP1022_ClassQuestion  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
 SNIP1022_ClassQuestion  src/Apia/Memory/Blobs/BlobBranch.cs  made for any entity or query by design, and only the type tells whether one fits
-SNIP1022_ClassQuestion  src/Apia/Memory/Blobs/RawDataRemovingBranch.cs  made for any entity or query by design, and only the type tells whether one fits
 SNIP1022_ClassQuestion  src/Apia/Memory/Scope/EntityScopes.cs  made for any entity or query by design, and only the type tells whether one fits
 SNIP1022_ClassQuestion  src/Apia/Query/TermedAggregateQuery.cs  made for any entity or query by design, and only the type tells whether one fits
 SNIP1022_ClassQuestion  src/Apia/Query/TermedProjectionQuery.cs  made for any entity or query by design, and only the type tells whether one fits

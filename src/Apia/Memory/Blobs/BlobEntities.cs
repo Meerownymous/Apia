@@ -18,7 +18,9 @@ public sealed class BlobEntities<TDetails>(
         async id =>
         {
             var located = locations.Entity(id);
-            return await details.Entity(id) is { Value: TDetails found }
+            var detailed = details.Entity(id);
+            await Task.WhenAll(located, detailed);
+            return await detailed is { Value: TDetails found }
                 ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
                     BlobAtLocation(id, found, () => located, locations, contents)
                 )
