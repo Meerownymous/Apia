@@ -2,11 +2,11 @@ using Apia.Eluvion;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
-using Apia.Tests.Seeding;
+using Apia.Tests.Planting;
 using Eluvion.Craft;
 using Eluvion.Refusal;
 using Eluvion.Seed;
@@ -41,7 +41,7 @@ public sealed class CommittedBranchTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         var branch = memory.NewBranch();
         await new OutrunPost(memory, post)
@@ -74,7 +74,7 @@ public sealed class CommittedBranchTests
     {
         var memory = new RamMemory(new ExampleBlueprint());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         var branch = memory.NewBranch();
         await new OutrunPost(memory, post)

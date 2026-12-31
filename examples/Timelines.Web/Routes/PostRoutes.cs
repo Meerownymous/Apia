@@ -10,7 +10,6 @@ using Timelines.UseCases.Images.ByPost;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.TaggedByOwner;
 using Timelines.UseCases.Posts.Deletion;
-using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Posts.Tagging;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Timelines.Reposting;
@@ -39,7 +38,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
         posts.MapDelete("/{postId:guid}", (string person, Guid postId) => DeletePost(memory, person, postId));
     }
 
-    private static Task<IReadOnlyList<PostAndLabels>> Tagged(IMemory memory, string person, string label) =>
+    private static Task<IReadOnlyList<TaggedPostsByOwner.LabelledPost>> Tagged(IMemory memory, string person, string label) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TaggedPostsByOwner(owned.Recall())
@@ -61,10 +60,10 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 tag.Label
             )
         ).Match(
-            labelled => Results.Ok(labelled),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> ImageShown(IMemory memory, string person, Guid postId) =>
@@ -107,11 +106,11 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 repost.Caption
             )
         ).Match(
-            posted => Results.Ok(posted),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> DeletePost(IMemory memory, string person, Guid postId) =>
@@ -126,7 +125,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
         ).Match(
             _ => Results.NoContent(),
             _ => Results.NotFound(),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Guid Id(string person) =>

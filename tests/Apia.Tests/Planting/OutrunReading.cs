@@ -1,10 +1,10 @@
 using Apia.Memory;
 using Apia.Query;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
 
-namespace Apia.Tests.Seeding;
+namespace Apia.Tests.Planting;
 
 /// <summary>New user whose commit is Stale, because another branch adds a post after all posts were read.</summary>
 public sealed class OutrunReading(IMemory memory)

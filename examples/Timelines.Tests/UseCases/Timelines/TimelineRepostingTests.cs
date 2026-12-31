@@ -4,7 +4,7 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
@@ -35,34 +35,28 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
-        var repostId = (
-            await new TimelineReposting(
-                memory.Memorizing(),
-                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            ).Run(new(person, reading.TimelineId, postId, "Again"))
-        ).Match(
-            post => post.PostId,
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted")
-        );
+        await new TimelineReposting(
+            memory.Memorizing(),
+            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
+        var repostId = await memory.Entities<Post>()
+            .Matching(post => post.TimelineId == reading.TimelineId)
+            .Select(post => post.PostId)
+            .SingleAsync();
+        var image = await new ImageByPost(memory.Recall())
+            .Run(new(person, repostId))
+            .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
+        await using var raw = await image.Stream();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Equal(
-            imageId,
-            await new ImageByPost(memory.Recall())
-                .Run(new(person, repostId))
-                .Match(
-                    found => found.Details().ImageId,
-                    _ => throw new InvalidOperationException("NotShown")
-                )
-        );
+        Assert.Equal(new byte[] { 1, 2, 3 }, copy.ToArray());
     }
 
     [SkippableTheory]
@@ -76,34 +70,28 @@ public sealed class TimelineRepostingTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
-        var repostId = (
-            await new TimelineReposting(
-                memory.Memorizing(),
-                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            ).Run(new(person, reading.TimelineId, postId, "Again"))
-        ).Match(
-            post => post.PostId,
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted")
-        );
+        await new TimelineReposting(
+            memory.Memorizing(),
+            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
+        var repostId = await memory.Entities<Post>()
+            .Matching(post => post.TimelineId == reading.TimelineId)
+            .Select(post => post.PostId)
+            .SingleAsync();
+        var video = await new VideoByPost(memory.Recall())
+            .Run(new(person, repostId))
+            .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
+        await using var raw = await video.Stream();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Equal(
-            videoId,
-            await new VideoByPost(memory.Recall())
-                .Run(new(person, repostId))
-                .Match(
-                    found => found.Details().VideoId,
-                    _ => throw new InvalidOperationException("NotShown")
-                )
-        );
+        Assert.Equal(new byte[] { 1, 2, 3 }, copy.ToArray());
     }
 
     [SkippableTheory]
@@ -117,11 +105,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
         await new TimelineReposting(
             memory.Memorizing(),
@@ -148,11 +136,11 @@ public sealed class TimelineRepostingTests
         var stranger = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), stranger, "Reading"))
+            new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), stranger, "Reading"))
         ).Plant(memory);
         var strangerTimeline = await memory.Entities<Timeline>()
             .All()
@@ -183,11 +171,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(strangers)
+            new PlantableEntity<Timeline>(strangers)
         ).Plant(memory);
 
         Assert.True(
@@ -213,11 +201,11 @@ public sealed class TimelineRepostingTests
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         await new Scenario(
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingPost(postId, "just words")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
 
         Assert.True(
@@ -231,7 +219,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStale_WhenThePostIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenThePostIsDeletedAtTheSameMoment(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -240,11 +228,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
 
         Assert.True(
@@ -257,7 +245,7 @@ public sealed class TimelineRepostingTests
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
-                .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
+                .Match(_ => false, _ => false, _ => false, _ => false, conflict => true)
         );
     }
 
@@ -272,11 +260,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
         await new TimelineReposting(
             new CommitDelayingMemorizing(
@@ -297,7 +285,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStale_WhenTheTimelineIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheTimelineIsDeletedAtTheSameMoment(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -306,11 +294,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
 
         Assert.True(
@@ -323,7 +311,7 @@ public sealed class TimelineRepostingTests
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
-                .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
+                .Match(_ => false, _ => false, _ => false, _ => false, conflict => true)
         );
     }
 
@@ -340,24 +328,20 @@ public sealed class TimelineRepostingTests
         await new Scenario(
             new JpegImage(image.BlobId, person, 1, 2, 3),
             new Mp4Video(video.BlobId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingShowingPost(postId, "Vienna at night", image, video)
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
-        var repostId = (
-            await new TimelineReposting(
-                memory.Memorizing(),
-                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            ).Run(new(person, reading.TimelineId, postId, "Again"))
-        ).Match(
-            post => post.PostId,
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted")
-        );
+        await new TimelineReposting(
+            memory.Memorizing(),
+            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
+        var repostId = await memory.Entities<Post>()
+            .Matching(post => post.TimelineId == reading.TimelineId)
+            .Select(post => post.PostId)
+            .SingleAsync();
 
         Assert.Equal(
             [image, video],

@@ -1,7 +1,7 @@
 using Apia.Eluvion;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Xunit;
@@ -18,9 +18,9 @@ public sealed class DeletionsInBranchTests
         var bob = new User(Guid.NewGuid(), "Bob");
         var grace = new User(Guid.NewGuid(), "Grace");
         await new Scenario(
-            new Seed<User>(ada),
-            new Seed<User>(bob),
-            new Seed<User>(grace)
+            new PlantableEntity<User>(ada),
+            new PlantableEntity<User>(bob),
+            new PlantableEntity<User>(grace)
         ).Plant(memory);
         var branch = memory.NewBranch();
         await new DeletionsInBranch<User>(branch)
@@ -39,7 +39,7 @@ public sealed class DeletionsInBranchTests
     {
         var memory = new RamMemory(new ExampleBlueprint());
         var ada = new User(Guid.NewGuid(), "Ada");
-        await new Seed<User>(ada)
+        await new PlantableEntity<User>(ada)
             .Plant(memory);
         await new DeletionsInBranch<User>(memory.NewBranch())
             .Act([ada]);

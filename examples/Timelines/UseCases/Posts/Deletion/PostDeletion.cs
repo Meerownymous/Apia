@@ -4,6 +4,7 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
+using OneOf.Types;
 using Timelines.UseCases.Images;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Tags;
@@ -15,7 +16,7 @@ namespace Timelines.UseCases.Posts.Deletion;
 /// <summary>Deletes a person's post and its tags.</summary>
 // Its images and videos are deleted too, unless another post shows them.
 public sealed class PostDeletion(IMemorizing memorizing)
-    : UseCaseEnvelope<PostDeletion.Wish, OneOf<Deleted, NoSuchPost, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostDeletion.Wish, OneOf<Success, NoSuchPost, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var foundPost = await branch.Recall()
@@ -30,7 +31,9 @@ public sealed class PostDeletion(IMemorizing memorizing)
             await branch.Delete<Post>(wish.PostId);
             await DeleteTags(branch, wish.PostId);
             await DeleteUnshownBlobs(branch, forgottenPosts);
-            return await branch.Commit() is { Value: Stale stale } ? stale : new Deleted(wish.PostId);
+            return await branch.Commit() is { Value: Stale }
+                ? new Conflict("The post or its images and videos changed in the meantime. Try again.")
+                : new Success();
         });
     })
 {

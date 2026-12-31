@@ -1,5 +1,5 @@
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
@@ -20,11 +20,11 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Ada"),
                 new BelongingAllocation(monday, friday, 20)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
@@ -38,7 +38,27 @@ public sealed class EmployeesByPeakLoadTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(managerId, monday, friday))
-            ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+            ).Select(listed => (listed.Name, listed.PeakPercent))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsTheEmployeeWithTheirId(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var monday = new DateOnly(2026, 3, 2);
+        var friday = monday.AddDays(4);
+        await new PlantableEntity<Employee>(
+            ada,
+            new BelongingAllocation(monday, friday, 20)
+        ).Plant(memory);
+
+        Assert.Equal(
+            [new EmployeesByPeakLoad.LoadedEmployee(ada.EmployeeId, "Ada", 20)],
+            await new EmployeesByPeakLoad(memory.Recall())
+                .Run(new(ada.EmployeeId, monday, friday))
         );
     }
 
@@ -51,8 +71,8 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada")),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(new Employee(Guid.NewGuid(), "Ada")),
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
@@ -66,7 +86,7 @@ public sealed class EmployeesByPeakLoadTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(managerId, monday, friday))
-            ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+            ).Select(listed => (listed.Name, listed.PeakPercent))
         );
     }
 
@@ -79,11 +99,11 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Ada"),
                 new BelongingAllocation(monday, friday, 30)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
@@ -97,7 +117,7 @@ public sealed class EmployeesByPeakLoadTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(managerId, monday, friday))
-            ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+            ).Select(listed => (listed.Name, listed.PeakPercent))
         );
     }
 
@@ -110,11 +130,11 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingAllocation(monday, friday, 60)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(Guid.NewGuid()),
                 new BelongingAllocation(monday, friday, 30)
@@ -128,7 +148,7 @@ public sealed class EmployeesByPeakLoadTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(ada.EmployeeId, monday, friday))
-            ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+            ).Select(listed => (listed.Name, listed.PeakPercent))
         );
     }
 
@@ -141,7 +161,7 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
         var friday = monday.AddDays(4);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(monday, wednesday, 30),
             new BelongingAllocation(wednesday, friday, 40)
@@ -153,8 +173,7 @@ public sealed class EmployeesByPeakLoadTests
                 await new EmployeesByPeakLoad(memory.Recall())
                     .Run(new(ada.EmployeeId, monday, friday))
             ).Single()
-                .PeakLoad
-                .CapacityPercent
+                .PeakPercent
         );
     }
 
@@ -166,7 +185,7 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(monday, wednesday, 30)
         ).Plant(memory);
@@ -183,8 +202,7 @@ public sealed class EmployeesByPeakLoadTests
                         )
                     )
             ).Single()
-                .PeakLoad
-                .CapacityPercent
+                .PeakPercent
         );
     }
 
@@ -196,7 +214,7 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(
                 wednesday,
@@ -211,8 +229,7 @@ public sealed class EmployeesByPeakLoadTests
                 await new EmployeesByPeakLoad(memory.Recall())
                     .Run(new(ada.EmployeeId, monday, wednesday))
             ).Single()
-                .PeakLoad
-                .CapacityPercent
+                .PeakPercent
         );
     }
 
@@ -224,7 +241,7 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(
                 monday,
@@ -245,8 +262,7 @@ public sealed class EmployeesByPeakLoadTests
                 await new EmployeesByPeakLoad(memory.Recall())
                     .Run(new(ada.EmployeeId, wednesday, wednesday))
             ).Single()
-                .PeakLoad
-                .CapacityPercent
+                .PeakPercent
         );
     }
 }
