@@ -112,7 +112,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 ### Eluvion
 
 - Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that project references Eluvion (docs/adr/0089).
-- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. If the use case has other refusals, end the chain with `.CraftOrElse(new CommittedBranch<Success>(branch), _ => new Conflict("The post changed in the meantime."))`.
+- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case always writes the reason: `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals, `CraftOrElse` makes the refusal, and the reason goes there: `.CraftOrElse(new CommittedBranch<Success>(branch), _ => new Conflict("The post changed in the meantime."))`.
 
 ### Folders
 

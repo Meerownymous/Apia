@@ -925,10 +925,10 @@ public sealed class PostTagging(IMemorizing memorizing)
             // We stage the tag.
             .Effect(new InBranch<Tag>(branch))
             .Craft(new TagAsSuccess())
-            // We commit. If we are too late, we return a Conflict.
+            // We commit. If we are too late, we say why.
             .CraftOrElse(
                 new CommittedBranch<Success>(branch),
-                _ => new Conflict()
+                _ => new Conflict("The post changed in the meantime.")
             );
     })
 {
@@ -940,10 +940,10 @@ public sealed class PostTagging(IMemorizing memorizing)
 |---|---|
 | `new InBranch<Tag>(branch)` | Stages an entity to be saved. |
 | `new DeletionsInBranch<Tag>(branch)` | Stages entities to be deleted. |
-| `new CommittedBranch<Success>(branch)` | Commits, and returns the value or a `Conflict`. |
+| `new CommittedBranch<Success>(branch, reason)` | Commits, and returns the value or a `Conflict` with the reason. |
 
-If our use case has no other refusal, we write `.Craft(new CommittedBranch<Success>(branch))`. `Conflict` comes from
-Eluvion and names nothing that others changed. Apia itself doesn't need Eluvion. Details:
+If our use case has no other refusal, we write `.Craft(new CommittedBranch<Success>(branch, reason))`. `Conflict` comes
+from Eluvion, and we write its reason ourselves, so nothing stored gets out. Apia itself doesn't need Eluvion. Details:
 [ADR-0089](docs/adr/0089-steps-of-eluvion-over-a-branch.md).
 
 ## Start a project

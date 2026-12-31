@@ -25,7 +25,7 @@ public sealed class CommittedBranchTests
         var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(user);
-        await new CommittedBranch<string>(branch)
+        await new CommittedBranch<string>(branch, "too late")
             .Yield("saved");
 
         Assert.Equal(
@@ -37,7 +37,7 @@ public sealed class CommittedBranchTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhereAnEntityChangedMeanwhile(IFreshMemories memories)
+    public async Task Yield_AnswersTheReason_WhereAnEntityChangedMeanwhile(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
@@ -47,10 +47,11 @@ public sealed class CommittedBranchTests
         await new OutrunPost(memory, post)
             .Stage(branch);
 
-        Assert.True(
-            await new CommittedBranch<string>(branch)
+        Assert.Equal(
+            "too late",
+            await new CommittedBranch<string>(branch, "too late")
                 .Yield("saved")
-                .Match(_ => false, conflict => true)
+                .Match(value => value, conflict => conflict.Content())
         );
     }
 
@@ -61,9 +62,10 @@ public sealed class CommittedBranchTests
             "saved",
             await new CommittedBranch<string>(
                 new RamMemory(new ExampleBlueprint())
-                    .NewBranch()
+                    .NewBranch(),
+                "too late"
             ).Yield("saved")
-                .Match(value => value, conflict => $"{conflict}")
+                .Match(value => value, conflict => conflict.Content())
         );
     }
 
