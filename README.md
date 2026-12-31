@@ -789,7 +789,29 @@ await foreach (var upload in old)
     await branch.Delete<BlobUpload<Video>>(upload.Id);
 ```
 
-Details: [ADR-0091](docs/adr/0091-raw-data-arrives-in-parts.md),
+If many people send large files, we keep the raw data in S3 or in Azure Blob Storage. Then a browser sends each part there
+directly, and our server never sees it. We add the package `Apia.S3` and choose its contents:
+
+```csharp
+// The videos lie in a bucket.
+new EntityBlueprint<Video>(video => video.VideoId)
+    .WithBlobs(new S3Contents(client, "videos"));
+
+// Each URL stays valid for a quarter of an hour.
+var urls = new S3Urls(client, "videos", TimeSpan.FromMinutes(15));
+
+// The browser sends the first part here, with PUT.
+var target = await urls.Part(blob, 0);
+
+// Once the video is complete, the browser loads it here.
+var source = await urls.RawData(blob);
+```
+
+For Azure we take `AzureContents(container)` and `AzureUrls(container, …)` from `Apia.Azure`. On both, we allow the
+address of our web page in the CORS rules of the storage. Each part has at least 5 MiB, except the last one.
+
+Details: [ADR-0092](docs/adr/0092-a-browser-reaches-raw-data-by-url.md),
+[ADR-0091](docs/adr/0091-raw-data-arrives-in-parts.md),
 [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
 [ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md).
 
