@@ -471,6 +471,21 @@ and her commit is `Stale`. Then we run the use case again. We choose how we find
 If we open a branch ourselves, we call `branch.CommitOrThrow()` or `branch.Commit()`. Details:
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
+`Stale` names what others changed, and that is none of our caller's business. So our use case returns an empty
+`Conflict` instead:
+
+```csharp
+// The caller gets the new like, or learns that somebody was faster.
+public Task<OneOf<Liked, Conflict>> Run(Wish wish) =>
+    memory.Commit(async branch =>
+    {
+        ...
+        return new Liked(like.LikeId);
+    }).StaleAsConflict();
+```
+
+Details: [ADR-0089](docs/adr/0089-a-use-case-answers-conflict.md).
+
 ## Does this cost me performance?
 
 > **Ada, and many like her:** As users, we want our posts to load right away.\

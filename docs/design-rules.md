@@ -175,10 +175,13 @@ new AsMemory(
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the
   owner: `new OwnerScopes<Post>(post => post.OwnerId, ownerId)`.
 - If several use cases share a step, each one has it as a private method.
+- `Stale` stays inside a use case, because it names entities that others changed. The use case returns the empty
+  `Conflict`: `await branch.Commit() is { Value: Stale } ? new Conflict() : new Posted(postId)`. After a block, it is
+  `await memory.Commit(async branch => …).StaleAsConflict()` ([ADR-0089](adr/0089-a-use-case-answers-conflict.md)).
 - If the commit of a use case is stale, the use case runs once more. It decides again on a new branch with new scopes,
   and returns the answer of that run. If the second commit is stale too, it returns the refusal. A decorator around the
-  whole run does this: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })` in
-  `examples/ResourcePlanning`.
+  whole run asks for the refusal: `useCase.RetryingWhen(outcome => outcome is { Value: Conflict })`.
+  `examples/ResourcePlanning` has such a decorator.
 
 ### Reading
 
@@ -233,7 +236,7 @@ await new Seed<Timeline>(
 - Write out a union once, where you declare it. If its case is an interface, write it out once more with `FromT0`,
   because C# doesn't convert an interface to a union by itself: `EntityScopes.Scope<T>`.
 - If `Match` can't infer its result from its cases, use a conditional instead, which gets its type from its target:
-  `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
+  `await branch.Commit() is { Value: Stale } ? new Conflict() : new Tagged(tagId)`.
 - Declare a local only if it is read twice, or if its value can't be written where it is read.
   [SNIP3002_SingleUseLocal](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP3002_SingleUseLocal.md)
   warns about every other one, and its page lists where such a local is fine.
@@ -297,6 +300,7 @@ An exception for a single place needs a pragma, and this table gives the reason:
 | Rule | What is allowed | Why |
 | --- | --- | --- |
 | [SNIP1008_EmptyObject](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1008_EmptyObject.md) | `NoTerms` | The query it names sets its terms apart from those of every other query. |
+| [SNIP1008_EmptyObject](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1008_EmptyObject.md) | `Conflict` | The entities that others changed stay inside the use case. |
 | [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) | an operation of Marten that translates failures too | Marten asks the operation itself and offers no other way. The class stays at that border and does nothing else. |
 | [SNIP1003_InterfaceRequired](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1003_InterfaceRequired.md), [SNIP1009_RecordBehaviour](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1009_RecordBehaviour.md), [SNIP1010_PublicMember](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1010_PublicMember.md) | the results in `tests/Apia.Tests/Foreign` | Each one stands for a result of an app without Snippers. It is not a model for our code. |
 | [SNIP1016_NullLiteral](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md) | `NullFallback` | A third-party API returns null, and only this class takes it: [Null](#null). |

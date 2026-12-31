@@ -101,7 +101,8 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
 - If several use cases share a step, each one has it as a private method.
-- If the commit of a use case is stale, the use case runs once more. It decides again on a new branch with new scopes, and returns the answer of that run. If the second commit is stale too, it returns the refusal. A decorator around the whole run does this: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })`.
+- `Stale` stays inside a use case, because it names entities that others changed. The use case returns the empty `Conflict`: `await branch.Commit() is { Value: Stale } ? new Conflict() : new Posted(postId)`, or `memory.Commit(async branch => …).StaleAsConflict()` after a block (docs/adr/0089).
+- If the commit of a use case is stale, the use case runs once more. It decides again on a new branch with new scopes, and returns the answer of that run. If the second commit is stale too, it returns the refusal. A decorator around the whole run asks for the refusal: `useCase.RetryingWhen(outcome => outcome is { Value: Conflict })`.
 
 ### Reading
 
@@ -134,7 +135,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - An iterator has a `yield return` at each place its elements come from. When we joined two streams in one `yield return`, each element got its own stream, and the read cost a tenth more (docs/adr/0041).
 - `OutcomeSmarts` chains calls on a result that is still on its way, so an expression only needs one await: `await recall.Entities<Post>().Entity(id).Match(…)`.
 - Write out a union once, where you declare it. If its case is an interface, write it out once more with `FromT0`, because C# doesn't convert an interface to a union by itself: `EntityScopes.Scope<T>`.
-- If Match can't infer its result, use a conditional instead: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
+- If Match can't infer its result, use a conditional instead: `await branch.Commit() is { Value: Stale } ? new Conflict() : new Tagged(tagId)`.
 - SNIP3002_SingleUseLocal warns about a local that is read only once. Its page lists where such a local is fine.
 
 ### Layout
