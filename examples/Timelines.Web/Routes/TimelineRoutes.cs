@@ -8,7 +8,6 @@ using OneOf;
 using Timelines.UseCases;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.ByTimeline;
-using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Creation;
@@ -44,7 +43,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
         timelines.MapDelete("/{timelineId:guid}", (string person, Guid timelineId) => DeleteTimeline(memory, person, timelineId));
     }
 
-    private static Task<IReadOnlyList<Timeline>> Owned(IMemory memory, string person) =>
+    private static Task<IReadOnlyList<TimelinesByOwner.TitledTimeline>> Owned(IMemory memory, string person) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelinesByOwner(owned.Recall())
@@ -64,7 +63,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 timeline.Title
             )
         ).Match(
-            started => Results.Ok(started),
+            created => Results.Ok(created),
             unacceptable => Results.BadRequest(unacceptable),
             _ => Results.Conflict()
         );

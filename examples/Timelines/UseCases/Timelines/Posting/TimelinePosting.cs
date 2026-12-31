@@ -9,7 +9,7 @@ namespace Timelines.UseCases.Timelines.Posting;
 
 /// <summary>Posts a place, a link or a text to a person's timeline.</summary>
 public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
-    : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelinePosting.Wish, OneOf<TimelinePosting.Posted, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -24,12 +24,15 @@ public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
             ).Then(async () =>
             {
                 await branch.Save(post);
-                return await branch.Commit() is { Value: Stale stale } ? stale : post;
+                return await branch.Commit() is { Value: Stale stale } ? stale : new Posted(post.PostId);
             });
     })
 {
     /// <summary>Wish to post a place, a link or a text.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, PostKind Kind, string Text);
+
+    /// <summary>Outcome: the post is in the timeline.</summary>
+    public readonly record struct Posted(Guid PostId);
 
     private static Unacceptable Refusal(Wish wish) =>
         new($"A {wish.Kind} cannot be remembered from \"{wish.Text}\".");

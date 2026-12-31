@@ -13,7 +13,7 @@ namespace Timelines.UseCases.Posts.Tagging;
 /// <summary>Adds a label to a person's post.</summary>
 // Adding the same label again changes nothing.
 public sealed class PostTagging(IMemorizing memorizing)
-    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<PostTagging.Tagged, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -28,12 +28,15 @@ public sealed class PostTagging(IMemorizing memorizing)
             ).Then(async () =>
             {
                 await branch.Save(tag);
-                return await branch.Commit() is { Value: Stale stale } ? stale : tag;
+                return await branch.Commit() is { Value: Stale stale } ? stale : new Tagged(wish.PostId);
             });
     })
 {
     /// <summary>Wish to label a post.</summary>
     public sealed record Wish(Guid OwnerId, Guid PostId, string Label);
+
+    /// <summary>Outcome: the post has the label.</summary>
+    public readonly record struct Tagged(Guid PostId);
 
     private static Tag NewTag(Wish wish) =>
         new(

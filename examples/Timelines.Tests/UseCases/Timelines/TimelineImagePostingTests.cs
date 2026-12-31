@@ -37,7 +37,7 @@ public sealed class TimelineImagePostingTests
             new GivenContent(new MemoryStream(raw))
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"))
             .Match(
-                post => post.PostId,
+                posted => posted.PostId,
                 _ => throw new InvalidOperationException("NotPosted"),
                 _ => throw new InvalidOperationException("NotPosted"),
                 _ => throw new InvalidOperationException("NotPosted")
@@ -66,7 +66,7 @@ public sealed class TimelineImagePostingTests
             new GivenContent(new MemoryStream([1, 2, 3]))
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/png"))
             .Match(
-                post => post.PostId,
+                posted => posted.PostId,
                 _ => throw new InvalidOperationException("NotPosted"),
                 _ => throw new InvalidOperationException("NotPosted"),
                 _ => throw new InvalidOperationException("NotPosted")

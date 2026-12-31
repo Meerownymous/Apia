@@ -53,16 +53,14 @@ public sealed class TimelineRepostingTests
             _ => throw new InvalidOperationException("NotPosted"),
             _ => throw new InvalidOperationException("NotPosted")
         );
+        var image = await new ImageByPost(memory.Recall())
+            .Run(new(person, repostId))
+            .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
+        await using var raw = await image.Stream();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Equal(
-            imageId,
-            await new ImageByPost(memory.Recall())
-                .Run(new(person, repostId))
-                .Match(
-                    found => found.Details().ImageId,
-                    _ => throw new InvalidOperationException("NotShown")
-                )
-        );
+        Assert.Equal(new byte[] { 1, 2, 3 }, copy.ToArray());
     }
 
     [SkippableTheory]
@@ -94,16 +92,14 @@ public sealed class TimelineRepostingTests
             _ => throw new InvalidOperationException("NotPosted"),
             _ => throw new InvalidOperationException("NotPosted")
         );
+        var video = await new VideoByPost(memory.Recall())
+            .Run(new(person, repostId))
+            .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
+        await using var raw = await video.Stream();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Equal(
-            videoId,
-            await new VideoByPost(memory.Recall())
-                .Run(new(person, repostId))
-                .Match(
-                    found => found.Details().VideoId,
-                    _ => throw new InvalidOperationException("NotShown")
-                )
-        );
+        Assert.Equal(new byte[] { 1, 2, 3 }, copy.ToArray());
     }
 
     [SkippableTheory]

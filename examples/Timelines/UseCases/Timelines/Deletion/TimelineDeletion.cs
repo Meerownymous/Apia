@@ -16,7 +16,7 @@ namespace Timelines.UseCases.Timelines.Deletion;
 /// <summary>Deletes a person's timeline, with its posts and their tags.</summary>
 // Images and videos are deleted too, unless a post in another timeline shows them.
 public sealed class TimelineDeletion(IMemorizing memorizing)
-    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Deleted, NoSuchTimeline, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<TimelineDeletion.Deleted, NoSuchTimeline, Stale>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -34,6 +34,9 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
 {
     /// <summary>Wish to delete a timeline.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId);
+
+    /// <summary>Outcome: the timeline is gone.</summary>
+    public readonly record struct Deleted(Guid TimelineId);
 
     private static async Task DeletePostsAndBelongings(IBranch branch, Guid timelineId)
     {

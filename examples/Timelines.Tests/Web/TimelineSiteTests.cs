@@ -103,6 +103,116 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_ListsOnlyTheIdAndTheTitleOfATimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var timelines = await client.GetStringAsync("/people/ada/timelines");
+        await site.Close();
+
+        Assert.Equal(
+            $$"""[{"timelineId":"{{timelineId}}","title":"Travel"}]""",
+            timelines
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_ListsPostsWithoutOwnerAndBlobIds(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingImagePost(
+                postId,
+                Guid.NewGuid(),
+                "Vienna",
+                new BelongingTags("coffee")
+            )
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posts = await client.GetStringAsync($"/people/ada/timelines/{timelineId}/posts");
+        await site.Close();
+
+        Assert.Equal(
+            $$"""[{"post":{"postId":"{{postId}}","timelineId":"{{timelineId}}","kind":"Text","text":"Vienna","postedAt":"2026-01-01T12:01:00Z","contents":[{"kind":"Image"}]},"labels":["coffee"]}]""",
+            posts
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_FindsPostsWithoutOwnerAndBlobIds(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingImagePost(
+                postId,
+                Guid.NewGuid(),
+                "Vienna",
+                new BelongingTags("coffee")
+            )
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posts = await client.GetStringAsync("/people/ada/posts?label=coffee");
+        await site.Close();
+
+        Assert.Equal(
+            $$"""[{"post":{"postId":"{{postId}}","timelineId":"{{timelineId}}","kind":"Text","text":"Vienna","postedAt":"2026-01-01T12:01:00Z","contents":[{"kind":"Image"}]},"labels":["coffee"]}]""",
+            posts
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_AnswersOnlyThePostId_WhenAPostIsTagged(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingImagePost(
+                postId,
+                Guid.NewGuid(),
+                "Vienna",
+                new BelongingTags("coffee")
+            )
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var tagging = await client.PostAsJsonAsync($"/people/ada/posts/{postId}/tags", new { label = "vienna" });
+        var answer = await tagging.Content.ReadAsStringAsync();
+        await site.Close();
+
+        Assert.Equal(
+            $$"""{"postId":"{{postId}}"}""",
+            answer
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Open_SendsTheMomentOfAPostInUtc(IFreshMemories memories)
     {
         var memory = memories.Memory();
