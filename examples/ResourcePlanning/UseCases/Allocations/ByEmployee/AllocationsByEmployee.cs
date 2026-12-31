@@ -13,7 +13,6 @@ public sealed class AllocationsByEmployee(IRecall recall) : UseCaseEnvelope<Allo
             .Select(allocation =>
                 new PlannedWork(
                     allocation.AllocationId,
-                    allocation.ProjectId,
                     allocation.FirstDay,
                     allocation.LastDay,
                     allocation.CapacityPercent
@@ -24,10 +23,9 @@ public sealed class AllocationsByEmployee(IRecall recall) : UseCaseEnvelope<Allo
     /// <summary>Wish to see an employee's allocations.</summary>
     public sealed record Wish(Guid ViewerId, Guid EmployeeId);
 
-    /// <summary>Work on a project for some days, with the share of capacity it takes.</summary>
+    /// <summary>Work planned for some days, with the share of capacity it takes.</summary>
     public sealed record PlannedWork(
         Guid AllocationId,
-        Guid ProjectId,
         DateOnly FirstDay,
         DateOnly LastDay,
         int CapacityPercent

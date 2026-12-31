@@ -232,7 +232,7 @@ public sealed class RetryingWhenTests
                 .Plant(memory)
         );
 
-        Assert.IsType<NotInTeam>(
+        Assert.IsType<NoSuchAllocation>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,

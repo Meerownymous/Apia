@@ -6,6 +6,7 @@ using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
 using ResourcePlanning.UseCases.Allocations;
+using ResourcePlanning.UseCases.Allocations.ByEmployee;
 using ResourcePlanning.UseCases.Allocations.Deletion;
 using ResourcePlanning.UseCases.Employees;
 using ResourcePlanning.UseCases.Teams;
@@ -67,6 +68,39 @@ public sealed class AllocationDeletionTests
             wish => wish.ManagerId,
             (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Memorizing(), scopes)
         ).Run(new(managerId, allocationId));
+
+        Assert.Empty(
+            await memory.Entities<Allocation>()
+                .All()
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_RemovesTheAllocation_ByTheIdInTheListOfTheManager(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var managerId = Guid.NewGuid();
+        var monday = new DateOnly(2026, 3, 2);
+        await new Seed<Employee>(
+            ada,
+            new BelongingTeam(managerId),
+            new BelongingAllocation(
+                monday,
+                monday.AddDays(4),
+                100
+            )
+        ).Plant(memory);
+        var listed = await memory.ScopedUseCase(
+            wish => wish.ViewerId,
+            scopedMemory => new AllocationsByEmployee(scopedMemory.Recall())
+        ).Run(new(managerId, ada.EmployeeId));
+        await memory.ScopedUseCase(
+            wish => wish.ManagerId,
+            (scopedMemory, scopes) => new AllocationDeletion(scopedMemory.Memorizing(), scopes)
+        ).Run(new(managerId, listed.Single().AllocationId));
 
         Assert.Empty(
             await memory.Entities<Allocation>()

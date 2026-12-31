@@ -39,7 +39,7 @@ public sealed class AllocationsByEmployeeTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsTheProjectTheDaysAndTheCapacity(IFreshMemories memories)
+    public async Task Run_ListsTheIdTheDaysAndTheCapacity(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var allocation = new Allocation(
@@ -57,7 +57,6 @@ public sealed class AllocationsByEmployeeTests
             [
                 new AllocationsByEmployee.PlannedWork(
                     allocation.AllocationId,
-                    allocation.ProjectId,
                     allocation.FirstDay,
                     allocation.LastDay,
                     60
