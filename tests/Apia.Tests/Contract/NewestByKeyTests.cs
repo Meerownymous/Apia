@@ -1,0 +1,471 @@
+using Apia.Indexes;
+using Apia.Memory;
+using Apia.Memory.Blueprint;
+using Apia.Memory.Branch.Commit;
+using Apia.Memory.Scope;
+using Apia.Memory.Store;
+using Apia.Query;
+using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Theories;
+using Apia.Tests.Entities;
+using Apia.Tests.Identity;
+using Apia.Tests.Query;
+using OneOf;
+using Xunit;
+
+namespace Apia.Tests.Contract;
+
+public sealed class NewestByKeyTests
+{
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreTheNewestOfEachKey_WithoutAStart(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var evenLater = start.AddHours(2);
+        var later = start.AddHours(1);
+        var latest = start.AddHours(3);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var (roof, cellar) = (Guid.NewGuid(), Guid.NewGuid());
+        var newestOfRoof = new Reading(Guid.NewGuid(), roof, evenLater);
+        var newestOfCellar = new Reading(Guid.NewGuid(), cellar, later);
+        await new Seeds<Reading>(
+            newestOfRoof,
+            newestOfCellar,
+            new Reading(Guid.NewGuid(), roof, start),
+            new Reading(Guid.NewGuid(), cellar, start),
+            new Reading(Guid.NewGuid(), Guid.NewGuid(), latest)
+        ).Plant(memory);
+
+        Assert.Equal(
+            [newestOfRoof, newestOfCellar],
+            await memory.Aggregate(new NewestReadingsQuery(roof, cellar))
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreAllAfterTheStart_AndTheNewestUntilThen(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var readings = Enumerable.Range(-3, 7)
+            .Select(hour =>
+                new Reading(
+                    Guid.NewGuid(),
+                    roof,
+                    start.AddHours(hour)
+                )
+            ).ToArray();
+        await new Seeds<Reading>(readings)
+            .Plant(memory);
+
+        Assert.Equal(
+            readings.Skip(3)
+                .Reverse(),
+            await memory.Aggregate(new NewestReadingsQuery(start, roof))
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreTheSame_ForAStartWithAnotherOffset(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var earlier = start.AddHours(-1);
+        var limaStart = start.ToOffset(
+            TimeSpan.FromHours(-5)
+        );
+        var tokyoStart = limaStart.ToOffset(
+            TimeSpan.FromHours(9)
+        );
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var atStart = new Reading(Guid.NewGuid(), roof, limaStart);
+        await new Seeds<Reading>(atStart, new Reading(Guid.NewGuid(), roof, earlier))
+            .Plant(memory);
+
+        Assert.Equal(
+            atStart,
+            await memory.Aggregate(new NewestReadingsQuery(tokyoStart, roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_TellMomentsApart_ThatDifferByATick(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var fourTicksBefore = start.AddTicks(-4);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var readings = Enumerable.Range(-12, 25)
+            .Select(tick =>
+                new Reading(
+                    Guid.NewGuid(),
+                    roof,
+                    start.AddTicks(tick)
+                )
+            ).ToArray();
+        await new Seeds<Reading>(readings)
+            .Plant(memory);
+
+        Assert.Equal(
+            readings.Skip(8)
+                .Reverse(),
+            await memory.Aggregate(new NewestReadingsQuery(fourTicksBefore, roof))
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreTheHighestId_AmongEqualMoments(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var readings = Enumerable.Range(0, 20)
+            .Select(_ => new Reading(Guid.NewGuid(), roof, start))
+            .ToArray();
+        await new Seeds<Reading>(readings)
+            .Plant(memory);
+
+        Assert.Equal(
+            readings.MaxBy(reading => reading.ReadingId),
+            await memory.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_HoldAnEntityOnce_WhenItsKeyIsAskedTwice(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var later = start.AddHours(1);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        await new Seeds<Reading>(
+            new Reading(Guid.NewGuid(), roof, start),
+            new Reading(Guid.NewGuid(), roof, later)
+        ).Plant(memory);
+
+        Assert.Equal(
+            2,
+            await memory.Aggregate(new NewestReadingsQuery(start, roof, roof))
+                .CountAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreEmpty_WithoutAKey(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var memory = memories.Memory(new ReadingBlueprint());
+        await new Seeds<Reading>(new Reading(Guid.NewGuid(), Guid.NewGuid(), start))
+            .Plant(memory);
+
+        Assert.Empty(
+            await memory.Aggregate(new NewestReadingsQuery(start))
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreEmpty_ForAnUnknownKeyBeforeTheFirstCommit(ITheoryMemory memories) =>
+        Assert.Empty(
+            await memories.Memory(new ReadingBlueprint())
+                .Aggregate(new NewestReadingsQuery(Guid.NewGuid()))
+                .ToListAsync()
+        );
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_HoldTheEarliestMoment_WhenTheStartIsTheEarliest(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        await new Seeds<Reading>(
+            new Reading(Guid.NewGuid(), roof, DateTimeOffset.MinValue),
+            new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch)
+        ).Plant(memory);
+
+        Assert.Equal(
+            2,
+            await memory.Aggregate(new NewestReadingsQuery(DateTimeOffset.MinValue, roof))
+                .CountAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_HoldTheNewest_AtTheLatestMoment(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var latest = new Reading(Guid.NewGuid(), roof, DateTimeOffset.MaxValue);
+        await new Seeds<Reading>(
+            latest,
+            new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch)
+        ).Plant(memory);
+
+        Assert.Equal(
+            latest,
+            await memory.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreTheNewestOfEachText_WhenTheKeyIsAText(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var later = start.AddHours(1);
+        var evenLater = start.AddHours(2);
+        var memory = memories.Memory(new EntityBlueprint<Delivery>(delivery => delivery.DeliveryId));
+        var newest = new Delivery(Guid.NewGuid(), "north", later);
+        await new Seeds<Delivery>(
+            newest,
+            new Delivery(Guid.NewGuid(), "north", start),
+            new Delivery(Guid.NewGuid(), "south", evenLater)
+        ).Plant(memory);
+
+        Assert.Equal(
+            newest,
+            await memory.Aggregate(
+                new NewestByKeyQuery<Delivery, string>(
+                    delivery => delivery.District,
+                    ["north", "west"],
+                    delivery => delivery.DeliveredAt
+                )
+            ).SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_HoldWhatTheBranchSaved_BeforeItsCommit(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var later = start.AddHours(1);
+        var evenLater = start.AddHours(2);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        await new Seeds<Reading>(new Reading(Guid.NewGuid(), roof, start))
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        var staged = new Reading(Guid.NewGuid(), roof, later);
+        await branch.Save(staged);
+        await branch.Save(new Reading(Guid.NewGuid(), Guid.NewGuid(), evenLater));
+
+        Assert.Equal(
+            staged,
+            await branch.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_LackWhatTheBranchDeleted_BeforeItsCommit(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var later = start.AddHours(1);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var older = new Reading(Guid.NewGuid(), roof, start);
+        var newer = new Reading(Guid.NewGuid(), roof, later);
+        await new Seeds<Reading>(older, newer)
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        await branch.Delete<Reading>(newer.ReadingId);
+
+        Assert.Equal(
+            older,
+            await branch.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_FollowAStagedChangeOfTheKey(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var moved = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
+        await new Seeds<Reading>(moved)
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        await branch.Save(moved with { SensorId = Guid.NewGuid() });
+
+        Assert.Empty(
+            await branch.Aggregate(new NewestReadingsQuery(roof))
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreTheHighestId_AmongStoredAndStagedOnes(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var readings = Enumerable.Range(0, 20)
+            .Select(_ => new Reading(Guid.NewGuid(), roof, start))
+            .ToArray();
+        await new Seeds<Reading>(readings[..10])
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        foreach (var reading in readings[10..])
+            await branch.Save(reading);
+
+        Assert.Equal(
+            readings.MaxBy(reading => reading.ReadingId),
+            await branch.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Commit_IsStale_WhenAnotherBranchSavedANewerOne(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var evenLater = start.AddHours(2);
+        var later = start.AddHours(1);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        await new Seeds<Reading>(new Reading(Guid.NewGuid(), roof, start))
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        await branch.Aggregate(new NewestReadingsQuery(roof))
+            .ToListAsync();
+        await branch.Save(new Reading(Guid.NewGuid(), roof, evenLater));
+        await new Seeds<Reading>(new Reading(Guid.NewGuid(), roof, later))
+            .Plant(memory);
+
+        Assert.True(await branch.Commit() is { Value: Stale });
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Commit_Succeeds_WhenAnotherBranchSavedAnotherKey(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var evenLater = start.AddHours(2);
+        var later = start.AddHours(1);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        await new Seeds<Reading>(new Reading(Guid.NewGuid(), roof, start))
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        await branch.Aggregate(new NewestReadingsQuery(roof))
+            .ToListAsync();
+        await branch.Save(new Reading(Guid.NewGuid(), roof, evenLater));
+        await new Seeds<Reading>(new Reading(Guid.NewGuid(), Guid.NewGuid(), later))
+            .Plant(memory);
+
+        Assert.False(await branch.Commit() is { Value: Stale });
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Commit_Succeeds_WhenTheAnswerHeldAStagedEntity(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var later = start.AddHours(1);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var branch = memory.NewBranch();
+        await branch.Save(new Reading(Guid.NewGuid(), roof, start));
+        await branch.Aggregate(new NewestReadingsQuery(roof))
+            .ToListAsync();
+        await branch.Save(new Reading(Guid.NewGuid(), roof, later));
+
+        Assert.False(await branch.Commit() is { Value: Stale });
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_StayWithinTheScope_ByItsCondition(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var later = start.AddHours(1);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var visible = new Reading(Guid.NewGuid(), roof, start);
+        var hidden = new Reading(Guid.NewGuid(), roof, later);
+        await new Seeds<Reading>(visible, hidden)
+            .Plant(memory);
+
+        Assert.Equal(
+            visible,
+            await memory.Scoped(new EntityScopes<Reading>(reading => reading.ReadingId != hidden.ReadingId))
+                .Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_StayWithinTheScope_WithoutACondition(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var later = start.AddHours(1);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var visible = new Reading(Guid.NewGuid(), roof, start);
+        await new Seeds<Reading>(
+            visible,
+            new Reading(Guid.NewGuid(), roof, later)
+        ).Plant(memory);
+
+        Assert.Equal(
+            visible,
+            await memory.Scoped(
+                new EntityScopes<Reading>(
+                    reading => reading.MeasuredAt == start,
+                    () => new None(typeof(Reading))
+                )
+            ).Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_AreTheNewestOfEachText_WhenTheTextIsIndexed(ITheoryMemory memories)
+    {
+        var memory = memories.Memory(
+            new EntityBlueprint<Delivery>(
+                delivery => delivery.DeliveryId,
+                new EntityIndexes<Delivery>(delivery => delivery.District)
+            )
+        );
+        var tickLater = DateTimeOffset.UnixEpoch.AddTicks(1);
+        var newest = new Delivery(Guid.NewGuid(), "north", tickLater);
+        await new Seeds<Delivery>(newest, new Delivery(Guid.NewGuid(), "north", DateTimeOffset.UnixEpoch))
+            .Plant(memory);
+
+        Assert.Equal(
+            newest,
+            await memory.Aggregate(
+                new NewestByKeyQuery<Delivery, string>(
+                    delivery => delivery.District,
+                    ["north", "west"],
+                    delivery => delivery.DeliveredAt
+                )
+            ).SingleAsync()
+        );
+    }
+}
