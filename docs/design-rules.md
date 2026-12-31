@@ -51,8 +51,8 @@ the page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds and
   names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
 - A participle in a name tells you who did it, because each verb belongs to only one pillar: blueprints imprint, warps
   warp, scopes scope. So there are `ImprintedMemory`, `WarpedMemory` and `ScopedMemory`.
-- SNIP4001 to SNIP4010 check the names in the build. The classes of `ICondition`, `IFact` and `IUseCase` have no noun in
-  their names, as [Exceptions to Snippers](#exceptions-to-snippers) says.
+- SNIP4001 to SNIP4010 check the names in the build. The classes of `ICondition`, `IFact`, `IUseCase`, `ICraft` and
+  `IEffect` have no noun in their names, as [Exceptions to Snippers](#exceptions-to-snippers) says.
 
 ### Words
 
@@ -179,6 +179,10 @@ new AsMemory(
   and returns the answer of that run. If the second commit is stale too, it returns the refusal. A decorator around the
   whole run does this: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })` in
   `examples/ResourcePlanning`.
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that
+  project references Eluvion ([ADR-0089](adr/0089-steps-of-eluvion-over-a-branch.md)).
+- `Stale` stays in Apia, which may name what changed. `CommittedBranch` turns it into the empty `Conflict` of
+  `Apia.Eluvion`, because no internal data leaves a use case. An app without Eluvion declares its own refusal.
 
 ### Reading
 
@@ -290,13 +294,14 @@ a page with its reason, an example and its severity:
 
 | Rule | What is allowed | Why |
 | --- | --- | --- |
-| [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named after what they state, and a use case after what it does. |
+| [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) | the classes of `ICondition`, `IFact`, `IUseCase`, `ICraft` and `IEffect` | A condition and a fact are named after what they state, a use case after what it does, and a step of Eluvion after its result. |
 
 An exception for a single place needs a pragma, and this table gives the reason:
 
 | Rule | What is allowed | Why |
 | --- | --- | --- |
 | [SNIP1008_EmptyObject](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1008_EmptyObject.md) | `NoTerms` | The query it names sets its terms apart from those of every other query. |
+| [SNIP1008_EmptyObject](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1008_EmptyObject.md) | `Conflict` of `Apia.Eluvion` | The entities that others changed stay inside the use case. |
 | [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) | an operation of Marten that translates failures too | Marten asks the operation itself and offers no other way. The class stays at that border and does nothing else. |
 | [SNIP1003_InterfaceRequired](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1003_InterfaceRequired.md), [SNIP1009_RecordBehaviour](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1009_RecordBehaviour.md), [SNIP1010_PublicMember](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1010_PublicMember.md) | the results in `tests/Apia.Tests/Foreign` | Each one stands for a result of an app without Snippers. It is not a model for our code. |
 | [SNIP1016_NullLiteral](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md) | `NullFallback` | A third-party API returns null, and only this class takes it: [Null](#null). |

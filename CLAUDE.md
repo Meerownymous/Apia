@@ -46,7 +46,7 @@ Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the 
 
 - The pillars of the library are pictures that tell its story: Memory, Recall, Blueprint, Branch, Warp. The names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
 - SNIP4001 to SNIP4010 check the naming rules of the Home repo in the build.
-- Name a condition and a fact after what they state, and a use case after what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
+- Name a condition and a fact after what they state, a use case after what it does, and a step of Eluvion after its result. `.editorconfig` lists `ICondition`, `IFact`, `IUseCase`, `ICraft` and `IEffect` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
 
 ### Words
 
@@ -102,6 +102,8 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
 - If several use cases share a step, each one has it as a private method.
 - If the commit of a use case is stale, the use case runs once more. It decides again on a new branch with new scopes, and returns the answer of that run. If the second commit is stale too, it returns the refusal. A decorator around the whole run does this: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })`.
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that project references Eluvion (docs/adr/0089).
+- `Stale` stays in Apia, which may name what changed. `CommittedBranch` turns it into the empty `Conflict` of `Apia.Eluvion`, because no internal data leaves a use case. An app without Eluvion declares its own refusal.
 
 ### Reading
 

@@ -904,6 +904,44 @@ five, `new SemaphoreSlim(5, 5)`, as a fourth argument
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
+## Use cases as chains with Eluvion
+
+If a use case has many steps, we can write it as a chain with [Eluvion](https://github.com/Meerownymous/Eluvion). The
+package `Apia.Eluvion` has the steps that write through a branch:
+
+```csharp
+public sealed class PostTagging(IBranch branch)
+    : UseCaseEnvelope<
+        PostTagging.Wish,
+        OneOf<PostTagging.Tagged, NoSuchPost, Conflict>
+    >(wish =>
+        wish
+            // If there is no such post, the chain ends here.
+            .VerifiedAgainst(new UnknownPost(branch))
+            .Craft(new WishAsTag())
+            // We stage the tag.
+            .Effect(new InBranch<Tag>(branch))
+            .Craft(new TagAsTagged())
+            // We commit. If we are too late, we return a Conflict.
+            .Craft(new CommittedBranch<Tagged, NoSuchPost>(branch))
+    )
+{
+    public sealed record Wish(Guid PostId, string Label);
+    public sealed record Tagged(Guid TagId);
+}
+```
+
+| Step | What it does |
+|---|---|
+| `new InBranch<Tag>(branch)` | Stages an entity to be saved. |
+| `new DeletionsInBranch<Tag>(branch)` | Stages entities to be deleted. |
+| `new CommittedBranch<Tagged>(branch)` | Commits, for a use case without a refusal. |
+| `new CommittedBranch<Tagged, NoSuchPost>(branch)` | Commits, for a use case with one refusal. |
+| `new CommittedBranch<Tagged, NoSuchPost, Unacceptable>(branch)` | Commits, for a use case with two refusals. |
+
+If somebody else was faster, `CommittedBranch` returns an empty `Conflict`. So our caller doesn't learn what others
+changed. Apia itself doesn't need Eluvion. Details: [ADR-0089](docs/adr/0089-steps-of-eluvion-over-a-branch.md).
+
 ## Start a project
 
 We start with one of two templates in `templates`:
