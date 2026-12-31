@@ -41,17 +41,12 @@ public sealed class FollowCreation(IMemorizing socialGraph)
 
     private static Follow NewFollow(Wish wish) =>
         new(
-            new FollowPairIdentity()
-                .Of(wish),
+            StableFollowId(wish),
             wish.FollowerId,
             wish.FollowedId
         );
 
-    /// <summary>Identity that gives the same follower and followed member the same id.</summary>
-    private sealed class FollowPairIdentity() : IdentityEnvelope<Wish>(
-        new AsIdentity<Wish>(wish =>
-            new BytesIdentity()
-                .Of([..wish.FollowerId.ToByteArray(), ..wish.FollowedId.ToByteArray()])
-        )
-    );
+    private static Guid StableFollowId(Wish wish) =>
+        new BytesIdentity()
+            .Of([..wish.FollowerId.ToByteArray(), ..wish.FollowedId.ToByteArray()]);
 }

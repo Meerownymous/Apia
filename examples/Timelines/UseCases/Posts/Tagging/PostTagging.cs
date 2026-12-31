@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using Apia;
-using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -38,21 +37,16 @@ public sealed class PostTagging(IMemorizing memorizing)
 
     private static Tag NewTag(Wish wish) =>
         new(
-            new TagPairIdentity()
-                .Of(wish),
+            StableTagId(wish),
             wish.PostId,
             wish.OwnerId,
             wish.Label
         );
 
-    /// <summary>Identity that gives the same post and label the same id.</summary>
-    private sealed class TagPairIdentity() : IdentityEnvelope<Wish>(
-        new AsIdentity<Wish>(wish =>
-            new Guid(
-                MD5.HashData(
-                    Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}")
-                )
+    private static Guid StableTagId(Wish wish) =>
+        new(
+            MD5.HashData(
+                Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}")
             )
-        )
-    );
+        );
 }

@@ -172,7 +172,9 @@ new AsMemory(
   Otherwise the stored model shapes the API, and data gets out that nobody needs. An enum may pass.
 - The outcome is nested in its use case like the `Wish`, with only the values the caller needs:
   `TimelineCreation.Created`. If the caller needs none, it is `Success` of OneOf, as in `PostTagging`.
-- Several use cases may share a refusal, such as `NoSuchPost`.
+- A use case has at most these two nested types. A part of one sits inside it:
+  `PostsByTimeline.LabelledPost.ShownPost`.
+- Every refusal has a file of its own beside the use cases, which may share it: `NoSuchPost`.
 - `UseCaseEnvelope` gives a use case the `IAnswer` that it states its requirements with.
 - Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`. APIA7001 warns about the second form
   ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).

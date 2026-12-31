@@ -12,7 +12,8 @@ records. Otherwise the stored model shapes the API and its clients, and data get
 | `Wish`, nested in the use case | Only what the use case needs |
 | The outcome, nested in the same use case | Only values whose reader you can name. An enum may pass |
 | `Success`, if the caller needs no value: `PostLiking` | Nothing |
-| A refusal, which several use cases may share: `NoSuchPost` | What was refused |
+| A record that is only a part of one of these, nested inside it: `History.Change` | The same as the record around it |
+| A refusal, in a file of its own beside the use cases: `NoSuchPost` | What was refused |
 
 ## Before you add a member to an entity
 

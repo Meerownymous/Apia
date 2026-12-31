@@ -38,22 +38,16 @@ public sealed class MemberRegistration(IMemorizing membership)
 
     private static Member NewMember(Wish wish) =>
         new(
-            new MemberIdentityFromUsername()
-                .Of(wish),
+            StableMemberId(wish),
             wish.Username.Trim()
         );
 
-    /// <summary>Identity that gives the same username the same id.</summary>
-    // Capital letters and surrounding spaces make no difference.
-    private sealed class MemberIdentityFromUsername() : IdentityEnvelope<Wish>(
-        new AsIdentity<Wish>(wish =>
-            new BytesIdentity()
-                .Of(
-                    Encoding.UTF8.GetBytes(
-                        wish.Username.Trim()
-                            .ToUpperInvariant()
-                    )
+    private static Guid StableMemberId(Wish wish) =>
+        new BytesIdentity()
+            .Of(
+                Encoding.UTF8.GetBytes(
+                    wish.Username.Trim()
+                        .ToUpperInvariant()
                 )
-        )
-    );
+            );
 }

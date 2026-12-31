@@ -39,17 +39,12 @@ public sealed class PostLiking(IMemorizing discussion)
 
     private static Like NewLike(Wish wish) =>
         new(
-            new LikePairIdentity()
-                .Of(wish),
+            StableLikeId(wish),
             wish.MemberId,
             wish.PostId
         );
 
-    /// <summary>Identity that gives the same member and post the same id.</summary>
-    private sealed class LikePairIdentity() : IdentityEnvelope<Wish>(
-        new AsIdentity<Wish>(wish =>
-            new BytesIdentity()
-                .Of([..wish.MemberId.ToByteArray(), ..wish.PostId.ToByteArray()])
-        )
-    );
+    private static Guid StableLikeId(Wish wish) =>
+        new BytesIdentity()
+            .Of([..wish.MemberId.ToByteArray(), ..wish.PostId.ToByteArray()]);
 }
