@@ -4,6 +4,7 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
+using OneOf.Types;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Videos;
 
@@ -11,7 +12,7 @@ namespace Timelines.UseCases.Timelines.VideoPosting;
 
 /// <summary>Posts a video with a caption to a person's timeline.</summary>
 public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> now, IContent footage)
-    : UseCaseEnvelope<TimelineVideoPosting.Wish, OneOf<TimelineVideoPosting.Posted, NoSuchTimeline, Unacceptable, Conflict>>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelineVideoPosting.Wish, OneOf<Success, NoSuchTimeline, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -28,15 +29,12 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
             {
                 await branch.Save(post);
                 await branch.Save(video);
-                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Posted(post.PostId);
+                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
             });
     })
 {
     /// <summary>Wish to post a video with a caption.</summary>
     public sealed record Wish(Guid OwnerId, Guid TimelineId, string Caption, string MediaType);
-
-    /// <summary>Outcome: the post is in the timeline.</summary>
-    public readonly record struct Posted(Guid PostId);
 
     private static Unacceptable Refusal(Wish wish) =>
         new($"A video cannot be remembered from raw data in {wish.MediaType}.");

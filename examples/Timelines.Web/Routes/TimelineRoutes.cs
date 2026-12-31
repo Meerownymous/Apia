@@ -94,7 +94,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 post.Text
             )
         ).Match(
-            posted => Results.Ok(posted),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
             _ => Results.Conflict()
@@ -117,7 +117,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 request.Headers.ContentType.ToString()
             )
         ).Match(
-            posted => Results.Ok(posted),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
             _ => Results.Conflict()
@@ -140,7 +140,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 request.Headers.ContentType.ToString()
             )
         ).Match(
-            posted => Results.Ok(posted),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
             _ => Results.Conflict()

@@ -37,29 +37,6 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersTheIdOfThePost(IFreshMemories memories)
-    {
-        var memory = memories.Memory();
-        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
-            .Plant(memory);
-        var postId = await new TimelinePosting(
-            memory.Memorizing(),
-            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)
-        ).Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Hello"))
-            .Match(posted => posted.PostId, _ => Guid.Empty, _ => Guid.Empty, _ => Guid.Empty);
-
-        Assert.Equal(
-            [postId],
-            await memory.Entities<Post>()
-                .All()
-                .Select(post => post.PostId)
-                .ToListAsync()
-        );
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_RemembersALink(IFreshMemories memories)
     {
         var memory = memories.Memory();

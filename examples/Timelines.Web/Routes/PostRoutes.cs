@@ -106,7 +106,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
                 repost.Caption
             )
         ).Match(
-            posted => Results.Ok(posted),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),

@@ -41,18 +41,14 @@ public sealed class TimelineRepostingTests
             ),
             new Seed<Timeline>(reading)
         ).Plant(memory);
-        var repostId = (
-            await new TimelineReposting(
-                memory.Memorizing(),
-                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            ).Run(new(person, reading.TimelineId, postId, "Again"))
-        ).Match(
-            post => post.PostId,
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted")
-        );
+        await new TimelineReposting(
+            memory.Memorizing(),
+            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
+        var repostId = await memory.Entities<Post>()
+            .Matching(post => post.TimelineId == reading.TimelineId)
+            .Select(post => post.PostId)
+            .SingleAsync();
         var image = await new ImageByPost(memory.Recall())
             .Run(new(person, repostId))
             .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
@@ -80,18 +76,14 @@ public sealed class TimelineRepostingTests
             ),
             new Seed<Timeline>(reading)
         ).Plant(memory);
-        var repostId = (
-            await new TimelineReposting(
-                memory.Memorizing(),
-                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            ).Run(new(person, reading.TimelineId, postId, "Again"))
-        ).Match(
-            post => post.PostId,
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted")
-        );
+        await new TimelineReposting(
+            memory.Memorizing(),
+            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
+        var repostId = await memory.Entities<Post>()
+            .Matching(post => post.TimelineId == reading.TimelineId)
+            .Select(post => post.PostId)
+            .SingleAsync();
         var video = await new VideoByPost(memory.Recall())
             .Run(new(person, repostId))
             .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
@@ -342,18 +334,14 @@ public sealed class TimelineRepostingTests
             ),
             new Seed<Timeline>(reading)
         ).Plant(memory);
-        var repostId = (
-            await new TimelineReposting(
-                memory.Memorizing(),
-                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            ).Run(new(person, reading.TimelineId, postId, "Again"))
-        ).Match(
-            post => post.PostId,
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted")
-        );
+        await new TimelineReposting(
+            memory.Memorizing(),
+            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
+        var repostId = await memory.Entities<Post>()
+            .Matching(post => post.TimelineId == reading.TimelineId)
+            .Select(post => post.PostId)
+            .SingleAsync();
 
         Assert.Equal(
             [image, video],
