@@ -1,7 +1,6 @@
-using Apia.Postgres;
 using Xunit;
 
-namespace Apia.Tests.Postgres;
+namespace Apia.Tests;
 
 public sealed class ExceptionChainTests
 {

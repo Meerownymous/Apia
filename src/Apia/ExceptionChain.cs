@@ -1,6 +1,6 @@
 using System.Collections;
 
-namespace Apia.Postgres;
+namespace Apia;
 
 /// <summary>Exception, followed by its inner exception, then the inner exception of that one, and so on.</summary>
 // For an AggregateException, only the first inner exception is included.

@@ -39,6 +39,21 @@ docker run -d --name apia-pg -p 5432:5432 -e POSTGRES_USER=apia -e POSTGRES_PASS
 APIA_POSTGRES_CONNECTION='Host=localhost;Port=5432;Database=apia;Username=apia;Password=apia' dotnet test tests/Apia.Tests
 ```
 
+## S3 and Azure are skipped unless an emulator is running
+
+The tests of `Apia.S3` and `Apia.Azure` run against the servers in `APIA_S3_CONNECTION` and `APIA_AZURE_CONNECTION`.
+Without them, they are reported as skipped. CI starts MinIO and Azurite the same way:
+
+```bash
+go install github.com/minio/minio@v0.0.0-20260212201848-7aac2a2c5b7c
+~/go/bin/minio server minio-data --address :9000 &
+npx --yes --package azurite@3.38.0 azurite-blob --silent --skipApiVersionCheck --location azurite-data &
+export APIA_S3_CONNECTION=http://minioadmin:minioadmin@localhost:9000
+export APIA_AZURE_CONNECTION=UseDevelopmentStorage=true
+```
+
+## Too many clients
+
 If a run reports `53300: sorry, too many clients already`, it has used up the connections of the server. A stock
 `postgres:16` takes a hundred clients, and every memory in the suite has its own pool. `FreshPostgresMemories`
 keeps each pool to 12 connections and closes idle ones after a second. `PostgresTheoryMemory` keeps it to 4. If the

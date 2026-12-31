@@ -17,12 +17,12 @@ namespace Apia.Tests.Contract;
 public sealed class BlobUploadTests
 {
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Details_AreReadable_WhileThePartsAreAwaited(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
 
         Assert.Equal(
@@ -33,14 +33,14 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_Throws_WhileThePartsAreAwaited(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [1, 2])
+        await new ArrivedPartSeed<Poster>(id, 0, [1, 2, 3])
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -49,46 +49,20 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesThePartsInOrder_OnceCompleted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 5, 2)
+        var raw = new byte[12_000_000];
+        Random.Shared.NextBytes(raw);
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 2, [5])
+        await new ArrivedPartSeed<Poster>(id, 2, raw[11_000_000..])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [1, 2])
+        await new ArrivedPartSeed<Poster>(id, 0, raw[..5_500_000])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 1, [3, 4])
-            .Plant(memory);
-        await new CompletedBlobSeed<Poster>(id)
-            .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
-        using var copy = new MemoryStream();
-        await stream.CopyToAsync(copy);
-
-        Assert.Equal([1, 2, 3, 4, 5], copy.ToArray());
-    }
-
-    [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWholeRawData_OfPartsOfAnySize(IFreshMemories memories)
-    {
-        var memory = memories.Memory(new EmptyWarps());
-        var id = Guid.NewGuid();
-        var raw = Enumerable.Range(0, 350_000)
-            .Select(index => (byte)(index * 7 % 251))
-            .ToArray();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 350_000, 150_000)
-            .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, raw[..150_000])
-            .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 1, raw[150_000..300_000])
-            .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 2, raw[300_000..])
+        await new ArrivedPartSeed<Poster>(id, 1, raw[5_500_000..11_000_000])
             .Plant(memory);
         await new CompletedBlobSeed<Poster>(id)
             .Plant(memory);
@@ -102,21 +76,47 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blob_Stream_GivesTheWholeRawData_OfPartsOfAnySize(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var raw = new byte[12_000_000];
+        Random.Shared.NextBytes(raw);
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000)
+            .Plant(memory);
+        await new ArrivedPartSeed<Poster>(id, 0, raw[..5_500_000])
+            .Plant(memory);
+        await new ArrivedPartSeed<Poster>(id, 1, raw[5_500_000..11_000_000])
+            .Plant(memory);
+        await new ArrivedPartSeed<Poster>(id, 2, raw[11_000_000..])
+            .Plant(memory);
+        await new CompletedBlobSeed<Poster>(id)
+            .Plant(memory);
+        var blob = await memory.Entities<IBlob<Poster>>()
+            .EntityOrThrow(id);
+        await using var stream = await blob.Stream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal(raw, copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_HasTheLengthOfAllParts(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var raw = Enumerable.Range(0, 350_000)
-            .Select(index => (byte)(index * 7 % 251))
-            .ToArray();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 350_000, 150_000)
+        var raw = new byte[12_000_000];
+        Random.Shared.NextBytes(raw);
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, raw[..150_000])
+        await new ArrivedPartSeed<Poster>(id, 0, raw[..5_500_000])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 1, raw[150_000..300_000])
+        await new ArrivedPartSeed<Poster>(id, 1, raw[5_500_000..11_000_000])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 2, raw[300_000..])
+        await new ArrivedPartSeed<Poster>(id, 2, raw[11_000_000..])
             .Plant(memory);
         await new CompletedBlobSeed<Poster>(id)
             .Plant(memory);
@@ -124,45 +124,44 @@ public sealed class BlobUploadTests
             .EntityOrThrow(id);
         await using var stream = await blob.Stream();
 
-        Assert.Equal(350_000, stream.Length);
+        Assert.Equal(12_000_000, stream.Length);
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_ReadsOnFromTheOffsetSoughtTo_AcrossParts(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var raw = Enumerable.Range(0, 350_000)
-            .Select(index => (byte)(index * 7 % 251))
-            .ToArray();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 350_000, 150_000)
+        var raw = new byte[12_000_000];
+        Random.Shared.NextBytes(raw);
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, raw[..150_000])
+        await new ArrivedPartSeed<Poster>(id, 0, raw[..5_500_000])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 1, raw[150_000..300_000])
+        await new ArrivedPartSeed<Poster>(id, 1, raw[5_500_000..11_000_000])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 2, raw[300_000..])
+        await new ArrivedPartSeed<Poster>(id, 2, raw[11_000_000..])
             .Plant(memory);
         await new CompletedBlobSeed<Poster>(id)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
         await using var stream = await blob.Stream();
-        stream.Seek(222_222, SeekOrigin.Begin);
+        stream.Seek(7_222_222, SeekOrigin.Begin);
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
-        Assert.Equal(raw[222_222..], copy.ToArray());
+        Assert.Equal(raw[7_222_222..], copy.ToArray());
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesNoBytes_WhenEmptyRawDataIsCompleted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 0, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 0, 5_500_000)
             .Plant(memory);
         await new CompletedBlobSeed<Poster>(id)
             .Plant(memory);
@@ -176,16 +175,18 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_ArrivedParts_NamesTheParts_WrittenBeforeABreak(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 5, 2)
+        var raw = new byte[12_000_000];
+        Random.Shared.NextBytes(raw);
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 2, [5])
+        await new ArrivedPartSeed<Poster>(id, 2, raw[11_000_000..])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [1, 2])
+        await new ArrivedPartSeed<Poster>(id, 0, raw[..5_500_000])
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -199,12 +200,12 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_WritePart_Throws_WhenThePartIsTooShort(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 5, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -215,28 +216,28 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_WritePart_Throws_WhenThePartIsTooLong(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 5, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            blob.WritePart(0, new MemoryStream([1, 2, 3]))
+            blob.WritePart(0, new MemoryStream([1, 2, 3, 4]))
         );
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_ArrivedParts_LeavesOutAPart_ThatBrokeOff(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 5, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -251,12 +252,12 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_WritePart_Throws_WhenTheRawDataHasNoSuchPart(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 5, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -267,18 +268,22 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheLaterBytes_WhenAPartWasWrittenTwice(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        var raw = new byte[12_000_000];
+        Random.Shared.NextBytes(raw);
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [9, 9])
+        await new ArrivedPartSeed<Poster>(id, 0, new byte[5_500_000])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 1, [3])
+        await new ArrivedPartSeed<Poster>(id, 1, raw[5_500_000..11_000_000])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [1, 2])
+        await new ArrivedPartSeed<Poster>(id, 2, raw[11_000_000..])
+            .Plant(memory);
+        await new ArrivedPartSeed<Poster>(id, 0, raw[..5_500_000])
             .Plant(memory);
         await new CompletedBlobSeed<Poster>(id)
             .Plant(memory);
@@ -288,20 +293,22 @@ public sealed class BlobUploadTests
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
-        Assert.Equal([1, 2, 3], copy.ToArray());
+        Assert.Equal(raw, copy.ToArray());
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Save_Throws_WhenABlobIsCompletedWithoutAllItsParts(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 5, 2)
+        var raw = new byte[12_000_000];
+        Random.Shared.NextBytes(raw);
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [1, 2])
+        await new ArrivedPartSeed<Poster>(id, 0, raw[..5_500_000])
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 2, [5])
+        await new ArrivedPartSeed<Poster>(id, 2, raw[11_000_000..])
             .Plant(memory);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
@@ -311,16 +318,14 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_WritePart_Throws_OnceCompleted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [1, 2])
-            .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 1, [3])
+        await new ArrivedPartSeed<Poster>(id, 0, [1, 2, 3])
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -328,21 +333,21 @@ public sealed class BlobUploadTests
             .Plant(memory);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            blob.WritePart(0, new MemoryStream([7, 7]))
+            blob.WritePart(0, new MemoryStream([7, 7, 7]))
         );
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheReplacedBytes_WhileThePartsOfTheNewOnesAreAwaited(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         await new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Day"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Day"), 3, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [7, 8])
+        await new ArrivedPartSeed<Poster>(id, 0, [7, 8, 9])
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -354,18 +359,16 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheNewBytes_OnceTheReplacementIsCompleted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         await new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Day"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Day"), 3, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [7, 8])
-            .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 1, [9])
+        await new ArrivedPartSeed<Poster>(id, 0, [7, 8, 9])
             .Plant(memory);
         await new CompletedBlobSeed<Poster>(id)
             .Plant(memory);
@@ -379,7 +382,7 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Commit_RemovesTheReplacedRawData_OnceTheReplacementIsCompleted(IFreshMemories memories)
     {
         var written = new List<Guid>();
@@ -391,7 +394,7 @@ public sealed class BlobUploadTests
         var id = Guid.NewGuid();
         await new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Day"), 2, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Day"), 2, 5_500_000)
             .Plant(memory);
         await new ArrivedPartSeed<Poster>(id, 0, [7, 8])
             .Plant(memory);
@@ -402,7 +405,7 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Commit_WritesNoRawData_WhenABlobIsCompleted(IFreshMemories memories)
     {
         var written = new List<Guid>();
@@ -411,7 +414,7 @@ public sealed class BlobUploadTests
             new RWChangeNotingContents(new RamContents(), written, new List<Guid>())
         );
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 2, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 2, 5_500_000)
             .Plant(memory);
         await new ArrivedPartSeed<Poster>(id, 0, [7, 8])
             .Plant(memory);
@@ -422,12 +425,12 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Location_StaysTheSame_WhenItsUploadIsCompleted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 2, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 2, 5_500_000)
             .Plant(memory);
         await new ArrivedPartSeed<Poster>(id, 0, [7, 8])
             .Plant(memory);
@@ -441,7 +444,7 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Commit_RemovesTheUpload_WhenTheCommitThatBeganItWentStale(IFreshMemories memories)
     {
         var written = new List<Guid>();
@@ -462,7 +465,7 @@ public sealed class BlobUploadTests
         await stale.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
-                new AwaitedContent(3, 2)
+                new AwaitedContent(3, 5_500_000)
             )
         );
         await Record.ExceptionAsync(stale.CommitOrThrow);
@@ -471,16 +474,14 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesThePartsInOrder_WhenTheCommitThatCompletedThemWentStaleFirst(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [1, 2])
-            .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 1, [3])
+        await new ArrivedPartSeed<Poster>(id, 0, [1, 2, 3])
             .Plant(memory);
         var user = new User(Guid.NewGuid(), "Ada");
         await new Seeds<User>(user)
@@ -505,7 +506,7 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Commit_RemovesTheUpload_WhenItsBlobIsDeleted(IFreshMemories memories)
     {
         var written = new List<Guid>();
@@ -515,9 +516,9 @@ public sealed class BlobUploadTests
             new RWChangeNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
-        await new ArrivedPartSeed<Poster>(id, 0, [1, 2])
+        await new ArrivedPartSeed<Poster>(id, 0, [1, 2, 3])
             .Plant(memory);
         await memory.CommitOrThrow(async branch => await branch.Delete<IBlob<Poster>>(id));
 
@@ -525,12 +526,12 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Entities_Entity_ReturnsNotFound_WhenTheOnlyUploadOfABlobIsDeleted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
         await memory.CommitOrThrow(async branch => await branch.Delete<BlobUpload<Poster>>(id));
 
@@ -542,14 +543,14 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheReplacedBytes_WhenTheUploadOfTheNewOnesIsDeleted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         await new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Day"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Day"), 3, 5_500_000)
             .Plant(memory);
         await memory.CommitOrThrow(async branch => await branch.Delete<BlobUpload<Poster>>(id));
         var blob = await memory.Entities<IBlob<Poster>>()
@@ -562,12 +563,12 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_WritePart_Throws_WhenARawDataSavedWholeClosedTheUpload(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -575,12 +576,12 @@ public sealed class BlobUploadTests
             .Plant(memory);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            blob.WritePart(0, new MemoryStream([7, 7]))
+            blob.WritePart(0, new MemoryStream([7, 7, 7]))
         );
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Commit_RemovesTheEarlierUpload_WhenAnotherOneBegins(IFreshMemories memories)
     {
         var written = new List<Guid>();
@@ -590,21 +591,21 @@ public sealed class BlobUploadTests
             new RWChangeNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 9, 3)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 9, 5_500_000)
             .Plant(memory);
 
         Assert.Equal([written[0]], removed);
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Entities_Matching_FindsTheUploads_BegunBefore(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
             .Plant(memory);
         await new BlobSeed<Poster>(new Poster(Guid.NewGuid(), "Day"), [1])
             .Plant(memory);
@@ -620,16 +621,16 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Entities_Entity_NamesTheSizesOfAnUpload_ForItsNextParts(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 5, 2)
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000)
             .Plant(memory);
 
         Assert.Equal(
-            (5, 2),
+            (12_000_000, 5_500_000),
             await memory.Entities<BlobUpload<Poster>>()
                 .Entity(id)
                 .Match(
@@ -648,7 +649,7 @@ public sealed class BlobUploadTests
             .Select(_ => Guid.NewGuid())
             .ToArray();
         await new Scenario(
-            ids.Select(id => new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 1_000_000, 1_000_000))
+            ids.Select(id => new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 1_000_000, 5_500_000))
                 .ToArray<IPlantable>()
         ).Plant(memory);
         var askedCounts = ids.Select(_ => new List<int>())
@@ -670,7 +671,7 @@ public sealed class BlobUploadTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task ScopeBranch_Save_Throws_ForAnUploadTheScopeOfItsDetailsForbids(IFreshMemories memories)
     {
         var branch =
@@ -682,35 +683,38 @@ public sealed class BlobUploadTests
             await branch.Save<IBlob<Scan>>(
                 new AsBlob<Scan>(
                     new Scan(Guid.NewGuid(), Guid.NewGuid()),
-                    new AwaitedContent(3, 2)
+                    new AwaitedContent(3, 5_500_000)
                 )
             )
         );
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Save_Throws_ForPartsWithoutASize(IFreshMemories memories)
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Branch_Save_Throws_ForPartsTooSmall(IFreshMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            new AwaitedBlobSeed<Poster>(new Poster(Guid.NewGuid(), "Night"), 3, 0)
+            new AwaitedBlobSeed<Poster>(new Poster(Guid.NewGuid(), "Night"), 12_000_000, 1_000_000)
                 .Stage(branch)
         );
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesThePartsInOrder_WhenOneCommitBeganAndCompletedIt(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
+        var raw = new byte[12_000_000];
+        Random.Shared.NextBytes(raw);
         await new Scenario(
-            new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2),
-            new ArrivedPartSeed<Poster>(id, 1, [3]),
-            new ArrivedPartSeed<Poster>(id, 0, [1, 2]),
+            new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000),
+            new ArrivedPartSeed<Poster>(id, 1, raw[5_500_000..11_000_000]),
+            new ArrivedPartSeed<Poster>(id, 2, raw[11_000_000..]),
+            new ArrivedPartSeed<Poster>(id, 0, raw[..5_500_000]),
             new CompletedBlobSeed<Poster>(id)
         ).Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
@@ -719,7 +723,7 @@ public sealed class BlobUploadTests
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
-        Assert.Equal([1, 2, 3], copy.ToArray());
+        Assert.Equal(raw, copy.ToArray());
     }
 
     [SkippableTheory]
@@ -731,12 +735,15 @@ public sealed class BlobUploadTests
             new BlobFeature()
         );
         var id = Guid.NewGuid();
+        var raw = new byte[12_000_000];
+        Random.Shared.NextBytes(raw);
         foreach (
             var step in new IPlantable[]
             {
-                new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 2),
-                new ArrivedPartSeed<Poster>(id, 0, [1, 2]),
-                new ArrivedPartSeed<Poster>(id, 1, [3]),
+                new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 12_000_000, 5_500_000),
+                new ArrivedPartSeed<Poster>(id, 0, raw[..5_500_000]),
+                new ArrivedPartSeed<Poster>(id, 1, raw[5_500_000..11_000_000]),
+                new ArrivedPartSeed<Poster>(id, 2, raw[11_000_000..]),
                 new CompletedBlobSeed<Poster>(id),
             }
         )
@@ -750,7 +757,7 @@ public sealed class BlobUploadTests
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
-        Assert.Equal([1, 2, 3], copy.ToArray());
+        Assert.Equal(raw, copy.ToArray());
     }
 
     [Fact]
