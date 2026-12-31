@@ -756,7 +756,41 @@ new EntityBlueprint<Poster>(poster => poster.PosterId)
     )
 ```
 
-Details: [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
+If somebody uploads a video of 3 GB, we don't want them to start again when the connection breaks. We save the blob
+before its raw data is there, and take the raw data in parts:
+
+```csharp
+// We begin: 3 GB will arrive in parts of 8 MB.
+await branch.Save<IBlob<Video>>(
+    new AsBlob<Video>(
+        video,
+        new AwaitedContent(3_000_000_000, partBytes: 8_000_000)
+    )
+);
+
+// Each part arrives with a request of its own, in any order.
+await blob.WritePart(0, request.Body);
+
+// After a break, we only ask for the parts that are missing.
+var arrived = blob.ArrivedParts();
+
+// We complete the upload, and the video can be read.
+await branch.Save<IBlob<Video>>(new CompletedBlob<Video>(blob));
+```
+
+If we replace a video this way, the old one stays readable until the new one is complete. An upload that nobody goes on
+with is an entity too, so we find and delete it:
+
+```csharp
+// We delete the uploads that began more than a week ago.
+var old = memory.Entities<BlobUpload<Video>>()
+    .Matching(upload => upload.BegunAt < lastWeek);
+await foreach (var upload in old)
+    await branch.Delete<BlobUpload<Video>>(upload.Id);
+```
+
+Details: [ADR-0090](docs/adr/0090-raw-data-arrives-in-parts.md),
+[ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
 [ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md).
 
 ### A seldom written entity is read once

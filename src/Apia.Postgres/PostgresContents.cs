@@ -14,6 +14,7 @@ public sealed class PostgresContents : ContentsEnvelope
 {
     private const int PART_BYTES = 64 * 1024;
     private const int DEFAULT_POOL_SIZE = 20;
+    private const int WHOLE_PART_BYTES = PART_BYTES * (int.MaxValue / PART_BYTES);
 
     /// <summary>Contents in a schema, using connections from the function.</summary>
     public PostgresContents(Func<NpgsqlConnection> connection, Func<string> schema)
@@ -68,6 +69,11 @@ public sealed class PostgresContents : ContentsEnvelope
         : base(
             (location, raw) => WriteInParts(table, location, raw),
             location => SeekableStream(table, location),
+            (location, size) =>
+                new SizeVerifyingUpload(
+                    new PostgresUpload(table, location, size),
+                    size
+                ),
             locations => locations.Count == 0 ? Task.CompletedTask : RemoveIgnoringFailure(table, locations)
         )
     {
@@ -86,33 +92,64 @@ public sealed class PostgresContents : ContentsEnvelope
         var buffer = new byte[PART_BYTES];
         var filledBytes = await FilledLength(raw, buffer);
         await using var connection = await OpenWithTable(table);
-        if (filledBytes < PART_BYTES)
-            await Insert(
+        await WriteFilled(
+            table,
+            connection,
+            location,
+            raw,
+            buffer,
+            filledBytes
+        );
+    }
+
+    private static Task WriteFilled(
+        ContentsTable table, NpgsqlConnection connection, Guid location, Stream raw, byte[] buffer, int filledBytes
+    ) =>
+        filledBytes < PART_BYTES
+            ? Insert(
                 table,
                 connection,
                 location,
                 new ArraySegment<byte>(buffer, 0, filledBytes)
-            );
-        else
-            await CopyInParts(table, connection, location, raw, buffer);
-    }
+            )
+            : CopyInParts(table, connection, location, raw, buffer);
 
     private static async Task<Stream> SeekableStream(ContentsTable table, Guid location)
     {
         var first = await StreamedFromPart(table, location, 0);
-        return new SeekableRawDataStream(
+        return new ReopeningStream(
             first.Length,
             first.Data,
-            async part => (await StreamedFromPart(table, location, part)).Data
+            position => StreamedFromPosition(table, location, first.UploadPartBytes, position)
         );
     }
+
+    private static async Task<Stream> StreamedFromPosition(ContentsTable table, Guid location, int uploadPartBytes, long position)
+    {
+        var offset = position % uploadPartBytes;
+        var found = await StreamedFromPart(
+            table,
+            location,
+            (int)(position / uploadPartBytes * RowsPerPart(uploadPartBytes) + offset / PART_BYTES)
+        );
+        await found.Data.ReadExactlyAsync(
+            new byte[offset % PART_BYTES]
+        );
+        return found.Data;
+    }
+
+    private static long RowsPerPart(int uploadPartBytes) => ((long)uploadPartBytes + PART_BYTES - 1) / PART_BYTES;
 
     private static async Task RemoveIgnoringFailure(ContentsTable table, IReadOnlyCollection<Guid> locations)
     {
         try
         {
             await using var connection = await OpenWithTable(table);
-            var removal = new NpgsqlCommand($"delete from {QualifiedTableName(table)} where id = any(@ids)", connection);
+            var removal = new NpgsqlCommand(
+                $"delete from {QualifiedTableName(table)} where id = any(@ids); "
+                + $"delete from {UploadsTableName(table)} where id = any(@ids)",
+                connection
+            );
             removal.Parameters.AddWithValue("ids", locations.ToArray());
             await removal.ExecuteNonQueryAsync();
         }
@@ -138,8 +175,10 @@ public sealed class PostgresContents : ContentsEnvelope
     private static async Task<RawDataPart> PipedFromPart(ContentsTable table, NpgsqlConnection connection, Guid location, int part)
     {
         var query = new NpgsqlCommand(
-            $"select (select sum(octet_length(data))::bigint from {QualifiedTableName(table)} where id = @id), data "
-            + $"from {QualifiedTableName(table)} where id = @id and part >= @part order by part",
+            $"select (select sum(octet_length(data))::bigint from {QualifiedTableName(table)} where id = @id), "
+            + $"coalesce((select part_bytes from {UploadsTableName(table)} where id = @id), {WHOLE_PART_BYTES}), data "
+            + $"from {QualifiedTableName(table)} where id = @id and part >= @part "
+            + $"and not exists (select from {UploadsTableName(table)} where id = @id and not is_complete) order by part",
             connection
         );
         query.Parameters.AddWithValue("id", location);
@@ -152,9 +191,11 @@ public sealed class PostgresContents : ContentsEnvelope
         }
         var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES));
         var length = rows.GetInt64(0);
+        var uploadPartBytes = rows.GetInt32(1);
         _ = CopyRowsToPipe(connection, rows, pipe.Writer);
         return new RawDataPart(
             length,
+            uploadPartBytes,
             pipe.Reader.AsStream()
         );
     }
@@ -166,6 +207,8 @@ public sealed class PostgresContents : ContentsEnvelope
         );
 
     private static string QualifiedTableName(ContentsTable table) => $"{table.Schema()}.apia_contents";
+
+    private static string UploadsTableName(ContentsTable table) => $"{table.Schema()}.apia_uploads";
 
     private static async Task<NpgsqlConnection> OpenWithTable(ContentsTable table)
     {
@@ -203,7 +246,9 @@ public sealed class PostgresContents : ContentsEnvelope
             await new NpgsqlCommand(
                 $"create schema if not exists {table.Schema()}; "
                 + $"create table if not exists {QualifiedTableName(table)} "
-                + "(id uuid not null, part integer not null, data bytea not null, primary key (id, part))",
+                + "(id uuid not null, part integer not null, data bytea not null, primary key (id, part)); "
+                + $"create table if not exists {UploadsTableName(table)} "
+                + "(id uuid primary key, part_bytes integer not null, is_complete boolean not null)",
                 connection
             ).ExecuteNonQueryAsync();
         }
@@ -267,7 +312,7 @@ public sealed class PostgresContents : ContentsEnvelope
             var reading = true;
             do
             {
-                var part = await rows.GetFieldValueAsync<byte[]>(1);
+                var part = await rows.GetFieldValueAsync<byte[]>(2);
                 reading = !(await pipe.WriteAsync(part)).IsCompleted;
             } while (reading && await rows.ReadAsync());
             await pipe.CompleteAsync();
@@ -291,90 +336,112 @@ public sealed class PostgresContents : ContentsEnvelope
         StrongBox<bool> Created
     );
 
-    /// <summary>Length of the raw data, and its bytes starting at one part.</summary>
-    private sealed record RawDataPart(long Length, Stream Data);
+    /// <summary>Length of the raw data, the size of the parts it arrived in, and its bytes starting at one part.</summary>
+    private sealed record RawDataPart(long Length, int UploadPartBytes, Stream Data);
 
-    /// <summary>Raw data as a stream you can seek in.</summary>
-    // The first read after a seek opens the part at that place and skips the bytes before it.
-    private sealed class SeekableRawDataStream(long length, Stream first, Func<int, Task<Stream>> partAsStream) : Stream
+    /// <summary>Upload whose parts are rows of the contents.</summary>
+    // The rows of a part lie under an id of their own until the part has arrived whole.
+    private sealed class PostgresUpload(ContentsTable table, Guid location, AwaitedSize size)
+        : UploadEnvelope(
+            () => Run(
+                table,
+                location,
+                $"insert into {UploadsTableName(table)} (id, part_bytes, is_complete) values (@id, {size.PartBytes}, false)"
+            ),
+            (part, raw) =>
+                WritePart(
+                    table,
+                    location,
+                    Guid.NewGuid(),
+                    part * RowsPerPart(size.PartBytes),
+                    RowsPerPart(size.PartBytes),
+                    raw
+                ),
+            () =>
+                ArrivedParts(
+                    table,
+                    location,
+                    RowsPerPart(size.PartBytes)
+                ),
+            () => Run(
+                table,
+                location,
+                $"update {UploadsTableName(table)} set is_complete = true where id = @id; "
+                + $"insert into {QualifiedTableName(table)} (id, part, data) select @id, 0, '' where {size.Bytes} = 0 "
+                + "on conflict do nothing"
+            )
+        )
     {
-#pragma warning disable SNIP1030_MutableState
-        private long position;
-        private long readerPosition;
-        private Stream reader = first;
-#pragma warning restore SNIP1030_MutableState
-
-        public override bool CanRead => true;
-
-        public override bool CanSeek => true;
-
-        public override bool CanWrite => false;
-
-        public override long Length => length;
-
-        public override long Position
+        private static async Task Run(ContentsTable table, Guid location, string statement)
         {
-            get => position;
-            set => position = value;
+            await using var connection = await OpenWithTable(table);
+            var change = new NpgsqlCommand(statement, connection);
+            change.Parameters.AddWithValue("id", location);
+            if (await change.ExecuteNonQueryAsync() == 0)
+                throw ClosedUploadException(location);
         }
 
-        public override void Flush()
+        private static async Task WritePart(
+            ContentsTable table, Guid location, Guid arriving, long firstRow, long rowsPerPart, Stream raw
+        )
         {
+            var buffer = new byte[PART_BYTES];
+            var filledBytes = await FilledLength(raw, buffer);
+            await using var connection = await OpenWithTable(table);
+            await using var transaction = await connection.BeginTransactionAsync();
+            await WriteFilled(
+                table,
+                connection,
+                arriving,
+                raw,
+                buffer,
+                filledBytes
+            );
+            await VerifyOpen(table, connection, location);
+            var move = new NpgsqlCommand(
+                $"delete from {QualifiedTableName(table)} where id = @id and part >= @first and part < @first + @rows; "
+                + $"update {QualifiedTableName(table)} set id = @id, part = part + @first where id = @arriving",
+                connection
+            );
+            move.Parameters.AddWithValue("id", location);
+            move.Parameters.AddWithValue("arriving", arriving);
+            move.Parameters.AddWithValue("first", firstRow);
+            move.Parameters.AddWithValue("rows", rowsPerPart);
+            await move.ExecuteNonQueryAsync();
+            await transaction.CommitAsync();
         }
 
-        public override long Seek(long offset, SeekOrigin origin)
+        private static async Task VerifyOpen(ContentsTable table, NpgsqlConnection connection, Guid location)
         {
-            position = origin switch
-            {
-                SeekOrigin.Begin => offset,
-                SeekOrigin.Current => position + offset,
-                _ => length + offset
-            };
-            return position;
+            var question = new NpgsqlCommand(
+                $"select from {UploadsTableName(table)} where id = @id and not is_complete for update",
+                connection
+            );
+            question.Parameters.AddWithValue("id", location);
+            await using var rows = await question.ExecuteReaderAsync();
+            if (!await rows.ReadAsync())
+                throw ClosedUploadException(location);
         }
 
-        public override int Read(byte[] buffer, int offset, int count) =>
-            ReadAsync(
-                buffer.AsMemory(offset, count)
-            ).AsTask()
-                .GetAwaiter()
-                .GetResult();
-
-        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellation = default)
+        private static async IAsyncEnumerable<ArrivedPart> ArrivedParts(ContentsTable table, Guid location, long rowsPerPart)
         {
-            var readBytes = 0;
-            if (position < length)
-            {
-                await MoveReaderToPosition(cancellation);
-                readBytes = await reader.ReadAsync(buffer, cancellation);
-                position += readBytes;
-                readerPosition += readBytes;
-            }
-            return readBytes;
+            await using var connection = await OpenWithTable(table);
+            var query = new NpgsqlCommand(
+                $"select (part / @rows)::integer, sum(octet_length(data))::bigint from {QualifiedTableName(table)} "
+                + "where id = @id and data <> '' group by 1 order by 1",
+                connection
+            );
+            query.Parameters.AddWithValue("id", location);
+            query.Parameters.AddWithValue("rows", rowsPerPart);
+            await using var rows = await query.ExecuteReaderAsync();
+            while (await rows.ReadAsync())
+                yield return new ArrivedPart(
+                    rows.GetInt32(0),
+                    rows.GetInt64(1)
+                );
         }
 
-        public override void SetLength(long value) => throw new NotSupportedException();
-
-        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-                reader.Dispose();
-            base.Dispose(disposing);
-        }
-
-        private async Task MoveReaderToPosition(CancellationToken cancellation)
-        {
-            if (readerPosition != position)
-            {
-                await reader.DisposeAsync();
-                var part = (int)(position / PART_BYTES);
-                reader = await partAsStream(part);
-                readerPosition = (long)part * PART_BYTES;
-                await reader.ReadExactlyAsync(new byte[position - readerPosition], cancellation);
-                readerPosition = position;
-            }
-        }
+        private static InvalidOperationException ClosedUploadException(Guid location) =>
+            new($"The upload to {location} takes no parts: it is complete, or a commit has replaced or aborted it.");
     }
 }

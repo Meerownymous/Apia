@@ -9,6 +9,10 @@ public interface IContents
     /// <summary>Raw data at this location, as a seekable stream of known length that the caller has to dispose.</summary>
     Task<Stream> Stream(Guid location);
 
-    /// <summary>Removes the raw data at these locations and skips empty ones.</summary>
+    /// <summary>Upload of raw data of this size to this location.</summary>
+    // Streaming it throws InvalidOperationException until the upload is complete.
+    IUpload Upload(Guid location, AwaitedSize size);
+
+    /// <summary>Removes the raw data and the uploads at these locations and skips empty ones.</summary>
     Task Remove(IReadOnlyCollection<Guid> locations);
 }

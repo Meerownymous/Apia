@@ -4,13 +4,15 @@ status: accepted
 
 # A blob's details are an entity
 
+Amended by [ADR-0090](0090-raw-data-arrives-in-parts.md): a location names an open upload.
+
 ## Decision
 
 A store keeps a blob as two entities with the same id:
 
 - Its details, stored as their own type. You read and search them through `Entities<Poster>()`, and scope them with an
   `IScope<Poster>`.
-- Its location, `BlobLocation<T>(Id, Location, DetailsFingerprint)`: where the raw data is, and the hash of the details'
+- Its location, `BlobLocation<T>(Id, Complete, Awaited, DetailsFingerprint)`: where the raw data is, and the hash of the details'
   JSON.
 
 A branch writes both in one commit. A blob is read as `IBlob<T>`.

@@ -11,16 +11,17 @@ namespace Apia.Memory.Blobs;
 public sealed class BlobEntities<TDetails>(
     IIdentity<TDetails> identity,
     IEntities<TDetails> details,
-    IEntities<BlobLocation<TDetails>> locations,
+    IRecall recall,
     IContents contents
 )
     : EntitiesEnvelope<IBlob<TDetails>>(
         async id =>
         {
-            var located = locations.Entity(id);
+            var located = recall.Entities<BlobLocation<TDetails>>()
+                .Entity(id);
             return await details.Entity(id) is { Value: TDetails found }
                 ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
-                    BlobAtLocation(id, found, () => located, locations, contents)
+                    BlobAtLocation(id, found, () => located, recall, contents)
                 )
                 : new NotFound(id);
         },
@@ -31,10 +32,11 @@ public sealed class BlobEntities<TDetails>(
                         identity.Of(found),
                         found,
                         () =>
-                            locations.Entity(
-                                identity.Of(found)
-                            ),
-                        locations,
+                            recall.Entities<BlobLocation<TDetails>>()
+                                .Entity(
+                                    identity.Of(found)
+                                ),
+                        recall,
                         contents
                     )
                 ),
@@ -45,13 +47,10 @@ public sealed class BlobEntities<TDetails>(
         Guid id,
         TDetails found,
         Func<Task<OneOf<BlobLocation<TDetails>, NotFound>>> location,
-        IEntities<BlobLocation<TDetails>> locations,
+        IRecall recall,
         IContents contents
     ) =>
-        new AsBlob<TDetails>(
-            found,
-            new LocatedContent<TDetails>(id, found, location, locations, contents)
-        );
+        new StoredBlob<TDetails>(id, found, location, recall, contents);
 
     private static InvalidOperationException ForbiddenConditionException() =>
         new(
