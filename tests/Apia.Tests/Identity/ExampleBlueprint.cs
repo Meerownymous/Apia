@@ -13,6 +13,7 @@ public sealed class ExampleBlueprint(IFeature blobs, IFeature[] postFeatures) : 
     new EntityBlueprint<Measurement>(new MeasurementIdentity()),
     new EntityBlueprint<Concert>(new ConcertIdentity()),
     new EntityBlueprint<Album>(new AlbumIdentity()),
+    new EntityBlueprint<Seat>(new SeatIdentity()),
     new EntityBlueprint<Poster>(
         poster => poster.PosterId,
         blobs
