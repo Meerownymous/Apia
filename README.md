@@ -58,15 +58,20 @@ What she asks for is the `Wish`:
 
 ```csharp
 public sealed class PostsByAuthor(IRecall recall)
-    : IUseCase<PostsByAuthor.Wish, IReadOnlyList<Post>>
+    : IUseCase<PostsByAuthor.Wish, IReadOnlyList<PostsByAuthor.Entry>>
 {
     // What Ada asks for: the posts of one author.
     public sealed record Wish(Guid AuthorId);
 
+    // What she gets of each post. Our Post stays inside, so we can
+    // change what we store, and only what she needs goes out.
+    public sealed record Entry(string Content, DateTime PostedAt);
+
     // We read the posts that she wrote.
-    public async Task<IReadOnlyList<Post>> Run(Wish wish) =>
+    public async Task<IReadOnlyList<Entry>> Run(Wish wish) =>
         await recall.Entities<Post>()
             .Matching(post => post.AuthorId == wish.AuthorId)
+            .Select(post => new Entry(post.Content, post.PostedAt))
             .ToListAsync();
 }
 ```
@@ -105,13 +110,16 @@ to it, and when the block ends, Apia writes all our changes at once:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
-    : IUseCase<PostCreation.Wish, Post>
+    : IUseCase<PostCreation.Wish, PostCreation.Created>
 {
     // What Ada asks for: her text, posted under her name.
     public sealed record Wish(Guid AuthorId, string Content);
 
+    // What she gets: the id of her new post.
+    public sealed record Created(Guid PostId);
+
     // We save a new post, and commit when the block ends.
-    public Task<Post> Run(Wish wish) =>
+    public Task<Created> Run(Wish wish) =>
         memorizing.CommitOrThrow(async branch =>
         {
             var post = new Post(
@@ -122,7 +130,7 @@ public sealed class PostCreation(IMemorizing memorizing)
                 DateTime.UtcNow
             );
             await branch.Save(post);
-            return post;
+            return new Created(post.PostId);
         });
 }
 ```

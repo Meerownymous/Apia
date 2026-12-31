@@ -168,6 +168,10 @@ new AsMemory(
 
 `examples/Timelines/UseCases/Posts/Tagging/PostTagging.cs` shows one.
 
+- A use case packs internal data anew: no wish and no outcome contains an entity, a record inside one or its id type.
+  Otherwise the stored model shapes the API, and data gets out that nobody needs. An enum may pass.
+- The outcome is nested in its use case like the `Wish`, with only the values the caller needs: `PostTagging.Tagged`.
+  Several use cases may share a refusal, such as `NoSuchPost`.
 - `UseCaseEnvelope` gives a use case the `IAnswer` that it states its requirements with.
 - Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`. APIA7001 warns about the second form
   ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).
