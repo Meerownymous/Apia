@@ -7,6 +7,10 @@ using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Seeding;
+using Eluvion.Craft;
+using Eluvion.Refusal;
+using Eluvion.Seed;
+using OneOf;
 using Xunit;
 
 namespace Apia.Tests.Eluvion;
@@ -64,7 +68,7 @@ public sealed class CommittedBranchTests
     }
 
     [Fact]
-    public async Task Yield_AnswersConflictBesideARefusal()
+    public async Task Yield_LeavesTheConflictToAChainWithRefusals()
     {
         var memory = new RamMemory(new ExampleBlueprint());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
@@ -74,54 +78,20 @@ public sealed class CommittedBranchTests
         await new OutrunPost(memory, post)
             .Stage(branch);
 
-        Assert.True(
-            await new CommittedBranch<string, NotFound>(branch)
-                .Yield("saved")
-                .Match(_ => false, _ => false, conflict => true)
-        );
-    }
-
-    [Fact]
-    public async Task Yield_KeepsTheValueBesideARefusal()
-    {
         Assert.Equal(
-            "saved",
-            await new CommittedBranch<string, NotFound>(
-                new RamMemory(new ExampleBlueprint())
-                    .NewBranch()
-            ).Yield("saved")
-                .Match(value => value, missing => $"{missing}", conflict => $"{conflict}")
-        );
-    }
-
-    [Fact]
-    public async Task Yield_AnswersConflictBesideTwoRefusals()
-    {
-        var memory = new RamMemory(new ExampleBlueprint());
-        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
-            .Plant(memory);
-        var branch = memory.NewBranch();
-        await new OutrunPost(memory, post)
-            .Stage(branch);
-
-        Assert.True(
-            await new CommittedBranch<string, NotFound, None>(branch)
-                .Yield("saved")
-                .Match(_ => false, _ => false, _ => false, conflict => true)
-        );
-    }
-
-    [Fact]
-    public async Task Yield_KeepsTheValueBesideTwoRefusals()
-    {
-        Assert.Equal(
-            "saved",
-            await new CommittedBranch<string, NotFound, None>(
-                new RamMemory(new ExampleBlueprint())
-                    .NewBranch()
-            ).Yield("saved")
-                .Match(value => value, missing => $"{missing}", none => $"{none}", conflict => $"{conflict}")
+            "too late",
+            await new AsSeed<string>("saved")
+                .VerifiedAgainst(
+                    new ConditionalCraft<string, OneOf<string, NotFound, None, Conflict>>(_ => false, _ => new NotFound(post.PostId))
+                ).CraftOrElse(new CommittedBranch<string>(branch), _ => new Conflict("too late"))
+                .Settled()
+                .Yield()
+                .Match(
+                    value => value,
+                    missing => $"{missing}",
+                    none => $"{none}",
+                    conflict => conflict.Content()
+                )
         );
     }
 }
