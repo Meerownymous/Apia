@@ -18,7 +18,10 @@ branch:
 `Conflict` comes from Eluvion. If the use case has other refusals, `CraftOrElse` puts it beside them:
 
 ```csharp
-.CraftOrElse(new CommittedBranch<Success>(branch), _ => new Conflict())
+.CraftOrElse(
+    new CommittedBranch<Success>(branch),
+    _ => new Conflict("The post changed in the meantime.")
+)
 ```
 
 ## Why
