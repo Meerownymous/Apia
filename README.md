@@ -746,6 +746,21 @@ its contents:
 | `FileMemory` | In the folder `contents` of its directory |
 | `PostgresMemory` | In a table of its schema |
 
+Big raw data often comes in pieces, for example from a browser. We save the same blob once for each piece:
+
+```csharp
+// The piece begins at this byte. The size is that of all pieces.
+await branch.Save<IBlob<Poster>>(
+    new AsBlob<Poster>(
+        poster,
+        new PartialContent(piece, from, sizeBytes)
+    )
+);
+```
+
+The pieces may come in any order, at the same time and more than once, so we just send a missing one again. As soon as every byte is there, we read the new
+picture, and until then the old one. Each piece needs the same details and the same size.
+
 If we want the raw data somewhere else, we choose the contents ourselves. On Postgres we do this if many people stream
 large files at once, because each stream keeps a connection of the memory busy:
 
@@ -758,7 +773,8 @@ new EntityBlueprint<Poster>(poster => poster.PosterId)
 ```
 
 Details: [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
-[ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md).
+[ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md),
+[ADR-0091](docs/adr/0091-an-app-only-saves-a-blob.md).
 
 ### A seldom written entity is read once
 

@@ -77,7 +77,11 @@ public sealed class EntityBlueprint<TEntity> : IBlueprint
             feature.Identities<TEntity>()
         );
 
-    public IIndexes Indexes() => indexes;
+    public IIndexes Indexes() =>
+        new JoinedIndexes(
+            indexes,
+            feature.Indexes<TEntity>()
+        );
 
     public IMemory Imprinted(IMemory memory, IContents contents) =>
         feature.Imprinted<TEntity>(identities, memory, contents);

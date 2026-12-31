@@ -103,6 +103,10 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - If several use cases share a step, each one has it as a private method.
 - If the commit of a use case is stale, the use case runs once more. It decides again on a new branch with new scopes, and returns the answer of that run. If the second commit is stale too, it returns the refusal. A decorator around the whole run does this: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })`.
 
+### Storage
+
+- An app only saves, reads and deletes. How data gets to the storage, such as an upload, stays behind Apia (docs/adr/0091). A piece of raw data is saved like a whole blob, as `PartialContent`.
+
 ### Reading
 
 - `EntitySmarts` gives you the entities of a branch and of a memory in the same way: `branch.Entities<Post>()` is an `EntitiesOfBranch<Post>`.

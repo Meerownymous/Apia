@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Indexes;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Revisions;
 using Apia.Memory.Store;
@@ -25,8 +26,13 @@ public sealed class BlobFeature : IFeature
     public IIdentities Identities<T>() =>
         new JoinedIdentities(
             new EntityIdentities<BlobLocation<T>>(location => location.Id),
-            new EntityIdentities<Revision<BlobLocation<T>>>(revision => revision.Id)
+            new EntityIdentities<Revision<BlobLocation<T>>>(revision => revision.Id),
+            new EntityIdentities<BlobPiece<T>>(piece => piece.Id),
+            new EntityIdentities<Revision<BlobPiece<T>>>(revision => revision.Id)
         );
+
+    public IIndexes Indexes<T>() =>
+        new EntityIndexes<BlobPiece<T>>(piece => piece.BlobId, piece => piece.ArrivedAt);
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) =>
         new BlobMemory<T>(

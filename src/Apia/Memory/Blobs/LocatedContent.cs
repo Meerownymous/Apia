@@ -35,10 +35,18 @@ public sealed class LocatedContent<TDetails>(
     ) =>
         located.Match(
             location => location.DetailsFingerprint == Fingerprint(details)
-                ? contents.Stream(location.Location)
+                ? Opened(contents, location.Pieces)
                 : throw OutdatedBlobException(id),
             _ => throw OutdatedBlobException(id)
         );
+
+    private static Task<Stream> Opened(IContents contents, IReadOnlyList<LocatedPiece> pieces) =>
+        pieces.Count == 1
+            ? contents.Stream(
+                pieces[0].Location
+            )
+            : new JoinedContent(contents, pieces)
+                .Stream();
 
     private static Guid Fingerprint(TDetails details) =>
         new JsonIdentity<TDetails>()

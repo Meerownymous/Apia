@@ -17,6 +17,9 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
                         identity,
                         recall.Entities<TDetails>(),
                         recall.Entities<BlobLocation<TDetails>>(),
+                        recall.Entities<BlobPiece<TDetails>>(),
+                        inner.Recall()
+                            .Entities<BlobPiece<TDetails>>(),
                         contents
                     )
                 )

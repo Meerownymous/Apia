@@ -8,10 +8,12 @@ using OneOf;
 namespace Apia.Memory.Blobs;
 
 /// <summary>Branch whose commit also removes raw data that no blob needs.</summary>
+// After a failed commit it reads the pieces before the locations, because joining moves a piece from there to here.
 public sealed class RawDataRemovingBranch<TDetails>(
     IContents contents,
     IReadOnlyCollection<Guid> writtenLocations,
     IReadOnlyCollection<Guid> unnamedLocations,
+    IReadOnlyDictionary<Guid, BlobPiece<TDetails>> savedPieces,
     IRecall committedRecall,
     IBranch inner
 )
@@ -92,16 +94,36 @@ public sealed class RawDataRemovingBranch<TDetails>(
 
     private async Task<IReadOnlyCollection<Guid>> NamedLocations()
     {
-        var locations = new List<Guid>();
-        foreach (var id in changedIds.Keys)
+        var locations = await StoredPieces();
+        foreach (
+            var id in
+                savedPieces.Values
+                    .Select(piece => piece.BlobId)
+                    .Concat(changedIds.Keys)
+        )
             locations.AddRange(
                 await committedRecall.Entities<BlobLocation<TDetails>>()
                     .Entity(id)
                     .Match<BlobLocation<TDetails>, NotFound, Guid[]>(
-                        stored => [stored.Location],
+                        stored =>
+                            stored.Pieces
+                                .Select(piece => piece.Location)
+                                .ToArray(),
                         _ => []
                     )
             );
         return locations;
+    }
+
+    private async Task<List<Guid>> StoredPieces()
+    {
+        var stored = new List<Guid>();
+        foreach (var id in savedPieces.Keys)
+            stored.AddRange(
+                await committedRecall.Entities<BlobPiece<TDetails>>()
+                    .Entity(id)
+                    .Match<BlobPiece<TDetails>, NotFound, Guid[]>(piece => [piece.Id], _ => [])
+            );
+        return stored;
     }
 }

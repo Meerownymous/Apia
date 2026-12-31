@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Indexes;
 using Apia.Memory.Blobs;
 using Apia.Memory.Store;
 using Apia.Memory.Branch.Counts;
@@ -10,6 +11,9 @@ public interface IFeature
 {
     /// <summary>Identities of what this feature stores for an entity.</summary>
     IIdentities Identities<T>();
+
+    /// <summary>Indexes of what this feature stores for an entity.</summary>
+    IIndexes Indexes<T>();
 
     /// <summary>Memory with this feature added for one entity.</summary>
     // The raw data of the feature is stored in the contents.

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -8,11 +9,13 @@ namespace Apia.Memory.Blobs;
 
 /// <summary>Branch that saves and deletes blobs too.</summary>
 /// <remarks>Saving details whose blob was never saved throws InvalidOperationException.</remarks>
-// If only the details are saved, the blob keeps its raw data.
+// If only the details are saved, the blob keeps its raw data. Saving a piece reads nothing, so that pieces saved at the
+// same time don't make each other stale.
 public sealed class BlobBranch<TDetails>(
     Func<IRecall, IRecall> recallAsBlobRecall,
     IContents contents,
     IIdentity<TDetails> identity,
+    ConcurrentDictionary<Guid, BlobPiece<TDetails>> savedPieces,
     IBranch inner
 )
     : IBranch
@@ -26,15 +29,7 @@ public sealed class BlobBranch<TDetails>(
     public Task Save<T>(T entity) =>
 #pragma warning disable SNIP1022_ClassQuestion
         entity is IBlob<TDetails> blob
-            ? SaveWithRawData(
-                blob,
-                new BlobLocation<TDetails>(
-                    identity.Of(blob.Details()),
-                    Guid.NewGuid(),
-                    new JsonIdentity<TDetails>()
-                        .Of(blob.Details())
-                )
-            )
+            ? SaveBlob(blob, Guid.NewGuid())
             : entity is TDetails details
                 ? SaveKeepingRawData(details)
                 : inner.Save(entity);
@@ -66,26 +61,63 @@ public sealed class BlobBranch<TDetails>(
                     )
             );
 
-    private async Task SaveWithRawData(IBlob<TDetails> blob, BlobLocation<TDetails> location)
+    private async Task SaveBlob(IBlob<TDetails> blob, Guid location)
     {
+        await using var raw = await blob.Stream();
         try
         {
-            var reading = RawDataLocations(location.Id);
-            await WaitForCreatedSchema(reading);
-            await Task.WhenAll(
-                Write(blob, location.Location),
-                reading
+#pragma warning disable SNIP1022_ClassQuestion
+            await (
+                raw is PartialStream partial
+                    ? SavePiece(blob.Details(), location, partial)
+                    : SaveWithRawData(blob.Details(), location, raw)
             );
-            await inner.Save(location);
-            await inner.Save(blob.Details());
-            var replacedLocations = await reading;
-            await contents.Remove(replacedLocations);
+#pragma warning restore SNIP1022_ClassQuestion
         }
         catch
         {
-            await contents.Remove([location.Location]);
+            await contents.Remove([location]);
             throw;
         }
+    }
+
+    private async Task SaveWithRawData(TDetails details, Guid location, Stream raw)
+    {
+        var id = identity.Of(details);
+        var reading = RawDataLocations(id);
+        await WaitForCreatedSchema(reading);
+        await Task.WhenAll(
+            contents.Write(location, raw),
+            reading
+        );
+        await inner.Save(
+            new BlobLocation<TDetails>(
+                id,
+                [new LocatedPiece(location, 0)],
+                Fingerprint(details)
+            )
+        );
+        await inner.Save(details);
+        var replacedLocations = await reading;
+        await contents.Remove(replacedLocations);
+    }
+
+    private async Task SavePiece(TDetails details, Guid location, PartialStream raw)
+    {
+        var from = raw.Position;
+        await contents.Write(location, raw);
+        var piece = new BlobPiece<TDetails>(
+            location,
+            identity.Of(details),
+            details,
+            Fingerprint(details),
+            from,
+            raw.Position - from,
+            raw.Length,
+            DateTime.UtcNow
+        );
+        savedPieces[location] = piece;
+        await inner.Save(piece);
     }
 
     private async Task WaitForCreatedSchema(Task firstRead)
@@ -97,16 +129,17 @@ public sealed class BlobBranch<TDetails>(
 
     private async Task Drop(Guid id)
     {
-        var earlierLocation = await RawDataLocations(id);
+        var earlierLocations = await RawDataLocations(id);
         await inner.Delete<TDetails>(id);
         await inner.Delete<BlobLocation<TDetails>>(id);
-        await contents.Remove(earlierLocation);
-    }
-
-    private async Task Write(IBlob<TDetails> blob, Guid location)
-    {
-        await using var raw = await blob.Stream();
-        await contents.Write(location, raw);
+        await contents.Remove(earlierLocations);
+        var pieceIds = await inner.Entities<BlobPiece<TDetails>>()
+            .Matching(piece => piece.BlobId == id)
+            .Select(piece => piece.Id)
+            .ToListAsync();
+        foreach (var pieceId in pieceIds)
+            await inner.Delete<BlobPiece<TDetails>>(pieceId);
+        await contents.Remove(pieceIds);
     }
 
     private async Task SaveKeepingRawData(TDetails details)
@@ -117,8 +150,7 @@ public sealed class BlobBranch<TDetails>(
             ).Match(
                 stored => stored with
                 {
-                    DetailsFingerprint = new JsonIdentity<TDetails>()
-                        .Of(details)
+                    DetailsFingerprint = Fingerprint(details)
                 },
                 _ => throw MissingRawDataException(details)
             );
@@ -129,7 +161,17 @@ public sealed class BlobBranch<TDetails>(
     private async Task<IReadOnlyCollection<Guid>> RawDataLocations(Guid id) => await
         inner.Entities<BlobLocation<TDetails>>()
             .Entity(id)
-            .Match(stored => new[] { stored.Location }, _ => Array.Empty<Guid>());
+            .Match(
+                stored =>
+                    stored.Pieces
+                        .Select(piece => piece.Location)
+                        .ToArray(),
+                _ => []
+            );
+
+    private static Guid Fingerprint(TDetails details) =>
+        new JsonIdentity<TDetails>()
+            .Of(details);
 
     private static InvalidOperationException MissingRawDataException(TDetails details) =>
         new(
@@ -137,13 +179,15 @@ public sealed class BlobBranch<TDetails>(
             + $"IBlob<{typeof(TDetails).Name}> first."
         );
 
-    private static IReadOnlyCollection<Changed> NamedAsBlobs(IReadOnlyCollection<Changed> changes) =>
+    private IReadOnlyCollection<Changed> NamedAsBlobs(IReadOnlyCollection<Changed> changes) =>
         changes.Select(NamedAsBlob)
             .Distinct()
             .ToList();
 
-    private static Changed NamedAsBlob(Changed change) =>
+    private Changed NamedAsBlob(Changed change) =>
         change.Entity == typeof(BlobLocation<TDetails>) || change.Entity == typeof(TDetails)
             ? new Changed(typeof(IBlob<TDetails>), change.Id)
-            : change;
+            : change.Entity == typeof(BlobPiece<TDetails>) && savedPieces.TryGetValue(change.Id, out var piece)
+                ? new Changed(typeof(IBlob<TDetails>), piece.BlobId)
+                : change;
 }

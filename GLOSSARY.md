@@ -20,6 +20,11 @@ The place where the raw data of **Blobs** is stored (`IContents`). A **Memory** 
 name others.
 _Avoid_: Blob store, bucket
 
+**Piece**:
+A part of the raw data of a **Blob**, saved before the rest is there (`PartialContent`). Once every byte is there, the
+blob is readable.
+_Avoid_: Upload, part, chunk, block
+
 **Blueprint**:
 The plan of a **Memory**: each **Entity** with its id, its **Indexes** and its **Features** (`IBlueprint`,
 `EntityBlueprint<T>`). Every **Backend** builds its memory from the same blueprints.

@@ -7,5 +7,6 @@ public interface IBlob<TDetails>
     TDetails Details();
 
     /// <summary>Raw data from its first byte, as a stream that the caller has to dispose.</summary>
+    /// <remarks>It throws InvalidOperationException while a piece of the raw data is missing.</remarks>
     Task<Stream> Stream();
 }
