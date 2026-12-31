@@ -23,9 +23,9 @@ newest first. Among equal moments, the highest id is the newest.
 On Postgres, `NewestByKeyWarps` answers for every entity, also in a branch. The SQL repeats the index expression of
 Marten, so an index on key and moment finds the rows.
 
-- SQL leaves out what the branch has staged, and the warp adds it in C#. `Entities<Changed>()` of a recall lists it.
 - Postgres rounds to a microsecond, so SQL returns every candidate and C# picks.
-- A scope decides about entities only, so it never hides a staged change.
+- If a branch has changed such an entity, the query answers
+  ([ADR-0089](0089-a-branch-answers-a-query-it-has-changed-itself.md)).
 
 The query answers if no index begins with the key, if a JSON converter writes the moment, or in the cases of ADR-0082.
 
@@ -36,11 +36,12 @@ An app that records each change needs the current state often, and had to write 
 ## Consequences
 
 - The moment is a `DateTimeOffset`.
-- Without the index, the query reads all entities of the keys.
+- Without the index, or after a change in the same branch, the query reads all entities of the keys. So a use case
+  asks first and saves then.
 
 ## Rejected
 
-- Loading the entities inside a branch, as a count does: an app asks this before each write.
+- Adding what the branch has staged to the rows of SQL: more code, and we know no use case that asks after it saves.
 - SQL without an index: it sorts all rows of a key.
 
 ## Measured
@@ -50,9 +51,10 @@ An app that records each change needs the current state often, and had to write 
 | Newest: query without a warp | 116 | 821 |
 | Newest: warp of the app | 11 | 11 |
 | Newest: `NewestByKeyQuery` | 10 | 12 |
-| Newest: in a branch, ten staged | 14 | 16 |
+| Newest: in a branch that has saved one | 68 | 603 |
 | Since a start: query without a warp | 102 | 848 |
 | Since a start: warp of the app | 22 | 22 |
 | Since a start: `NewestByKeyQuery` | 26 | 28 |
 
-Release, 40 rounds, each in random order, with other work on the machine.
+Release, 40 rounds, each in random order, with other work on the machine. The row with the saved entity comes from a
+later run with less other work. There, a branch that had saved nothing took 9 and 9.

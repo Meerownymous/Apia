@@ -256,7 +256,8 @@ A count in a branch includes what we saved there, so it loads the posts once we 
 Apia also has a query for the newest entity of each key, such as the last post of each author:
 
 ```csharp
-// PostedAt is a DateTimeOffset.
+// PostedAt is a DateTimeOffset. A fourth value is a start:
+// then we also get every post after it.
 var newest = await memory
     .Aggregate(
         new NewestByKeyQuery<Post, Guid>(
@@ -267,9 +268,9 @@ var newest = await memory
     ).ToListAsync();
 ```
 
-With a start as the fourth value, we also get everything after it. Give the entity an index on key **and** moment,
-`post => new { post.AuthorId, post.PostedAt }`: without one that begins with the key, Postgres reads every post of these
-authors ([ADR-0092](docs/adr/0092-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
+Give the entity an index on key **and** moment, `post => new { post.AuthorId, post.PostedAt }`: without one that begins
+with the key, Postgres reads every post of these authors. In a branch, ask before you save a post, because afterwards it
+reads them all too ([ADR-0093](docs/adr/0093-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
 
 A query is plain C#. So we can run it on every backend, and test it in RAM.
 

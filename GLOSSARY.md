@@ -182,7 +182,7 @@ The values a **Query** asks with, as a record nested in the query. The **Warp** 
 ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)), and those of `CountQuery` and
 `NewestByKeyQuery` are declared outside them, because one **Warp** answers for every **Entity**
 ([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md),
-[ADR-0092](docs/adr/0092-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
+[ADR-0093](docs/adr/0093-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
 _Avoid_: Parameters, Arguments, Wish (the request of a use case)
 
 **Scope**:
