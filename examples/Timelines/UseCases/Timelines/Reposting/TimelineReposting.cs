@@ -9,7 +9,7 @@ namespace Timelines.UseCases.Timelines.Reposting;
 
 /// <summary>Posts the images and videos of a post again, with a new caption, to a timeline of the same person.</summary>
 public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now)
-    : UseCaseEnvelope<TimelineReposting.Wish, OneOf<TimelineReposting.Posted, NoSuchTimeline, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelineReposting.Wish, OneOf<TimelineReposting.Posted, NoSuchTimeline, NoSuchPost, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var knownTimeline = await branch.Recall()
@@ -31,7 +31,7 @@ public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now
             ).Then(async () =>
             {
                 await branch.Save(post);
-                return await branch.Commit() is { Value: Stale stale } ? stale : new Posted(post.PostId);
+                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Posted(post.PostId);
             });
     })
 {

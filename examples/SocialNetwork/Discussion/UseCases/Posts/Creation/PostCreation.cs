@@ -7,7 +7,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 
 /// <summary>Posts a member's text for an audience.</summary>
 public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
-    : UseCaseEnvelope<PostCreation.Wish, OneOf<PostCreation.Created, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostCreation.Wish, OneOf<PostCreation.Created, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = discussion.NewBranch();
         var post = NewPost(wish, now);
@@ -17,7 +17,7 @@ public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
         ).Then(async () =>
         {
             await branch.Save(post);
-            return await branch.Commit() is { Value: Stale stale } ? stale : new Created(post.PostId);
+            return await branch.Commit() is { Value: Stale } ? new Conflict() : new Created(post.PostId);
         });
     })
 {

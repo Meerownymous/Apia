@@ -904,7 +904,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStalePlan_WhenAnAllocationArrivesMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenAnAllocationArrivesMeanwhile(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -915,7 +915,7 @@ public sealed class AllocationCreationTests
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
 
-        Assert.IsType<StalePlan>(
+        Assert.IsType<Conflict>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -975,7 +975,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStalePlan_WhenTheEmployeeLeavesTheTeamMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheEmployeeLeavesTheTeamMeanwhile(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -991,7 +991,7 @@ public sealed class AllocationCreationTests
             )
         ).Plant(memory);
 
-        Assert.IsType<StalePlan>(
+        Assert.IsType<Conflict>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -1021,7 +1021,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStalePlan_WhenTheTeamGoesToAnotherManagerMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheTeamGoesToAnotherManagerMeanwhile(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -1037,7 +1037,7 @@ public sealed class AllocationCreationTests
             )
         ).Plant(memory);
 
-        Assert.IsType<StalePlan>(
+        Assert.IsType<Conflict>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -1117,10 +1117,10 @@ public sealed class AllocationCreationTests
 
         Assert.IsType<NotInTeam>(
             (
-                await memory.ScopedUseCase<AllocationCreation.Wish, OneOf<AllocationCreation.Planned, NoSuchProject, NotInTeam, Unacceptable, Overbooked, StalePlan>>(
+                await memory.ScopedUseCase<AllocationCreation.Wish, OneOf<AllocationCreation.Planned, NoSuchProject, NotInTeam, Unacceptable, Overbooked, Conflict>>(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) =>
-                        new AsUseCase<AllocationCreation.Wish, OneOf<AllocationCreation.Planned, NoSuchProject, NotInTeam, Unacceptable, Overbooked, StalePlan>>(async wish =>
+                        new AsUseCase<AllocationCreation.Wish, OneOf<AllocationCreation.Planned, NoSuchProject, NotInTeam, Unacceptable, Overbooked, Conflict>>(async wish =>
                         {
                             await new Seed<Team>(new Team(teamId, managerId, "Development", [ada.EmployeeId]))
                                 .Plant(memory);

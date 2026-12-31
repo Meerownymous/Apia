@@ -227,7 +227,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStale_WhenThePostIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenThePostIsDeletedAtTheSameMoment(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -253,7 +253,7 @@ public sealed class TimelineRepostingTests
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
-                .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
+                .Match(_ => false, _ => false, _ => false, _ => false, conflict => true)
         );
     }
 
@@ -293,7 +293,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStale_WhenTheTimelineIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheTimelineIsDeletedAtTheSameMoment(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -319,7 +319,7 @@ public sealed class TimelineRepostingTests
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
-                .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
+                .Match(_ => false, _ => false, _ => false, _ => false, conflict => true)
         );
     }
 

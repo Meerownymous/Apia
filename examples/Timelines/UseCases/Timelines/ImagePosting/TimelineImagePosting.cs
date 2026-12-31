@@ -11,7 +11,7 @@ namespace Timelines.UseCases.Timelines.ImagePosting;
 
 /// <summary>Posts a picture with a caption to a person's timeline.</summary>
 public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> now, IContent picture)
-    : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<TimelineImagePosting.Posted, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<TimelineImagePosting.Posted, NoSuchTimeline, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -28,7 +28,7 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
             {
                 await branch.Save(post);
                 await branch.Save(image);
-                return await branch.Commit() is { Value: Stale stale } ? stale : new Posted(post.PostId);
+                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Posted(post.PostId);
             });
     })
 {

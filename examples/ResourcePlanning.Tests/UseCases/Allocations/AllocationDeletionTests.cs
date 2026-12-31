@@ -163,7 +163,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStalePlan_WhenTheAllocationChangesMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheAllocationChangesMeanwhile(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -177,7 +177,7 @@ public sealed class AllocationDeletionTests
             new BelongingAllocation(allocationId, monday, friday, 100)
         ).Plant(memory);
 
-        Assert.IsType<StalePlan>(
+        Assert.IsType<Conflict>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -240,7 +240,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStalePlan_WhenTheEmployeeLeavesTheTeamMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheEmployeeLeavesTheTeamMeanwhile(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -258,7 +258,7 @@ public sealed class AllocationDeletionTests
             )
         ).Plant(memory);
 
-        Assert.IsType<StalePlan>(
+        Assert.IsType<Conflict>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,

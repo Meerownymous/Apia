@@ -6,7 +6,7 @@ namespace Timelines.UseCases.Timelines.Creation;
 
 /// <summary>Creates a timeline for a person.</summary>
 public sealed class TimelineCreation(IMemorizing memorizing)
-    : UseCaseEnvelope<TimelineCreation.Wish, OneOf<TimelineCreation.Created, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelineCreation.Wish, OneOf<TimelineCreation.Created, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var timeline = new Timeline(Guid.NewGuid(), wish.OwnerId, wish.Title);
@@ -16,7 +16,7 @@ public sealed class TimelineCreation(IMemorizing memorizing)
         ).Then(async () =>
         {
             await branch.Save(timeline);
-            return await branch.Commit() is { Value: Stale stale } ? stale : new Created(timeline.TimelineId);
+            return await branch.Commit() is { Value: Stale } ? new Conflict() : new Created(timeline.TimelineId);
         });
     })
 {

@@ -1,6 +1,7 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using OneOf;
 using OneOf.Types;
@@ -10,7 +11,7 @@ namespace ResourcePlanning.UseCases.Allocations.Deletion;
 
 /// <summary>Deletes an allocation if the scopes allow it.</summary>
 public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
-    : UseCaseEnvelope<AllocationDeletion.Wish, OneOf<Success, NoSuchAllocation, NotInTeam, StalePlan>>(async (wish, answer) =>
+    : UseCaseEnvelope<AllocationDeletion.Wish, OneOf<Success, NoSuchAllocation, NotInTeam, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var allocation = await branch.Recall()
@@ -30,10 +31,7 @@ public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
             ).Then(async () =>
             {
                 await branch.Delete<Allocation>(wish.AllocationId);
-                return await branch.Commit()
-                    .Match(_ => false, stale => true)
-                        ? new StalePlan(employeeId)
-                        : new Success();
+                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
             });
     })
 {

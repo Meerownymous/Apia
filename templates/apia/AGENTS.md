@@ -40,8 +40,12 @@ new CommitDelayingMemorizing(
 
 ## Read the outcome of a commit
 
-If a commit is `Stale`, it has written nothing. Handle it with `Match`, or write `memory.CommitOrThrow(async branch => …)`.
-APIA7002 warns you if nothing reads the outcome of a commit.
+If a commit is `Stale`, it has written nothing. APIA7002 warns you if nothing reads the outcome of a commit.
+
+| You want | Write |
+| --- | --- |
+| A refusal, `Conflict` of this app. `Stale` stays inside the use case, because it names entities with their ids | `await branch.Commit() is { Value: Stale } ? new Conflict() : new Success()` |
+| An exception | `memory.CommitOrThrow(async branch => …)` |
 
 ## Match on an answer still on its way
 

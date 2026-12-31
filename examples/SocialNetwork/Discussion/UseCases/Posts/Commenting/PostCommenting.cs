@@ -10,7 +10,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
 /// <summary>Adds a member's comment to a post.</summary>
 public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
-    : UseCaseEnvelope<PostCommenting.Wish, OneOf<Success, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostCommenting.Wish, OneOf<Success, NoSuchPost, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = discussion.NewBranch();
         var known = await branch.Recall()
@@ -25,7 +25,7 @@ public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
             ).Then(async () =>
             {
                 await branch.Save(comment);
-                return await branch.Commit() is { Value: Stale stale } ? stale : new Success();
+                return await branch.Commit() is { Value: Stale } ? new Conflict() : new Success();
             });
     })
 {

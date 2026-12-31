@@ -45,7 +45,7 @@ public sealed class RetryingWhenTests
                             new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => arrival.Value),
                             scopes
                         )
-                ).RetryingWhen(outcome => outcome is { Value: StalePlan })
+                ).RetryingWhen(outcome => outcome is { Value: Conflict })
                     .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
@@ -76,7 +76,7 @@ public sealed class RetryingWhenTests
                     new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => arrival.Value),
                     scopes
                 )
-        ).RetryingWhen(outcome => outcome is { Value: StalePlan })
+        ).RetryingWhen(outcome => outcome is { Value: Conflict })
             .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30));
 
         Assert.Equal(
@@ -120,7 +120,7 @@ public sealed class RetryingWhenTests
                             new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => leaving.Value),
                             scopes
                         )
-                ).RetryingWhen(outcome => outcome is { Value: StalePlan })
+                ).RetryingWhen(outcome => outcome is { Value: Conflict })
                     .Run(
                         new(
                             managerId,
@@ -137,7 +137,7 @@ public sealed class RetryingWhenTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStalePlan_WhenThePlanIsStaleTwice(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenThePlanIsStaleTwice(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -148,7 +148,7 @@ public sealed class RetryingWhenTests
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
 
-        Assert.IsType<StalePlan>(
+        Assert.IsType<Conflict>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -164,7 +164,7 @@ public sealed class RetryingWhenTests
                             ),
                             scopes
                         )
-                ).RetryingWhen(outcome => outcome is { Value: StalePlan })
+                ).RetryingWhen(outcome => outcome is { Value: Conflict })
                     .Run(new(managerId, ada.EmployeeId, relaunch.ProjectId, monday, friday, 30))
             ).Value
         );
@@ -198,7 +198,7 @@ public sealed class RetryingWhenTests
                     new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => change.Value),
                     scopes
                 )
-        ).RetryingWhen(outcome => outcome is { Value: StalePlan })
+        ).RetryingWhen(outcome => outcome is { Value: Conflict })
             .Run(new(managerId, allocationId));
 
         Assert.Empty(
@@ -241,7 +241,7 @@ public sealed class RetryingWhenTests
                             new CommitDelayingMemorizing(scopedMemory.Memorizing(), () => leaving.Value),
                             scopes
                         )
-                ).RetryingWhen(outcome => outcome is { Value: StalePlan })
+                ).RetryingWhen(outcome => outcome is { Value: Conflict })
                     .Run(new(managerId, allocationId))
             ).Value
         );
