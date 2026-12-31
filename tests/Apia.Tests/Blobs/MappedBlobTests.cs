@@ -43,7 +43,7 @@ public sealed class MappedBlobTests
             new AsBlob<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
                 new GivenContent(Stream.Null)
-            ).MappedBlob(poster => poster.Title)
+            ).Mapped(poster => poster.Title)
                 .Details()
         );
 }

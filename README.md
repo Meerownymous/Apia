@@ -748,7 +748,7 @@ If a caller needs the picture but not the whole `Poster`, we map the details. Th
 
 ```csharp
 // The caller gets the picture and its title, without the id.
-var titled = blob.MappedBlob(poster => new Titled(poster.Title));
+var titled = blob.Mapped(poster => new Titled(poster.Title));
 ```
 
 We read and search the details like every other entity. Each memory has its own place for the raw data, which we call

@@ -78,9 +78,10 @@ these words for what objects do. The first four are fixed adjectives:
 
 ### Decorate and compose
 
-- A smart returns a new object of the class that has the same name (SNIP1025_InstantiatingSmart). The smarts that return a `Task` run
-  what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOrThrow` and `EntityOrThrow`. A smart of a feature returns
-  the blueprint, so that you can chain the next one.
+- A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its
+  object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in
+  a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`,
+  `CommitOrThrow` and `EntityOrThrow`. A smart of a feature returns the blueprint, so that you can chain the next one.
 - If a memory does more for an entity than store it, that is a feature of the entity's blueprint (`IFeature`):
   `BlobFeature`, `SeldomWrittenFeature`. If a memory needs a new option, check whether it can be a feature before you
   add a constructor parameter.
