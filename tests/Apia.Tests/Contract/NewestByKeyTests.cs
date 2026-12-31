@@ -10,6 +10,7 @@ using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
+using Apia.Tests.Scoping;
 using OneOf;
 using Xunit;
 
@@ -466,6 +467,32 @@ public sealed class NewestByKeyTests
                     delivery => delivery.DeliveredAt
                 )
             ).SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_HoldStagedOnes_WhenTheScopesForbidEveryOtherKind(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var later = start.AddHours(5);
+        var evenLater = start.AddHours(9);
+        var memory = memories.Memory(new ReadingBlueprint());
+        var roof = Guid.NewGuid();
+        var stored = new Reading(Guid.NewGuid(), roof, later);
+        await new Seeds<Reading>(stored)
+            .Plant(memory);
+        var branch = memory.Scoped(
+            new JoinedScopes(new EntityScopes<Reading>(_ => true), new ForbiddingScopes())
+        ).NewBranch();
+        var newest = new Reading(Guid.NewGuid(), roof, evenLater);
+        await branch.Save(stored with { MeasuredAt = start });
+        await branch.Save(newest);
+
+        Assert.Equal(
+            newest,
+            await branch.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
         );
     }
 }
