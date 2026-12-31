@@ -414,11 +414,14 @@ app.MapGet("/posts", async (User user) =>
 
 // We create a post: the use case gets the side for changes.
 app.MapPost("/posts", async (User user, string text) =>
-    await new PostCreation(
+{
+    var created = await new PostCreation(
         new SignedInMemory(memory, user)
             .Memorizing()
-    ).Run(new(user.UserId, text))
-);
+    ).Run(new(user.UserId, text));
+    // The id tells the browser where to find the new post.
+    return Results.Created($"/posts/{created.PostId}", null);
+});
 ```
 
 When we write a use case, we don't have to think about roles. `PostsByAuthor` is the same for all three, but an admin

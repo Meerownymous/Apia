@@ -269,6 +269,42 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_TagsANewPost_ByTheIdThatPostingAnswers(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posting = await client.PostAsJsonAsync(
+            $"/people/ada/timelines/{timelineId}/posts",
+            new { kind = "Text", text = "Café Central" }
+        );
+        var posted = await posting.Content.ReadFromJsonAsync<JsonElement>();
+        await client.PostAsJsonAsync(
+            $"/people/ada/posts/{posted.GetProperty("postId").GetGuid()}/tags",
+            new { label = "coffee" }
+        );
+        var posts = await client.GetFromJsonAsync<JsonElement>("/people/ada/posts?label=coffee");
+        await site.Close();
+
+        Assert.Equal(
+            ["Café Central"],
+            posts.EnumerateArray()
+                .Select(p =>
+                    p.GetProperty("post")
+                        .GetProperty("text")
+                        .GetString()
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Open_DeletesAPost(IFreshMemories memories)
     {
         var memory = memories.Memory();
