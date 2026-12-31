@@ -96,7 +96,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 `examples/Timelines/UseCases/Posts/Tagging/PostTagging.cs` shows one.
 
-- A use case packs internal data anew: no wish and no outcome contains an entity, a record inside one or its id type. An enum may pass. Its outcome is nested in it like its `Wish`, with only the values its caller needs: `PostTagging.Tagged`. Several use cases may share a refusal.
+- A use case packs internal data anew: no wish and no outcome contains an entity, a record inside one or its id type. An enum may pass. Its outcome is nested in it like its `Wish`, with only the values its caller needs: `TimelineCreation.Created`. It is `Success` of OneOf if the caller needs none: `PostTagging`. Several use cases may share a refusal.
 - `UseCaseEnvelope` gives a use case the `IAnswer` that it states its requirements with.
 - Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`. APIA7001 warns about the second form (docs/adr/0062).
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
