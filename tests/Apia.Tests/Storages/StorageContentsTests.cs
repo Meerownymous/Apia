@@ -88,4 +88,48 @@ public sealed class StorageContentsTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => contents.Stream(location));
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(StorageBundle))]
+    public async Task Upload_Complete_Completes_WhenManyServersCallItAtOnce(IStorage storage)
+    {
+        var contents = storage.Contents();
+        var location = Guid.NewGuid();
+        var size = new AwaitedSize(3, 5_500_000);
+        await contents.Upload(location, size)
+            .Begin();
+        await contents.Upload(location, size)
+            .WritePart(0, new MemoryStream([1, 2, 3]));
+
+        await Task.WhenAll(
+            Enumerable.Range(0, 8)
+                .Select(_ =>
+                    Task.Run(() =>
+                        contents.Upload(location, size)
+                            .Complete()
+                    )
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(StorageBundle))]
+    public async Task Upload_Complete_Completes_WhenManyServersCompleteEmptyRawData(IStorage storage)
+    {
+        var contents = storage.Contents();
+        var location = Guid.NewGuid();
+        var size = new AwaitedSize(0, 5_500_000);
+        await contents.Upload(location, size)
+            .Begin();
+
+        await Task.WhenAll(
+            Enumerable.Range(0, 8)
+                .Select(_ =>
+                    Task.Run(() =>
+                        contents.Upload(location, size)
+                            .Complete()
+                    )
+                )
+        );
+    }
 }

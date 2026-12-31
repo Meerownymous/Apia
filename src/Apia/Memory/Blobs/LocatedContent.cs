@@ -41,7 +41,7 @@ public sealed class LocatedContent<TDetails>(
         );
 
     private static Task<Stream> StreamedOrThrow(Guid id, IContents contents, BlobLocation<TDetails> location) =>
-        location.Complete is [var complete]
+        location.CompleteLocations is [var complete]
             ? contents.Stream(complete)
             : throw new InvalidOperationException($"The raw data of the blob {id} is still arriving in parts. Complete its upload first.");
 

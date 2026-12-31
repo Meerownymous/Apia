@@ -146,8 +146,8 @@ public sealed class PostgresContents : ContentsEnvelope
         {
             await using var connection = await OpenWithTable(table);
             var removal = new NpgsqlCommand(
-                $"delete from {QualifiedTableName(table)} where id = any(@ids); "
-                + $"delete from {UploadsTableName(table)} where id = any(@ids)",
+                $"delete from {UploadsTableName(table)} where id = any(@ids); "
+                + $"delete from {QualifiedTableName(table)} where id = any(@ids)",
                 connection
             );
             removal.Parameters.AddWithValue("ids", locations.ToArray());
@@ -336,10 +336,10 @@ public sealed class PostgresContents : ContentsEnvelope
         StrongBox<bool> Created
     );
 
-    /// <summary>Length of the raw data, the size of the parts it arrived in, and its bytes starting at one part.</summary>
+    /// <summary>Length of the raw data, the size of its parts, and its bytes from one part on.</summary>
     private sealed record RawDataPart(long Length, int UploadPartBytes, Stream Data);
 
-    /// <summary>Upload whose parts are rows of the contents.</summary>
+    /// <summary>Upload that keeps its parts as rows.</summary>
     // The rows of a part lie under an id of their own until the part has arrived whole.
     private sealed class PostgresUpload(ContentsTable table, Guid location, AwaitedSize size)
         : UploadEnvelope(

@@ -1,6 +1,8 @@
+using System.Collections.Concurrent;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
 using OneOf;
 
 namespace Apia.Memory.Blobs;
@@ -15,21 +17,26 @@ public sealed class RawDataRemovingBranch<TDetails>(
 )
     : IBranch
 {
-    private readonly Dictionary<Guid, BlobLocation<TDetails>> saved = new();
+    private readonly ConcurrentDictionary<Guid, bool> changedIds = new();
 
     public IRecall Recall() => inner.Recall();
 
-    public async Task Save<T>(T entity)
+    public Task Save<T>(T entity)
     {
-        await inner.Save(entity);
-#pragma warning disable SNIP1022_ClassQuestion
-        if (entity is BlobLocation<TDetails> location)
-            lock (saved)
-                saved[location.Id] = location;
-#pragma warning restore SNIP1022_ClassQuestion
+        if (typeof(T) == typeof(BlobLocation<TDetails>))
+            changedIds.TryAdd(
+                inner.Id(entity),
+                true
+            );
+        return inner.Save(entity);
     }
 
-    public Task Delete<T>(Guid id) => inner.Delete<T>(id);
+    public Task Delete<T>(Guid id)
+    {
+        if (typeof(T) == typeof(BlobLocation<TDetails>))
+            changedIds.TryAdd(id, true);
+        return inner.Delete<T>(id);
+    }
 
     public Guid Id<T>(T entity) => inner.Id(entity);
 
@@ -50,17 +57,21 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
         catch
         {
-            await RemoveUnlessCommittedAnyway();
+            await RemoveUnusedLocations();
             throw;
         }
     }
 
-    private async Task RemoveUnlessCommittedAnyway()
+    private async Task RemoveUnusedLocations()
     {
         try
         {
-            var isCommitted = await HasCommittedBlob();
-            await RemoveIgnoringFailure(isCommitted ? unnamedLocations : writtenLocations);
+            var namedLocations = await NamedLocations();
+            await RemoveIgnoringFailure(
+                writtenLocations.Concat(unnamedLocations)
+                    .Except(namedLocations)
+                    .ToList()
+            );
         }
         catch (Exception)
         {
@@ -79,16 +90,18 @@ public sealed class RawDataRemovingBranch<TDetails>(
         }
     }
 
-    private async Task<bool> HasCommittedBlob()
+    private async Task<IReadOnlyCollection<Guid>> NamedLocations()
     {
-        var stands = false;
-        foreach (var (id, location) in saved)
-            stands = stands || await committedRecall.Entities<BlobLocation<TDetails>>()
-                .Entity(id)
-                .Match(stored => HasSameLocations(stored, location), _ => false);
-        return stands;
+        var locations = new List<Guid>();
+        foreach (var id in changedIds.Keys)
+            locations.AddRange(
+                await committedRecall.Entities<BlobLocation<TDetails>>()
+                    .Entity(id)
+                    .Match<BlobLocation<TDetails>, NotFound, Guid[]>(
+                        stored => [.. stored.CompleteLocations, .. stored.AwaitedLocations],
+                        _ => []
+                    )
+            );
+        return locations;
     }
-
-    private static bool HasSameLocations(BlobLocation<TDetails> stored, BlobLocation<TDetails> given) =>
-        stored.Complete.SequenceEqual(given.Complete) && stored.Awaited.SequenceEqual(given.Awaited);
 }

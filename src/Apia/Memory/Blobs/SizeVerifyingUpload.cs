@@ -29,7 +29,7 @@ public sealed class SizeVerifyingUpload(IUpload inner, AwaitedSize size)
                 arrivedParts.Where(arrived => HasRightSize(arrived, sizes))
                     .Select(arrived => arrived.Part)
             ).ToList();
-        if (missingParts.Count > 0 || arrivedParts.Count > sizes.Count)
+        if (missingParts.Count > 0)
             throw new InvalidOperationException(
                 $"The raw data awaits {sizes.Sum(bytes => (long)bytes)} bytes in {sizes.Count} parts, and "
                 + $"{arrivedParts.Sum(arrived => arrived.Bytes)} bytes in {arrivedParts.Count} parts have arrived. "

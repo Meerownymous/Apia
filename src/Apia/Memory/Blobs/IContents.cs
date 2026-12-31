@@ -10,7 +10,7 @@ public interface IContents
     Task<Stream> Stream(Guid location);
 
     /// <summary>Upload of raw data of this size to this location.</summary>
-    // Streaming it throws InvalidOperationException until the upload is complete.
+    // Streaming the location throws InvalidOperationException until the upload is complete.
     IUpload Upload(Guid location, AwaitedSize size);
 
     /// <summary>Removes the raw data and the uploads at these locations and skips empty ones.</summary>

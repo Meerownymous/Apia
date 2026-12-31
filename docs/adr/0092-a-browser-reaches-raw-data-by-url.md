@@ -12,8 +12,8 @@ Amends [ADR-0091](0091-raw-data-arrives-in-parts.md).
 
 ```csharp
 var urls = new S3Urls(client, "videos", TimeSpan.FromMinutes(15));
-await urls.Part(blob, 0);
-await urls.RawData(blob);
+await urls.UploadUrl(blob, 0);
+await urls.DownloadUrl(blob);
 ```
 
 A URL is made from an `IBlob<T>`, so whoever may not read the blob gets none.
@@ -28,9 +28,11 @@ If the raw data doesn't pass through our server, the server needs no bandwidth f
 - S3 refuses small parts and more than 10,000 of them. So every contents asks for parts of at least 5 MiB, except the
   last one.
 - Making a URL asks the storage once, because an upload may have ended.
+- If a part is sent again with another size while the upload is completed, completing throws.
 - While a blob is being replaced, its old raw data has no URL.
 - `AzureUrls` needs the key of the account. An Azure URL for a part can overwrite the whole blob until it expires.
-- S3 signs a request with its length. So a server passes a part on through its URL, unbuffered.
+- A server passes a part on through its URL too, unbuffered.
+- Without the permission `s3:ListBucket`, S3 refuses to say that raw data is missing, and an upload fails.
 - Writing raw data in one go to S3 buffers 5 MiB, and more after 1,000 parts.
 
 ## Rejected

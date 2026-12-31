@@ -20,26 +20,20 @@ public sealed class ValueHidingFeature(string member, object value) : IFeature
 
     public IStore<T> Imprinted<T>(IStore<T> store, ICountedReads reads, ICommitCounts counts) =>
         new ValueHidingStore<T>(
-            store,
+            new EntityHidingStore<T>(
+                store,
+                new HasOtherValue<T>(member, value)
+            ),
             new HasOtherValue<T>(member, value)
         );
 
-    /// <summary>Store that gives only the entities that meet the condition.</summary>
+    /// <summary>Store that gives a stream of only the entities that meet the condition.</summary>
     private sealed class ValueHidingStore<T>(IStore<T> inner, ICondition<T> visible)
         : StoreEnvelope<T>(
-            async id =>
-                await inner.Entity(id) is { Value: Versioned<T> found } && IsVisible(visible, found.Entity)
-                    ? found
-                    : new NotFound(id),
+            inner.Entity,
             inner.Versions,
             () => inner.Matching(visible.Statement()),
             conditions => inner.Matching([.. conditions, visible.Statement()]),
             inner.Write
-        )
-    {
-        private static bool IsVisible(ICondition<T> visible, T entity) =>
-            visible.Statement()
-                .Compile()
-                .Invoke(entity);
-    }
+        );
 }

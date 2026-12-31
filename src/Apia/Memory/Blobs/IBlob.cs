@@ -10,11 +10,11 @@ public interface IBlob<TDetails>
     // Throws InvalidOperationException until the raw data is complete.
     Task<Stream> Stream();
 
-    /// <summary>Writes one part of an open upload, counted from zero.</summary>
+    /// <summary>Writes the part of an open upload with this number, counted from zero.</summary>
     // A part that has arrived is replaced. A part of a wrong size throws InvalidOperationException.
     Task WritePart(int part, Stream raw);
 
-    /// <summary>Parts of an open upload that have arrived, in any order.</summary>
+    /// <summary>Numbers of the arrived parts of an open upload, in any order.</summary>
     IAsyncEnumerable<int> ArrivedParts();
 
     /// <summary>Location of the parts while an upload is open, and of the raw data otherwise.</summary>

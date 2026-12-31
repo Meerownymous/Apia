@@ -3,7 +3,7 @@ using System.Collections;
 namespace Apia.Memory.Blobs;
 
 /// <summary>Size of each part in bytes.</summary>
-// They keep the limits of S3, so an upload fits every contents.
+// The limits are those of S3.
 public sealed class PartSizes(AwaitedSize size) : IReadOnlyList<int>
 {
     private const int SMALLEST_PART_BYTES = 5 * 1024 * 1024;

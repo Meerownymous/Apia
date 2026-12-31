@@ -83,6 +83,37 @@ public sealed class WarpRecallRuleTests
         );
 
     [Fact]
+    public void Rule_ReportsAnAbstractWarpThatUsesItsRecall() =>
+        Assert.Equal(
+            ["APIA6004"],
+            new ReportedIds(
+                new WarpRecallRule(),
+                new RecallWarpSnippet(
+                    """
+                    public abstract class CountWarp<TTerms>()
+                        : Apia.Query.ProjectionWarpEnvelope<TTerms, int>((_, recall, _) => recall.Count());
+                    public sealed class TextCountWarp() : CountWarp<string>;
+                    """
+                )
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAWarpThatHandsItsRecallToAFunction() =>
+        Assert.Equal(
+            ["APIA6004"],
+            new ReportedIds(
+                new WarpRecallRule(),
+                new RecallWarpSnippet(
+                    """
+                    public sealed class CountWarp(System.Func<Apia.Memory.IRecall, int> count)
+                        : Apia.Query.ProjectionWarpEnvelope<string, int>((_, recall, _) => count(recall));
+                    """
+                )
+            )
+        );
+
+    [Fact]
     public void Rule_PassesARecallInAClassThatIsNoWarp() =>
         Assert.Empty(
             new ReportedIds(

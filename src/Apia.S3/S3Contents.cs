@@ -8,7 +8,7 @@ namespace Apia.S3;
 /// <summary>Contents in a bucket, one object for each location.</summary>
 public sealed class S3Contents(IAmazonS3 client, string bucket, HttpClient http)
     : ContentsEnvelope(
-        (location, raw) => Write(client, http, bucket, location, raw),
+        (location, raw) => Write(client, bucket, location, raw),
         location => SeekableStream(client, bucket, location),
         (location, size) =>
             new SizeVerifyingUpload(
@@ -23,11 +23,12 @@ public sealed class S3Contents(IAmazonS3 client, string bucket, HttpClient http)
     private const int KEYS_PER_REMOVAL = 1000;
     private const int REMOVALS_AT_ONCE = 16;
 
+    /// <summary>Contents that send parts with an HTTP client of their own.</summary>
     public S3Contents(IAmazonS3 client, string bucket) : this(client, bucket, new HttpClient { Timeout = Timeout.InfiniteTimeSpan })
     {
     }
 
-    private static async Task Write(IAmazonS3 client, HttpClient http, string bucket, Guid location, Stream raw)
+    private static async Task Write(IAmazonS3 client, string bucket, Guid location, Stream raw)
     {
         var buffer = new byte[PART_BYTES];
         var filledBytes = await FilledLength(raw, buffer);
@@ -41,25 +42,43 @@ public sealed class S3Contents(IAmazonS3 client, string bucket, HttpClient http)
                 }
             );
         else
-            await WriteInParts(client, http, bucket, location, raw, buffer);
+            await WriteInParts(client, bucket, location, raw, buffer);
     }
 
-    private static async Task WriteInParts(
-        IAmazonS3 client, HttpClient http, string bucket, Guid location, Stream raw, byte[] first
-    )
+    private static async Task WriteInParts(IAmazonS3 client, string bucket, Guid location, Stream raw, byte[] first)
     {
-        var upload = new S3Upload(client, http, bucket, location, new AwaitedSize(first.Length, first.Length));
-        await upload.Begin();
-        var part = 0;
+        var begun = await client.InitiateMultipartUploadAsync(bucket, $"{location:N}");
+        var parts = new List<PartETag>();
         var buffer = first;
         var filledBytes = first.Length;
         while (filledBytes > 0)
         {
-            await upload.WritePart(part++, new MemoryStream(buffer, 0, filledBytes));
-            buffer = part % PARTS_BEFORE_GROWTH == 0 ? new byte[buffer.Length * 2] : buffer;
+            parts.Add(
+                new PartETag(
+                    await client.UploadPartAsync(
+                        new UploadPartRequest
+                        {
+                            BucketName = bucket,
+                            Key = $"{location:N}",
+                            UploadId = begun.UploadId,
+                            PartNumber = parts.Count + 1,
+                            InputStream = new MemoryStream(buffer, 0, filledBytes)
+                        }
+                    )
+                )
+            );
+            buffer = parts.Count % PARTS_BEFORE_GROWTH == 0 ? new byte[buffer.Length * 2] : buffer;
             filledBytes = await FilledLength(raw, buffer);
         }
-        await upload.Complete();
+        await client.CompleteMultipartUploadAsync(
+            new CompleteMultipartUploadRequest
+            {
+                BucketName = bucket,
+                Key = $"{location:N}",
+                UploadId = begun.UploadId,
+                PartETags = parts
+            }
+        );
     }
 
     private static async Task<Stream> SeekableStream(IAmazonS3 client, string bucket, Guid location)
@@ -95,11 +114,6 @@ public sealed class S3Contents(IAmazonS3 client, string bucket, HttpClient http)
 
     private static async Task Remove(IAmazonS3 client, string bucket, IReadOnlyCollection<Guid> locations)
     {
-        await Parallel.ForEachAsync(
-            locations,
-            new ParallelOptions { MaxDegreeOfParallelism = REMOVALS_AT_ONCE },
-            async (location, _) => await Abort(client, bucket, location)
-        );
         foreach (var removed in locations.Chunk(KEYS_PER_REMOVAL))
             await client.DeleteObjectsAsync(
                 new DeleteObjectsRequest
@@ -109,12 +123,28 @@ public sealed class S3Contents(IAmazonS3 client, string bucket, HttpClient http)
                         .ToList()
                 }
             );
+        await Parallel.ForEachAsync(
+            locations,
+            new ParallelOptions { MaxDegreeOfParallelism = REMOVALS_AT_ONCE },
+            async (location, _) => await Abort(client, bucket, location)
+        );
     }
 
     private static async Task Abort(IAmazonS3 client, string bucket, Guid location)
     {
         await foreach (var uploadId in new S3UploadIds(client, bucket, location))
+            await AbortIfOpen(client, bucket, location, uploadId);
+    }
+
+    private static async Task AbortIfOpen(IAmazonS3 client, string bucket, Guid location, string uploadId)
+    {
+        try
+        {
             await client.AbortMultipartUploadAsync(bucket, $"{location:N}", uploadId);
+        }
+        catch (AmazonS3Exception exception) when (exception.StatusCode == HttpStatusCode.NotFound)
+        {
+        }
     }
 
     private static ValueTask<int> FilledLength(Stream raw, byte[] buffer) =>

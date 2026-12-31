@@ -1,20 +1,21 @@
-using System.Globalization;
-using System.Text;
 using Apia.Memory.Blobs;
-using Azure;
 using Azure.Storage.Blobs;
-using Azure.Storage.Blobs.Models;
 using Azure.Storage.Blobs.Specialized;
 
 namespace Apia.Azure;
 
 /// <summary>Upload of blocks to a container.</summary>
 // Azure drops blocks that nobody commits within a week.
-public sealed class AzureUpload(BlobContainerClient container, HttpClient http, Guid location)
+public sealed class AzureUpload(BlobContainerClient container, HttpClient http, Guid location, AwaitedSize size)
     : UploadEnvelope(
         new PartSendingUpload(
             new BlockUpload(
-                container.GetBlockBlobClient($"{location:N}")
+                container.GetBlockBlobClient($"{location:N}"),
+                new BlockIds(
+                    new PartSizes(size)
+                        .Count
+                ),
+                size
             ),
             new AzureUrls(
                 container,
@@ -25,56 +26,32 @@ public sealed class AzureUpload(BlobContainerClient container, HttpClient http, 
         )
     )
 {
-    /// <summary>Upload whose blocks are written by others.</summary>
-    private sealed class BlockUpload(BlockBlobClient blob)
+    /// <summary>Upload that takes its parts as blocks through urls only.</summary>
+    private sealed class BlockUpload(BlockBlobClient blob, BlockIds ids, AwaitedSize size)
         : UploadEnvelope(
             () => Task.CompletedTask,
             (_, _) => throw new NotSupportedException("Azure takes a part through its url."),
-            () => ArrivedParts(blob),
-            () => Complete(blob)
+            () =>
+                new AzureBlocks(blob)
+                    .Join(
+                        ids.Index()
+                            .ToAsyncEnumerable(),
+                        block => block.Name,
+                        id => id.Item,
+                        (block, id) => new ArrivedPart(id.Index, block.SizeLong)
+                    ),
+            () => Complete(blob, ids, size)
         )
     {
-        private static async IAsyncEnumerable<ArrivedPart> ArrivedParts(BlockBlobClient blob)
+        private static async Task Complete(BlockBlobClient blob, BlockIds ids, AwaitedSize size)
         {
-            foreach (var block in await Blocks(blob))
-                yield return new ArrivedPart(
-                    PartNumber(block),
-                    block.SizeLong
+            await blob.CommitBlockListAsync(ids);
+            var stored = await blob.GetPropertiesAsync();
+            if (stored.Value.ContentLength != size.Bytes)
+                throw new InvalidOperationException(
+                    $"The raw data awaits {size.Bytes} bytes, and {stored.Value.ContentLength} bytes were completed, because "
+                    + "a part was sent again with another size meanwhile. Begin a new upload."
                 );
         }
-
-        private static async Task Complete(BlockBlobClient blob)
-        {
-            var blocks = await Blocks(blob);
-            await blob.CommitBlockListAsync(
-                blocks.OrderBy(PartNumber)
-                    .Select(block => block.Name)
-            );
-        }
-
-        private static async Task<IReadOnlyCollection<BlobBlock>> Blocks(BlockBlobClient blob)
-        {
-            BlobBlock[] found = [];
-            try
-            {
-                var blocks = await blob.GetBlockListAsync(BlockListTypes.All);
-                found = blocks.Value
-                    .UncommittedBlocks
-                    .UnionBy(blocks.Value.CommittedBlocks, block => block.Name)
-                    .ToArray();
-            }
-            catch (RequestFailedException exception) when (exception.Status == 404)
-            {
-            }
-            return found;
-        }
-
-        private static int PartNumber(BlobBlock block) =>
-            int.Parse(
-                Encoding.ASCII.GetString(
-                    Convert.FromBase64String(block.Name)
-                ),
-                CultureInfo.InvariantCulture
-            );
     }
 }

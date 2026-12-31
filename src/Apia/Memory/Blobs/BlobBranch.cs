@@ -93,18 +93,18 @@ public sealed class BlobBranch<TDetails>(
             contents.Write(location, raw),
             reading
         );
-        var replaced = await reading;
+        var replacedLocation = await reading;
         await inner.Save(
-            replaced with
+            replacedLocation with
             {
-                Complete = [location],
-                Awaited = [],
+                CompleteLocations = [location],
+                AwaitedLocations = [],
                 DetailsFingerprint = Fingerprint(details)
             }
         );
         await inner.Save(details);
-        await DeleteUpload(replaced);
-        await contents.Remove([.. replaced.Complete, .. replaced.Awaited]);
+        await DeleteUpload(replacedLocation);
+        await contents.Remove([.. replacedLocation.CompleteLocations, .. replacedLocation.AwaitedLocations]);
     }
 
     private async Task BeginUpload(TDetails details, Guid location, AwaitedStream awaited)
@@ -114,65 +114,65 @@ public sealed class BlobBranch<TDetails>(
             awaited.DefaultIfEmpty(1)
                 .First()
         );
-        var replaced = await StoredLocation(
+        var replacedLocation = await StoredLocation(
             identity.Of(details)
         );
         await contents.Upload(location, size)
             .Begin();
         await inner.Save(
-            replaced with
+            replacedLocation with
             {
-                Awaited = [location],
+                AwaitedLocations = [location],
                 DetailsFingerprint = Fingerprint(details)
             }
         );
         await inner.Save(details);
         await inner.Save(
-            new BlobUpload<TDetails>(replaced.Id, location, size.Bytes, size.PartBytes, DateTime.UtcNow)
+            new BlobUpload<TDetails>(replacedLocation.Id, location, size.Bytes, size.PartBytes, DateTime.UtcNow)
         );
-        await contents.Remove(replaced.Awaited);
+        await contents.Remove(replacedLocation.AwaitedLocations);
     }
 
     private async Task CompleteUpload(CompletedBlob<TDetails> blob)
     {
         var id = identity.Of(blob.Details());
         var arrivedLocation = await blob.Location();
-        var open = await inner.Entities<BlobUpload<TDetails>>()
+        var openUpload = await inner.Entities<BlobUpload<TDetails>>()
             .Entity(id)
             .Match(
                 upload => upload.Location == arrivedLocation ? upload : throw ClosedUploadException(id),
                 _ => throw ClosedUploadException(id)
             );
         await contents.Upload(
-            open.Location,
-            new AwaitedSize(open.SizeBytes, open.PartBytes)
+            openUpload.Location,
+            new AwaitedSize(openUpload.SizeBytes, openUpload.PartBytes)
         ).Complete();
-        var replaced = await StoredLocation(id);
+        var replacedLocation = await StoredLocation(id);
         await inner.Save(
-            replaced with { Complete = [open.Location], Awaited = [] }
+            replacedLocation with { CompleteLocations = [openUpload.Location], AwaitedLocations = [] }
         );
         await inner.Delete<BlobUpload<TDetails>>(id);
-        await contents.Remove(replaced.Complete);
+        await contents.Remove(replacedLocation.CompleteLocations);
     }
 
     private async Task AbortUpload(Guid id)
     {
         var stored = await StoredLocation(id);
-        if (stored.Complete.Length == 0)
+        if (stored.CompleteLocations.Length == 0)
             await Drop(id);
-        else if (stored.Awaited.Length > 0)
+        else if (stored.AwaitedLocations.Length > 0)
         {
             await inner.Save(
-                stored with { Awaited = [] }
+                stored with { AwaitedLocations = [] }
             );
             await inner.Delete<BlobUpload<TDetails>>(id);
-            await contents.Remove(stored.Awaited);
+            await contents.Remove(stored.AwaitedLocations);
         }
     }
 
     private async Task DeleteUpload(BlobLocation<TDetails> location)
     {
-        if (location.Awaited.Length > 0)
+        if (location.AwaitedLocations.Length > 0)
             await inner.Delete<BlobUpload<TDetails>>(location.Id);
     }
 
@@ -185,11 +185,11 @@ public sealed class BlobBranch<TDetails>(
 
     private async Task Drop(Guid id)
     {
-        var earlier = await StoredLocation(id);
+        var droppedLocation = await StoredLocation(id);
         await inner.Delete<TDetails>(id);
         await inner.Delete<BlobLocation<TDetails>>(id);
-        await DeleteUpload(earlier);
-        await contents.Remove([.. earlier.Complete, .. earlier.Awaited]);
+        await DeleteUpload(droppedLocation);
+        await contents.Remove([.. droppedLocation.CompleteLocations, .. droppedLocation.AwaitedLocations]);
     }
 
     private async Task SaveKeepingRawData(TDetails details)

@@ -5,6 +5,7 @@ using Apia.Query;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
+using Apia.Tests.Seeding;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -167,6 +168,70 @@ public sealed class ChangedBranchWarpTests
         Assert.True(
             await branch.Commit()
                 .Match(_ => true, _ => false)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_LeavesOutTheDetails_WhoseOnlyUploadTheBranchDeleted(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new AwaitedBlobSeed<Poster>(new Poster(id, "Night"), 3, 5_500_000)
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        await branch.Recall()
+            .Projection(new CountQuery<Poster>());
+        await branch.Delete<BlobUpload<Poster>>(id);
+
+        Assert.Equal(
+            0,
+            await branch.Recall()
+                .Projection(new CountQuery<Poster>())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_CountsTheUploadTheBranchBegan(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .NewBranch();
+        await branch.Recall()
+            .Projection(new CountQuery<BlobUpload<Poster>>());
+        await branch.Save<IBlob<Poster>>(
+            new AsBlob<Poster>(
+                new Poster(Guid.NewGuid(), "Night"),
+                new AwaitedContent(3, 5_500_000)
+            )
+        );
+
+        Assert.Equal(
+            1,
+            await branch.Recall()
+                .Projection(new CountQuery<BlobUpload<Poster>>())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_CountsTheDetailsOfABlob_SavedUnderItsClass(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .NewBranch();
+        await branch.Recall()
+            .Projection(new CountQuery<Poster>());
+        await branch.Save(
+            new AsBlob<Poster>(
+                new Poster(Guid.NewGuid(), "Night"),
+                new GivenContent(new MemoryStream([1, 2]))
+            )
+        );
+
+        Assert.Equal(
+            1,
+            await branch.Recall()
+                .Projection(new CountQuery<Poster>())
         );
     }
 }

@@ -39,7 +39,7 @@ stores it as text.
 - Times in a collection lose their zones, as a single time does
   ([ADR-0015](0015-a-conditions-times-reach-a-backend-without-a-zone.md)).
 - Npgsql refuses an array of an enum. So a Postgres store compares an enum member with each value of a collection.
-- Values are evaluated once a read.
+- Values are evaluated once per read.
 - A value that contains a lambda, like `ids.First(id => id != Guid.Empty)`, is refused.
 - If the rule of a scope is outside the language, `IScope.Condition` returns `None`, and `CanRead` applies the rule.
 

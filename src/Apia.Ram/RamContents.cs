@@ -81,7 +81,7 @@ public sealed class RamContents : ContentsEnvelope
     /// <summary>Parts of one upload, and whether it is complete.</summary>
     private sealed record RamParts(AwaitedSize Size, ConcurrentDictionary<int, MemoryStream> Arrived, StrongBox<bool> IsComplete);
 
-    /// <summary>In-process upload.</summary>
+    /// <summary>Upload that keeps its parts in the process.</summary>
     private sealed class RamUpload(ConcurrentDictionary<Guid, RamParts> uploads, Guid location, AwaitedSize size)
         : UploadEnvelope(
             () =>
@@ -92,9 +92,9 @@ public sealed class RamContents : ContentsEnvelope
             async (part, raw) =>
             {
                 var copy = await Copied(raw);
-                var open = PartsOrThrow(uploads, location);
-                lock (open.IsComplete)
-                    open.Arrived[part] = open.IsComplete.Value ? throw ClosedUploadException(location) : copy;
+                var openParts = PartsOrThrow(uploads, location);
+                lock (openParts.IsComplete)
+                    openParts.Arrived[part] = openParts.IsComplete.Value ? throw ClosedUploadException(location) : copy;
             },
             () =>
                 PartsOrThrow(uploads, location)
@@ -103,9 +103,9 @@ public sealed class RamContents : ContentsEnvelope
                     .ToAsyncEnumerable(),
             () =>
             {
-                var open = PartsOrThrow(uploads, location);
-                lock (open.IsComplete)
-                    open.IsComplete.Value = true;
+                var openParts = PartsOrThrow(uploads, location);
+                lock (openParts.IsComplete)
+                    openParts.IsComplete.Value = true;
                 return Task.CompletedTask;
             }
         )
