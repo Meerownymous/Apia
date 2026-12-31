@@ -2,6 +2,7 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using OneOf;
+using OneOf.Types;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.UseCases;
@@ -10,7 +11,7 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
 /// <summary>Lets a member follow another one, unless they already do.</summary>
 public sealed class FollowCreation(IMemorizing socialGraph)
-    : UseCaseEnvelope<FollowCreation.Wish, OneOf<FollowCreation.Followed, NoSuchMember, Unacceptable, AlreadyFollowed>>(async (wish, answer) =>
+    : UseCaseEnvelope<FollowCreation.Wish, OneOf<Success, NoSuchMember, Unacceptable, AlreadyFollowed>>(async (wish, answer) =>
     {
         var branch = socialGraph.NewBranch();
         var follow = NewFollow(wish);
@@ -31,15 +32,12 @@ public sealed class FollowCreation(IMemorizing socialGraph)
                 return await branch.Commit()
                     .Match(_ => false, stale => true)
                         ? new AlreadyFollowed(wish.FollowedId)
-                        : new Followed(wish.FollowedId);
+                        : new Success();
             });
     })
 {
     /// <summary>Wish to follow another member.</summary>
     public sealed record Wish(Guid FollowerId, Guid FollowedId);
-
-    /// <summary>Outcome: the member follows the other one.</summary>
-    public readonly record struct Followed(Guid FollowedId);
 
     private static Follow NewFollow(Wish wish) =>
         new(

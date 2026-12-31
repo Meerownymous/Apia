@@ -183,7 +183,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersOnlyThePostId_WhenAPostIsTagged(IFreshMemories memories)
+    public async Task Open_AnswersNoValue_WhenAPostIsTagged(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -206,7 +206,7 @@ public sealed class TimelineSiteTests
         await site.Close();
 
         Assert.Equal(
-            $$"""{"postId":"{{postId}}"}""",
+            "{}",
             answer
         );
     }

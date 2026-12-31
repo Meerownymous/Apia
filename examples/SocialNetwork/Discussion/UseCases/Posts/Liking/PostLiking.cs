@@ -2,6 +2,7 @@ using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
 using OneOf;
+using OneOf.Types;
 using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.UseCases;
 
@@ -9,7 +10,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
 /// <summary>Adds a member's like to a post, unless they already like it.</summary>
 public sealed class PostLiking(IMemorizing discussion)
-    : UseCaseEnvelope<PostLiking.Wish, OneOf<PostLiking.Liked, NoSuchPost, AlreadyLiked>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostLiking.Wish, OneOf<Success, NoSuchPost, AlreadyLiked>>(async (wish, answer) =>
     {
         var branch = discussion.NewBranch();
         var like = NewLike(wish);
@@ -29,15 +30,12 @@ public sealed class PostLiking(IMemorizing discussion)
                 return await branch.Commit()
                     .Match(_ => false, stale => true)
                         ? new AlreadyLiked(wish.PostId)
-                        : new Liked(wish.PostId);
+                        : new Success();
             });
     })
 {
     /// <summary>Wish to like a post.</summary>
     public sealed record Wish(Guid MemberId, Guid PostId);
-
-    /// <summary>Outcome: the member likes the post.</summary>
-    public readonly record struct Liked(Guid PostId);
 
     private static Like NewLike(Wish wish) =>
         new(
