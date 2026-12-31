@@ -12,6 +12,7 @@ using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Apia.Tests.Scoping;
+using Apia.Tests.Storing;
 using OneOf;
 using Xunit;
 
@@ -747,6 +748,54 @@ public sealed class NewestByKeyTests
                     delivery => delivery.DeliveredAt
                 )
             ).SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_LackWhatAFeatureHides_ByACondition(ITheoryMemory memories)
+    {
+        var later = DateTimeOffset.UnixEpoch.AddHours(1);
+        var memory = memories.Memory(
+            new EntityBlueprint<Reading>(
+                reading => reading.ReadingId,
+                new EntityIndexes<Reading>(reading => reading.SensorId),
+                new ValueHidingFeature("MeasuredAt", later)
+            )
+        );
+        var roof = Guid.NewGuid();
+        var shown = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
+        await new Seeds<Reading>(shown, new Reading(Guid.NewGuid(), roof, later))
+            .Plant(memory);
+
+        Assert.Equal(
+            shown,
+            await memory.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_LackWhatAFeatureHides_OnceItIsRead(ITheoryMemory memories)
+    {
+        var later = DateTimeOffset.UnixEpoch.AddHours(1);
+        var memory = memories.Memory(
+            new EntityBlueprint<Reading>(
+                reading => reading.ReadingId,
+                new EntityIndexes<Reading>(reading => reading.SensorId),
+                new ReadValueHidingFeature("MeasuredAt", later)
+            )
+        );
+        var roof = Guid.NewGuid();
+        var shown = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
+        await new Seeds<Reading>(shown, new Reading(Guid.NewGuid(), roof, later))
+            .Plant(memory);
+
+        Assert.Equal(
+            shown,
+            await memory.Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
         );
     }
 }

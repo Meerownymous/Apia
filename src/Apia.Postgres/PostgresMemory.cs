@@ -264,7 +264,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             given,
             new PostgresCountWarp(readDocuments, memorizingDocuments, identities, blueprint, changeStagingStores)
                 .AsWarps(),
-            new NewestByKeyWarps(readDocuments, memorizingDocuments, identities, changeStagingStores)
+            new NewestByKeyWarps(readDocuments, memorizingDocuments, identities, blueprint, changeStagingStores)
         );
 
     private static string WithoutConnectionReset(NpgsqlConnectionStringBuilder settings)

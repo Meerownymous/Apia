@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Apia.Indexes;
 using Apia.Memory.Blueprint;
 using Apia.Identity;
 using Apia.Memory.Scope;
@@ -59,6 +60,36 @@ public sealed class NewestByKeyWarpTests
             newest,
             await memory.Scoped(new EntityScopes<Reading>(reading => reading.SensorId == roof))
                 .Aggregate(new NewestReadingsQuery(roof))
+                .SingleAsync()
+        );
+    }
+
+    [SkippableFact]
+    public async Task Results_ReadNoOlderEntity_OfASeldomWrittenKind()
+    {
+        var connection = new PostgresServer()
+            .ConnectionString();
+        var schema = $"apia_{Guid.NewGuid():N}";
+        var memory = new PostgresMemory(
+            connection,
+            schema,
+            new EntityBlueprint<Reading>(
+                reading => reading.ReadingId,
+                new EntityIndexes<Reading>(reading => reading.SensorId),
+                new SeldomWrittenFeature()
+            )
+        );
+        var roof = Guid.NewGuid();
+        var later = DateTimeOffset.UnixEpoch.AddHours(1);
+        var newest = new Reading(Guid.NewGuid(), roof, later);
+        await new Seeds<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
+            .Plant(memory);
+        await new ReadingDamage(connection, schema, DateTimeOffset.UnixEpoch)
+            .Happen();
+
+        Assert.Equal(
+            newest,
+            await memory.Aggregate(new NewestReadingsQuery(roof))
                 .SingleAsync()
         );
     }

@@ -28,6 +28,7 @@ Marten, so an index on key and moment finds the rows.
   ([ADR-0089](0089-a-branch-answers-a-query-it-has-changed-itself.md)).
 
 The query answers if no index begins with the key, if a JSON converter writes the moment, or in the cases of ADR-0082.
+It also answers if a feature adds a condition, such as one that hides entities.
 
 ## Why
 

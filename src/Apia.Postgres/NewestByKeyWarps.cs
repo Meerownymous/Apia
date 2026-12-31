@@ -1,5 +1,6 @@
 using Apia.Identity;
 using Apia.Memory;
+using Apia.Memory.Blueprint;
 using Apia.Memory.Scope;
 using Apia.Memory.Store;
 using Apia.Query;
@@ -13,6 +14,7 @@ public sealed class NewestByKeyWarps(
     IDocumentStore readDocuments,
     IDocumentStore memorizingDocuments,
     IIdentities identities,
+    IBlueprint blueprint,
     IChangeStagingStores<IDocumentSession> changeStagingStores
 ) : IWarps
 {
@@ -20,7 +22,7 @@ public sealed class NewestByKeyWarps(
 
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
         query.Results(
-            new NewestByKeyWarp<T>(readDocuments, memorizingDocuments, identities, changeStagingStores),
+            new NewestByKeyWarp<T>(readDocuments, memorizingDocuments, identities, blueprint, changeStagingStores),
             recall,
             scopes
         );

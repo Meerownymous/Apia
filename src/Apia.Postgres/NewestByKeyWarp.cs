@@ -1,6 +1,7 @@
 using System.Reflection;
 using Apia.Identity;
 using Apia.Memory;
+using Apia.Memory.Blueprint;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Memory.Store;
@@ -17,6 +18,7 @@ public sealed class NewestByKeyWarp<T>(
     IDocumentStore readDocuments,
     IDocumentStore memorizingDocuments,
     IIdentities identities,
+    IBlueprint blueprint,
     IChangeStagingStores<IDocumentSession> changeStagingStores
 ) : AggregateWarpEnvelope<NewestByKeyTerms<T>, T>(
 #pragma warning restore APIA6002_WarpTerms
@@ -26,6 +28,8 @@ public sealed class NewestByKeyWarp<T>(
         new AreInLanguage<T>([terms.IsAsked], scopes)
             .Holds()
             && new HasOwnTable<T>(readDocuments, identities, changeStagingStores)
+                .Holds()
+            && new IsReadUnchanged<T>(blueprint, terms.IsAsked)
                 .Holds()
             && new EntityMembers(terms.Moment.Body)
                 .Any(moment =>
