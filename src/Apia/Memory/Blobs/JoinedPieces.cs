@@ -3,23 +3,23 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Blobs;
 
 /// <summary>Pieces that together are the whole raw data, or no pieces while a byte is missing.</summary>
-// Of two pieces with the same byte, the later one counts.
-public sealed class JoinedPieces<TDetails>(IReadOnlyCollection<BlobPiece<TDetails>> arrived)
+// If a piece came twice, the later one counts. Other pieces that overlap have the same bytes there.
+public sealed class JoinedPieces<TDetails>(IReadOnlyCollection<BlobPiece<TDetails>> arrivedPieces)
     : ReadOnlyCollectionEnvelope<LocatedPiece>(() =>
-        arrived.Count > 0 && arrived.Sum(piece => piece.Bytes) >= arrived.First().SizeBytes
-            ? PiecesUnlessBroken(arrived)
+        arrivedPieces.Count > 0 && arrivedPieces.Sum(piece => piece.Bytes) >= arrivedPieces.First().SizeBytes
+            ? PiecesUnlessBroken(arrivedPieces)
             : []
     )
 {
-    private static IReadOnlyCollection<LocatedPiece> PiecesUnlessBroken(IReadOnlyCollection<BlobPiece<TDetails>> arrived)
+    private static IReadOnlyCollection<LocatedPiece> PiecesUnlessBroken(IReadOnlyCollection<BlobPiece<TDetails>> arrivedPieces)
     {
         var joined = new List<LocatedPiece>();
-        var sizeBytes = arrived.First().SizeBytes;
+        var sizeBytes = arrivedPieces.First().SizeBytes;
         var reachedBytes = 0L;
         var isBroken = false;
         do
         {
-            var next = arrived.Where(piece => piece.From <= reachedBytes && Reaches(piece, reachedBytes))
+            var next = arrivedPieces.Where(piece => piece.From <= reachedBytes && Reaches(piece, reachedBytes))
                 .OrderByDescending(piece => piece.ArrivedAt)
                 .Take(1)
                 .ToList();

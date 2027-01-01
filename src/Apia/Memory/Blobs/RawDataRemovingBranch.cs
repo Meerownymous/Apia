@@ -45,7 +45,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public async Task<OneOf<Committed, Stale>> Commit()
     {
         var outcome = await CommitOrCleanUp();
-        await RemoveIgnoringFailure(
+        await contents.Remove(
             outcome.Match(_ => unnamedLocations, _ => writtenLocations)
         );
         return outcome;
@@ -69,23 +69,11 @@ public sealed class RawDataRemovingBranch<TDetails>(
         try
         {
             var namedLocations = await NamedLocations();
-            await RemoveIgnoringFailure(
+            await contents.Remove(
                 writtenLocations.Concat(unnamedLocations)
                     .Except(namedLocations)
                     .ToList()
             );
-        }
-        catch (Exception)
-        {
-        }
-    }
-
-    private async Task RemoveIgnoringFailure(IReadOnlyCollection<Guid> locations)
-    {
-        try
-        {
-            if (locations.Count > 0)
-                await contents.Remove(locations);
         }
         catch (Exception)
         {

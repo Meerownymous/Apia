@@ -21,7 +21,7 @@ public sealed class PieceJoiningBranch<TDetails>(
         async () =>
         {
             var outcome = await inner.Commit();
-            if (outcome.Match(_ => true, _ => false))
+            if (outcome.Match(committed => true, _ => false))
                 foreach (
                     var piece in savedPieces.Values
                         .DistinctBy(piece => (piece.BlobId, piece.DetailsFingerprint, piece.SizeBytes))
@@ -35,14 +35,14 @@ public sealed class PieceJoiningBranch<TDetails>(
 
     private static async Task Join(IContents contents, IMemory memory, BlobPiece<TDetails> saved)
     {
-        IReadOnlyCollection<BlobPiece<TDetails>> arrived;
-        bool isStale;
+        OneOf<Committed, Stale> outcome;
         do
         {
-            arrived = await ArrivedPieces(memory, saved);
-            isStale = new JoinedPieces<TDetails>(arrived).Count > 0
-                && await WentStale(contents, memory, saved, arrived);
-        } while (isStale);
+            var arrivedPieces = await ArrivedPieces(memory, saved);
+            outcome = new JoinedPieces<TDetails>(arrivedPieces).Count > 0
+                ? await CommitJoinedPieces(contents, memory, saved, arrivedPieces)
+                : new Committed([]);
+        } while (outcome is { Value: Stale });
     }
 
     private static async Task<IReadOnlyCollection<BlobPiece<TDetails>>> ArrivedPieces(IMemory memory, BlobPiece<TDetails> saved) => await
@@ -54,58 +54,61 @@ public sealed class PieceJoiningBranch<TDetails>(
                     && piece.SizeBytes == saved.SizeBytes
             ).ToListAsync();
 
-    private static async Task<bool> WentStale(
-        IContents contents, IMemory memory, BlobPiece<TDetails> saved, IReadOnlyCollection<BlobPiece<TDetails>> arrived
+    private static async Task<OneOf<Committed, Stale>> CommitJoinedPieces(
+        IContents contents,
+        IMemory memory,
+        BlobPiece<TDetails> saved,
+        IReadOnlyCollection<BlobPiece<TDetails>> arrivedPieces
     )
     {
         var branch = memory.NewBranch();
-        var replaced = await branch.Entities<BlobLocation<TDetails>>()
+        var replacedPieces = await branch.Entities<BlobLocation<TDetails>>()
             .Entity(saved.BlobId)
             .Match(stored => stored.Pieces, _ => []);
-        var present = await PresentPieces(branch, arrived);
-        var joined = new JoinedPieces<TDetails>(present);
-        return joined.Count > 0
-            && await ReplaceAndCleanUp(
-                contents,
-                memory,
-                branch,
-                new BlobLocation<TDetails>(saved.BlobId, [.. joined], saved.DetailsFingerprint),
-                saved.Details,
-                present,
-                replaced
-            );
-    }
-
-    private static async Task<bool> ReplaceAndCleanUp(
-        IContents contents,
-        IMemory memory,
-        IBranch branch,
-        BlobLocation<TDetails> location,
-        TDetails details,
-        IReadOnlyCollection<BlobPiece<TDetails>> present,
-        IReadOnlyCollection<LocatedPiece> replaced
-    )
-    {
-        await branch.Save(location);
-        await branch.Save(details);
-        await DeleteAll(branch, present);
-        var isCommitted = await branch.Commit()
-            .Match(_ => true, _ => false);
-        if (isCommitted)
+        var presentPieces = await PresentPieces(branch, arrivedPieces);
+        var joined = new JoinedPieces<TDetails>(presentPieces);
+        OneOf<Committed, Stale> outcome = new Committed([]);
+        if (joined.Count > 0)
         {
-            await RemoveIgnoringFailure(
-                contents,
-                present.Select(piece => piece.Id)
-                    .Concat(
-                        replaced.Select(piece => piece.Location)
-                    ).Except(
-                        location.Pieces.Select(piece => piece.Location)
-                    ).ToList()
-            );
+            await SaveJoinedPieces(branch, saved, joined, presentPieces);
+            outcome = await branch.Commit();
+        }
+        if (joined.Count > 0 && outcome is { Value: Committed })
+        {
+            await RemoveReplacedRawData(contents, joined, presentPieces, replacedPieces);
             await RemoveLeftovers(contents, memory);
         }
-        return !isCommitted;
+        return outcome;
     }
+
+    private static async Task SaveJoinedPieces(
+        IBranch branch,
+        BlobPiece<TDetails> saved,
+        JoinedPieces<TDetails> joined,
+        IReadOnlyCollection<BlobPiece<TDetails>> presentPieces
+    )
+    {
+        await branch.Save(
+            new BlobLocation<TDetails>(saved.BlobId, [.. joined], saved.DetailsFingerprint)
+        );
+        await branch.Save(saved.Details);
+        await DeleteAll(branch, presentPieces);
+    }
+
+    private static Task RemoveReplacedRawData(
+        IContents contents,
+        JoinedPieces<TDetails> joined,
+        IReadOnlyCollection<BlobPiece<TDetails>> presentPieces,
+        IReadOnlyCollection<LocatedPiece> replacedPieces
+    ) =>
+        contents.Remove(
+            presentPieces.Select(piece => piece.Id)
+                .Concat(
+                    replacedPieces.Select(piece => piece.Location)
+                ).Except(
+                    joined.Select(piece => piece.Location)
+                ).ToList()
+        );
 
     private static async Task RemoveLeftovers(IContents contents, IMemory memory)
     {
@@ -147,17 +150,5 @@ public sealed class PieceJoiningBranch<TDetails>(
     {
         foreach (var piece in pieces)
             await branch.Delete<BlobPiece<TDetails>>(piece.Id);
-    }
-
-    private static async Task RemoveIgnoringFailure(IContents contents, IReadOnlyCollection<Guid> locations)
-    {
-        try
-        {
-            if (locations.Count > 0)
-                await contents.Remove(locations);
-        }
-        catch (Exception)
-        {
-        }
     }
 }

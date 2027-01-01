@@ -30,11 +30,11 @@ public sealed class BlobMemorizing<TDetails>(
             identity,
             savedPieces,
             new PieceJoiningBranch<TDetails>(
-                contents,
+                new RemovalForgivingContents(contents),
                 inner,
                 savedPieces,
                 new RawDataRemovingBranch<TDetails>(
-                    contents,
+                    new RemovalForgivingContents(contents),
                     writtenLocations,
                     unnamedLocations,
                     savedPieces,
