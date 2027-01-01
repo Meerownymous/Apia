@@ -169,4 +169,26 @@ public sealed class ChangedBranchWarpTests
                 .Match(_ => true, _ => false)
         );
     }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_CountsTheDetailsOfABlob_SavedUnderItsClass(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .NewBranch();
+        await branch.Recall()
+            .Projection(new CountQuery<Poster>());
+        await branch.Save(
+            new AsBlob<Poster>(
+                new Poster(Guid.NewGuid(), "Night"),
+                new GivenContent(new MemoryStream([1, 2]))
+            )
+        );
+
+        Assert.Equal(
+            1,
+            await branch.Recall()
+                .Projection(new CountQuery<Poster>())
+        );
+    }
 }
