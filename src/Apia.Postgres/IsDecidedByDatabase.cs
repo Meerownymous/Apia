@@ -21,9 +21,7 @@ public sealed class IsDecidedByDatabase(IDocumentSession session)
         {
             ReadVerifyingOperation or RowLockingOperation or RowRestoringOperation or DirectUpsertOperation
                 or IDocumentStorageOperation or IDeletion =>
-                StandsAlone(
-                    session.DocumentStore.Options.FindOrResolveDocumentType(operation.DocumentType)
-                ),
+                StandsAlone(session.DocumentStore.Options.FindOrResolveDocumentType(operation.DocumentType)),
             _ => operation is NoDataReturnedCall
         };
 #pragma warning restore SNIP1022_ClassQuestion

@@ -18,9 +18,7 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
     : UseCaseEnvelope<TWish, TOutcome>(wish =>
         memoryAsUseCase(
             memory.Scoped(
-                OwnerScopes(
-                    wishAsOwnerId(wish)
-                )
+                OwnerScopes(wishAsOwnerId(wish))
             )
         ).Run(wish)
     )
@@ -33,4 +31,17 @@ public sealed class OwnedUseCase<TWish, TOutcome>(
             new OwnerScopes<Image>(image => image.OwnerId, ownerId),
             new OwnerScopes<Video>(video => video.OwnerId, ownerId)
         );
+}
+
+/// <summary>Method that wraps a use case.</summary>
+// Example: <c>memory.OwnedUseCase(wish => wish.OwnerId, owned => new PostTagging(owned.Memorizing()))</c>.
+public static partial class UseCaseSmarts
+{
+    /// <summary>Use case that runs in this memory as the person named in the wish.</summary>
+    public static IUseCase<TWish, TOutcome> OwnedUseCase<TWish, TOutcome>(
+        this IMemory memory,
+        Func<TWish, Guid> wishAsOwnerId,
+        Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
+    ) =>
+        new OwnedUseCase<TWish, TOutcome>(memory, wishAsOwnerId, memoryAsUseCase);
 }

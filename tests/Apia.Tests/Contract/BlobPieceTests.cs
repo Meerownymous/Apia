@@ -303,9 +303,7 @@ public sealed class BlobPieceTests
             (
                 await memory
                     .Scoped(
-                        new SingleEntityScopes<IBlob<Scan>>(
-                            new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid())
-                        )
+                        new SingleEntityScopes<IBlob<Scan>>(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
                     ).Blobs<Scan>()
                     .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
             ).Value
@@ -326,11 +324,8 @@ public sealed class BlobPieceTests
             new IncompleteBlob(id),
             (
                 await memory
-                    .Scoped(
-                        new SingleEntityScopes<IBlob<Scan>>(
-                            new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId)
-                        )
-                    ).Blobs<Scan>()
+                    .Scoped(new SingleEntityScopes<IBlob<Scan>>(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId)))
+                    .Blobs<Scan>()
                     .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
             ).Value
         );
@@ -380,9 +375,7 @@ public sealed class BlobPieceTests
         Assert.Equal(
             [new RawDataRange(0, 3)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Scan>(scan.ScanId, scan, 3)
-                )
+                .Projection(new MissingBytesQuery<Scan>(scan.ScanId, scan, 3))
         );
     }
 
@@ -945,9 +938,7 @@ public sealed class BlobPieceTests
         );
 
         Assert.All(
-            await Task.WhenAll(
-                branches.Select(branch => branch.Commit())
-            ),
+            await Task.WhenAll(branches.Select(branch => branch.Commit())),
             outcome => Assert.IsType<Committed>(outcome.Value)
         );
     }
@@ -1042,9 +1033,7 @@ public sealed class BlobPieceTests
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             new PlantablePiece<Scan>(new Scan(Guid.NewGuid(), Guid.NewGuid()), [1], 0, 3)
-                .Plant(
-                    memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
-                )
+                .Plant(memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid())))
         );
     }
 
@@ -1060,9 +1049,7 @@ public sealed class BlobPieceTests
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             new PlantablePiece<Scan>(new Scan(id, otherId), [1], 0, 3)
-                .Plant(
-                    memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, otherId))
-                )
+                .Plant(memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, otherId)))
         );
     }
 
@@ -1083,9 +1070,7 @@ public sealed class BlobPieceTests
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             new PlantablePiece<Scan>(new Scan(id, otherId), [2], 1, 2)
-                .Plant(
-                    memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, otherId))
-                )
+                .Plant(memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, otherId)))
         );
     }
 
@@ -1132,9 +1117,7 @@ public sealed class BlobPieceTests
         }
 
         Assert.All(
-            await Task.WhenAll(
-                branches.Select(branch => branch.Commit())
-            ),
+            await Task.WhenAll(branches.Select(branch => branch.Commit())),
             outcome => Assert.IsType<Committed>(outcome.Value)
         );
     }
@@ -1208,9 +1191,7 @@ public sealed class BlobPieceTests
             if (
                 await Record.ExceptionAsync(() =>
                     new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 2)
-                        .Plant(
-                            memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId))
-                        )
+                        .Plant(memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId)))
                 ) is UnauthorizedAccessException
             )
                 refusedIds.Add(ownerId);
@@ -1313,9 +1294,7 @@ public sealed class BlobPieceTests
         Assert.Equal(
             [new RawDataRange(2, 1)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3))
         );
     }
 
@@ -1465,16 +1444,12 @@ public sealed class BlobPieceTests
         );
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Day"), [0], 0, 1)
-            .Plant(
-                blueprint.In(backend)
-            );
+            .Plant(blueprint.In(backend));
         await Task.WhenAll(
             Enumerable.Range(0, 6)
                 .Select(index =>
                     new PlantablePiece<Poster>(new Poster(id, "Night"), [(byte)index], index, 6)
-                        .Plant(
-                            blueprint.In(backend)
-                        )
+                        .Plant(blueprint.In(backend))
                 )
         );
         var blob = await AssertMemory.Finds(() =>

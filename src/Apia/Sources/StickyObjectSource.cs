@@ -37,9 +37,7 @@ public sealed class StickyObjectSource : IObjectSource
 
     public OneOf<TObject, None> Object<TObject>()
         where TObject : notnull =>
-        KeptOrNone<TObject>(
-            Volatile.Read(ref kept[0].Entries)
-        );
+        KeptOrNone<TObject>(Volatile.Read(ref kept[0].Entries));
 
     private static OneOf<TObject, None> KeptOrNone<TObject>((nint Handle, object Object)[] entries)
         where TObject : notnull

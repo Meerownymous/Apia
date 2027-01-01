@@ -86,9 +86,7 @@ public sealed class DirectUpsertOperation(IDocumentType mapping, IColumnValues c
         }
         builder.Append(
             ") as d(data, kind, alias, id, version"
-            + string.Concat(
-                mapping.DuplicatedFields.Select((_, index) => $", m{index}")
-            )
+            + string.Concat(mapping.DuplicatedFields.Select((_, index) => $", m{index}"))
             + ")"
         );
     }

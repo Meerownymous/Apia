@@ -79,12 +79,8 @@ public sealed class NewestByKeyTests
     {
         var start = DateTimeOffset.UnixEpoch;
         var earlier = start.AddHours(-1);
-        var limaStart = start.ToOffset(
-            TimeSpan.FromHours(-5)
-        );
-        var tokyoStart = limaStart.ToOffset(
-            TimeSpan.FromHours(9)
-        );
+        var limaStart = start.ToOffset(TimeSpan.FromHours(-5));
+        var tokyoStart = limaStart.ToOffset(TimeSpan.FromHours(9));
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
         var atStart = new Reading(Guid.NewGuid(), roof, limaStart);
@@ -484,9 +480,8 @@ public sealed class NewestByKeyTests
         var stored = new Reading(Guid.NewGuid(), roof, later);
         await new PlantableEntities<Reading>(stored)
             .Plant(memory);
-        var branch = memory.Scoped(
-            new JoinedScopes(new EntityScopes<Reading>(_ => true), new ForbiddingScopes())
-        ).NewBranch();
+        var branch = memory.Scoped(new JoinedScopes(new EntityScopes<Reading>(_ => true), new ForbiddingScopes()))
+            .NewBranch();
         var newest = new Reading(Guid.NewGuid(), roof, evenLater);
         await branch.Save(stored with { MeasuredAt = start });
         await branch.Save(newest);

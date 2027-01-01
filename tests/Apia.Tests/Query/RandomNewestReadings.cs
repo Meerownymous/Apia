@@ -62,9 +62,7 @@ public sealed class RandomNewestReadings(int seed, IMemory memory) : IAsyncEnume
         );
 
     private static DateTimeOffset RandomMoment(Random random) =>
-        DateTimeOffset.UnixEpoch.AddTicks(
-            random.Next(-TICKS, TICKS)
-        );
+        DateTimeOffset.UnixEpoch.AddTicks(random.Next(-TICKS, TICKS));
 
     private static Guid RandomId(Random random)
     {

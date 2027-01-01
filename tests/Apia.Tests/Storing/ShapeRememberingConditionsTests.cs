@@ -129,10 +129,7 @@ public sealed class ShapeRememberingConditionsTests
         );
 
         Assert.True(
-            conditions.Compiled(
-                new IsOfGuest()
-                    .Statement()
-            )(new Booking(Guid.NewGuid()))
+            conditions.Compiled(new IsOfGuest().Statement())(new Booking(Guid.NewGuid()))
         );
     }
 
@@ -141,10 +138,7 @@ public sealed class ShapeRememberingConditionsTests
     {
         var conditions = new ShapeRememberingConditions<Booking>();
         var guest = Guid.NewGuid();
-        conditions.Compiled(
-            new IsOfGuest()
-                .Statement()
-        );
+        conditions.Compiled(new IsOfGuest().Statement());
 
         Assert.True(
             conditions.Compiled(

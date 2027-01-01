@@ -18,7 +18,49 @@ public sealed class GatheredBundle(
     IChangeStagingStores<IDocumentSession> changeStagingStores,
     params IPlantable[] members
 )
-    : IBundle
+    : BundleEnvelope(async () =>
+    {
+        var writes = new List<int>();
+        var runningBundles = new SemaphoreSlim(RUNNING_BUNDLES, RUNNING_BUNDLES);
+        var entryCountdown = new CountdownEvent(members.Length - 1);
+        var memorizing = RetryingMemorizing(
+            documents,
+            bundledCommit,
+            changeStagingStores,
+            members.Length,
+            writes,
+            runningBundles,
+            entryCountdown
+        );
+        var branches = new List<IBranch>();
+        foreach (var member in members)
+        {
+            var branch = memorizing.NewBranch();
+            await member.Stage(branch);
+            branches.Add(branch);
+        }
+        foreach (var _ in Enumerable.Range(0, RUNNING_BUNDLES))
+            await runningBundles.WaitAsync();
+        var waiting = branches.SkipLast(1)
+            .Select(branch => OutcomeAsText(branch.Commit()))
+            .ToList();
+        await Task.Run(() =>
+            entryCountdown.Wait(TimeSpan.FromSeconds(30))
+        );
+        runningBundles.Release(RUNNING_BUNDLES);
+        waiting.Add(OutcomeAsText(branches[^1].Commit()));
+        return (
+            string.Join(
+                ' ',
+                await Task.WhenAll(waiting)
+            ),
+            string.Join(
+                ' ',
+                writes.Distinct()
+                    .Order()
+            )
+        );
+    })
 {
     private const int RUNNING_BUNDLES = 3;
 
@@ -38,53 +80,21 @@ public sealed class GatheredBundle(
     {
     }
 
-    public async Task<(string Outcomes, string Writes)> Outcome()
-    {
-        var writes = new List<int>();
-        var runningBundles = new SemaphoreSlim(RUNNING_BUNDLES, RUNNING_BUNDLES);
-        var entryCountdown = new CountdownEvent(members.Length - 1);
-        var memorizing = RetryingMemorizing(writes, runningBundles, entryCountdown);
-        var branches = new List<IBranch>();
-        foreach (var member in members)
-        {
-            var branch = memorizing.NewBranch();
-            await member.Stage(branch);
-            branches.Add(branch);
-        }
-        foreach (var _ in Enumerable.Range(0, RUNNING_BUNDLES))
-            await runningBundles.WaitAsync();
-        var waiting = branches.SkipLast(1)
-            .Select(branch => OutcomeAsText(branch.Commit()))
-            .ToList();
-        await Task.Run(() =>
-            entryCountdown.Wait(
-                TimeSpan.FromSeconds(30)
-            )
-        );
-        runningBundles.Release(RUNNING_BUNDLES);
-        waiting.Add(
-            OutcomeAsText(branches[^1].Commit())
-        );
-        return (
-            string.Join(
-                ' ',
-                await Task.WhenAll(waiting)
-            ),
-            string.Join(
-                ' ',
-                writes.Distinct()
-                    .Order()
-            )
-        );
-    }
-
-    private IMemorizing RetryingMemorizing(List<int> writes, SemaphoreSlim runningBundles, CountdownEvent entryCountdown)
+    private static IMemorizing RetryingMemorizing(
+        IDocumentStore documents,
+        ICommit bundledCommit,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        int memberCount,
+        List<int> writes,
+        SemaphoreSlim runningBundles,
+        CountdownEvent entryCountdown
+    )
     {
         var stores = new PostgresStores(documents.LightweightSession(), new ExampleIdentities(), changeStagingStores);
         return new StoreMemorizing(
             stores,
             new ExampleIdentities(),
-            new ProcessGuard(new SemaphoreSlim(members.Length + 1, members.Length + 1)),
+            new ProcessGuard(new SemaphoreSlim(memberCount + 1, memberCount + 1)),
             new RetryingCommit(
                 stores,
                 new EntryNotingCommit(

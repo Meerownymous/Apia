@@ -1,12 +1,8 @@
 namespace Apia.Snippers.Tests.Queries;
 
 /// <summary>Snippet with a warp, some queries, and the parts of Apia they use.</summary>
-public sealed class WarpSnippet(string warp) : ISnippet
-{
-    /// <summary>Snippet with the queries but no warp.</summary>
-    public WarpSnippet() : this(string.Empty) { }
-
-    public string Code() =>
+public sealed class WarpSnippet(string warp)
+    : SnippetEnvelope(() =>
         $$"""
         namespace Apia.Query
         {
@@ -34,5 +30,9 @@ public sealed class WarpSnippet(string warp) : ISnippet
             public sealed record Terms;
         }
         {{warp}}
-        """;
+        """
+    )
+{
+    /// <summary>Snippet with the queries but no warp.</summary>
+    public WarpSnippet() : this(string.Empty) { }
 }

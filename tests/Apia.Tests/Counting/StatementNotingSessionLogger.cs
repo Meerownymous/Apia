@@ -13,14 +13,10 @@ public sealed class StatementNotingSessionLogger(List<string> statements) : IMar
     public void LogFailure(NpgsqlCommand command, Exception exception) => statements.Add(command.CommandText);
 
     public void LogSuccess(NpgsqlBatch batch) =>
-        statements.AddRange(
-            batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText)
-        );
+        statements.AddRange(batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText));
 
     public void LogFailure(NpgsqlBatch batch, Exception exception) =>
-        statements.AddRange(
-            batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText)
-        );
+        statements.AddRange(batch.BatchCommands.Select<NpgsqlBatchCommand, string>(sent => sent.CommandText));
 
     public void LogFailure(Exception exception, string message) => statements.Add(message);
 

@@ -24,9 +24,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [new RawDataRange(0, 9)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 9)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 9))
         );
     }
 
@@ -44,9 +42,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [new RawDataRange(0, 2), new RawDataRange(4, 2), new RawDataRange(7, 2)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 9)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 9))
         );
     }
 
@@ -64,9 +60,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [new RawDataRange(4, 5)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 9)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 9))
         );
     }
 
@@ -84,9 +78,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3))
         );
     }
 
@@ -106,9 +98,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3))
         );
     }
 
@@ -130,9 +120,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3))
         );
     }
 
@@ -146,9 +134,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [new RawDataRange(0, 0)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 0)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 0))
         );
     }
 
@@ -164,9 +150,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 0)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 0))
         );
     }
 
@@ -184,9 +168,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [new RawDataRange(2, 1)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3))
         );
     }
 
@@ -204,9 +186,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [new RawDataRange(2, 1)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3))
         );
     }
 
@@ -224,9 +204,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [new RawDataRange(1, 2)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3))
         );
     }
 
@@ -242,9 +220,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [new RawDataRange(0, 4)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 4)
-                )
+                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 4))
         );
     }
 
@@ -262,9 +238,7 @@ public sealed class MissingBytesQueryTests
             [new RawDataRange(0, 3)],
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
                 .Recall()
-                .Projection(
-                    new MissingBytesQuery<Scan>(id, new Scan(id, ownerId), 3)
-                )
+                .Projection(new MissingBytesQuery<Scan>(id, new Scan(id, ownerId), 3))
         );
     }
 
@@ -282,9 +256,7 @@ public sealed class MissingBytesQueryTests
             [new RawDataRange(1, 2)],
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId))
                 .Recall()
-                .Projection(
-                    new MissingBytesQuery<Scan>(id, new Scan(id, ownerId), 3)
-                )
+                .Projection(new MissingBytesQuery<Scan>(id, new Scan(id, ownerId), 3))
         );
     }
 
@@ -302,9 +274,7 @@ public sealed class MissingBytesQueryTests
             [new RawDataRange(0, 3)],
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
                 .Recall()
-                .Projection(
-                    new MissingBytesQuery<Scan>(id, new Scan(id, ownerId), 3)
-                )
+                .Projection(new MissingBytesQuery<Scan>(id, new Scan(id, ownerId), 3))
         );
     }
 
@@ -365,9 +335,7 @@ public sealed class MissingBytesQueryTests
         Assert.Equal(
             [new RawDataRange(2, 1)],
             await memory.Recall()
-                .Projection(
-                    new MissingBytesQuery<Poster>(details.PosterId, details, 3)
-                )
+                .Projection(new MissingBytesQuery<Poster>(details.PosterId, details, 3))
         );
     }
 }

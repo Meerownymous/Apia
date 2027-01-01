@@ -6,9 +6,7 @@ namespace Apia.Tests.Query;
 public sealed class NestedAskingQuery(int depth, List<int> askings) : ProjectionQueryEnvelope<int>(
     recall =>
         depth == 0
-            ? Task.FromResult(
-                NoteAsk(askings)
-            )
+            ? Task.FromResult(NoteAsk(askings))
             : recall.Projection(new NestedAskingQuery(depth - 1, askings))
 )
 {

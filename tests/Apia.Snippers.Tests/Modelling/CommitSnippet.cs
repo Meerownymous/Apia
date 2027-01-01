@@ -1,9 +1,8 @@
 namespace Apia.Snippers.Tests.Modelling;
 
 /// <summary>Snippet with a method that contains the given statements, and the commit they await.</summary>
-public sealed class CommitSnippet(string statements) : ISnippet
-{
-    public string Code() =>
+public sealed class CommitSnippet(string statements)
+    : SnippetEnvelope(() =>
         $$"""
         using System;
         using System.Threading.Tasks;
@@ -39,5 +38,5 @@ public sealed class CommitSnippet(string statements) : ISnippet
             private static Task<OneOf<Post, Stale>> Run(Func<Task>? work = null) => throw new Exception();
             private static Task Save() => throw new Exception();
         }
-        """;
-}
+        """
+    );

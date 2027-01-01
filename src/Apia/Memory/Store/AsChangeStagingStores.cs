@@ -16,9 +16,7 @@ public sealed class AsChangeStagingStores<TChangeSet, TEntity>(Func<TChangeSet, 
             stores.Object<Func<TChangeSet, IStore<T>>>()
                 .Match(
                     setAsOwnStore =>
-                        OneOf<IStore<T>, None>.FromT0(
-                            setAsOwnStore(changeSet)
-                        ),
+                        OneOf<IStore<T>, None>.FromT0(setAsOwnStore(changeSet)),
                     _ => new None(typeof(T))
                 );
     }

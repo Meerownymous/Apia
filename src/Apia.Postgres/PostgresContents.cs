@@ -47,9 +47,7 @@ public sealed class PostgresContents : ContentsEnvelope
     public PostgresContents(string connection, string schema, int poolSize = DEFAULT_POOL_SIZE)
         : this(
             new Lazy<NpgsqlDataSource>(() =>
-                NpgsqlDataSource.Create(
-                    WithPoolSize(connection, poolSize)
-                )
+                NpgsqlDataSource.Create(WithPoolSize(connection, poolSize))
             ),
             schema
         )
@@ -259,9 +257,7 @@ public sealed class PostgresContents : ContentsEnvelope
         var readBytes = 1;
         while (filledBytes < buffer.Length && readBytes > 0)
         {
-            readBytes = await raw.ReadAsync(
-                buffer.AsMemory(filledBytes)
-            );
+            readBytes = await raw.ReadAsync(buffer.AsMemory(filledBytes));
             filledBytes += readBytes;
         }
         return filledBytes;

@@ -50,13 +50,10 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         : base(
             id => Entity(kept, id),
             ids =>
-                Task.FromResult(
-                    StoredVersions(kept, ids)
-                ),
+                Task.FromResult(StoredVersions(kept, ids)),
             () =>
-                EntitiesById(
-                    CurrentState(kept)
-                ).ToAsyncEnumerable(),
+                EntitiesById(CurrentState(kept))
+                    .ToAsyncEnumerable(),
             conditions => Matching(indexes, kept, compiledConditions, conditions),
             (saved, removed, reads) => Write(identity, changeSet, kept, saved, removed, reads)
         )
@@ -167,9 +164,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             ? StateAfterChanges(
                 found,
                 reached.Sequence,
-                LastChangesById(
-                    reached.Changes.TakeWhile(change => change.Sequence > found.Sequence)
-                ),
+                LastChangesById(reached.Changes.TakeWhile(change => change.Sequence > found.Sequence)),
                 kept.IndexedMembers.Value
             )
             : SortedAnew(kept, reached.Sequence);
@@ -186,9 +181,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
                 kept.IndexedMembers.Value.ToImmutableDictionary(
                     member => member.Key,
                     member =>
-                        new MemberIds(
-                            IdsByValue(entities, member.Value)
-                        )
+                        new MemberIds(IdsByValue(entities, member.Value))
                 ),
                 new StrongBox<int>(0),
                 [[]]
@@ -199,9 +192,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     private static void CompleteHalfMadeCommits(Dictionary<Guid, Versioned<T>> entities, ChangeLog reached, long sequence)
     {
         foreach (var change in
-            LastChangesById(
-                reached.Changes.TakeWhile(change => change.Sequence >= sequence)
-            )
+            LastChangesById(reached.Changes.TakeWhile(change => change.Sequence >= sequence))
         )
             change.Value.Switch(
                 entity => entities[change.Key] = entity,
@@ -260,9 +251,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         conditions.Aggregate(
             entities,
             (narrowed, condition) =>
-                narrowed.Where(
-                    conditionAsDelegate(condition)
-                )
+                narrowed.Where(conditionAsDelegate(condition))
         );
 
     private static IEnumerable<T> EntitiesHoldingValues(StoredState stored, MemberValues asked) =>

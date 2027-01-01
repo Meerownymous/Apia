@@ -1043,9 +1043,7 @@ public sealed class TimelineSiteTests
         var response = await client.SendAsync(
             new HttpRequestMessage(new HttpMethod(method), $"/people/ada/{path}")
             {
-                Content = new ByteArrayContent(
-                    Encoding.UTF8.GetBytes(body)
-                )
+                Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body))
                 {
                     Headers = { ContentType = new(mediaType) }
                 }

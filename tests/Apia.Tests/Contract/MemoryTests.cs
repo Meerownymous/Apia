@@ -229,9 +229,7 @@ public sealed class MemoryTests
         }
 
         Assert.Equal(
-            new AscendingIds(
-                earlierIds.Concat(laterIds)
-            ),
+            new AscendingIds(earlierIds.Concat(laterIds)),
             await memory.Entities<User>()
                 .All()
                 .Select(user => user.UserId)
@@ -376,10 +374,7 @@ public sealed class MemoryTests
     public async Task Aggregate_Results_ComeFromTheWarp_WhenOneWasGiven(IFreshMemories memories)
     {
         var author = new User(Guid.NewGuid(), "Ada");
-        var memory = memories.Memory(
-            new BlankUserFeedWarp()
-                .AsWarps()
-        );
+        var memory = memories.Memory(new BlankUserFeedWarp().AsWarps());
         var branch = memory.NewBranch();
         await branch.Save(author);
         await branch.Save(new Post(Guid.NewGuid(), author.UserId, "from the store", 0, DateTime.UtcNow));
@@ -457,10 +452,7 @@ public sealed class MemoryTests
             DateTime.UtcNow.AddMinutes(-1)
         );
         var warplessMemory = memories.Memory(new EmptyWarps());
-        var warpedMemory = memories.Memory(
-            new ConditionedUserFeedWarp()
-                .AsWarps()
-        );
+        var warpedMemory = memories.Memory(new ConditionedUserFeedWarp().AsWarps());
         foreach (var memory in new[] { warplessMemory, warpedMemory })
         {
             var branch = memory.NewBranch();
@@ -489,10 +481,7 @@ public sealed class MemoryTests
     {
         var author = Guid.NewGuid();
         var warplessMemory = memories.Memory(new EmptyWarps());
-        var warpedMemory = memories.Memory(
-            new ConditionedPostCountWarp()
-                .AsWarps()
-        );
+        var warpedMemory = memories.Memory(new ConditionedPostCountWarp().AsWarps());
         foreach (var memory in new[] { warplessMemory, warpedMemory })
         {
             var branch = memory.NewBranch();
@@ -516,10 +505,7 @@ public sealed class MemoryTests
     public async Task Projection_Result_ComesFromTheQuery_WhenTheWarpGivenIsForAnotherQuery(IFreshMemories memories)
     {
         var author = Guid.NewGuid();
-        var memory = memories.Memory(
-            new ConditionedUserFeedWarp()
-                .AsWarps()
-        );
+        var memory = memories.Memory(new ConditionedUserFeedWarp().AsWarps());
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));

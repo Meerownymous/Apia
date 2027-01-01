@@ -34,9 +34,8 @@ public sealed class PostTaggingTests
         Assert.Equal(
             ["coffee"],
             (
-                await memory.Aggregate(
-                    new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
-                ).SingleAsync()
+                await memory.Aggregate(new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId)))
+                    .SingleAsync()
             ).Labels
         );
     }
@@ -60,9 +59,8 @@ public sealed class PostTaggingTests
         Assert.Equal(
             ["coffee", "vienna"],
             (
-                await memory.Aggregate(
-                    new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
-                ).SingleAsync()
+                await memory.Aggregate(new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId)))
+                    .SingleAsync()
             ).Labels
         );
     }
@@ -86,9 +84,8 @@ public sealed class PostTaggingTests
         Assert.Equal(
             ["coffee"],
             (
-                await memory.Aggregate(
-                    new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
-                ).SingleAsync()
+                await memory.Aggregate(new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId)))
+                    .SingleAsync()
             ).Labels
         );
     }

@@ -21,9 +21,7 @@ public sealed class FileMemory(
     : MemoryEnvelope(
         new ImprintedMemory(
             warps,
-            new FileContents(
-                Path.Combine(directory, CONTENTS_DIRECTORY_NAME)
-            ),
+            new FileContents(Path.Combine(directory, CONTENTS_DIRECTORY_NAME)),
             (identities, indexes) =>
                 MemoryInDirectory(
                     directory,
@@ -98,9 +96,7 @@ public sealed class FileMemory(
                     changeSet
                 )
             ),
-            new StoreCommitCounts(
-                CountStore(directory, changeSet, readers)
-            )
+            new StoreCommitCounts(CountStore(directory, changeSet, readers))
         );
         return new AsMemory(
             new AsRecall(new AllStoredEntities(verifyingStores)),

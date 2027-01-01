@@ -95,9 +95,7 @@ public sealed class ScopedWarps(IWarps inner, IScopes scopes) : IWarps
             first.Scope<T>()
                 .Match(
                     firstScope =>
-                        OneOf<IScope<T>, None>.FromT0(
-                            JoinedIfCovered(firstScope, second)
-                        ),
+                        OneOf<IScope<T>, None>.FromT0(JoinedIfCovered(firstScope, second)),
                     _ => second.Scope<T>()
                 );
 

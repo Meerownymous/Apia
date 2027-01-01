@@ -18,8 +18,7 @@ public sealed class JoinedWarpsTests
             await new JoinedWarps(
                 new GivenPostCountWarp(41)
                     .AsWarps(),
-                new BlankUserFeedWarp()
-                    .AsWarps()
+                new BlankUserFeedWarp().AsWarps()
             ).Result(
                 new PostCountQuery(Guid.NewGuid()),
                 new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
@@ -33,8 +32,7 @@ public sealed class JoinedWarpsTests
         Assert.Equal(
             3,
             await new JoinedWarps(
-                new BlankUserFeedWarp()
-                    .AsWarps(),
+                new BlankUserFeedWarp().AsWarps(),
                 new GivenPostCountWarp(41)
                     .AsWarps()
             ).Results(
@@ -88,8 +86,7 @@ public sealed class JoinedWarpsTests
             new JoinedWarps(
                 new GivenPostCountWarp(41)
                     .AsWarps(),
-                new BlankUserFeedWarp()
-                    .AsWarps()
+                new BlankUserFeedWarp().AsWarps()
             ).Results(
                 new AllPostsQuery(),
                 new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))

@@ -68,9 +68,19 @@ public sealed class RacingUseCase<TWish, TOutcome>(
         {
             if (Interlocked.Increment(ref arrivals.Value) == count)
                 gate.SetResult();
-            return gate.Task.WaitAsync(
-                TimeSpan.FromSeconds(MAX_WAIT_SECONDS)
-            );
+            return gate.Task.WaitAsync(TimeSpan.FromSeconds(MAX_WAIT_SECONDS));
         }
     }
+}
+
+/// <summary>Method that runs a use case as a race.</summary>
+// Example: <c>memorizing.RacingUseCase(memorizing => new PostLiking(memorizing))</c>.
+public static partial class RacingUseCaseSmarts
+{
+    /// <summary>Use case from the function, run as a race on this memorizing.</summary>
+    public static IUseCase<Func<int, IReadOnlyCollection<TWish>>, IReadOnlyCollection<IReadOnlyCollection<TOutcome>>> RacingUseCase<TWish, TOutcome>(
+        this IMemorizing memorizing,
+        Func<IMemorizing, IUseCase<TWish, TOutcome>> memorizingAsUseCase
+    ) =>
+        new RacingUseCase<TWish, TOutcome>(memorizing, memorizingAsUseCase);
 }

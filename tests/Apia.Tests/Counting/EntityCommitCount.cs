@@ -3,9 +3,8 @@ using Apia.Memory.Branch.Counts;
 namespace Apia.Tests.Counting;
 
 /// <summary>Commit count of an entity, from the given counted reads.</summary>
-public sealed class EntityCommitCount<T>(ICountedReads reads) : ICount
-{
-    public async Task<long> Number()
+public sealed class EntityCommitCount<T>(ICountedReads reads)
+    : CountEnvelope(async () =>
     {
         var counts = new List<long>();
         await foreach (var _ in
@@ -16,5 +15,4 @@ public sealed class EntityCommitCount<T>(ICountedReads reads) : ICount
             })
         ) { }
         return counts.Single();
-    }
-}
+    });

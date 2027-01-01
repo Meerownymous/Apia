@@ -24,9 +24,7 @@ public sealed class ExampleDocumentStore : DocumentStore
 
     /// <summary>Marten store in this schema, with further options.</summary>
     public ExampleDocumentStore(string connection, string schema, Action<StoreOptions> configured)
-        : base(
-            MartenOptions(connection, schema, configured)
-        )
+        : base(MartenOptions(connection, schema, configured))
     {
     }
 

@@ -45,9 +45,7 @@ public sealed class RamMemoryTests
                 (
                     await memory.Entities<User>()
                         .Entity(user.UserId)
-                        .WaitAsync(
-                            TimeSpan.FromSeconds(5)
-                        )
+                        .WaitAsync(TimeSpan.FromSeconds(5))
                 ).Value
             );
         }

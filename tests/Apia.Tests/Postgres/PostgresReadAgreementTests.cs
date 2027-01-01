@@ -380,9 +380,7 @@ public sealed class PostgresReadAgreementTests
             await duplicating.SaveChangesAsync();
         }
         await new PlantableEntity<Post>(post with { Content = "rewritten" })
-            .Plant(
-                new ExamplePostgresMemory(documents)
-            );
+            .Plant(new ExamplePostgresMemory(documents));
         await using var session = documents.LightweightSession();
 
         Assert.Equal(

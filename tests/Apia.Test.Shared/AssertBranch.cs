@@ -7,7 +7,6 @@ namespace Apia.Test.Shared;
 
 /// <summary>Assertions about a branch.</summary>
 // An assertion is called on its class, as in xUnit.
-#pragma warning disable SNIP1001_StaticClass, SNIP1010_PublicMember
 public static class AssertBranch
 {
     public static Task<T> Commits<T>(Func<Task<OneOf<T, Stale>>> commit) =>
@@ -25,8 +24,6 @@ public static class AssertBranch
         string.Join(
             ", ",
             stale.Changes.Select(change => $"{change.Entity.Name} {change.Id}")
-                .Concat(
-                    stale.Answers.Select(answer => answer.Query)
-                )
+                .Concat(stale.Answers.Select(answer => answer.Query))
         );
 }

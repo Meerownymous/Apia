@@ -196,9 +196,7 @@ public sealed class PostgresMemory : MemoryEnvelope
                 )
             ),
             new Lazy<IWarps>(() =>
-                documentsAsWarps(
-                    MartenStoreInSchema(settings.Value.ConnectionString, schema, idMembers, indexMembers)
-                )
+                documentsAsWarps(MartenStoreInSchema(settings.Value.ConnectionString, schema, idMembers, indexMembers))
             ),
             changeStagingStores,
             idMembers,
@@ -316,9 +314,7 @@ public sealed class PostgresMemory : MemoryEnvelope
             ),
             "_",
             Convert.ToHexStringLower(
-                SHA256.HashData(
-                    Encoding.UTF8.GetBytes(fullName)
-                )
+                SHA256.HashData(Encoding.UTF8.GetBytes(fullName))
             ).AsSpan(0, DIGEST_DIGITS)
         );
 

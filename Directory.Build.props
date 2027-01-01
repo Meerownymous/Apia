@@ -24,7 +24,7 @@
       A compiler older than the Roslyn version of Apia.Snippers or Apia.Modelling fails the build for that reason.
     -->
     <ItemGroup>
-        <PackageReference Include="Snippers.Harsh" Version="0.1.0-preview.12" PrivateAssets="all" />
+        <PackageReference Include="Snippers.Harsh" Version="0.1.0-preview.14" PrivateAssets="all" />
     </ItemGroup>
 
     <!--

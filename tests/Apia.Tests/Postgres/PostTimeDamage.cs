@@ -3,9 +3,8 @@ using Npgsql;
 namespace Apia.Tests.Postgres;
 
 /// <summary>Damage to the time of each post in a schema, so that no row can be read as a post.</summary>
-public sealed class PostTimeDamage(string connection, string schema) : IDamage
-{
-    public async Task Happen()
+public sealed class PostTimeDamage(string connection, string schema)
+    : DamageEnvelope(async () =>
     {
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
@@ -21,5 +20,4 @@ public sealed class PostTimeDamage(string connection, string schema) : IDamage
             database
         );
         await damage.ExecuteNonQueryAsync();
-    }
-}
+    });

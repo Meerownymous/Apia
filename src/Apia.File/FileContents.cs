@@ -28,9 +28,7 @@ public sealed class FileContents(string directory)
         );
         while (filledBytes > 0)
         {
-            await file.WriteAsync(
-                chunk.AsMemory(0, filledBytes)
-            );
+            await file.WriteAsync(chunk.AsMemory(0, filledBytes));
             filledBytes = filledBytes == CHUNK_BYTES ? await FilledLength(raw, chunk) : 0;
         }
         if (!skipsDriveCache)
@@ -67,9 +65,7 @@ public sealed class FileContents(string directory)
     private static Task Remove(string directory, IReadOnlyCollection<Guid> locations)
     {
         foreach (var location in locations)
-            Delete(
-                Placed(directory, location)
-            );
+            Delete(Placed(directory, location));
         return Task.CompletedTask;
     }
 

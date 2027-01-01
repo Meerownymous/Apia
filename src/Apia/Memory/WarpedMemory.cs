@@ -64,14 +64,10 @@ public sealed class WarpedMemory : MemoryEnvelope
     private sealed class WarpedRecall(Func<IWarps> warps, IRecall inner) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-            inner.Aggregate(
-                new WarpedAggregateQuery<T>(warps(), query)
-            );
+            inner.Aggregate(new WarpedAggregateQuery<T>(warps(), query));
 
         public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-            inner.Projection(
-                new WarpedProjectionQuery<T>(warps(), query)
-            );
+            inner.Projection(new WarpedProjectionQuery<T>(warps(), query));
 
         public IEntities<T> Entities<T>() => inner.Entities<T>();
     }
@@ -211,9 +207,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                 : inner.Results(query, recall, scopes)
                     .Match(
                         results =>
-                            OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                                WarpOrQueryResults(results, query, recall)
-                            ),
+                            OneOf<IAsyncEnumerable<T>, None>.FromT0(WarpOrQueryResults(results, query, recall)),
                         none => none
                     );
 
@@ -223,9 +217,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                 : inner.Result(query, recall, scopes)
                     .Match(
                         result =>
-                            OneOf<Task<T>, None>.FromT0(
-                                WarpOrQueryResult(result, query, recall)
-                            ),
+                            OneOf<Task<T>, None>.FromT0(WarpOrQueryResult(result, query, recall)),
                         none => none
                     );
 
@@ -273,9 +265,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                 ClassOfQuery(query),
                 out var reads
             )
-                ? OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                    Streamed(() => CurrentAnswer(Answer, recall, scopes, reads))
-                )
+                ? OneOf<IAsyncEnumerable<T>, None>.FromT0(Streamed(() => CurrentAnswer(Answer, recall, scopes, reads)))
                 : inner.Results(query, recall, new ReadNotingScopes(scopes, firstReads))
                     .Match(
                         results =>
@@ -312,9 +302,7 @@ public sealed class WarpedMemory : MemoryEnvelope
                 ClassOfQuery(query),
                 out var reads
             )
-                ? OneOf<Task<T>, None>.FromT0(
-                    CurrentAnswer(Answer, recall, scopes, reads)
-                )
+                ? OneOf<Task<T>, None>.FromT0(CurrentAnswer(Answer, recall, scopes, reads))
                 : inner.Result(query, recall, new ReadNotingScopes(scopes, firstReads))
                     .Match(
                         result =>

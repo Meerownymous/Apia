@@ -14,9 +14,7 @@ public sealed class EntityIndexes<TEntity>(params Expression<Func<TEntity, objec
     private readonly PresetObjectSource<Lazy<IReadOnlyList<EntityIndex<TEntity>>>> ownIndexes = new(
         new Lazy<IReadOnlyList<EntityIndex<TEntity>>>(() =>
             indexes.Select(index =>
-                new EntityIndex<TEntity>(
-                    MembersOrThrow(index)
-                )
+                new EntityIndex<TEntity>(MembersOrThrow(index))
             ).ToList()
         )
     );

@@ -10,15 +10,7 @@ namespace Apia.Memory.Store;
 /// <summary>Conditions that remember each shape they have seen.</summary>
 // A shape is a condition without its values: post.AuthorId == ada and post.AuthorId == bob share one.
 public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, Shape<T>> shapes)
-    : ConditionsEnvelope<T>(condition => CompiledThroughShape(shapes, condition))
-{
-    private const int MAX_SHAPES = 1024;
-
-    private const int TESTS_BEFORE_COMPILING = 2048;
-
-    public ShapeRememberingConditions() : this(new ConcurrentDictionary<string, Shape<T>>()) { }
-
-    private static Func<T, bool> CompiledThroughShape(ConcurrentDictionary<string, Shape<T>> shapes, Expression<Func<T, bool>> condition)
+    : ConditionsEnvelope<T>(condition =>
     {
         var key = new StringBuilder();
         var lifted = new List<Lifted>();
@@ -40,7 +32,13 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                 ),
                 lifted
             );
-    }
+    })
+{
+    private const int MAX_SHAPES = 1024;
+
+    private const int TESTS_BEFORE_COMPILING = 2048;
+
+    public ShapeRememberingConditions() : this(new ConcurrentDictionary<string, Shape<T>>()) { }
 
     private static Func<T, bool> TestWithValues(Shape<T> shape, IEnumerable<Lifted> lifted)
     {
@@ -228,9 +226,8 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
         {
             refusal.Value = refusal.Value || !parameters.ContainsKey(node);
             key.Append('P')
-                .Append(
-                    parameters.GetValueOrDefault(node)
-                ).Append(';');
+                .Append(parameters.GetValueOrDefault(node, -1))
+                .Append(';');
             return node;
         }
 
@@ -408,9 +405,7 @@ public sealed class ShapeRememberingConditions<T>(ConcurrentDictionary<string, S
                     set,
                     nameof(HashSet<object>.Contains),
                     [],
-                    Visit(
-                        SoughtItem(node)
-                    )
+                    Visit(SoughtItem(node))
                 )
                 : base.VisitMethodCall(node);
     }

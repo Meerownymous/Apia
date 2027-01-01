@@ -76,10 +76,7 @@ public sealed class WarpedAnswerComparisonTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheQuery_WhenTheAnswerOfAWarpThatReadsItsRecallChanged(IFreshMemories memories)
     {
-        var memory = memories.Memory(
-            new ConditionedPostCountWarp()
-                .AsWarps()
-        );
+        var memory = memories.Memory(new ConditionedPostCountWarp().AsWarps());
         var author = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
@@ -208,10 +205,8 @@ public sealed class WarpedAnswerComparisonTests
     public async Task Commit_ReportsCommitted_WhenAWarpAnsweredWithResultsThatAreNoEntities(IFreshMemories memories)
     {
         var user = new User(Guid.NewGuid(), "Ada");
-        var askingBranch = memories.Memory(
-            new BlankUserFeedWarp()
-                .AsWarps()
-        ).NewBranch();
+        var askingBranch = memories.Memory(new BlankUserFeedWarp().AsWarps())
+            .NewBranch();
         await askingBranch
             .Aggregate(new UserFeedQuery(user.UserId, 3))
             .ToListAsync();

@@ -18,8 +18,7 @@ public sealed class HasOwnTableTests
         Assert.True(
             new HasOwnTable<Post>(
                 documents,
-                new ExampleBlueprint()
-                    .Identities(),
+                new ExampleBlueprint().Identities(),
                 new EmptyChangeStagingStores<IDocumentSession>()
             ).Holds()
         );
@@ -33,8 +32,7 @@ public sealed class HasOwnTableTests
         Assert.False(
             new HasOwnTable<Note>(
                 documents,
-                new ExampleBlueprint()
-                    .Identities(),
+                new ExampleBlueprint().Identities(),
                 new EmptyChangeStagingStores<IDocumentSession>()
             ).Holds()
         );
@@ -48,8 +46,7 @@ public sealed class HasOwnTableTests
         Assert.False(
             new HasOwnTable<Post>(
                 documents,
-                new ExampleBlueprint()
-                    .Identities(),
+                new ExampleBlueprint().Identities(),
                 new AsChangeStagingStores<IDocumentSession, Post>(session =>
                     new PostgresStore<Post>(session, new PostIdentity())
                 )

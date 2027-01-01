@@ -6,9 +6,8 @@ namespace Apia.Tests.Postgres;
 
 /// <summary>Number of locks on a whole table that the work leaves in a schema.</summary>
 // It analyses the tables first, so that Postgres knows they are small.
-public sealed class WholeTableLockCount(string connection, string schema, Func<Task> work) : ICount
-{
-    public async Task<long> Number()
+public sealed class WholeTableLockCount(string connection, string schema, Func<Task> work)
+    : CountEnvelope(async () =>
     {
         await using var database = NpgsqlDataSource.Create(connection);
         await using (var analysing = database.CreateCommand(
@@ -26,5 +25,4 @@ public sealed class WholeTableLockCount(string connection, string schema, Func<T
             + "join pg_namespace n on n.oid = c.relnamespace "
             + $"where l.mode = 'SIReadLock' and l.locktype = 'relation' and n.nspname = '{schema}'"
         ).Number();
-    }
-}
+    });

@@ -17,9 +17,7 @@ public sealed class PostgresNumber(
             [rows],
             sources => sourceAsStatement(sources[0]),
             row =>
-                Task.FromResult(
-                    row.GetInt32(0)
-                ),
+                Task.FromResult(row.GetInt32(0)),
             parameters
         ).FirstAsync();
 }

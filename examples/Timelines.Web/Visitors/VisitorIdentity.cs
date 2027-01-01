@@ -8,9 +8,7 @@ namespace Timelines.Web.Visitors;
 public sealed class VisitorIdentity() : IdentityEnvelope<Visitor>(
     new AsIdentity<Visitor>(entity =>
         new Guid(
-            MD5.HashData(
-                Encoding.UTF8.GetBytes(entity.Name)
-            )
+            MD5.HashData(Encoding.UTF8.GetBytes(entity.Name))
         )
     )
 );

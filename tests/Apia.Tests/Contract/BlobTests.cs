@@ -274,9 +274,7 @@ public sealed class BlobTests
         foreach (var index in Enumerable.Range(0, 200))
             await branch.SaveBlob(
                 new Poster(Guid.NewGuid(), $"poster-{index}"),
-                new MemoryStream(
-                    Encoding.UTF8.GetBytes($"poster-{index}")
-                )
+                new MemoryStream(Encoding.UTF8.GetBytes($"poster-{index}"))
             );
         await AssertBranch.Commits(() => branch.Commit());
         var matchCount = 0;
@@ -664,13 +662,9 @@ public sealed class BlobTests
             );
             replacingMemorizing.Add(branch);
         }
-        await Task.WhenAll(
-            replacingMemorizing.Select(branch => Task.Run(branch.Commit))
-        );
+        await Task.WhenAll(replacingMemorizing.Select(branch => Task.Run(branch.Commit)));
 
-        Assert.Single(
-            writtenLocations.Except(removed)
-        );
+        Assert.Single(writtenLocations.Except(removed));
     }
 
     [SkippableTheory]
@@ -761,9 +755,7 @@ public sealed class BlobTests
         var memory = new BlobMemory<Poster>(
             new RamContents(),
             new AsIdentity<Poster>(poster => poster.PosterId),
-            new AnswerLosingMemory(
-                memories.Memory(new EmptyWarps())
-            )
+            new AnswerLosingMemory(memories.Memory(new EmptyWarps()))
         );
         var id = Guid.NewGuid();
         var branch = memory.NewBranch();

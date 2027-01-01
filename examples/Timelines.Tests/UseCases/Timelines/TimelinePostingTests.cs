@@ -28,9 +28,8 @@ public sealed class TimelinePostingTests
 
         Assert.Equal(
             (PostKind.Place, "Café Central, Vienna"),
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
-            ).Select(listed => (listed.Post.Kind, listed.Post.Text))
+            await memory.Aggregate(new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId)))
+                .Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -48,9 +47,8 @@ public sealed class TimelinePostingTests
 
         Assert.Equal(
             (PostKind.Link, "https://example.org/article"),
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
-            ).Select(listed => (listed.Post.Kind, listed.Post.Text))
+            await memory.Aggregate(new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId)))
+                .Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -68,9 +66,8 @@ public sealed class TimelinePostingTests
 
         Assert.Equal(
             (PostKind.Text, "Two eggs, one pinch of salt"),
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
-            ).Select(listed => (listed.Post.Kind, listed.Post.Text))
+            await memory.Aggregate(new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId)))
+                .Select(listed => (listed.Post.Kind, listed.Post.Text))
                 .SingleAsync()
         );
     }
@@ -89,9 +86,8 @@ public sealed class TimelinePostingTests
         Assert.Equal(
             new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             (
-                await memory.Aggregate(
-                    new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
-                ).SingleAsync()
+                await memory.Aggregate(new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId)))
+                    .SingleAsync()
             ).Post.PostedAt
         );
     }

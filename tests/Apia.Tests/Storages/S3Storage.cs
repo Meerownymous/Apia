@@ -8,57 +8,61 @@ using OneOf;
 namespace Apia.Tests.Storages;
 
 /// <summary>New bucket on the S3 server that APIA_S3_CONNECTION names: http://user:password@host:port.</summary>
-public sealed class S3Storage : IStorage
+public sealed class S3Storage : StorageEnvelope
 {
-    private readonly string bucket = $"apia-{Guid.NewGuid():N}";
-    private readonly Lazy<IAmazonS3> client;
+    /// <summary>Storage in a bucket that is created with the first use.</summary>
+    public S3Storage() : this($"apia-{Guid.NewGuid():N}") { }
 
-    public S3Storage()
+    private S3Storage(string bucket)
+        : this(
+            new Lazy<IAmazonS3>(() =>
+                WithBucket(
+                    Client(
+                        new UriBuilder(
+                            new EnvironmentServer("S3", "APIA_S3_CONNECTION")
+                                .ConnectionString()
+                        )
+                    ),
+                    bucket
+                )
+            ),
+            bucket
+        )
     {
-        client = new Lazy<IAmazonS3>(() =>
-            WithBucket(
-                Client(
-                    new UriBuilder(
-                        new EnvironmentServer("S3", "APIA_S3_CONNECTION")
-                            .ConnectionString()
-                    )
-                ),
-                bucket
-            )
-        );
     }
 
-    public IContents Contents() => new S3Contents(client.Value, bucket);
-
-    public (Guid Id, Uri Url) SendingPlace(TimeSpan validFor)
+    private S3Storage(Lazy<IAmazonS3> client, string bucket)
+        : base(
+            () => new S3Contents(client.Value, bucket),
+            validFor =>
+            {
+                var sending = new S3Transfer(client.Value, bucket, validFor)
+                    .SendingPlace();
+                return (sending.Id, sending.Url);
+            },
+            (id, rawData) =>
+                client.Value
+                    .PutObjectAsync(
+                        new PutObjectRequest
+                        {
+                            BucketName = bucket,
+                            Key = $"sent/{id:N}",
+                            InputStream = new MemoryStream(rawData)
+                        }
+                    ),
+            id =>
+                new S3Transfer(
+                    client.Value,
+                    bucket,
+                    TimeSpan.FromMinutes(5)
+                ).SentContent(id),
+            (location, validFor) =>
+                new S3Transfer(client.Value, bucket, validFor)
+                    .RawDataUrl(location)
+                    .Url
+        )
     {
-        var sending = Transfer(validFor)
-            .SendingPlace();
-        return (sending.Id, sending.Url);
     }
-
-    public Task Send(Guid id, byte[] rawData) =>
-        client.Value
-            .PutObjectAsync(
-                new PutObjectRequest
-                {
-                    BucketName = bucket,
-                    Key = $"sent/{id:N}",
-                    InputStream = new MemoryStream(rawData)
-                }
-            );
-
-    public Task<OneOf<IContent, NoSuchFile>> SentContent(Guid id) =>
-        Transfer(
-            TimeSpan.FromMinutes(5)
-        ).SentContent(id);
-
-    public Uri RawDataUrl(Guid location, TimeSpan validFor) =>
-        Transfer(validFor)
-            .RawDataUrl(location)
-            .Url;
-
-    private S3Transfer Transfer(TimeSpan validFor) => new(client.Value, bucket, validFor);
 
     private static IAmazonS3 Client(UriBuilder server) =>
         new AmazonS3Client(

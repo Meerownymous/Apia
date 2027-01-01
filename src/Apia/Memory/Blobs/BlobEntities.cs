@@ -23,9 +23,7 @@ public sealed class BlobEntities<TDetails>(
                         identity.Of(found),
                         found,
                         () =>
-                            locations.Entity(
-                                identity.Of(found)
-                            ),
+                            locations.Entity(identity.Of(found)),
                         locations,
                         contents
                     )
@@ -41,9 +39,7 @@ public sealed class BlobEntities<TDetails>(
         var detailed = details.Entity(id);
         await Task.WhenAll(located, detailed);
         return await detailed is { Value: TDetails found }
-            ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
-                BlobAtLocation(id, found, () => located, locations, contents)
-            )
+            ? OneOf<IBlob<TDetails>, NotFound>.FromT0(BlobAtLocation(id, found, () => located, locations, contents))
             : new NotFound(id);
     }
 

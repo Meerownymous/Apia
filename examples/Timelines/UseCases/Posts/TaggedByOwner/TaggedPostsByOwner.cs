@@ -7,9 +7,8 @@ namespace Timelines.UseCases.Posts.TaggedByOwner;
 /// <summary>Posts with a label from all timelines of a person, newest first.</summary>
 public sealed class TaggedPostsByOwner(IRecall recall)
     : UseCaseEnvelope<TaggedPostsByOwner.Wish, IReadOnlyList<TaggedPostsByOwner.LabelledPost>>(async wish =>
-        await recall.Aggregate(
-            new PostsAndLabelsQuery(new TaggedPostsQuery(wish.OwnerId, wish.Label))
-        ).Select(Labelled)
+        await recall.Aggregate(new PostsAndLabelsQuery(new TaggedPostsQuery(wish.OwnerId, wish.Label)))
+            .Select(Labelled)
             .ToListAsync()
     )
 {

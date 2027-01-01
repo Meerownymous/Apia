@@ -4,9 +4,7 @@ namespace Apia.Memory.Blobs;
 
 /// <summary>Bytes of a whole that are in none of the given ranges.</summary>
 public sealed class UncoveredRanges(IReadOnlyCollection<RawDataRange> coveredRanges, long sizeBytes)
-    : ReadOnlyCollectionEnvelope<RawDataRange>(() => Gaps(coveredRanges, sizeBytes))
-{
-    private static IReadOnlyCollection<RawDataRange> Gaps(IReadOnlyCollection<RawDataRange> coveredRanges, long sizeBytes)
+    : ReadOnlyCollectionEnvelope<RawDataRange>(() =>
     {
         var gaps = new List<RawDataRange>();
         var reachedBytes = 0L;
@@ -21,5 +19,4 @@ public sealed class UncoveredRanges(IReadOnlyCollection<RawDataRange> coveredRan
             reachedBytes = Math.Max(reachedBytes, range.From + range.LengthBytes);
         }
         return gaps;
-    }
-}
+    });

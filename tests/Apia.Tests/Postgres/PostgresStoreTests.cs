@@ -71,8 +71,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -105,8 +104,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement_WhereAMemberHasAColumn()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -140,8 +138,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItWasAnalysedSmall()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -165,9 +162,7 @@ public sealed class PostgresStoreTests
         await using (var command = new NpgsqlCommand($"analyze {schema}.mt_doc_post", database))
             await command.ExecuteNonQueryAsync();
         await using var transaction = await database.BeginTransactionAsync();
-        await using var session = documents.LightweightSession(
-            SessionOptions.ForTransaction(transaction)
-        );
+        await using var session = documents.LightweightSession(SessionOptions.ForTransaction(transaction));
         await using var scans = new NpgsqlCommand(
             $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
             database
@@ -189,8 +184,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItsConnectionHasScannedItBefore()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -214,9 +208,7 @@ public sealed class PostgresStoreTests
         await using (var command = new NpgsqlCommand($"analyze {schema}.mt_doc_post", database))
             await command.ExecuteNonQueryAsync();
         await using var transaction = await database.BeginTransactionAsync();
-        await using var session = documents.LightweightSession(
-            SessionOptions.ForTransaction(transaction)
-        );
+        await using var session = documents.LightweightSession(SessionOptions.ForTransaction(transaction));
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
                 Enumerable.Range(0, 10)
@@ -247,8 +239,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenTheSessionStoresThemOneByOne()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -273,9 +264,7 @@ public sealed class PostgresStoreTests
         await using (var command = new NpgsqlCommand($"analyze {schema}.mt_doc_post", database))
             await command.ExecuteNonQueryAsync();
         await using var transaction = await database.BeginTransactionAsync();
-        await using var session = documents.LightweightSession(
-            SessionOptions.ForTransaction(transaction)
-        );
+        await using var session = documents.LightweightSession(SessionOptions.ForTransaction(transaction));
         await using var scans = new NpgsqlCommand(
             $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
             database
@@ -297,8 +286,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfFifteenHundredPosts_Throws_WhenTheDatabaseRefusesOneOfTheSecondThousand()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -336,8 +324,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfManyPosts_NamesTheirClassAsMartenDoes()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -365,9 +352,7 @@ public sealed class PostgresStoreTests
         var names = new List<string>();
         await using var rows = await query.ExecuteReaderAsync();
         while (await rows.ReadAsync())
-            names.Add(
-                rows.GetString(0)
-            );
+            names.Add(rows.GetString(0));
 
         Assert.Equal(new[] { typeof(Post).FullName }, names);
     }
@@ -375,8 +360,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task All_HandsOutItsFirstEntity_BeforeReadingTheLast()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var readEntities = new List<Type>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -410,8 +394,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Matching_HandsOutItsFirstEntity_BeforeReadingTheLast()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var readEntities = new List<Type>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -445,8 +428,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfAThousandRemovals_DeletesThemInOneStatement()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -483,8 +465,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_KeepsTheDocumentOfASiblingSubclass_WhenARemovalNamesItsId()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -520,8 +501,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_RemovesTheDocumentsOfItsTenantAlone_WhenItRemovesMany()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -564,8 +544,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_MarksTheRowsDeleted_WhenItRemovesManySoftDeletedEntities()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);

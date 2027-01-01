@@ -38,9 +38,8 @@ public sealed class PostDeletionTests
             .Run(new(travel.OwnerId, postId));
 
         Assert.Empty(
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId))
-            ).ToListAsync()
+            await memory.Aggregate(new PostsAndLabelsQuery(new PostsByTimelineQuery(travel.TimelineId)))
+                .ToListAsync()
         );
     }
 

@@ -12,9 +12,7 @@ public sealed class FieldsLineFormat() : LineFormatEnvelope<IReadOnlyList<string
         ),
     line =>
         line.Contains(ESCAPE_CHARACTER)
-            ? UnescapedOrNone(
-                line.Split('\t')
-            )
+            ? UnescapedOrNone(line.Split('\t'))
             : line.Split('\t')
 )
 {

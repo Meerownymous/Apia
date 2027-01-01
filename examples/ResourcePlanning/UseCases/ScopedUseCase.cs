@@ -56,3 +56,25 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             new ChangeForbiddingScopes(new OwnerScopes<Allocation>(allocation => allocation.EmployeeId, employeeId))
         );
 }
+
+/// <summary>Methods that wrap a use case.</summary>
+// Example: <c>memory.ScopedUseCase(wish => wish.ViewerId, scoped => new EmployeesByPeakLoad(scoped.Recall()))</c>.
+public static partial class UseCaseSmarts
+{
+    /// <summary>Use case that runs in this memory with the scopes of the employee named in the wish.</summary>
+    public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
+        this IMemory memory,
+        Func<TWish, Guid> wishAsEmployeeId,
+        Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
+    ) =>
+        new ScopedUseCase<TWish, TOutcome>(memory, wishAsEmployeeId, memoryAsUseCase);
+
+    /// <summary>Use case that runs in this memory with the scopes of the employee named in the wish.</summary>
+    // The function also gets these scopes.
+    public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
+        this IMemory memory,
+        Func<TWish, Guid> wishAsEmployeeId,
+        Func<IMemory, IScopes, IUseCase<TWish, TOutcome>> useCase
+    ) =>
+        new ScopedUseCase<TWish, TOutcome>(memory, wishAsEmployeeId, useCase);
+}

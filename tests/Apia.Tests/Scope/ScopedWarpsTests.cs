@@ -85,8 +85,7 @@ public sealed class ScopedWarpsTests
         Assert.Equal(
             0,
             await new ScopedWarps(
-                new BlankUserFeedWarp()
-                    .AsWarps(),
+                new BlankUserFeedWarp().AsWarps(),
                 new AuthorScopes(Guid.NewGuid())
             ).Results(
                 new UserFeedQuery(Guid.NewGuid(), 3),

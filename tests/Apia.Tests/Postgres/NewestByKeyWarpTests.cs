@@ -22,8 +22,7 @@ public sealed class NewestByKeyWarpTests
     [SkippableFact]
     public async Task Results_ReadNoOlderEntity_ThanTheyHold()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(connection, schema, new ReadingBlueprint());
         var roof = Guid.NewGuid();
@@ -44,8 +43,7 @@ public sealed class NewestByKeyWarpTests
     [SkippableFact]
     public async Task Results_ReadNoOlderEntity_WithinAScope()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(connection, schema, new ReadingBlueprint());
         var roof = Guid.NewGuid();
@@ -67,8 +65,7 @@ public sealed class NewestByKeyWarpTests
     [SkippableFact]
     public async Task Results_ReadNoOlderEntity_OfASeldomWrittenKind()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             connection,
@@ -97,8 +94,7 @@ public sealed class NewestByKeyWarpTests
     [SkippableFact]
     public async Task Results_AskTheQuery_WithoutAnIndexOfTheKey()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             connection,
@@ -123,8 +119,7 @@ public sealed class NewestByKeyWarpTests
     [SkippableFact]
     public async Task Results_AskAnAddedStore_InsteadOfTheTable()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             connection,
@@ -156,8 +151,7 @@ public sealed class NewestByKeyWarpTests
     [SkippableFact]
     public async Task Results_ReadNoOlderEntity_InABranchThatStagedAnotherKind()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(connection, schema, new ReadingBlueprint(), new ExampleBlueprint());
         var roof = Guid.NewGuid();
@@ -180,8 +174,7 @@ public sealed class NewestByKeyWarpTests
     [SkippableFact]
     public async Task Results_AreEmpty_ThroughRecallDocumentsThatOnlyRead_BeforeAnyTableStands()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         Action<StoreOptions> sensorsIndexed = options =>
             options.Schema.For<Reading>()
@@ -211,8 +204,7 @@ public sealed class NewestByKeyWarpTests
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new ExamplePostgresMemory(
             new ExampleDocumentStore(
-                new PostgresServer()
-                    .ConnectionString(),
+                new PostgresServer().ConnectionString(),
                 schema,
                 options =>
                 {

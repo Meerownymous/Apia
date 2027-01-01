@@ -11,19 +11,12 @@ namespace Apia.Tests.Postgres;
 public sealed class DeadlockCount(
     Func<IBranch, Task> planting, Func<IBranch, Task> firstStaging, Func<IBranch, Task> secondStaging
 )
-    : ICount
-{
-    private const int COMMIT_PAIRS = 10;
-
-    private const int MAX_BACKEND_EXIT_MS = 10_000;
-
-    public async Task<long> Number()
+    : CountEnvelope(async () =>
     {
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(
             variable,
-            new PostgresServer()
-                .ConnectionString()
+            new PostgresServer().ConnectionString()
         );
         var database = new TemporaryPostgresDatabase(variable);
         database.Create();
@@ -49,7 +42,11 @@ public sealed class DeadlockCount(
         {
             database.Drop();
         }
-    }
+    })
+{
+    private const int COMMIT_PAIRS = 10;
+
+    private const int MAX_BACKEND_EXIT_MS = 10_000;
 
     private static async Task<long> DeadlocksInDatabase(string connection)
     {

@@ -81,9 +81,7 @@ public sealed class PostgresCommit(
     )
     {
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
-        await using var session = store.LightweightSession(
-            SessionOptions.ForTransaction(transaction)
-        );
+        await using var session = store.LightweightSession(SessionOptions.ForTransaction(transaction));
         AvoidLockingWholeTables(session);
         var outcome = await new StoreCommit(
             new ImprintedStores(
@@ -140,9 +138,7 @@ public sealed class PostgresCommit(
         OneOf<Committed, Stale> outcome;
         var commitsInBatch = new IsDecidedByDatabase(session)
             .Holds();
-        session.QueueOperation(
-            OperationKeepingDeadlockVisible(commitsInBatch)
-        );
+        session.QueueOperation(OperationKeepingDeadlockVisible(commitsInBatch));
         try
         {
             await session.SaveChangesAsync();

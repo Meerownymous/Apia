@@ -11,7 +11,6 @@ public sealed class IsInScope<T>(IScopes scopes)
             .Match(
                 condition => condition.Statement(),
                 _ =>
-                    new AlwaysTrue<T>()
-                        .Statement()
+                    new AlwaysTrue<T>().Statement()
             )
     );

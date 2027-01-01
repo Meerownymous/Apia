@@ -8,9 +8,7 @@ namespace Apia.Tests.Postgres;
 /// <summary>Steps that Postgres takes to read the posts of an author.</summary>
 // The author has its own column.
 public sealed class AuthorPostsPlan(string connection, string schema, Guid authorId)
-    : EnumerableEnvelope<string>(
-        Steps(connection, schema, authorId)
-    )
+    : EnumerableEnvelope<string>(Steps(connection, schema, authorId))
 {
     private static IEnumerable<string> Steps(string connection, string schema, Guid authorId)
     {

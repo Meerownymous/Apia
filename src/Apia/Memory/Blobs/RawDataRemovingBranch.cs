@@ -25,9 +25,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public Task Save<T>(T entity)
     {
         if (typeof(T) == typeof(BlobLocation<TDetails>))
-            Note(
-                inner.Id(entity)
-            );
+            Note(inner.Id(entity));
         return inner.Save(entity);
     }
 
@@ -43,9 +41,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
     public async Task<OneOf<Committed, Stale>> Commit()
     {
         var outcome = await CommitOrCleanUp();
-        await contents.Remove(
-            outcome.Match(_ => unnamedLocations, _ => writtenLocations)
-        );
+        await contents.Remove(outcome.Match(_ => unnamedLocations, _ => writtenLocations));
         return outcome;
     }
 

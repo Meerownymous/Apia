@@ -44,9 +44,7 @@ public sealed class SortedIdIndex(string directory, string entity)
 
     private static async Task<IndexedPlaces> PlacesInIndex(string directory, string entity, IReadOnlyCollection<Guid> ids)
     {
-        await using var stream = Opened(
-            IndexFile(directory, entity)
-        );
+        await using var stream = Opened(IndexFile(directory, entity));
         var head = HeadOfIndex(entity, stream);
         return new IndexedPlaces(
             head.Generation,
@@ -58,9 +56,7 @@ public sealed class SortedIdIndex(string directory, string entity)
 
     private static async Task<IndexedBodies> StreamedIndex(string directory, string entity)
     {
-        var stream = Opened(
-            IndexFile(directory, entity)
-        );
+        var stream = Opened(IndexFile(directory, entity));
         try
         {
             var head = HeadOfIndex(entity, stream);
@@ -71,9 +67,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                     entity,
                     stream,
                     head,
-                    FileOpenToAppenders(
-                        BodiesPath(directory, entity, head.BodiesGeneration)
-                    )
+                    FileOpenToAppenders(BodiesPath(directory, entity, head.BodiesGeneration))
                 )
             );
         }
@@ -107,18 +101,12 @@ public sealed class SortedIdIndex(string directory, string entity)
         long waitingSequence
     )
     {
-        await using var oldIndex = Opened(
-            IndexFile(directory, entity)
-        );
+        await using var oldIndex = Opened(IndexFile(directory, entity));
         var head = HeadOfIndex(entity, oldIndex);
         return await (
             (
-                System.IO.File.Exists(
-                    BodiesPath(directory, entity, head.BodiesGeneration)
-                )
-                    ? new FileInfo(
-                        BodiesPath(directory, entity, head.BodiesGeneration)
-                    ).Length
+                System.IO.File.Exists(BodiesPath(directory, entity, head.BodiesGeneration))
+                    ? new FileInfo(BodiesPath(directory, entity, head.BodiesGeneration)).Length
                     : 0
             ) > 2 * head.Live
                 ? CompactBodies(
@@ -139,9 +127,7 @@ public sealed class SortedIdIndex(string directory, string entity)
     }
 
     private static bool HasNoIndex(string directory, string entity) =>
-        !System.IO.File.Exists(
-            IndexFile(directory, entity)
-        );
+        !System.IO.File.Exists(IndexFile(directory, entity));
 
     private static string IndexFile(string directory, string entity) => Path.Combine(directory, $"{entity}.ids");
 
@@ -257,9 +243,7 @@ public sealed class SortedIdIndex(string directory, string entity)
 
     private static OneOf<StoredPlace, NotFound> PlaceByBinarySearch(string directory, string entity, Stream file, IndexHead head, Guid id)
     {
-        var wantedId = Encoding.ASCII.GetBytes(
-            id.ToString("N")
-        );
+        var wantedId = Encoding.ASCII.GetBytes(id.ToString("N"));
         var line = new byte[ENTRY_BYTES];
         var firstLine = 0L;
         var lastLine = head.Count - 1;
@@ -445,9 +429,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                 }
                 await KeepLines(block, start, line, keep);
                 if (against == 0)
-                    replace(
-                        block.Slice(ENTRY_BYTES * line++, ENTRY_BYTES)
-                    );
+                    replace(block.Slice(ENTRY_BYTES * line++, ENTRY_BYTES));
                 await EmitIfSaved(changes[change++], emit);
                 start = line;
             }
@@ -465,9 +447,7 @@ public sealed class SortedIdIndex(string directory, string entity)
 
     private static Task KeepLines(ReadOnlyMemory<byte> block, int start, int end, Func<ReadOnlyMemory<byte>, Task> keep) =>
         end > start
-            ? keep(
-                block.Slice(ENTRY_BYTES * start, ENTRY_BYTES * (end - start))
-            )
+            ? keep(block.Slice(ENTRY_BYTES * start, ENTRY_BYTES * (end - start)))
             : Task.CompletedTask;
 
     private static Task EmitIfSaved(IndexChange change, Func<FreshBody, Task> emit) =>
@@ -497,9 +477,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                         .AsTask(),
                 async (index, freshBody) =>
                 {
-                    await index.WriteAsync(
-                        LineOfSavedEntity(entity, line, freshBody, offset)
-                    );
+                    await index.WriteAsync(LineOfSavedEntity(entity, line, freshBody, offset));
                     offset += freshBody.Body.Length + 1;
                 },
                 sequence,
@@ -539,9 +517,7 @@ public sealed class SortedIdIndex(string directory, string entity)
             PendingMove move;
             await using (var copy = new FileStream(pendingPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                using var held = FileOpenToAppenders(
-                    BodiesPath(directory, entity, head.BodiesGeneration)
-                );
+                using var held = FileOpenToAppenders(BodiesPath(directory, entity, head.BodiesGeneration));
                 var run = new StoredRun(0, 0, 0, 0);
                 var offset = 0L;
                 var relocatedLines = new byte[ENTRY_BYTES * MAX_BLOCK_LINES];
@@ -578,18 +554,14 @@ public sealed class SortedIdIndex(string directory, string entity)
                             );
                             offset += length;
                         }
-                        await index.WriteAsync(
-                            relocatedLines.AsMemory(0, lines.Length)
-                        );
+                        await index.WriteAsync(relocatedLines.AsMemory(0, lines.Length));
                     },
                     async (index, freshBody) =>
                     {
                         await CopyRun(entity, copy, held, run, room);
                         run = new StoredRun(0, 0, 0, 0);
                         await AppendLine(copy, freshBody.Body);
-                        await index.WriteAsync(
-                            LineOfSavedEntity(entity, relocatedLines, freshBody, offset)
-                        );
+                        await index.WriteAsync(LineOfSavedEntity(entity, relocatedLines, freshBody, offset));
                         offset += freshBody.Body.Length + 1;
                     },
                     sequence,
@@ -682,9 +654,7 @@ public sealed class SortedIdIndex(string directory, string entity)
                 }
             );
             index.Seek(0, SeekOrigin.Begin);
-            await index.WriteAsync(
-                Encoding.ASCII.GetBytes($"{count:D19} {live:D19} {sequence:D19} {bodies:D19}\n")
-            );
+            await index.WriteAsync(Encoding.ASCII.GetBytes($"{count:D19} {live:D19} {sequence:D19} {bodies:D19}\n"));
             index.Flush(flushToDisk: true);
             return new PendingMove(
                 pendingPath,

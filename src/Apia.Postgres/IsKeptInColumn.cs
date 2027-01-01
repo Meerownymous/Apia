@@ -5,9 +5,7 @@ namespace Apia.Postgres;
 
 /// <summary>Whether the exact value of the member can be kept in its own column.</summary>
 public sealed class IsKeptInColumn(MemberInfo member)
-    : FactEnvelope(() => RoundTripsAsText(member))
-{
-    private static bool RoundTripsAsText(MemberInfo member)
+    : FactEnvelope(() =>
     {
         var named = member.GetRawMemberType();
         return named == typeof(Guid)
@@ -23,5 +21,4 @@ public sealed class IsKeptInColumn(MemberInfo member)
             || named == typeof(decimal?)
             || named == typeof(DateOnly)
             || named == typeof(DateOnly?);
-    }
-}
+    });

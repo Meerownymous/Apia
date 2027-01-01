@@ -90,9 +90,8 @@ public sealed class EntityIdentitiesTests
 
         Assert.Equal(
             post.PostId,
-            new IdVerifyingIdentity<Post>(
-                new EntityIdentities<Post>(new PostIdentity())
-            ).Of(post)
+            new IdVerifyingIdentity<Post>(new EntityIdentities<Post>(new PostIdentity()))
+                .Of(post)
         );
     }
 }

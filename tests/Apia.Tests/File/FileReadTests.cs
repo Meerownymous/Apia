@@ -32,9 +32,7 @@ public sealed class FileReadTests
             reading,
             await Task.WhenAny(
                 reading,
-                Task.Delay(
-                    TimeSpan.FromSeconds(5)
-                )
+                Task.Delay(TimeSpan.FromSeconds(5))
             )
         );
     }

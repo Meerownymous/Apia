@@ -24,9 +24,8 @@ public sealed class QuestionNotingRecall(
         var snapshot = staged.Snapshot();
         var readRevisions = NoRevisions();
         var results = await query
-            .Results(
-                RecallWithNotedRevisions(snapshot, readRevisions)
-            ).ToListAsync();
+            .Results(RecallWithNotedRevisions(snapshot, readRevisions))
+            .ToListAsync();
         var identity = new ShownValuesIdentity<T>(shownValues);
         await NoteWithAnswer(
             new AggregateFingerprintQuery<T>(query, identity),
@@ -45,9 +44,7 @@ public sealed class QuestionNotingRecall(
     {
         var snapshot = staged.Snapshot();
         var readRevisions = NoRevisions();
-        var result = await query.Result(
-            RecallWithNotedRevisions(snapshot, readRevisions)
-        );
+        var result = await query.Result(RecallWithNotedRevisions(snapshot, readRevisions));
         var identity = new ShownValuesIdentity<T>(shownValues);
         await NoteWithAnswer(
             new ProjectionFingerprintQuery<T>(query, identity),
@@ -78,9 +75,7 @@ public sealed class QuestionNotingRecall(
         note(
             new IsAnswerSameQuery<UInt128>(
                 query,
-                await answeredQuery.Result(
-                    RecallWithNotedRevisions(snapshot, readRevisions)
-                )
+                await answeredQuery.Result(RecallWithNotedRevisions(snapshot, readRevisions))
             ),
             snapshot,
             readRevisions

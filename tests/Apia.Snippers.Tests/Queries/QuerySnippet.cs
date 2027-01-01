@@ -1,9 +1,8 @@
 namespace Apia.Snippers.Tests.Queries;
 
 /// <summary>Snippet with a query and the parts of Apia it uses.</summary>
-public sealed class QuerySnippet(string query) : ISnippet
-{
-    public string Code() =>
+public sealed class QuerySnippet(string query)
+    : SnippetEnvelope(() =>
         $$"""
         namespace Apia.Query
         {
@@ -18,5 +17,5 @@ public sealed class QuerySnippet(string query) : ISnippet
             public abstract class ProjectionQueryEnvelope<T>(IProjectionQuery<T> inner) : IProjectionQuery<T> { public int Result() => inner.Result(); }
         }
         {{query}}
-        """;
-}
+        """
+    );

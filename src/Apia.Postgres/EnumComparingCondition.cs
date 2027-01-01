@@ -18,9 +18,7 @@ public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> conditio
 #pragma warning disable SNIP1022_ClassQuestion
         piece switch
         {
-            UnaryExpression unary => unary.Update(
-                RewrittenEnumComparisons(unary.Operand)
-            ),
+            UnaryExpression unary => unary.Update(RewrittenEnumComparisons(unary.Operand)),
             BinaryExpression binary => binary.Update(
                 RewrittenEnumComparisons(binary.Left),
                 binary.Conversion,
@@ -44,15 +42,12 @@ public sealed class EnumComparingCondition<T>(Expression<Func<T, bool>> conditio
     private static Expression EqualsAnyValue(MemberExpression member, IEnumerable values) =>
         values.Cast<object>()
             .Select(value => EqualsAsNumber(member, value))
-            .DefaultIfEmpty(
-                Expression.Constant(false)
-            ).Aggregate(Expression.OrElse);
+            .DefaultIfEmpty(Expression.Constant(false))
+            .Aggregate(Expression.OrElse);
 
     private static Expression EqualsAsNumber(MemberExpression member, object value) =>
         Expression.Equal(
             Expression.Convert(member, typeof(int)),
-            Expression.Constant(
-                Convert.ToInt32(value)
-            )
+            Expression.Constant(Convert.ToInt32(value))
         );
 }

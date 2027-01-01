@@ -27,9 +27,8 @@ public sealed class WarpsOfAggregateTests
     [Fact]
     public async Task Results_LeaveOutWhatTheHandedScopesExclude() =>
         Assert.Empty(
-            await new GivenAllPostsWarp(
-                new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow)
-            ).AsWarps()
+            await new GivenAllPostsWarp(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow))
+                .AsWarps()
                 .Results(
                     new AllPostsQuery(),
                     new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
