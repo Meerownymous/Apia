@@ -3,7 +3,7 @@ using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Ram;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -897,7 +897,7 @@ public sealed class TimelineSiteTests
                 Guid.NewGuid(),
                 new BelongingPost(postId, "Vienna")
             ),
-            new Seed<Tag>(
+            new PlantableEntity<Tag>(
                 new Tag(
                     Guid.NewGuid(),
                     postId,

@@ -1,7 +1,7 @@
 using Apia.Test.Shared.Databases;
 using System.Runtime.CompilerServices;
 using Apia.Postgres;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Npgsql;
@@ -27,14 +27,14 @@ public sealed class DatabaseGuardTests
                 notedCounts
             )
         );
-        await new Seed<User>(new User(Guid.NewGuid(), "seed"))
+        await new PlantableEntity<User>(new User(Guid.NewGuid(), "user"))
             .Plant(memory);
         await new InsertionDelayingTrigger(database, schema, "mt_doc_user", delayMs: 50)
             .Create();
         await Task.WhenAll(
             Enumerable.Range(0, 16)
                 .Select(index =>
-                    new Seed<User>(new User(Guid.NewGuid(), $"user-{index}"))
+                    new PlantableEntity<User>(new User(Guid.NewGuid(), $"user-{index}"))
                         .Plant(memory)
                 )
         );
@@ -71,16 +71,16 @@ public sealed class DatabaseGuardTests
                 insideCount
             )
         );
-        await new Seed<User>(new User(Guid.NewGuid(), "first seed"))
+        await new PlantableEntity<User>(new User(Guid.NewGuid(), "first user"))
             .Plant(firstMemory);
-        await new Seed<User>(new User(Guid.NewGuid(), "second seed"))
+        await new PlantableEntity<User>(new User(Guid.NewGuid(), "second user"))
             .Plant(secondMemory);
         await new InsertionDelayingTrigger(firstDatabase, schema, "mt_doc_user", delayMs: 50)
             .Create();
         await Task.WhenAll(
             Enumerable.Range(0, 16)
                 .Select(index =>
-                    new Seed<User>(new User(Guid.NewGuid(), $"user-{index}"))
+                    new PlantableEntity<User>(new User(Guid.NewGuid(), $"user-{index}"))
                         .Plant(
                             index % 2 == 0
                                 ? firstMemory
@@ -115,7 +115,7 @@ public sealed class DatabaseGuardTests
             $"select pg_terminate_backend(pid) from pg_stat_activity where application_name = '{holder}'"
         ))
             await stopping.ExecuteNonQueryAsync();
-        var outcome = await new Seed<User>(new User(Guid.NewGuid(), "Ada"))
+        var outcome = await new PlantableEntity<User>(new User(Guid.NewGuid(), "Ada"))
             .Plant(
                 new GuardedUserMemory(
                     connection,

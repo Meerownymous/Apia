@@ -135,7 +135,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 ### Scenario
 
 - A test starts from entities planted into the memory, and runs only the use case it tests.
-- Pass what belongs to an entity to its `Seed` as `IBelonging<T>`, with a name that begins with Belonging: BelongingTags. A `Scenario` plants several seeds as one, and a situation that comes up often is a class wearing `PlantableEnvelope`: `examples/Timelines.Tests/Scenarios`.
+- Pass what belongs to an entity to its `PlantableEntity` as `IBelonging<T>`, with a name that begins with Belonging: BelongingTags. A `Scenario` plants several of them as one, and a situation that comes up often is a class wearing `PlantableEnvelope`: `examples/Timelines.Tests/Scenarios`.
 
 ## Code shape
 

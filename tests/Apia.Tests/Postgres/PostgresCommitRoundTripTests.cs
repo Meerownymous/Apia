@@ -43,10 +43,10 @@ public sealed class PostgresCommitRoundTripTests
             var posts = Enumerable.Range(0, readCount)
                 .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
                 .ToList();
-            var seedingBranch = memory.NewBranch();
+            var plantingBranch = memory.NewBranch();
             foreach (var post in posts)
-                await seedingBranch.Save(post);
-            await seedingBranch.CommitOrThrow();
+                await plantingBranch.Save(post);
+            await plantingBranch.CommitOrThrow();
             var branch = memory.NewBranch();
             foreach (var post in posts)
                 await branch.Entities<Post>()
@@ -83,9 +83,9 @@ public sealed class PostgresCommitRoundTripTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
@@ -121,10 +121,10 @@ public sealed class PostgresCommitRoundTripTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.Save(new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.Save(new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch));
+        await plantingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await branch.Save(post with { Content = "rewritten" });
         await branch.Save(new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "second", DateTime.UnixEpoch));
@@ -160,10 +160,10 @@ public sealed class PostgresCommitRoundTripTests
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
         var comment = new Comment(Guid.NewGuid(), post.PostId, post.AuthorId, "first", DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.Save(comment);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.Save(comment);
+        await plantingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
@@ -200,9 +200,9 @@ public sealed class PostgresCommitRoundTripTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
@@ -237,9 +237,9 @@ public sealed class PostgresCommitRoundTripTests
             new ExampleBlueprint()
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 1, DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         await using var database = NpgsqlDataSource.Create(connection);
         await using var trigger = database.CreateCommand(
             $"create function {schema}.refuse() returns trigger language plpgsql as "

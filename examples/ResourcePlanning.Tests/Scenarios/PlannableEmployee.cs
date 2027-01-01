@@ -1,4 +1,4 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using ResourcePlanning.UseCases.Employees;
 using ResourcePlanning.UseCases.Projects;
 
@@ -10,8 +10,8 @@ public sealed class PlannableEmployee(
 )
     : PlantableEnvelope(() =>
         new Scenario(
-            new Seed<Project>(project),
-            new Seed<Employee>(
+            new PlantableEntity<Project>(project),
+            new PlantableEntity<Employee>(
                 employee,
                 belongings.Prepend(new BelongingTeam(managerId))
                     .ToArray()

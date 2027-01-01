@@ -16,12 +16,12 @@ public sealed class FileCommitLogTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var users = Enumerable.Range(0, 2000)
-            .Select(index => new User(Guid.NewGuid(), $"seeded {index}"))
+            .Select(index => new User(Guid.NewGuid(), $"stored {index}"))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var user in users)
-            await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var indexedBytes = await System.IO.File.ReadAllBytesAsync(
             Path.Combine(directory, "Apia.Tests.Entities.User.ids")
         );
@@ -143,9 +143,9 @@ public sealed class FileCommitLogTests
         var readingMemory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var writingMemory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var user = new User(Guid.NewGuid(), "first");
-        var seedingBranch = writingMemory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = writingMemory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         await readingMemory.Entities<User>()
             .Entity(user.UserId);
         var mergingBranch = writingMemory.NewBranch();

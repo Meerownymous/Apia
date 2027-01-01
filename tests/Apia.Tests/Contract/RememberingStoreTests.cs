@@ -5,7 +5,7 @@ using Apia.Query;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
-using Apia.Tests.Seeding;
+using Apia.Tests.Planting;
 using Xunit;
 
 namespace Apia.Tests.Contract;

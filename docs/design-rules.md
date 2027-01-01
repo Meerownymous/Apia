@@ -225,7 +225,7 @@ new AsMemory(
 A test starts from entities planted into the memory, and runs only the use case it tests.
 
 ```csharp
-await new Seed<Timeline>(
+await new PlantableEntity<Timeline>(
     travel,
     new BelongingPost(
         "Café Central",
@@ -234,9 +234,9 @@ await new Seed<Timeline>(
 ).Plant(memory);
 ```
 
-- Pass what belongs to an entity to its seed as `IBelonging<T>`, so the test shows the whole situation. Its name begins
-  with `Belonging`: `BelongingTags`.
-- A `Scenario` plants several seeds as one. A situation that comes up often is a class wearing `PlantableEnvelope`:
+- Pass what belongs to an entity to its `PlantableEntity` as `IBelonging<T>`, so the test shows the whole situation. Its
+  name begins with `Belonging`: `BelongingTags`.
+- A `Scenario` plants several of them as one. A situation that comes up often is a class wearing `PlantableEnvelope`:
   `examples/Timelines.Tests/Scenarios`.
 
 ## Code shape
