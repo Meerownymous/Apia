@@ -51,9 +51,9 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(
                 new ChangeForbiddingScopes(new AuthorScopes(author))
@@ -67,9 +67,9 @@ public sealed class ScopeTests
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(new AuthorScopes(Guid.NewGuid()))
                 .NewBranch();
@@ -100,12 +100,12 @@ public sealed class ScopeTests
     {
         var author = Guid.NewGuid();
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
-        await seedingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await seedingBranch.Save(new User(Guid.NewGuid(), "Ralph"));
-        await seedingBranch.Save(new User(Guid.NewGuid(), "Ada"));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
+        await plantingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
+        await plantingBranch.Save(new User(Guid.NewGuid(), "Ralph"));
+        await plantingBranch.Save(new User(Guid.NewGuid(), "Ada"));
+        await plantingBranch.CommitOrThrow();
         var recall =
             memory.Scoped(
                 new JoinedScopes(
@@ -133,9 +133,9 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(new DeletionForbiddingAuthorScopes(author))
                 .NewBranch();

@@ -1,4 +1,4 @@
-namespace Apia.Test.Shared.Seeding;
+namespace Apia.Test.Shared.Planting;
 
 /// <summary>Several plantables as one.</summary>
 // If two entities have the same id, the later one is saved.

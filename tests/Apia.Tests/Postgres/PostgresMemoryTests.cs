@@ -8,7 +8,7 @@ using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Test.Shared.Databases;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -450,11 +450,11 @@ public sealed class PostgresMemoryTests
     {
         var backend = new PostgresTheoryMemory(new PostgresServer());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
+        var plantingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
             .NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
 
         Assert.True(
             (
@@ -502,11 +502,11 @@ public sealed class PostgresMemoryTests
     {
         var backend = new PostgresTheoryMemory(new PostgresServer());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
+        var plantingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
             .NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var memory = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend);
         var removingBranch = memory.NewBranch();
@@ -526,11 +526,11 @@ public sealed class PostgresMemoryTests
     {
         var backend = new PostgresTheoryMemory(new PostgresServer());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        var seedingBranch = new EntityBlueprint<Post>(each => each.PostId)
+        var plantingBranch = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend)
             .NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var count = 0;
         foreach (var round in Enumerable.Range(0, 10))
         {
@@ -567,9 +567,9 @@ public sealed class PostgresMemoryTests
                 new EntityBlueprint<User>(user => user.UserId)
             )
         );
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new User(Guid.NewGuid(), "seed"));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new User(Guid.NewGuid(), "user"));
+        await plantingBranch.CommitOrThrow();
         await using var database = NpgsqlDataSource.Create(connection);
         await new InsertionDelayingTrigger(database, schema, "mt_doc_user_8e03d6be", delayMs: 800)
             .Create();
@@ -607,9 +607,9 @@ public sealed class PostgresMemoryTests
                 new EntityBlueprint<User>(user => user.UserId)
             )
         );
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new User(Guid.NewGuid(), "seed"));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new User(Guid.NewGuid(), "user"));
+        await plantingBranch.CommitOrThrow();
         await using var database = NpgsqlDataSource.Create(connection);
         await using var command = database.CreateCommand(
             $"create table {schema}.prepared (statements bigint); "
@@ -645,9 +645,9 @@ public sealed class PostgresMemoryTests
                 new EntityBlueprint<User>(user => user.UserId)
             )
         );
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new User(Guid.NewGuid(), "seed"));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new User(Guid.NewGuid(), "user"));
+        await plantingBranch.CommitOrThrow();
         var streams = Enumerable.Range(0, 20)
             .Select(_ =>
                 memory.Entities<User>()
@@ -846,10 +846,10 @@ public sealed class PostgresMemoryTests
         var formerUser = new User(Guid.NewGuid(), "former");
         var leavingUser = new User(Guid.NewGuid(), "leaving");
         var refusedUser = new User(Guid.NewGuid(), "refused");
-        var seedingBranch = memorizing.NewBranch();
+        var plantingBranch = memorizing.NewBranch();
         foreach (var user in new[] { formerUser, leavingUser, refusedUser })
-            await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var warmingBranch = memorizing.NewBranch();
         await warmingBranch.Delete<User>(formerUser.UserId);
         await warmingBranch.CommitOrThrow();
@@ -900,7 +900,7 @@ public sealed class PostgresMemoryTests
             .ConnectionString();
         var recallDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(new ExamplePostgresMemory(recallDocuments));
 
         Assert.True(
@@ -921,7 +921,7 @@ public sealed class PostgresMemoryTests
         var recallDocuments = new ExampleDocumentStore(connection);
         var memorizingDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(new ExamplePostgresMemory(recallDocuments, memorizingDocuments));
 
         var isMemorized = await new ExamplePostgresMemory(memorizingDocuments)
@@ -947,7 +947,7 @@ public sealed class PostgresMemoryTests
             .ConnectionString();
         var memorizingDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(new ExamplePostgresMemory(memorizingDocuments));
 
         Assert.True(

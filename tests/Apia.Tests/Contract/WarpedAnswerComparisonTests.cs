@@ -4,7 +4,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -300,7 +300,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         await askingBranch.Recall()
             .Projection(new CountQuery<User>(user => user.Username == "Ada"));
-        await new Seed<User>(new User(Guid.NewGuid(), "Ralph"))
+        await new PlantableEntity<User>(new User(Guid.NewGuid(), "Ralph"))
             .Plant(memory);
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
 
@@ -383,7 +383,7 @@ public sealed class WarpedAnswerComparisonTests
                             await warpedMemories[0].NewBranch()
                                 .Recall()
                                 .Projection(new PostCountQuery(Guid.Empty));
-                            await new Seed<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
+                            await new PlantableEntity<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
                                 .Plant(memory);
                         }
                     }
@@ -434,7 +434,7 @@ public sealed class WarpedAnswerComparisonTests
                 })
             );
         failures.Clear();
-        await new Seed<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
+        await new PlantableEntity<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
             .Plant(memory);
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
 

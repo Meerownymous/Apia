@@ -18,9 +18,9 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var lateBranch = memory.NewBranch();
         await lateBranch.Entities<User>()
             .Entity(user.UserId);
@@ -276,10 +276,10 @@ public sealed class MemoryTests
         var ids = new AscendingIds(12);
         var storedIds = ids.Where((_, index) => index % 3 != 1)
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var id in Enumerable.Reverse(storedIds))
-            await seedingBranch.Save(new User(id, $"user-{id:N}"));
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(new User(id, $"user-{id:N}"));
+        await plantingBranch.CommitOrThrow();
         var stagingBranch = memory.NewBranch();
         foreach (var id in
             ids.Except(storedIds)
@@ -645,9 +645,9 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(user.UserId);
@@ -665,9 +665,9 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(user.UserId);
@@ -693,10 +693,10 @@ public sealed class MemoryTests
         var memory = memories.Memory(new EmptyWarps());
         var movedUser = new User(Guid.NewGuid(), "Ada");
         var rewrittenUser = new User(Guid.NewGuid(), "Grace");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(movedUser);
-        await seedingBranch.Save(rewrittenUser);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(movedUser);
+        await plantingBranch.Save(rewrittenUser);
+        await plantingBranch.CommitOrThrow();
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(movedUser.UserId);
@@ -724,10 +724,10 @@ public sealed class MemoryTests
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(user.UserId);
@@ -827,9 +827,9 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<User>(user.UserId);
         await deletingBranch.Entities<User>()
@@ -847,9 +847,9 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(user.UserId);
@@ -955,10 +955,10 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new Post(Guid.NewGuid(), author, "mine, committed", 0, DateTime.UtcNow));
-        await seedingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new Post(Guid.NewGuid(), author, "mine, committed", 0, DateTime.UtcNow));
+        await plantingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
+        await plantingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(new AuthorScopes(author))
                 .NewBranch();
@@ -980,10 +980,10 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var stranger = Guid.NewGuid();
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
-        await seedingBranch.Save(new Post(Guid.NewGuid(), stranger, "also someone else's", 0, DateTime.UtcNow));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
+        await plantingBranch.Save(new Post(Guid.NewGuid(), stranger, "also someone else's", 0, DateTime.UtcNow));
+        await plantingBranch.CommitOrThrow();
 
         Assert.Equal(
             0,
@@ -1061,9 +1061,9 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await branch.Delete<User>(user.UserId);
         await branch.Save(user with { Username = "Ralph" });
@@ -1158,10 +1158,10 @@ public sealed class MemoryTests
         var posts = Enumerable.Range(0, 100)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var rewritingBranch = memory.NewBranch();
         foreach (var post in posts)
             await rewritingBranch.Save(post with { Content = "rewritten" });
@@ -1183,10 +1183,10 @@ public sealed class MemoryTests
         var posts = Enumerable.Range(0, 100)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<Post>()
             .Entity(posts[42].PostId);
@@ -1214,9 +1214,9 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var comment = new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "read", DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(comment);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(comment);
+        await plantingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
@@ -1248,9 +1248,9 @@ public sealed class MemoryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var comment = new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "read", DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(comment);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(comment);
+        await plantingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
@@ -1281,10 +1281,10 @@ public sealed class MemoryTests
         var posts = Enumerable.Range(0, 100)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<Post>()
             .Entity(posts[42].PostId);
@@ -1312,10 +1312,10 @@ public sealed class MemoryTests
         var posts = Enumerable.Range(0, 1000)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var removingBranch = memory.NewBranch();
         foreach (var post in posts.Where(post => post.LikeCount % 7 != 0))
             await removingBranch.Delete<Post>(post.PostId);
@@ -1340,10 +1340,10 @@ public sealed class MemoryTests
         var posts = Enumerable.Range(0, 100)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var removingBranch = memory.NewBranch();
         foreach (var post in posts)
         {
@@ -1366,10 +1366,10 @@ public sealed class MemoryTests
         var posts = Enumerable.Range(0, 100)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var removingBranch = memory.NewBranch();
         await removingBranch.Entities<Post>()
             .Entity(posts[42].PostId);
@@ -1397,10 +1397,10 @@ public sealed class MemoryTests
         var posts = Enumerable.Range(0, 100)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var removingBranch = memory.NewBranch();
         await removingBranch.Entities<Post>()
             .Entity(posts[42].PostId);

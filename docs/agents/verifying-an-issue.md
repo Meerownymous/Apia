@@ -38,7 +38,7 @@ list of failures decided the design.
 
 If you test a race only once, it may pass by luck. `RacingCommitTests` shows how to do it:
 
-- It seeds an entity and lets every branch read it.
+- It plants an entity and lets every branch read it.
 - It releases all branches with one `TaskCompletionSource`, created with `RunContinuationsAsynchronously`.
 - It counts the committed outcomes over twenty rounds.
 
