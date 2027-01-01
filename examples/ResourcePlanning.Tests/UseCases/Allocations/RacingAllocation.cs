@@ -50,5 +50,5 @@ public sealed class RacingAllocation(IMemory memory)
                         scopes
                     )
             ).Run(wish)
-        ).Match(allocation => true, _ => false, _ => false, _ => false, _ => false, _ => false);
+        ).Match(planned => true, _ => false, _ => false, _ => false, _ => false, _ => false);
 }

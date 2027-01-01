@@ -1,6 +1,6 @@
 using Apia;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Likes.CountByPost;
 using SocialNetwork.Discussion.UseCases.Posts;
@@ -49,7 +49,7 @@ public sealed class LikeCountByPostTests
         var graceId = Guid.NewGuid();
         var postId = Guid.NewGuid();
         await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, graceId)),
             new GreetingPost(
                 postId,
                 graceId,

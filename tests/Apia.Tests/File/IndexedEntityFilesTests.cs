@@ -17,11 +17,11 @@ public sealed class IndexedEntityFilesTests
         var users = Enumerable.Range(0, 1100)
             .Select(index => new User(Guid.NewGuid(), $"user-{index}"))
             .ToList();
-        var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
+        var plantingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         foreach (var user in users)
-            await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
 
         var logState = await new FileCommitLog(directory)
             .State();

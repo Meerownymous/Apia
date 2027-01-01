@@ -2,6 +2,37 @@
 
 A use case reads and writes entities through a memory. You compose the memory once: in RAM, on files or on Postgres.
 
+## Before you write what a use case takes or returns
+
+A wish and an outcome never contain an entity, a record inside one or its id type, so pack their values into new
+records. Otherwise the stored model shapes the API and its clients, and data gets out that nobody needs.
+
+| You write | It contains |
+| --- | --- |
+| `Wish`, nested in the use case | Only what the use case needs |
+| The outcome, nested in the same use case | Only values whose reader you can name. An enum may pass |
+| `Success`, if the caller needs no value: `PostLiking` | Nothing |
+| A record that is only a part of one of these, nested inside it | The same as the record around it |
+| A single value, such as a count: `IUseCase<LikesByPost.Wish, int>` | The value as it is |
+| A refusal, in a file of its own beside the use cases: `NoSuchPost` | What was refused |
+
+This use case has a wish, an outcome and a part of that outcome:
+
+```csharp
+public sealed class ChangesByPost(IRecall recall)
+    : IUseCase<ChangesByPost.Wish, ChangesByPost.History>
+{
+    public sealed record Wish(Guid PostId);
+
+    public sealed record History(IReadOnlyList<History.Change> Changes)
+    {
+        public sealed record Change(string Text, DateTime ChangedAt);
+    }
+
+    public async Task<History> Run(Wish wish) => …
+}
+```
+
 ## Before you add a member to an entity
 
 Ask: may many people change it at once? If so, all but one of the overlapping commits are `Stale`, and APIA7001 warns
@@ -27,8 +58,12 @@ new CommitDelayingMemorizing(
 
 ## Read the outcome of a commit
 
-If a commit is `Stale`, it has written nothing. Handle it with `Match`, or write `memory.CommitOrThrow(async branch => …)`.
-APIA7002 warns you if nothing reads the outcome of a commit.
+If a commit is `Stale`, it has written nothing. APIA7002 warns you if nothing reads the outcome of a commit.
+
+| You want | Write |
+| --- | --- |
+| A refusal, `Conflict` of this app, whose text says what happened and contains nothing stored. `Stale` stays inside the use case, because it names entities with their ids | `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Success()` |
+| An exception | `memory.CommitOrThrow(async branch => …)` |
 
 ## Match on an answer still on its way
 
@@ -38,10 +73,16 @@ If you have to name the result type, name every type argument:
 await branch.Recall()
     .Entities<Post>()
     .Entity(postId)
-    .Match<Post, NotFound, OneOf<Post, NoSuchPost>>(
-        post => post,
+    .Match<Post, NotFound, OneOf<PostText, NoSuchPost>>(
+        post => new PostText(post.Content),
         _ => new NoSuchPost(postId)
     );
+```
+
+`OneOf.Types` has a `NotFound` too. If a file uses both namespaces, say which one you mean, or the compiler reports CS0104:
+
+```csharp
+using NotFound = Apia.Memory.Store.NotFound;
 ```
 
 ## Namespaces
@@ -56,4 +97,5 @@ await branch.Recall()
 | `Apia.Memory.Blueprint` | `EntityBlueprint`, `BlueprintEnvelope` |
 | `Apia.Indexes` | `EntityIndexes` |
 | `Apia.Query` | `CountQuery`, `ProjectionQueryEnvelope`, `AggregateQueryEnvelope` |
+| `OneOf.Types` | `Success`, and another `NotFound` |
 | `Apia.Ram`, `Apia.File`, `Apia.Postgres` | `RamMemory`, `FileMemory`, `PostgresMemory` |

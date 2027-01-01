@@ -2,7 +2,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Postgres;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Identity;
 using Marten;
 using OneOf;

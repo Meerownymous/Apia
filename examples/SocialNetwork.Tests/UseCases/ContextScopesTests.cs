@@ -2,7 +2,7 @@ using Apia;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.Tests.Memory;
@@ -29,7 +29,7 @@ public sealed class ContextScopesTests
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
@@ -47,7 +47,7 @@ public sealed class ContextScopesTests
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
 
         Assert.True(

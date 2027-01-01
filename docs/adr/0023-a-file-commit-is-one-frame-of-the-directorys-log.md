@@ -66,7 +66,7 @@ needs one flush per commit and one index copy per merge.
 Posts of about 240 bytes, Release, three alternating runs, before (PR #103, ee1d212) and after. 300 commits per
 figure, so each figure has one merge. Milliseconds:
 
-| Entities | Update one, median | Update one, p99 | Insert one, median | Seeding them in one commit | 200 point reads | `All()` |
+| Entities | Update one, median | Update one, p99 | Insert one, median | Saving them in one commit | 200 point reads | `All()` |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 000, before | 16,9–17,2 | 52–54 | 13,0–13,7 | 15–17 | 29–31 | 9 |
 | 1 000, after | 4,0–4,1 | 6–8 | 4,1–4,9 | 21–31 | 28–31 | 8 |
@@ -77,9 +77,9 @@ figure, so each figure has one merge. Milliseconds:
 
 - Eight commits at once on 1 000 posts, five seconds: 54–58 commits a second before, 217–244 after.
 - `F_FULLFSYNC` for 300 bytes: 4,0 ms, against 0,02 ms for the write alone.
-- Seeding 200 000 with `DOTNET_TieredPGO=0`: 367–418 ms before, 322–328 ms after. So the seeding column above measures
+- Saving 200 000 with `DOTNET_TieredPGO=0`: 367–418 ms before, 322–328 ms after. So the saving column above measures
   the JIT as much as the code.
-- Four seedings of 200 000 in one process: 313–631 ms before, 332–668 ms after.
+- Saving 200 000 four times in one process: 313–631 ms before, 332–668 ms after.
 - `MethodImplOptions.AggressiveOptimization` on the merge: 5 % less time. We left it out of the code.
 - Only `fsync`: 0,1–2 ms a commit.
 - Listing a directory: 9 µs with five files. A point read takes 60 µs.

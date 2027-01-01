@@ -1,7 +1,7 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 
-namespace Apia.Tests.Seeding;
+namespace Apia.Tests.Planting;
 
 /// <summary>Post with any content, created anew each time it is staged.</summary>
 public sealed class AnyPost()

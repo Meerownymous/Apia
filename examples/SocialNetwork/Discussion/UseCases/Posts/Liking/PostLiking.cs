@@ -1,7 +1,9 @@
 using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
 using OneOf;
+using OneOf.Types;
 using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.UseCases;
 
@@ -9,7 +11,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Liking;
 
 /// <summary>Adds a member's like to a post, unless they already like it.</summary>
 public sealed class PostLiking(IMemorizing discussion)
-    : UseCaseEnvelope<PostLiking.Wish, OneOf<Like, NoSuchPost, AlreadyLiked>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostLiking.Wish, OneOf<Success, NoSuchPost, AlreadyLiked, Conflict>>(async (wish, answer) =>
     {
         var branch = discussion.NewBranch();
         var like = NewLike(wish);
@@ -26,10 +28,9 @@ public sealed class PostLiking(IMemorizing discussion)
             .Then(async () =>
             {
                 await branch.Save(like);
-                return await branch.Commit()
-                    .Match(_ => false, stale => true)
-                        ? new AlreadyLiked(wish.PostId)
-                        : like;
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The post or your like changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {
@@ -38,17 +39,12 @@ public sealed class PostLiking(IMemorizing discussion)
 
     private static Like NewLike(Wish wish) =>
         new(
-            new LikePairIdentity()
-                .Of(wish),
+            StableLikeId(wish),
             wish.MemberId,
             wish.PostId
         );
 
-    /// <summary>Identity that gives the same member and post the same id.</summary>
-    private sealed class LikePairIdentity() : IdentityEnvelope<Wish>(
-        new AsIdentity<Wish>(wish =>
-            new BytesIdentity()
-                .Of([..wish.MemberId.ToByteArray(), ..wish.PostId.ToByteArray()])
-        )
-    );
+    private static Guid StableLikeId(Wish wish) =>
+        new BytesIdentity()
+            .Of([..wish.MemberId.ToByteArray(), ..wish.PostId.ToByteArray()]);
 }

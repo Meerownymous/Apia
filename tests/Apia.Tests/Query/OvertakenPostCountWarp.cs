@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Apia.Memory;
 using Apia.Query;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
@@ -19,7 +19,7 @@ public sealed class OvertakenPostCountWarp(
         {
             var count = await inner.Result(terms, recall, scopes);
             if (overtakingPosts.TryDequeue(out var post))
-                await new Seed<Post>(post)
+                await new PlantableEntity<Post>(post)
                     .Plant(memory);
             return count;
         }
