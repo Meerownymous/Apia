@@ -49,9 +49,7 @@ public sealed class BatchCommittingTransformOperation : IStorageOperation, IExce
         transformed = IsRefusal(original)
             ? new DBConcurrencyException(
                 "Postgres refused this commit.",
-                new AggregateException(
-                    refusals.Append(original)
-                )
+                new AggregateException(refusals.Append(original))
             )
             : new InvalidOperationException($"Postgres failed this commit: {original.Message}", original);
         return IsRetriedByMarten(original);

@@ -6,7 +6,6 @@ namespace Apia.Test.Shared;
 
 /// <summary>Assertions about a recall.</summary>
 // An assertion is called on its class, as in xUnit.
-#pragma warning disable SNIP1001_StaticClass, SNIP1010_PublicMember
 public static class AssertRecall
 {
     public static Task<T> Finds<T>(Func<Task<OneOf<T, NotFound>>> read) =>

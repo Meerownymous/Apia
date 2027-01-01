@@ -24,9 +24,7 @@ public sealed class DirectoryFileChangeSetTests
         );
         var firstPath = Path.Combine(directory, "first.pending");
         var secondPath = Path.Combine(directory, "second.pending");
-        var blockedPath = Directory.CreateDirectory(
-            Path.Combine(directory, "second")
-        ).FullName;
+        var blockedPath = Directory.CreateDirectory(Path.Combine(directory, "second")).FullName;
         await System.IO.File.WriteAllTextAsync(firstPath, "first");
         await System.IO.File.WriteAllTextAsync(secondPath, "second");
         changeSet.Stage(
@@ -70,9 +68,7 @@ public sealed class DirectoryFileChangeSetTests
         );
         var keptPath = Path.Combine(directory, "kept");
         var pendingPath = Path.Combine(directory, "next.pending");
-        var blockedPath = Directory.CreateDirectory(
-            Path.Combine(directory, "next")
-        ).FullName;
+        var blockedPath = Directory.CreateDirectory(Path.Combine(directory, "next")).FullName;
         await System.IO.File.WriteAllTextAsync(keptPath, "visible secret");
         await System.IO.File.WriteAllTextAsync(pendingPath, "next");
         changeSet.Stage(
@@ -113,9 +109,7 @@ public sealed class DirectoryFileChangeSetTests
 
         Assert.Equal(
             "visible secret",
-            await System.IO.File.ReadAllTextAsync(
-                Path.Combine(directory, "kept")
-            )
+            await System.IO.File.ReadAllTextAsync(Path.Combine(directory, "kept"))
         );
     }
 
@@ -131,9 +125,7 @@ public sealed class DirectoryFileChangeSetTests
 
         Assert.Equal(
             "visible       ",
-            await System.IO.File.ReadAllTextAsync(
-                Path.Combine(directory, "kept")
-            )
+            await System.IO.File.ReadAllTextAsync(Path.Combine(directory, "kept"))
         );
     }
 
@@ -155,9 +147,7 @@ public sealed class DirectoryFileChangeSetTests
 
         Assert.Equal(
             "visible secret",
-            await System.IO.File.ReadAllTextAsync(
-                Path.Combine(directory, "kept")
-            )
+            await System.IO.File.ReadAllTextAsync(Path.Combine(directory, "kept"))
         );
     }
 
@@ -269,9 +259,7 @@ public sealed class DirectoryFileChangeSetTests
             new FileCommitLog(directory)
         ).Resume();
 
-        Assert.Empty(
-            Directory.GetFiles(directory)
-        );
+        Assert.Empty(Directory.GetFiles(directory));
     }
 
     [Theory]

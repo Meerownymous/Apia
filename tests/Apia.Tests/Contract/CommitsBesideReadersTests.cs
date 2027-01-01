@@ -20,9 +20,7 @@ public sealed class CommitsBesideReadersTests
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
         await AssertBranch.Commits(() => plantingBranch.Commit());
-        using var readingTime = new CancellationTokenSource(
-            TimeSpan.FromSeconds(SECONDS)
-        );
+        using var readingTime = new CancellationTokenSource(TimeSpan.FromSeconds(SECONDS));
         var readers = Enumerable.Range(0, READERS)
             .Select(_ => Task.Run(async () =>
             {

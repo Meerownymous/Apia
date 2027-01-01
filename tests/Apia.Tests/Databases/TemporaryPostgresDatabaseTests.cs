@@ -12,8 +12,7 @@ public sealed class TemporaryPostgresDatabaseTests
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(
             variable,
-            new PostgresServer()
-                .ConnectionString()
+            new PostgresServer().ConnectionString()
         );
         var database = new TemporaryPostgresDatabase(variable);
         database.Create();
@@ -30,8 +29,7 @@ public sealed class TemporaryPostgresDatabaseTests
     [SkippableFact]
     public void IsGoneOnceDropped()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(variable, connection);
         var database = new TemporaryPostgresDatabase(variable);

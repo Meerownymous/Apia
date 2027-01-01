@@ -47,8 +47,6 @@ public sealed class PostTagging(IMemorizing memorizing)
 
     private static Guid StableTagId(Wish wish) =>
         new(
-            MD5.HashData(
-                Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}")
-            )
+            MD5.HashData(Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}"))
         );
 }

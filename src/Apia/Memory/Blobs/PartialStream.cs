@@ -33,9 +33,8 @@ public sealed class PartialStream(Stream inner, long from, long blobSizeBytes) :
     public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 
     public override int Read(byte[] buffer, int offset, int count) =>
-        ReadAsync(
-            buffer.AsMemory(offset, count)
-        ).AsTask()
+        ReadAsync(buffer.AsMemory(offset, count))
+            .AsTask()
             .GetAwaiter()
             .GetResult();
 

@@ -1,15 +1,12 @@
 using Apia;
 using Apia.Memory;
-using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 using OneOf.Types;
-using Timelines.UseCases.Images;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Tags.SharedQueries;
-using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Posts.Deletion;
 
@@ -30,7 +27,8 @@ public sealed class PostDeletion(IMemorizing memorizing)
         {
             await branch.Delete<Post>(wish.PostId);
             await DeleteTags(branch, wish.PostId);
-            await DeleteUnshownBlobs(branch, forgottenPosts);
+            await new UnshownBlobDeletion(branch)
+                .Run(forgottenPosts);
             return await branch.Commit() is { Value: Stale }
                 ? new Conflict("The post or its images and videos changed in the meantime. Try again.")
                 : new Success();
@@ -46,17 +44,5 @@ public sealed class PostDeletion(IMemorizing memorizing)
             branch.Aggregate(new TagsByPostsQuery([postId]))
         )
             await branch.Delete<Tag>(tag.TagId);
-    }
-
-    private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> forgottenPosts)
-    {
-        await foreach (var content in
-            branch.Aggregate(new UnshownContentsQuery(forgottenPosts))
-        )
-            await (
-                content.Kind == ContentKind.Image
-                    ? branch.Delete<IBlob<Image>>(content.BlobId)
-                    : branch.Delete<IBlob<Video>>(content.BlobId)
-            );
     }
 }

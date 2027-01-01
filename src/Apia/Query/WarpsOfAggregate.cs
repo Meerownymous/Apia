@@ -19,3 +19,11 @@ public sealed class WarpsOfAggregate<TTerms, TResult>(IAggregateWarp<TTerms, TRe
     public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
         noWarps.Result(query, recall, scopes);
 }
+
+/// <summary>Warps that contain only one warp: <c>new PostgresUserFeedWarp(documents).AsWarps()</c>.</summary>
+public static partial class WarpSmarts
+{
+    /// <summary>Warps that contain only this aggregate warp.</summary>
+    public static IWarps AsWarps<TTerms, T>(this IAggregateWarp<TTerms, T> warp) =>
+        new WarpsOfAggregate<TTerms, T>(warp);
+}

@@ -26,9 +26,7 @@ public sealed class PostgresCountedReads(
         await using var connection = documents.Storage.Database.CreateConnection();
         await connection.OpenAsync();
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead);
-        await using var session = documents.LightweightSession(
-            SessionOptions.ForTransaction(transaction)
-        );
+        await using var session = documents.LightweightSession(SessionOptions.ForTransaction(transaction));
         await foreach (var entity in
             entities(
                 await table.Count<T>(session),

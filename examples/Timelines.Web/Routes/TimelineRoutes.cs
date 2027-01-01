@@ -48,9 +48,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
             wish => wish.OwnerId,
             owned => new TimelinesByOwner(owned.Recall())
         ).Run(
-            new(
-                Id(person)
-            )
+            new(Id(person))
         );
 
     private static Task<IResult> CreateTimeline(IMemory memory, string person, NewTimeline timeline) =>

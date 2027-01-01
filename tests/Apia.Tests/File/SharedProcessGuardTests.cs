@@ -29,9 +29,7 @@ public sealed class SharedProcessGuardTests
                         secondAtWork.SetResult();
                         return Task.FromResult(1);
                     })
-                ).WaitAsync(
-                    TimeSpan.FromSeconds(5)
-                )
+                ).WaitAsync(TimeSpan.FromSeconds(5))
             ).Sum()
         );
     }

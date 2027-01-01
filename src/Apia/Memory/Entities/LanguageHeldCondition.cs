@@ -24,9 +24,7 @@ public sealed class LanguageHeldCondition<T>(
             UnaryExpression unary when SupportsOperation(unary) => FirstUnsupportedPart(unary.Operand),
             BinaryExpression binary when SupportsOperation(binary) => FirstUnsupportedPart([binary.Left, binary.Right]),
             MethodCallExpression call when IsConstantStringSearch(call) || IsContainsCall(call)
-                => FirstUnsupportedPart(
-                    InstanceAndArguments(call)
-                ),
+                => FirstUnsupportedPart(InstanceAndArguments(call)),
             MethodCallExpression call when IsAnyItem(call) || IsAnyOverItems(call) => new None(typeof(string)),
             _ => NamedConstruct(piece),
         };

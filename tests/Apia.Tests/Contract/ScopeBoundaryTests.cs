@@ -78,8 +78,7 @@ public sealed class ScopeBoundaryTests
             warplessCount,
             await new ScopedMemory(
                 memory,
-                new BlankUserFeedWarp()
-                    .AsWarps(),
+                new BlankUserFeedWarp().AsWarps(),
                 new AuthorScopes(reader)
             ).Aggregate(new UserFeedQuery(stranger.UserId, 20))
                 .CountAsync()

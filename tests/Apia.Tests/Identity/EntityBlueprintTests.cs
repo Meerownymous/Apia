@@ -210,9 +210,7 @@ public sealed class EntityBlueprintTests
         );
         var night = new Poster(Guid.NewGuid(), "Night");
         await new PlantableBlob<Poster>(night, [1])
-            .Plant(
-                blueprint.In(backend)
-            );
+            .Plant(blueprint.In(backend));
         var blob = await blueprint.In(backend)
             .Entities<IBlob<Poster>>()
             .Entity(night.PosterId)

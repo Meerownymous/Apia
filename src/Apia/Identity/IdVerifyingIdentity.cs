@@ -8,9 +8,7 @@ public sealed class IdVerifyingIdentity<T>(IIdentities identities)
 {
     private static IIdentity<T> Verified(IIdentity<T> identity) =>
         new AsIdentity<T>(entity =>
-            NonEmptyOrThrow(
-                identity.Of(entity)
-            )
+            NonEmptyOrThrow(identity.Of(entity))
         );
 
     private static Guid NonEmptyOrThrow(Guid id) =>

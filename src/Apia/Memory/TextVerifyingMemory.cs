@@ -82,14 +82,10 @@ public sealed class TextVerifyingMemory(IMemory inner)
             throw new NotSupportedException("This converter writes.");
 
         public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
-            writer.WriteStringValue(
-                StorableTextOrThrow(value)
-            );
+            writer.WriteStringValue(StorableTextOrThrow(value));
 
         public override void WriteAsPropertyName(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
-            writer.WritePropertyName(
-                StorableTextOrThrow(value)
-            );
+            writer.WritePropertyName(StorableTextOrThrow(value));
 
         private string StorableTextOrThrow(T value)
         {

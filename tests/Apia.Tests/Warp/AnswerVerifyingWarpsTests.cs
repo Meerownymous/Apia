@@ -22,12 +22,7 @@ public sealed class AnswerVerifyingWarpsTests
         var createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, createdAt);
-        var memory = memories.Memory(
-            new AnswerVerifyingWarps(
-                new ConditionedUserFeedWarp()
-                    .AsWarps()
-            )
-        );
+        var memory = memories.Memory(new AnswerVerifyingWarps(new ConditionedUserFeedWarp().AsWarps()));
         var branch = memory.NewBranch();
         await branch.Save(author);
         await branch.Save(post);
@@ -48,12 +43,7 @@ public sealed class AnswerVerifyingWarpsTests
     public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
     {
         var author = Guid.NewGuid();
-        var memory = memories.Memory(
-            new AnswerVerifyingWarps(
-                new ConditionedPostCountWarp()
-                    .AsWarps()
-            )
-        );
+        var memory = memories.Memory(new AnswerVerifyingWarps(new ConditionedPostCountWarp().AsWarps()));
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "counted too", 0, DateTime.UtcNow));
@@ -72,10 +62,7 @@ public sealed class AnswerVerifyingWarpsTests
     {
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(
-                new AnswerVerifyingWarps(
-                    new ReversedAllPostsWarp()
-                        .AsWarps()
-                ),
+                new AnswerVerifyingWarps(new ReversedAllPostsWarp().AsWarps()),
                 new ExampleBlueprint()
             )
         );
@@ -99,10 +86,7 @@ public sealed class AnswerVerifyingWarpsTests
             async () =>
                 await new DeterminismVerifyingMemory(
                     new RamMemory(
-                        new AnswerVerifyingWarps(
-                            new BlankUserFeedWarp()
-                                .AsWarps()
-                        ),
+                        new AnswerVerifyingWarps(new BlankUserFeedWarp().AsWarps()),
                         new ExampleBlueprint()
                     )
                 ).Aggregate(new UserFeedQuery(Guid.NewGuid(), 3))
@@ -158,10 +142,7 @@ public sealed class AnswerVerifyingWarpsTests
                     async () =>
                         await new DeterminismVerifyingMemory(
                             new RamMemory(
-                                new AnswerVerifyingWarps(
-                                    new LeakingPostCountWarp()
-                                        .AsWarps()
-                                ),
+                                new AnswerVerifyingWarps(new LeakingPostCountWarp().AsWarps()),
                                 new ExampleBlueprint()
                             )
                         ).Recall()
@@ -181,10 +162,7 @@ public sealed class AnswerVerifyingWarpsTests
                     async () =>
                         await new DeterminismVerifyingMemory(
                             new RamMemory(
-                                new AnswerVerifyingWarps(
-                                    new LeakingTotalCountWarp()
-                                        .AsWarps()
-                                ),
+                                new AnswerVerifyingWarps(new LeakingTotalCountWarp().AsWarps()),
                                 new ExampleBlueprint()
                             )
                         ).Recall()
@@ -223,10 +201,7 @@ public sealed class AnswerVerifyingWarpsTests
             async () =>
                 await new ScopedMemory(
                     new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint())),
-                    new AnswerVerifyingWarps(
-                        new BlankUserFeedWarp()
-                            .AsWarps()
-                    ),
+                    new AnswerVerifyingWarps(new BlankUserFeedWarp().AsWarps()),
                     new EmptyScopes()
                 ).Aggregate(new UserFeedQuery(Guid.NewGuid(), 3))
                     .ToListAsync()

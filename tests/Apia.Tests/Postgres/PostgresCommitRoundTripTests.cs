@@ -19,8 +19,7 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsAsManyCommands_AfterFiftyReadsAsAfterOne()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var counts = new List<int>();
         foreach (var readCount in new[] { 1, 50 })
         {
@@ -64,8 +63,7 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsOneBatch_AfterARead()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -100,8 +98,7 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsOneBatch_WritingTwoDifferentEntitiesItDidNotRead()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -138,8 +135,7 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsOneBatch_AfterReadingTwoDifferentEntities()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -181,8 +177,7 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsOneBatch_WhenAReadMoved()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -220,8 +215,7 @@ public sealed class PostgresCommitRoundTripTests
     [SkippableFact]
     public async Task Commit_SendsItsBatchOnce_WhenPostgresFailsIt()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(

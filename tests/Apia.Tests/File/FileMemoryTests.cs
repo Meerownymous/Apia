@@ -335,12 +335,8 @@ public sealed class FileMemoryTests
         }
         foreach (var index in new[] { 4094, 8192 })
         {
-            users.Remove(
-                Guid.ParseExact($"{2 * index + 2:x32}", "N")
-            );
-            await changingBranch.Delete<User>(
-                Guid.ParseExact($"{2 * index + 2:x32}", "N")
-            );
+            users.Remove(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
+            await changingBranch.Delete<User>(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
         }
         foreach (var odd in new[] { 2 * 4096 + 1, 2 * 8192 + 1, 2 * 10_000 + 1 })
         {
@@ -393,12 +389,8 @@ public sealed class FileMemoryTests
         }
         foreach (var index in new[] { 4094, 8192 })
         {
-            users.Remove(
-                Guid.ParseExact($"{2 * index + 2:x32}", "N")
-            );
-            await changingBranch.Delete<User>(
-                Guid.ParseExact($"{2 * index + 2:x32}", "N")
-            );
+            users.Remove(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
+            await changingBranch.Delete<User>(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
         }
         foreach (var odd in new[] { 2 * 4096 + 1, 2 * 8192 + 1, 2 * 10_000 + 1 })
         {
@@ -466,12 +458,8 @@ public sealed class FileMemoryTests
         }
         foreach (var index in new[] { 4094, 8192 })
         {
-            users.Remove(
-                Guid.ParseExact($"{2 * index + 2:x32}", "N")
-            );
-            await changingBranch.Delete<User>(
-                Guid.ParseExact($"{2 * index + 2:x32}", "N")
-            );
+            users.Remove(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
+            await changingBranch.Delete<User>(Guid.ParseExact($"{2 * index + 2:x32}", "N"));
         }
         foreach (var odd in new[] { 2 * 4096 + 1, 2 * 8192 + 1, 2 * 10_000 + 1 })
         {
@@ -579,9 +567,7 @@ public sealed class FileMemoryTests
         Assert.IsType<Committed>(
             (
                 await changingBranch.Commit()
-                    .WaitAsync(
-                        TimeSpan.FromSeconds(5)
-                    )
+                    .WaitAsync(TimeSpan.FromSeconds(5))
             ).Value
         );
     }

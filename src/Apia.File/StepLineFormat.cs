@@ -6,9 +6,7 @@ namespace Apia.File;
 public sealed class StepLineFormat(ILineFormat<IReadOnlyList<string>> fieldsFormat)
     : LineFormatEnvelope<OneOf<PendingMove, Erasure, Leftover>>(
         step =>
-            fieldsFormat.Line(
-                Fields(step)
-            ),
+            fieldsFormat.Line(Fields(step)),
         line =>
             fieldsFormat.Value(line)
                 .Match(StepOrNone, none => none)

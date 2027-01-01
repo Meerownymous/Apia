@@ -19,9 +19,7 @@ public sealed class PublicationFinishingStoreTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var recording = Task.Run(async () =>
         {
-            while (!System.IO.File.Exists(
-                Path.Combine(directory, ".apia.publication")
-            ))
+            while (!System.IO.File.Exists(Path.Combine(directory, ".apia.publication")))
                 await Task.Delay(1);
         });
         var memory = new DeterminismVerifyingMemory(
@@ -61,9 +59,8 @@ public sealed class PublicationFinishingStoreTests
 
         Assert.Equal(
             post,
-            await reading.WaitAsync(
-                TimeSpan.FromSeconds(90)
-            ).Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+            await reading.WaitAsync(TimeSpan.FromSeconds(90))
+                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
         );
         await commit;
     }
@@ -107,18 +104,14 @@ public sealed class PublicationFinishingStoreTests
             .All()
             .ToListAsync()
             .AsTask();
-        await begun.Task.WaitAsync(
-            TimeSpan.FromSeconds(30)
-        );
+        await begun.Task.WaitAsync(TimeSpan.FromSeconds(30));
         var mergingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 1100))
             await mergingBranch.Save(new User(Guid.NewGuid(), $"user {number}"));
         var commit = mergingBranch.Commit();
         var finished = await Task.WhenAny(
             commit,
-            Task.Delay(
-                TimeSpan.FromSeconds(10)
-            )
+            Task.Delay(TimeSpan.FromSeconds(10))
         );
         commitSignal.TrySetResult();
         await reading;

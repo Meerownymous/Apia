@@ -15,9 +15,7 @@ public sealed class ScenarioTests
         var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
         await new Scenario(
-            new Scenario(
-                new PlantableEntity<User>(new User(Guid.NewGuid(), "Ada"))
-            ),
+            new Scenario(new PlantableEntity<User>(new User(Guid.NewGuid(), "Ada"))),
             new PlantableEntity<User>(new User(Guid.NewGuid(), "Bob"))
         ).Plant(memory);
 
@@ -78,12 +76,11 @@ public sealed class ScenarioTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Plant_AnswersCommitted(ITheoryMemory backend) =>
         Assert.True(
-            await new Scenario(
-                new PlantableEntity<User>(new User(Guid.NewGuid(), "Ada"))
-            ).Plant(
-                new EntityBlueprint<User>(user => user.UserId)
-                    .In(backend)
-            ).Match(committed => true, _ => false)
+            await new Scenario(new PlantableEntity<User>(new User(Guid.NewGuid(), "Ada")))
+                .Plant(
+                    new EntityBlueprint<User>(user => user.UserId)
+                        .In(backend)
+                ).Match(committed => true, _ => false)
         );
 
     [SkippableTheory]

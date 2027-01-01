@@ -40,8 +40,7 @@ public sealed class IsBackendReachableQueryTests
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(
             variable,
-            new PostgresServer()
-                .ConnectionString()
+            new PostgresServer().ConnectionString()
         );
         var database = new TemporaryPostgresDatabase(variable);
         database.Create();

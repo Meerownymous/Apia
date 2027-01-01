@@ -51,9 +51,7 @@ public sealed class BlobBranch<TDetails>(
         inner.Commit()
             .Match<Committed, Stale, OneOf<Committed, Stale>>(
                 done =>
-                    new Committed(
-                        NamedAsBlobs(done.Changes)
-                    ),
+                    new Committed(NamedAsBlobs(done.Changes)),
                 stale =>
                     new Stale(
                         NamedAsBlobs(stale.Changes),
@@ -70,9 +68,7 @@ public sealed class BlobBranch<TDetails>(
             var details = blob.Details();
             var pieces = new List<BlobPiece<TDetails>>();
             var reading = new Lazy<Task<IReadOnlyCollection<Guid>>>(() =>
-                RawDataLocations(
-                    identity.Of(details)
-                )
+                RawDataLocations(identity.Of(details))
             );
             await blob.WriteTo(
                 new WriteDelegatingContents(contents, (place, raw) => Write(details, place, raw, pieces, reading)),
@@ -178,9 +174,8 @@ public sealed class BlobBranch<TDetails>(
     private async Task SaveKeepingRawData(TDetails details)
     {
         var restamped = await inner.Entities<BlobLocation<TDetails>>()
-            .Entity(
-                identity.Of(details)
-            ).Match(
+            .Entity(identity.Of(details))
+            .Match(
                 stored => stored with
                 {
                     DetailsFingerprint = Fingerprint(details)

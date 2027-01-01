@@ -23,9 +23,7 @@ public sealed class RacingAllocation(IMemory memory)
                 }
             ))).ToList();
         var decided = await Task.Run(() =>
-            decisions.Wait(
-                TimeSpan.FromSeconds(MAX_WAIT_SECONDS)
-            )
+            decisions.Wait(TimeSpan.FromSeconds(MAX_WAIT_SECONDS))
         );
         release.SetResult();
         return decided

@@ -76,9 +76,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     }
 
     private static Task Resume(string directory, IGuard visible) =>
-        System.IO.File.Exists(
-            RecordPath(directory)
-        )
+        System.IO.File.Exists(RecordPath(directory))
             ? visible.Run(async () =>
             {
                 await FinishRecord(directory, _ => true);
@@ -92,9 +90,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         await log.Append(
             state,
             staged.Changes,
-            StepLines(
-                StepsAwaitingReaders(staged.KeptSteps)
-            ).ToList()
+            StepLines(StepsAwaitingReaders(staged.KeptSteps))
+                .ToList()
         );
         Clear(staged);
     }
@@ -136,11 +133,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                             new Readers(directory, LOG_READERS_PREFIX, state.Generation)
                         )
                     )
-            ).Concat(
-                UnsettledSteps(staged, state)
-            ).Concat(
-                StepLines(waitingSteps)
-            )
+            ).Concat(UnsettledSteps(staged, state))
+                .Concat(StepLines(waitingSteps))
         );
         var publishedState = await log.State();
         await SettleSteps(directory, visible, log, staged, publishedState);
@@ -238,21 +232,20 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     private static async Task FinishRecord(string directory, Func<string, bool> isRead)
     {
-        if (System.IO.File.Exists(
-            RecordPath(directory)
-        ))
+        if (System.IO.File.Exists(RecordPath(directory)))
             ApplyOrDiscard(
                 directory,
-                await System.IO.File.ReadAllLinesAsync(
-                    RecordPath(directory)
-                ),
+                await System.IO.File.ReadAllLinesAsync(RecordPath(directory)),
                 isRead
             );
     }
 
     private static void ApplyOrDiscard(string directory, IReadOnlyCollection<string> recordedLines, Func<string, bool> isRead)
     {
-        if (recordedLines.LastOrDefault() == COMPLETE_MARK)
+        if (
+            recordedLines.TakeLast(1)
+                .Contains(COMPLETE_MARK)
+        )
             ApplyRecord(
                 directory,
                 recordedLines.Where(isRead)
@@ -271,16 +264,12 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             )
         )
             Delete(move.Pending);
-        System.IO.File.Delete(
-            RecordPath(directory)
-        );
+        System.IO.File.Delete(RecordPath(directory));
     }
 
     private static void ApplyRecord(string directory, IEnumerable<string> recordedLines)
     {
-        MoveFiles(
-            PendingMoves(directory, recordedLines)
-        );
+        MoveFiles(PendingMoves(directory, recordedLines));
         KeepRecordedSteps(directory);
     }
 
@@ -324,9 +313,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
             staged,
             state,
             waitingSteps.Where(line =>
-                StepsAwaitingReaders(
-                    StepsOrThrow([line], state.Log)
-                ).All(due.Contains)
+                StepsAwaitingReaders(StepsOrThrow([line], state.Log))
+                    .All(due.Contains)
             )
         );
     }
@@ -337,9 +325,8 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
         visible.Run(() =>
             Task.FromResult(
                 StepsWithoutReaders(
-                    StepsAwaitingReaders(
-                        StepsOrThrow(waitingSteps, state.Log)
-                    ).ToList()
+                    StepsAwaitingReaders(StepsOrThrow(waitingSteps, state.Log))
+                        .ToList()
                 )
             )
         );
@@ -398,9 +385,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
     private static async Task<IReadOnlyCollection<OneOf<Erasure, Leftover>>> WaitingSteps(string directory) =>
         StepsAwaitingReaders(
             StepsOrThrow(
-                await LinesOrNone(
-                    WaitingStepsPath(directory)
-                ),
+                await LinesOrNone(WaitingStepsPath(directory)),
                 WaitingStepsPath(directory)
             )
         ).Distinct()
@@ -509,9 +494,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
                 StepLines(waitingSteps)
             );
         else
-            System.IO.File.Delete(
-                WaitingStepsPath(directory)
-            );
+            System.IO.File.Delete(WaitingStepsPath(directory));
     }
 
     private static async Task ReplaceFileAtomically(string directory, string path, string draftPath, IEnumerable<string> lines)

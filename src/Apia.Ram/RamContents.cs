@@ -40,8 +40,6 @@ public sealed class RamContents : ContentsEnvelope
         var chunk = new byte[CHUNK_BYTES];
         int readBytes;
         while ((readBytes = await raw.ReadAsync(chunk)) > 0)
-            await target.WriteAsync(
-                chunk.AsMemory(0, readBytes)
-            );
+            await target.WriteAsync(chunk.AsMemory(0, readBytes));
     }
 }

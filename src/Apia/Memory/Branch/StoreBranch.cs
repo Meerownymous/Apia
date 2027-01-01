@@ -149,13 +149,9 @@ public sealed class StoreBranch(
         return await commit.Write(new JoinedStagings(staged, revisionReads))
             .Match<Committed, Stale, OneOf<Committed, Stale>>(
                 committed =>
-                    new Committed(
-                        WithoutRevisions(committed.Changes)
-                    ),
+                    new Committed(WithoutRevisions(committed.Changes)),
                 stale =>
-                    new Stale(
-                        WithoutRevisions(stale.Changes)
-                    )
+                    new Stale(WithoutRevisions(stale.Changes))
             );
     }
 

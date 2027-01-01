@@ -62,9 +62,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
                 FirstAnswerOrThrow(
                     NoWritesSinceNow(startedWrites, finishedWrites),
                     () =>
-                        Listed(
-                            inner.Projection(query)
-                        ),
+                        Listed(inner.Projection(query)),
                     inner,
                     query
                 )
@@ -89,9 +87,7 @@ public sealed class DeterminismVerifyingMemory : MemoryEnvelope
         {
             var (first, second) = await TwoAnswers(quiet, ask, query);
             if (!await AnswersAgree(first, second, recall) && quiet())
-                throw new InvalidOperationException(
-                    DifferingAnswersMessage(query)
-                );
+                throw new InvalidOperationException(DifferingAnswersMessage(query));
             return first;
         }
 

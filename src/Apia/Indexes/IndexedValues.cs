@@ -24,9 +24,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
         condition switch
         {
             BinaryExpression { NodeType: ExpressionType.AndAlso } both => AskedValues(both.Left, members)
-                .Concat(
-                    AskedValues(both.Right, members)
-                ),
+                .Concat(AskedValues(both.Right, members)),
             BinaryExpression { NodeType: ExpressionType.Equal, Left: ConstantExpression value } equality =>
                 ValuesAskedOfMember(equality.Right, new[] { value.Value }, members),
             BinaryExpression { NodeType: ExpressionType.Equal, Right: ConstantExpression value } equality =>
@@ -74,9 +72,7 @@ public sealed class IndexedValues<T>(IReadOnlyList<EntityIndex<T>> indexes, IEnu
             {
                 typeof(string), typeof(Guid), typeof(decimal), typeof(DateTime), typeof(DateTimeOffset), typeof(TimeSpan),
                 typeof(DateOnly), typeof(TimeOnly)
-            }.Contains(
-                WithoutNullable(given)
-            );
+            }.Contains(WithoutNullable(given));
 
     private static Type WithoutNullable(Type given) =>
         new NullFallback<Type>(

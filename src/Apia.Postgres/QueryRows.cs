@@ -8,13 +8,7 @@ namespace Apia.Postgres;
 
 /// <summary>Rows that a Marten query reads, narrowed by the function.</summary>
 public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, IQueryable<T>> entitiesAsNarrowed)
-    : RowsEnvelope(parameters => QueryAsRowsSource(documents, entitiesAsNarrowed, parameters))
-{
-    private static async Task<string> QueryAsRowsSource(
-        IDocumentStore documents,
-        Func<IQueryable<T>, IQueryable<T>> entitiesAsNarrowed,
-        NpgsqlParameterCollection parameters
-    )
+    : RowsEnvelope(async parameters =>
     {
         await using var session = documents.QuerySession();
         await session.Database.EnsureStorageExistsAsync(typeof(T));
@@ -28,8 +22,8 @@ public sealed class QueryRows<T>(IDocumentStore documents, Func<IQueryable<T>, I
             parameters.Add(renamed);
         }
         return $"({WithAllColumns(WithPrefixedParameters(command.CommandText, prefix))})";
-    }
-
+    })
+{
     private static string WithPrefixedParameters(string statement, string prefix) =>
         Regex.Replace(statement, @":(p\d+)", $":{prefix}$1");
 

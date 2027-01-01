@@ -16,8 +16,7 @@ public sealed class NewestByKeyRowsTests
     [SkippableFact]
     public async Task Source_IsReadByTheIndexOfKeyAndMoment()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var stores = new List<IDocumentStore>();
         var memory = new PostgresMemory(
             connection,

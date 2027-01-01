@@ -26,9 +26,8 @@ public sealed class OneFrameCommitLog : CommitLogEnvelope
     {
         var frame = $"H {1:D19} {Encoding.UTF8.GetByteCount(line) + 1:D19}\n{line}\n";
         var checksum = Convert.ToHexString(
-            SHA256.HashData(
-                Encoding.UTF8.GetBytes(frame)
-            ).AsSpan(0, 16)
+            SHA256.HashData(Encoding.UTF8.GetBytes(frame))
+                .AsSpan(0, 16)
         );
         Directory.CreateDirectory(directory);
         System.IO.File.WriteAllText(

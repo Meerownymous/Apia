@@ -1,12 +1,8 @@
 namespace Apia.Snippers.Tests.Modelling;
 
 /// <summary>Snippet with a use case that saves the changed post, followed by further code.</summary>
-public sealed class SaveSnippet(string changedPost, string furtherCode) : ISnippet
-{
-    /// <summary>Snippet without further code.</summary>
-    public SaveSnippet(string changedPost) : this(changedPost, string.Empty) { }
-
-    public string Code() =>
+public sealed class SaveSnippet(string changedPost, string furtherCode)
+    : SnippetEnvelope(() =>
         $$"""
         using System;
         using System.Collections.Generic;
@@ -39,5 +35,9 @@ public sealed class SaveSnippet(string changedPost, string furtherCode) : ISnipp
         }
 
         {{furtherCode}}
-        """;
+        """
+    )
+{
+    /// <summary>Snippet without further code.</summary>
+    public SaveSnippet(string changedPost) : this(changedPost, string.Empty) { }
 }

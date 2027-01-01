@@ -4,9 +4,7 @@ namespace Apia.Memory.Blobs;
 public sealed class MissingRawDataException : InvalidOperationException
 {
     public MissingRawDataException(Guid location)
-        : base(
-            Explanation(location)
-        )
+        : base(Explanation(location))
     {
     }
 

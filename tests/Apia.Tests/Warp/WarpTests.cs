@@ -66,8 +66,7 @@ public sealed class WarpTests
             (
                 await new DeterminismVerifyingMemory(
                     new RamMemory(
-                        new BlankUserFeedWarp()
-                            .AsWarps(),
+                        new BlankUserFeedWarp().AsWarps(),
                         new ExampleBlueprint()
                     )
                 ).Aggregate(new UserFeedQuery(user, 3))

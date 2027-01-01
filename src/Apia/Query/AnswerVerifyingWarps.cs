@@ -21,9 +21,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             new EntityNotingScopes(scopes, reachedEntities)
         ).Match(
             warpResults =>
-                OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                    Verified(query, warpResults, recall, reachedEntities)
-                ),
+                OneOf<IAsyncEnumerable<T>, None>.FromT0(Verified(query, warpResults, recall, reachedEntities)),
             none => none
         );
     }
@@ -37,9 +35,7 @@ public sealed class AnswerVerifyingWarps(IWarps inner) : IWarps
             new EntityNotingScopes(scopes, reachedEntities)
         ).Match(
             warpResult =>
-                OneOf<Task<T>, None>.FromT0(
-                    Verified(query, warpResult, recall, reachedEntities)
-                ),
+                OneOf<Task<T>, None>.FromT0(Verified(query, warpResult, recall, reachedEntities)),
             none => none
         );
     }

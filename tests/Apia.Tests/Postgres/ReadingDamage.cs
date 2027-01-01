@@ -3,9 +3,8 @@ using Npgsql;
 namespace Apia.Tests.Postgres;
 
 /// <summary>Damage to the readings of a schema until a moment, so that no such row can be read.</summary>
-public sealed class ReadingDamage(string connection, string schema, DateTimeOffset until) : IDamage
-{
-    public async Task Happen()
+public sealed class ReadingDamage(string connection, string schema, DateTimeOffset until)
+    : DamageEnvelope(async () =>
     {
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
@@ -23,5 +22,4 @@ public sealed class ReadingDamage(string connection, string schema, DateTimeOffs
         );
         damage.Parameters.AddWithValue("until", until);
         await damage.ExecuteNonQueryAsync();
-    }
-}
+    });

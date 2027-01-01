@@ -23,9 +23,7 @@ public sealed class FlushSharingCommitLogTests
             .Select(_ => log.Flush())
             .ToArray();
         firstFlushLeaves.SetResult();
-        await Task.WhenAll(
-            waitingFlushes.Append(runningFlush)
-        );
+        await Task.WhenAll(waitingFlushes.Append(runningFlush));
         Assert.Equal(2, flushes.Value);
     }
 

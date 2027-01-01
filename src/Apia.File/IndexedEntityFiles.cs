@@ -69,9 +69,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
 
     private static Versioned<T> StoredEntity(IEntityJson<T> json, SafeFileHandle held, StoredPlace place) =>
         new(
-            json.Entity(
-                BytesOrThrow(held, place)
-            ),
+            json.Entity(BytesOrThrow(held, place)),
             place.Version
         );
 
@@ -172,9 +170,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                 if (known.EntityAsValues(entity.Entity)
                     .Any(asked.Values.Contains)
                 )
-                    held.Add(
-                        KeyValuePair.Create(saved.Key, entity)
-                    );
+                    held.Add(KeyValuePair.Create(saved.Key, entity));
             }
             foreach (var entity in held.OrderBy(entity => entity.Key))
                 yield return entity.Value;
@@ -225,9 +221,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             if (!entries.Entries.ContainsKey(stored.Id))
                 NotePlaceUnderValues(
                     places,
-                    entityAsValues(
-                        json.Entity(stored.Body)
-                    ),
+                    entityAsValues(json.Entity(stored.Body)),
                     stored
                 );
         return new MemberIds(bodies.Generation, entityAsValues, places);
@@ -239,9 +233,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         {
             places.TryAdd(value, []);
             places[value]
-                .Add(
-                    KeyValuePair.Create(stored.Id, stored.Place)
-                );
+                .Add(KeyValuePair.Create(stored.Id, stored.Place));
         }
     }
 
@@ -295,9 +287,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         );
         steps.AddRange(
             MergedErasures(
-                indexState.Places.Values.Concat(
-                    LoggedPlaces(ids, entries)
-                ),
+                indexState.Places.Values.Concat(LoggedPlaces(ids, entries)),
                 readers
             ).Select<Erasure, OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>(erasure => erasure)
         );
@@ -360,9 +350,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
 
     private static SafeFileHandle OpenMarkedLog(LogState logState, ICollection<IDisposable> marks)
     {
-        marks.Add(
-            ReadLockedMarkFile($"{logState.Log[..^".log".Length]}.reading")
-        );
+        marks.Add(ReadLockedMarkFile($"{logState.Log[..^".log".Length]}.reading"));
         return FileOpenToAppenders(logState.Log);
     }
 
@@ -383,9 +371,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         try
         {
             var loggedIds = entries.Entries.Keys.ToHashSet();
-            var saved = new Queue<KeyValuePair<Guid, StoredPlace>>(
-                PlacesOfSavedEntities(entries)
-            );
+            var saved = new Queue<KeyValuePair<Guid, StoredPlace>>(PlacesOfSavedEntities(entries));
             await foreach (var stored in indexedEntities)
             {
                 if (loggedIds.Contains(stored.Id))

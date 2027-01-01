@@ -23,9 +23,7 @@ public sealed class JoinedPieces<TDetails>(IReadOnlyCollection<BlobPiece<TDetail
                 .OrderByDescending(piece => piece.ArrivedAt)
                 .Take(1)
                 .ToList();
-            joined.AddRange(
-                next.Select(piece => new LocatedPiece(piece.Id, piece.From))
-            );
+            joined.AddRange(next.Select(piece => new LocatedPiece(piece.Id, piece.From)));
             reachedBytes = next.Sum(piece => piece.From + piece.LengthBytes);
             isBroken = next.Count == 0;
         } while (!isBroken && reachedBytes < blobSizeBytes);

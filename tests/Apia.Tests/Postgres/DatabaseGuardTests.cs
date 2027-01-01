@@ -14,8 +14,7 @@ public sealed class DatabaseGuardTests
     [SkippableFact]
     public async Task Run_AdmitsAsManyCommitsAtOnce_AsItIsWide()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var notedCounts = new List<int>();
         await using var database = NpgsqlDataSource.Create(connection);
@@ -45,8 +44,7 @@ public sealed class DatabaseGuardTests
     [SkippableFact]
     public async Task Run_AdmitsAsManyCommitsAtOnce_AsItIsWide_AcrossTwoMemoriesOverOneDatabase()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var name = $"commits-{Guid.NewGuid():N}";
         var notedCounts = new List<int>();
@@ -95,8 +93,7 @@ public sealed class DatabaseGuardTests
     [SkippableFact]
     public async Task Run_GivesTheTurnBack_WhenTheConnectionOfItsHolderEnds()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var name = $"commits-{Guid.NewGuid():N}";
         var holder = $"apia-holder-{Guid.NewGuid():N}";
         await using var holderDatabase = NpgsqlDataSource.Create($"{connection};Application Name={holder}");
@@ -126,16 +123,13 @@ public sealed class DatabaseGuardTests
         stopped.SetResult();
         await Record.ExceptionAsync(() => holding);
 
-        Assert.True(
-            outcome.Match(committed => true, _ => false)
-        );
+        Assert.True(outcome.Match(committed => true, _ => false));
     }
 
     [SkippableFact]
     public async Task Run_HoldsAllItsTurnsThroughOneConnection()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var holder = $"apia-holder-{Guid.NewGuid():N}";
         await using var holderDatabase = NpgsqlDataSource.Create($"{connection};Application Name={holder}");
         await using var database = NpgsqlDataSource.Create(connection);
@@ -152,9 +146,7 @@ public sealed class DatabaseGuardTests
                 return 0;
             })
         ).ToArray();
-        await Task.WhenAll(
-            taken.Select(each => each.Task)
-        );
+        await Task.WhenAll(taken.Select(each => each.Task));
         await using var counting = database.CreateCommand(
             $"select count(*) from pg_stat_activity where application_name = '{holder}'"
         );
@@ -170,8 +162,7 @@ public sealed class DatabaseGuardTests
     [SkippableFact]
     public async Task Run_GivesATurnToAnotherProcess_WhileItsOwnCallersKeepItBusy()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var name = $"commits-{Guid.NewGuid():N}";
         await using var busyDatabase = NpgsqlDataSource.Create(connection);
         await using var otherDatabase = NpgsqlDataSource.Create(connection);
@@ -194,9 +185,7 @@ public sealed class DatabaseGuardTests
             .Run(() => Task.FromResult(true));
         var first = await Task.WhenAny(
             other,
-            Task.Delay(
-                TimeSpan.FromSeconds(5)
-            )
+            Task.Delay(TimeSpan.FromSeconds(5))
         );
         stop.Cancel();
         await Task.WhenAll(working);

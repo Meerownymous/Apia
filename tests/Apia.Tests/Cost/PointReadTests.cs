@@ -76,9 +76,7 @@ public sealed class PointReadTests
                 directory,
                 new BodySizeNotingJson<User>(new SystemTextEntityJson<User>(), bodySizes)
             )
-        ).Entity(
-            Guid.ParseExact($"{stored:x32}", "N")
-        );
+        ).Entity(Guid.ParseExact($"{stored:x32}", "N"));
 
         Assert.Single(bodySizes);
     }

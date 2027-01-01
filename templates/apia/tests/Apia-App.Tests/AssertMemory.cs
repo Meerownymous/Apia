@@ -6,7 +6,6 @@ namespace Apia_App.Tests;
 
 /// <summary>Assertions about a memory.</summary>
 // An assertion is called on its class, as in xUnit.
-#pragma warning disable SNIP1001_StaticClass, SNIP1010_PublicMember
 public static class AssertMemory
 {
     public static Task<T> Commits<T>(Func<Task<OneOf<T, Stale>>> commit) => AssertBranch.Commits(commit);

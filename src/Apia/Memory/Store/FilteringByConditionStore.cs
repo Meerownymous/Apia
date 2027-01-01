@@ -60,8 +60,6 @@ public sealed class FilteringByConditionStore<T>(IStore<T> inner)
     private static IEnumerable<Expression> PartsSplitAtAnd(Expression body) =>
         body is BinaryExpression { NodeType: ExpressionType.AndAlso } both
             ? PartsSplitAtAnd(both.Left)
-                .Concat(
-                    PartsSplitAtAnd(both.Right)
-                )
+                .Concat(PartsSplitAtAnd(both.Right))
             : [body];
 }

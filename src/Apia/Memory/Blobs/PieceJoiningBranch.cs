@@ -149,9 +149,7 @@ public sealed class PieceJoiningBranch<TDetails>(
         IReadOnlyCollection<BlobPiece<TDetails>> presentPieces
     )
     {
-        await branch.Save(
-            new BlobLocation<TDetails>(saved.BlobId, [.. joined], saved.DetailsFingerprint)
-        );
+        await branch.Save(new BlobLocation<TDetails>(saved.BlobId, [.. joined], saved.DetailsFingerprint));
         await branch.Save(saved.Details);
         await DeleteAll(branch, presentPieces);
     }
@@ -164,11 +162,9 @@ public sealed class PieceJoiningBranch<TDetails>(
     ) =>
         contents.Remove(
             presentPieces.Select(piece => piece.Id)
-                .Concat(
-                    replacedPieces.Select(piece => piece.Location)
-                ).Except(
-                    joined.Select(piece => piece.Location)
-                ).ToList()
+                .Concat(replacedPieces.Select(piece => piece.Location))
+                .Except(joined.Select(piece => piece.Location))
+                .ToList()
         );
 
     private static async Task RemoveLeftovers(IContents contents, IMemory memory)

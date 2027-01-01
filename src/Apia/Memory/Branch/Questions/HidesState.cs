@@ -10,9 +10,8 @@ public sealed class HidesState(Type holder, IEnumerable<MemberInfo> shownMembers
                 new IsWrittenByHand(ancestor)
                     .Holds()
             ).SelectMany(DeclaredFields)
-            .Except(
-                shownMembers.SelectMany(ShownFields)
-            ).Any()
+            .Except(shownMembers.SelectMany(ShownFields))
+            .Any()
     )
 {
     private static IEnumerable<Type> ClassAndBases(Type given)

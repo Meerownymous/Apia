@@ -13,9 +13,7 @@ public sealed class EntityIdentities<TEntity>(Func<EntityId<TEntity>> id) : IIde
     /// <summary>Identities of one entity whose id is read from a member.</summary>
     public EntityIdentities(Expression<Func<TEntity, Guid>> member)
         : this(() =>
-            CompiledId(
-                OwnMemberOrThrow(member)
-            )
+            CompiledId(OwnMemberOrThrow(member))
         )
     {
     }

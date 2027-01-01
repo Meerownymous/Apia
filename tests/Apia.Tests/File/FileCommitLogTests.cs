@@ -32,9 +32,7 @@ public sealed class FileCommitLogTests
 
         Assert.Equal(
             indexedBytes,
-            await System.IO.File.ReadAllBytesAsync(
-                Path.Combine(directory, "Apia.Tests.Entities.User.ids")
-            )
+            await System.IO.File.ReadAllBytesAsync(Path.Combine(directory, "Apia.Tests.Entities.User.ids"))
         );
     }
 

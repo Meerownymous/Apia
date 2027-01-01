@@ -52,12 +52,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<FramedPicture>();
 
         Assert.NotEqual(
-            identity.Of(
-                new FramedPicture(new LabelledPicture(1, "sunrise"))
-            ),
-            identity.Of(
-                new FramedPicture(new LabelledPicture(1, "sunset"))
-            )
+            identity.Of(new FramedPicture(new LabelledPicture(1, "sunrise"))),
+            identity.Of(new FramedPicture(new LabelledPicture(1, "sunset")))
         );
     }
 
@@ -216,12 +212,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<WeighedPicture>();
 
         Assert.NotEqual(
-            identity.Of(
-                new WeighedPicture(1, new Weight(1200))
-            ),
-            identity.Of(
-                new WeighedPicture(1, new Weight(1300))
-            )
+            identity.Of(new WeighedPicture(1, new Weight(1200))),
+            identity.Of(new WeighedPicture(1, new Weight(1300)))
         );
     }
 
@@ -344,12 +336,8 @@ public sealed class ShownValuesIdentityTests
         var identity = new ShownValuesIdentity<MeasuredPicture>();
 
         Assert.NotEqual(
-            identity.Of(
-                new MeasuredPicture(1, new Length(120))
-            ),
-            identity.Of(
-                new MeasuredPicture(1, new Length(130))
-            )
+            identity.Of(new MeasuredPicture(1, new Length(120))),
+            identity.Of(new MeasuredPicture(1, new Length(130)))
         );
     }
 

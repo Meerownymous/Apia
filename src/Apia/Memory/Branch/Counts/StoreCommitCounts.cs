@@ -9,9 +9,8 @@ namespace Apia.Memory.Branch.Counts;
 public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
 {
     public Task<long> Count<T>() =>
-        store.Entity(
-            StableCountId(typeof(T))
-        ).Match(stored => stored.Entity.Count, _ => 0L);
+        store.Entity(StableCountId(typeof(T)))
+            .Match(stored => stored.Entity.Count, _ => 0L);
 
     public async Task Raise<T>()
     {
@@ -28,9 +27,7 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
 
     private static Guid StableCountId(Type entity) =>
         new(
-            MD5.HashData(
-                Encoding.UTF8.GetBytes($"{entity}")
-            )
+            MD5.HashData(Encoding.UTF8.GetBytes($"{entity}"))
         );
 
     private static CommitCount Incremented(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>

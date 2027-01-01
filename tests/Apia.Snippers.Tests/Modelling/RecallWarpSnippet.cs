@@ -1,9 +1,8 @@
 namespace Apia.Snippers.Tests.Modelling;
 
 /// <summary>Snippet with a warp, and the parts of Apia it uses.</summary>
-public sealed class RecallWarpSnippet(string warp) : ISnippet
-{
-    public string Code() =>
+public sealed class RecallWarpSnippet(string warp)
+    : SnippetEnvelope(() =>
         $$"""
         namespace Apia.Memory { public interface IRecall { int Count(); } }
         namespace Apia.Memory.Scope { public interface IScopes { int Count(); } }
@@ -26,5 +25,5 @@ public sealed class RecallWarpSnippet(string warp) : ISnippet
             }
         }
         {{warp}}
-        """;
-}
+        """
+    );

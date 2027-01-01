@@ -18,9 +18,7 @@ public sealed class IdMemberVerifyingIdentities(IDocumentStore store, IIdentitie
         inner.Identity<T>()
             .Match(
                 stated =>
-                    OneOf<EntityId<T>, None>.FromT0(
-                        Verified(stated)
-                    ),
+                    OneOf<EntityId<T>, None>.FromT0(Verified(stated)),
                 none => none
             );
 

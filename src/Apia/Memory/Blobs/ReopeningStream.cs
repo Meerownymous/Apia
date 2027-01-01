@@ -39,9 +39,8 @@ public sealed class ReopeningStream(long length, Stream firstStream, Func<long, 
     }
 
     public override int Read(byte[] buffer, int offset, int count) =>
-        ReadAsync(
-            buffer.AsMemory(offset, count)
-        ).AsTask()
+        ReadAsync(buffer.AsMemory(offset, count))
+            .AsTask()
             .GetAwaiter()
             .GetResult();
 

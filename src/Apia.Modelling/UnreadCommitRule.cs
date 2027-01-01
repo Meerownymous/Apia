@@ -47,9 +47,7 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
                 CallsOrPasses(unread, outcome, "CommitOr")
             )
         )
-            context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, unread.Syntax.GetLocation())
-            );
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, unread.Syntax.GetLocation()));
     }
 
     private static bool CallsOrPasses(IOperation operation, INamedTypeSymbol outcome, string name) =>

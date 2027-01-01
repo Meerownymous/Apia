@@ -190,7 +190,7 @@ new AsMemory(
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the
   owner: `new OwnerScopes<Post>(post => post.OwnerId, ownerId)`.
-- If several use cases share a step, each one has it as a private method.
+- If several use cases share a step, it is a use case of its own, such as `UnshownBlobDeletion` (SNIP1040_CopiedBody).
 - `Stale` stays inside a use case, because it names entities with their ids. The use case returns a refusal instead. Its
   text says what happened and contains nothing stored. An app with Eluvion takes the `Conflict` of Eluvion, and any
   other app declares its own beside its `IUseCase`.

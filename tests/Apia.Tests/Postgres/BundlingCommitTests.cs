@@ -183,8 +183,7 @@ public sealed class BundlingCommitTests
     [SkippableFact]
     public async Task Commit_FailsEveryMember_WhereTheDatabaseIsOutOfReach()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var documents = new ExampleDocumentStore(connection);
 
         Assert.Equal(

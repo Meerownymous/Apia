@@ -211,9 +211,7 @@ public sealed class TransferTests
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var sending = storage.SendingPlace(
-            TimeSpan.FromMinutes(5)
-        );
+        var sending = storage.SendingPlace(TimeSpan.FromMinutes(5));
         using var browser = new HttpClient();
         using var firstBody = new FileBody([1, 2, 3]);
         using var first = await browser.PutAsync(sending.Url, firstBody);
@@ -265,9 +263,7 @@ public sealed class TransferTests
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
-        var oldId = Guid.CreateVersion7(
-            DateTimeOffset.UtcNow.AddDays(-2)
-        );
+        var oldId = Guid.CreateVersion7(DateTimeOffset.UtcNow.AddDays(-2));
         var newId = Guid.CreateVersion7();
         await storage.Send(oldId, [7]);
         await storage.Send(newId, [1, 2, 3]);
@@ -295,9 +291,7 @@ public sealed class TransferTests
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
-        var oldId = Guid.CreateVersion7(
-            DateTimeOffset.UtcNow.AddDays(-2)
-        );
+        var oldId = Guid.CreateVersion7(DateTimeOffset.UtcNow.AddDays(-2));
         var newId = Guid.CreateVersion7();
         await storage.Send(oldId, [7]);
         await storage.Send(newId, [1, 2, 3]);
@@ -316,9 +310,7 @@ public sealed class TransferTests
     [ClassData(typeof(StorageBundle))]
     public async Task SendingPlace_GivesAUrl_ThatExpires(IStorage storage)
     {
-        var sending = storage.SendingPlace(
-            TimeSpan.FromSeconds(1)
-        );
+        var sending = storage.SendingPlace(TimeSpan.FromSeconds(1));
         await Task.Delay(4_000);
 
         using var browser = new HttpClient();

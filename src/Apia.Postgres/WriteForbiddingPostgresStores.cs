@@ -82,9 +82,7 @@ public sealed class WriteForbiddingPostgresStores(
         )
         {
             await using var own = documents.LightweightSession();
-            return await storeAsAnswer(
-                SessionStore(own, identities, changeStagingStores)
-            );
+            return await storeAsAnswer(SessionStore(own, identities, changeStagingStores));
         }
 
         private static async IAsyncEnumerable<T> UnsharedSessionEntities(

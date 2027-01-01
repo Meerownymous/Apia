@@ -86,9 +86,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             removesInBulk ? [] : removed,
             savesDirectly
                 ? entity =>
-                    session.QueueOperation(
-                        BatchUpsert(identity, columnValues, mapping, [entity])
-                    )
+                    session.QueueOperation(BatchUpsert(identity, columnValues, mapping, [entity]))
                 : entity => session.Store(entity)
         );
         if (saved.Count > 0
@@ -200,15 +198,11 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
         foreach (var chunk in
             saved.OrderBy(
                 entity =>
-                    HexId(
-                        identity.Of(entity)
-                    ),
+                    HexId(identity.Of(entity)),
                 StringComparer.Ordinal
             ).Chunk(MAX_SAVES_PER_STATEMENT)
         )
-            session.QueueOperation(
-                BatchUpsert(identity, columnValues, mapping, chunk)
-            );
+            session.QueueOperation(BatchUpsert(identity, columnValues, mapping, chunk));
     }
 
     private static DirectUpsertOperation BatchUpsert(IIdentity<T> identity, IColumnValues columnValues, IDocumentType mapping, T[] saved) =>
@@ -270,9 +264,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
 
     private static Type ClassOfRow(IDocumentType mapping, DbDataReader rows) =>
         mapping.IsHierarchy()
-            ? mapping.TypeFor(
-                rows.GetString(2)
-            )
+            ? mapping.TypeFor(rows.GetString(2))
             : typeof(T);
 
     private static async Task<IReadOnlyDictionary<Guid, Guid>> VersionsOfTenant(

@@ -33,8 +33,7 @@ public sealed class PostgresCountWarpTests
     public async Task Result_CountsAnUnreadablePost_InAMemoryOfAConnectionString()
     {
         var author = Guid.NewGuid();
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new IndexedPostMemory(connection, schema);
         await new PlantableEntities<Post>(new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch))
@@ -53,8 +52,7 @@ public sealed class PostgresCountWarpTests
     public async Task Result_CountsAnUnreadablePost_WithinAScope()
     {
         var author = Guid.NewGuid();
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new IndexedPostMemory(connection, schema);
         await new PlantableEntities<Post>(new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch))
@@ -73,8 +71,7 @@ public sealed class PostgresCountWarpTests
     [SkippableFact]
     public async Task Result_CountsInSql_WhereAFeatureHidesByACondition()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             connection,
@@ -98,8 +95,7 @@ public sealed class PostgresCountWarpTests
     [SkippableFact]
     public async Task Result_CountsInSql_WhereThePostsAreSeldomWritten()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             connection,
@@ -122,8 +118,7 @@ public sealed class PostgresCountWarpTests
     [SkippableFact]
     public async Task Result_CountsAnUnreadablePost_InABranch()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new IndexedPostMemory(connection, schema);
         await new PlantableEntities<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
@@ -198,12 +193,9 @@ public sealed class PostgresCountWarpTests
     public async Task Result_Throws_WhereTheIdentityComputesTheId()
     {
         var memory = new PostgresMemory(
-            new PostgresServer()
-                .ConnectionString(),
+            new PostgresServer().ConnectionString(),
             $"apia_{Guid.NewGuid():N}",
-            new EntityBlueprint<Post>(
-                new IdNotingIdentity<Post>(new PostIdentity(), [])
-            )
+            new EntityBlueprint<Post>(new IdNotingIdentity<Post>(new PostIdentity(), []))
         );
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>

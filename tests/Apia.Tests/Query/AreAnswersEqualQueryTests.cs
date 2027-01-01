@@ -17,10 +17,7 @@ public sealed class AreAnswersEqualQueryTests
                 [new List<int> { 1 }],
                 [new PictureNumbers([1], 2)],
                 () => decision
-            ).Result(
-                new VerifiedRamMemory()
-                    .Recall()
-            )
+            ).Result(new VerifiedRamMemory().Recall())
         );
 
     [Fact]
@@ -30,9 +27,6 @@ public sealed class AreAnswersEqualQueryTests
                 [new RatedPicture(1, 4)],
                 [new RatedPicture(1, 5)],
                 () => true
-            ).Result(
-                new VerifiedRamMemory()
-                    .Recall()
-            )
+            ).Result(new VerifiedRamMemory().Recall())
         );
 }
