@@ -4,7 +4,7 @@ using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Test.Shared.Databases;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -20,7 +20,7 @@ public sealed class PostgresCountWarpTests
     {
         var commands = new List<string>();
         var memory = new CommandMemory(new PostgresServer(), commands);
-        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+        await new PlantableEntities<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
             .Plant(memory);
         commands.Clear();
         await memory.Recall()
@@ -37,7 +37,7 @@ public sealed class PostgresCountWarpTests
             .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new IndexedPostMemory(connection, schema);
-        await new Seeds<Post>(new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch))
+        await new PlantableEntities<Post>(new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch))
             .Plant(memory);
         await new PostTimeDamage(connection, schema)
             .Happen();
@@ -57,7 +57,7 @@ public sealed class PostgresCountWarpTests
             .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new IndexedPostMemory(connection, schema);
-        await new Seeds<Post>(new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch))
+        await new PlantableEntities<Post>(new Post(Guid.NewGuid(), author, "post", 0, DateTime.UnixEpoch))
             .Plant(memory);
         await new PostTimeDamage(connection, schema)
             .Happen();
@@ -81,7 +81,7 @@ public sealed class PostgresCountWarpTests
             schema,
             new EntityBlueprint<Post>(post => post.PostId, new ValueHidingFeature("Content", "archived"))
         );
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 0, DateTime.UnixEpoch),
             new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 0, DateTime.UnixEpoch)
         ).Plant(memory);
@@ -107,7 +107,7 @@ public sealed class PostgresCountWarpTests
             new EntityBlueprint<Post>(post => post.PostId)
                 .SeldomWritten()
         );
-        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+        await new PlantableEntities<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
             .Plant(memory);
         await new PostTimeDamage(connection, schema)
             .Happen();
@@ -126,7 +126,7 @@ public sealed class PostgresCountWarpTests
             .ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new IndexedPostMemory(connection, schema);
-        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+        await new PlantableEntities<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
             .Plant(memory);
         await new PostTimeDamage(connection, schema)
             .Happen();
@@ -146,7 +146,7 @@ public sealed class PostgresCountWarpTests
             new ExampleDocumentStore(new PostgresServer()),
             new ExampleDocumentStore(new PostgresServer())
         );
-        await new Seeds<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+        await new PlantableEntities<Post>(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
             .Plant(memory);
 
         Assert.Equal(

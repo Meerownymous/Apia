@@ -9,8 +9,8 @@ Amended by [ADR-0033](0033-a-memory-is-composed-of-blueprints.md): `ITheoryMemor
 ## Decision
 
 `tests/Apia.Test.Shared` has the objects that tests use and no application does. Every test project of the repository
-references it. It has the seeding of [ADR-0029](0029-a-scenario-is-planted-beside-the-blueprint.md) and `ITheoryMemory`:
-one backend at one location, in which a theory builds its memories.
+references it. It has the plantables of [ADR-0029](0029-a-scenario-is-planted-beside-the-blueprint.md) and
+`ITheoryMemory`: one backend at one location, in which a theory builds its memories.
 
 ```csharp
 [SkippableTheory]

@@ -1,6 +1,6 @@
 using Apia;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Comments;
 using SocialNetwork.Discussion.UseCases.Comments.ByPost;
@@ -58,7 +58,7 @@ public sealed class CommentsByPostTests
         var graceId = Guid.NewGuid();
         await new Scenario(
             new GreetingPost(postId),
-            new Seed<Comment>(new(Guid.NewGuid(), postId, graceId, "Welcome", noon))
+            new PlantableEntity<Comment>(new(Guid.NewGuid(), postId, graceId, "Welcome", noon))
         ).Plant(memory);
 
         Assert.Equal(

@@ -1,6 +1,6 @@
 using Apia;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using OneOf;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
@@ -20,7 +20,7 @@ public sealed class PostsByTimelineTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(
                 new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
@@ -50,7 +50,7 @@ public sealed class PostsByTimelineTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost("Vienna")
         ).Plant(memory);
@@ -69,7 +69,7 @@ public sealed class PostsByTimelineTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.Equal(
@@ -88,11 +88,11 @@ public sealed class PostsByTimelineTests
         var person = Guid.NewGuid();
         var travel = new Timeline(Guid.NewGuid(), person, "Travel");
         await new Scenario(
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 travel,
                 new BelongingPost("Vienna")
             ),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Reading"),
                 new BelongingPost("A book")
             )
@@ -112,7 +112,7 @@ public sealed class PostsByTimelineTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(

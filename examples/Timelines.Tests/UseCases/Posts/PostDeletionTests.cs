@@ -4,7 +4,7 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using OneOf;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
@@ -30,7 +30,7 @@ public sealed class PostDeletionTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "gone")
         ).Plant(memory);
@@ -51,7 +51,7 @@ public sealed class PostDeletionTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(
                 postId,
@@ -78,7 +78,7 @@ public sealed class PostDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 travel,
                 new BelongingImagePost(postId, imageId, "gone")
             )
@@ -100,7 +100,7 @@ public sealed class PostDeletionTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var gonePostId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(
                 gonePostId,
@@ -130,7 +130,7 @@ public sealed class PostDeletionTests
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "mine")
         ).Plant(memory);
@@ -150,7 +150,7 @@ public sealed class PostDeletionTests
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "mine")
         ).Plant(memory);
@@ -176,11 +176,11 @@ public sealed class PostDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(travelPostId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Reading"),
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Again")
             )
@@ -206,11 +206,11 @@ public sealed class PostDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(travelPostId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Reading"),
                 new BelongingImagePost(readingPostId, imageId, "Again")
             )
@@ -237,7 +237,7 @@ public sealed class PostDeletionTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 travel,
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             )
@@ -263,11 +263,11 @@ public sealed class PostDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
 
         Assert.True(
@@ -296,11 +296,11 @@ public sealed class PostDeletionTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
         await new PostDeletion(
             new CommitDelayingMemorizing(
@@ -332,7 +332,7 @@ public sealed class PostDeletionTests
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
             new Mp4Video(videoId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingShowingPost(
                     postId,

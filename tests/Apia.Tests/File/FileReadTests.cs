@@ -14,10 +14,10 @@ public sealed class FileReadTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
-        var user = new User(Guid.NewGuid(), "seeded");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var user = new User(Guid.NewGuid(), "stored");
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         await using var held = new FileStream(
             Path.Combine(directory, ".apia.turn"),
             FileMode.OpenOrCreate,

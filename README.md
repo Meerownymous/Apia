@@ -996,14 +996,14 @@ await memory.CommitOrThrow(branch =>
 );
 ```
 
-For a test, we first plant entities into the memory. A `Seed` is one entity, a `Scenario` is several.
+For a test, we first plant entities into the memory. A `PlantableEntity` is one, a `Scenario` is several.
 
 ```csharp
 var ada = new User(Guid.NewGuid(), "Ada");
 // We describe the situation: Ada, and a post of hers.
 var adaGreets = new Scenario(
-    new Seed<User>(ada),
-    new Seed<Post>(
+    new PlantableEntity<User>(ada),
+    new PlantableEntity<Post>(
         new Post(
             Guid.NewGuid(),
             ada.UserId,
@@ -1018,7 +1018,7 @@ var adaGreets = new Scenario(
 await adaGreets.Plant(memory);
 ```
 
-We put what belongs to an entity into its seed:
+We put what belongs to an entity into its `PlantableEntity`:
 
 ```csharp
 // We define a post that belongs to a user.
@@ -1026,7 +1026,7 @@ public sealed class BelongingPost(string content)
     : IBelonging<User>
 {
     public IPlantable Of(User user) =>
-        new Seed<Post>(
+        new PlantableEntity<Post>(
             new Post(
                 Guid.NewGuid(),
                 user.UserId,
@@ -1038,7 +1038,7 @@ public sealed class BelongingPost(string content)
 }
 
 // We plant Ada together with two posts.
-await new Seed<User>(
+await new PlantableEntity<User>(
     ada,
     new BelongingPost("Hello"),
     new BelongingPost("Bye")
@@ -1050,14 +1050,14 @@ If we need a situation often, we give it a name:
 ```csharp
 // We name the situation: a user who said hello.
 public sealed class GreetingUser(User user) : PlantableEnvelope(
-    new Seed<User>(
+    new PlantableEntity<User>(
         user,
         new BelongingPost("Hello")
     )
 );
 ```
 
-If we plant a seed with an id that is already stored, it replaces what was there. Details:
+If we plant an entity with an id that is already stored, it replaces what was there. Details:
 [ADR-0029](docs/adr/0029-a-scenario-is-planted-beside-the-blueprint.md).
 
 ## Examples
