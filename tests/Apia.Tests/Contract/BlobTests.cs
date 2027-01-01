@@ -5,7 +5,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -1517,8 +1517,8 @@ public sealed class BlobTests
         var id = Guid.NewGuid();
         var otherId = Guid.NewGuid();
         await new Scenario(
-            new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3]),
-            new BlobSeed<Poster>(new Poster(otherId, "Dawn"), [4])
+            new PlantableBlob<Poster>(new Poster(id, "Night"), [1, 2, 3]),
+            new PlantableBlob<Poster>(new Poster(otherId, "Dawn"), [4])
         ).Plant(memory);
         var branch = new BlobMemory<Poster>(
             contents,
