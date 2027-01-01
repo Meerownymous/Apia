@@ -2,11 +2,11 @@ using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
 using Apia.Query;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
-using Apia.Tests.Seeding;
+using Apia.Tests.Planting;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -35,9 +35,9 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 2, 9)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 2, 9)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 6, 9)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 6, 9)
             .Plant(memory);
 
         Assert.Equal(
@@ -55,9 +55,9 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2, 3, 4], 0, 9)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2, 3, 4], 0, 9)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [2], 1, 9)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [2], 1, 9)
             .Plant(memory);
 
         Assert.Equal(
@@ -75,9 +75,9 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
 
         Assert.Equal(
@@ -95,11 +95,11 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
 
         Assert.Equal(
@@ -157,7 +157,7 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [], 0, 0)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [], 0, 0)
             .Plant(memory);
 
         Assert.Equal(
@@ -175,9 +175,9 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Day"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Day"), [3], 2, 3)
             .Plant(memory);
 
         Assert.Equal(
@@ -195,9 +195,9 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 4)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 4)
             .Plant(memory);
 
         Assert.Equal(
@@ -215,9 +215,9 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Day"), [1, 2, 3], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Day"), [1, 2, 3], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1], 0, 3)
             .Plant(memory);
 
         Assert.Equal(
@@ -235,7 +235,7 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2, 3], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2, 3], 0, 3)
             .Plant(memory);
 
         Assert.Equal(
@@ -254,7 +254,7 @@ public sealed class MissingBytesQueryTests
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         var ownerId = Guid.NewGuid();
-        await new PieceSeed<Scan>(new Scan(id, ownerId), [1], 0, 3)
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [1], 0, 3)
             .Plant(memory);
 
         Assert.Equal(
@@ -274,7 +274,7 @@ public sealed class MissingBytesQueryTests
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         var ownerId = Guid.NewGuid();
-        await new PieceSeed<Scan>(new Scan(id, ownerId), [1], 0, 3)
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [1], 0, 3)
             .Plant(memory);
 
         Assert.Equal(
@@ -294,7 +294,7 @@ public sealed class MissingBytesQueryTests
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         var ownerId = Guid.NewGuid();
-        await new PieceSeed<Scan>(new Scan(id, ownerId), [1, 2, 3], 0, 3)
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2, 3], 0, 3)
             .Plant(memory);
 
         Assert.Equal(
@@ -312,7 +312,7 @@ public sealed class MissingBytesQueryTests
     public async Task ScopeEntities_Matching_LeavesOutAPiece_OfForbiddenDetails(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new PieceSeed<Scan>(new Scan(Guid.NewGuid(), Guid.NewGuid()), [1], 0, 3)
+        await new PlantablePiece<Scan>(new Scan(Guid.NewGuid(), Guid.NewGuid()), [1], 0, 3)
             .Plant(memory);
 
         Assert.Empty(
