@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Packs the library and its templates, starts a project from each template and runs the tests of the new project.
+# The new project also has to keep the rules of Apia and of Snippers.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -39,4 +40,11 @@ done
 
 # The use cases of the template keep the rules of Apia.
 dotnet add Shop/src/Shop package Apia.Snippers.Harsh --version "$version"
+dotnet build Shop -warnaserror
+
+# The template keeps the general rules too, in the version that Apia itself uses.
+snippers="$(sed -n 's/.*"Snippers\.Harsh" Version="\([^"]*\)".*/\1/p' "$repo/Directory.Build.props")"
+for project in src/Shop tests/Shop.Tests; do
+    dotnet add "Shop/$project" package Snippers.Harsh --version "${snippers:?Directory.Build.props names no version of Snippers.Harsh}"
+done
 dotnet build Shop -warnaserror
