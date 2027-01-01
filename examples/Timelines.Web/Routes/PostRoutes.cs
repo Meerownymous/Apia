@@ -62,8 +62,8 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
         ).Match(
             _ => Results.NoContent(),
             _ => Results.NotFound(),
-            unacceptable => Results.BadRequest(unacceptable),
-            conflict => Results.Conflict(conflict)
+            unacceptable => Results.BadRequest(unacceptable.Content()),
+            conflict => Results.Conflict(conflict.Content())
         );
 
     private static Task<IResult> ImageShown(IMemory memory, string person, Guid postId) =>
@@ -109,8 +109,8 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
             _ => Results.NoContent(),
             _ => Results.NotFound(),
             _ => Results.NotFound(),
-            unacceptable => Results.BadRequest(unacceptable),
-            conflict => Results.Conflict(conflict)
+            unacceptable => Results.BadRequest(unacceptable.Content()),
+            conflict => Results.Conflict(conflict.Content())
         );
 
     private static Task<IResult> DeletePost(IMemory memory, string person, Guid postId) =>
@@ -125,7 +125,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
         ).Match(
             _ => Results.NoContent(),
             _ => Results.NotFound(),
-            conflict => Results.Conflict(conflict)
+            conflict => Results.Conflict(conflict.Content())
         );
 
     private static Guid Id(string person) =>

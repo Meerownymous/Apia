@@ -1,8 +1,8 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Blobs;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Videos.ByPost;
@@ -23,7 +23,7 @@ public sealed class VideoByPost(IRecall recall)
         return videoIds is [var videoId, ..]
             ? await recall.Blobs<Video>()
                 .Entity(videoId)
-                .Match<IBlob<Video>, NotFound, OneOf<IBlob<VideoFormat>, NoSuchVideo>>(
+                .Match<IBlob<Video>, NoSuch<Guid>, OneOf<IBlob<VideoFormat>, NoSuchVideo>>(
                     video => video.Mapped(details => new VideoFormat(details.MediaType)),
                     _ => new NoSuchVideo(wish.PostId)
                 )

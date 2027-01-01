@@ -1,14 +1,15 @@
-using OneOf;
 using Apia.Indexes;
 using Apia.Memory.Store;
+using OneOf;
+using Replycate;
 
 namespace Apia.File;
 
 /// <summary>Files of entities, read together with the newer changes in the commit log.</summary>
 public interface IEntityFiles<T>
 {
-    /// <summary>Entity with its version, or NotFound.</summary>
-    Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logState);
+    /// <summary>Entity with its version, or NoSuch.</summary>
+    Task<OneOf<Versioned<T>, NoSuch<Guid>>> Entity(Guid id, LogState logState);
 
     /// <summary>Stored version of each id, leaving out ids that are not stored.</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids, LogState logState);

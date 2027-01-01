@@ -1,5 +1,6 @@
 using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Tests.Storing;
 
@@ -7,7 +8,7 @@ namespace Apia.Tests.Storing;
 public sealed class ReadOnlyStore<T>()
     : StoreEnvelope<T>(
         id =>
-            Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound(id)),
+            Task.FromResult<OneOf<Versioned<T>, NoSuch<Guid>>>(new NoSuch<Guid>(id)),
         _ => Task.FromResult<IReadOnlyDictionary<Guid, Guid>>(new Dictionary<Guid, Guid>()),
         AsyncEnumerable.Empty<T>,
         _ => AsyncEnumerable.Empty<T>(),

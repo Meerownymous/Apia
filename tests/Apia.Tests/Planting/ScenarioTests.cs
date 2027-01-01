@@ -2,6 +2,7 @@ using Apia.Memory.Blueprint;
 using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Planting;
@@ -46,7 +47,7 @@ public sealed class ScenarioTests
             "Grace",
             await memory.Entities<User>()
                 .Entity(ada.UserId)
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -113,7 +114,7 @@ public sealed class ScenarioTests
             "Ada",
             await memory.Entities<User>()
                 .Entity(ada.UserId)
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 }

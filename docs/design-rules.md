@@ -192,8 +192,7 @@ new AsMemory(
   owner: `new OwnerScopes<Post>(post => post.OwnerId, ownerId)`.
 - If several use cases share a step, it is a use case of its own, such as `UnshownBlobDeletion` (SNIP1040_CopiedBody).
 - `Stale` stays inside a use case, because it names entities with their ids. The use case returns a refusal instead. Its
-  text says what happened and contains nothing stored. An app with Eluvion takes the `Conflict` of Eluvion, and any
-  other app declares its own beside its `IUseCase`.
+  text says what happened and contains nothing stored. Take it from Replycate if one fits, such as `Conflict`.
 - If the commit of a use case is stale, its caller gets that refusal. A caller that wants a new decision wraps the whole
   use case in a decorator, which runs it once more on a new branch with new scopes: `RetryingWhen` in
   `examples/ResourcePlanning`. Never repeat a use case that reads a stream, such as an upload, because the second run
@@ -219,7 +218,7 @@ new AsMemory(
 - `examples/Timelines.Eluvion` and `examples/SocialNetwork.Eluvion` contain only use cases and their steps. They take
   the entities, queries and blueprint from the example without Eluvion, and their tests are in the folder `Eluvion` of
   its test project.
-- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case writes the reason:
+- `CommittedBranch` turns `Stale` into the `Conflict` of Replycate. The use case writes the reason:
   `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals,
   `CraftOrElse` puts the `Conflict` beside them:
   `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.

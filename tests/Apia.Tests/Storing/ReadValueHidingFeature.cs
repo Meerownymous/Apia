@@ -6,6 +6,7 @@ using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Entities;
 using Apia.Memory.Store;
+using Replycate;
 
 namespace Apia.Tests.Storing;
 
@@ -30,7 +31,7 @@ public sealed class ReadValueHidingFeature(string member, object value) : IFeatu
             async id =>
                 await inner.Entity(id) is { Value: Versioned<T> found } && IsVisible(visible, found.Entity)
                     ? found
-                    : new NotFound(id),
+                    : new NoSuch<Guid>(id),
             inner.Versions,
             () => 
                 inner.All()

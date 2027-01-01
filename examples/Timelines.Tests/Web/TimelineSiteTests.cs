@@ -952,9 +952,7 @@ public sealed class TimelineSiteTests
 
         Assert.Equal(
             "A timeline needs a title.",
-            (await response.Content.ReadFromJsonAsync<JsonElement>())
-                .GetProperty("reason")
-                .GetString()
+            await response.Content.ReadFromJsonAsync<string>()
         );
     }
 
@@ -1053,7 +1051,7 @@ public sealed class TimelineSiteTests
         await site.Close();
 
         Assert.Equal(
-            (HttpStatusCode.Conflict, $"{{\"reason\":\"{reason}\"}}"),
+            (HttpStatusCode.Conflict, $"\"{reason}\""),
             (response.StatusCode, answer)
         );
     }

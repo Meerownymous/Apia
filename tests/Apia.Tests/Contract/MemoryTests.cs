@@ -7,6 +7,7 @@ using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Apia.Tests.Scoping;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -52,7 +53,7 @@ public sealed class MemoryTests
             user,
             await memory.Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -83,7 +84,7 @@ public sealed class MemoryTests
             await memories.Memory(new EmptyWarps())
                 .Entities<User>()
                 .Entity(id)
-                .Match(_ => Guid.Empty, missing => missing.Id)
+                .Match(_ => Guid.Empty, missing => missing.Content())
         );
     }
 
@@ -148,7 +149,7 @@ public sealed class MemoryTests
             "Ralph",
             await memory.Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -531,7 +532,7 @@ public sealed class MemoryTests
             user,
             await branch.Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -850,7 +851,7 @@ public sealed class MemoryTests
             "Ralph",
             await memory.Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -1060,7 +1061,7 @@ public sealed class MemoryTests
             "Ralph",
             await memory.Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found.Username, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found.Username, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -1158,7 +1159,7 @@ public sealed class MemoryTests
             "rewritten",
             await memory.Entities<Post>()
                 .Entity(posts[42].PostId)
-                .Match(found => found.Content, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found.Content, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -1222,7 +1223,7 @@ public sealed class MemoryTests
                 (
                     await memory.Entities<Comment>()
                         .Entity(comment.CommentId)
-                ).Match(found => found.Text, _ => throw new InvalidOperationException("NotFound"))
+                ).Match(found => found.Text, _ => throw new InvalidOperationException("NoSuch<Guid>"))
             )
         );
     }

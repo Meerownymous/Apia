@@ -1,8 +1,8 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Blobs;
 
@@ -93,7 +93,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
             locations.AddRange(
                 await committedRecall.Entities<BlobLocation<TDetails>>()
                     .Entity(id)
-                    .Match<BlobLocation<TDetails>, NotFound, Guid[]>(
+                    .Match<BlobLocation<TDetails>, NoSuch<Guid>, Guid[]>(
                         stored =>
                             stored.Pieces
                                 .Select(piece => piece.Location)
@@ -111,7 +111,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
             stored.AddRange(
                 await committedRecall.Entities<BlobPiece<TDetails>>()
                     .Entity(id)
-                    .Match<BlobPiece<TDetails>, NotFound, Guid[]>(piece => [piece.Id], _ => [])
+                    .Match<BlobPiece<TDetails>, NoSuch<Guid>, Guid[]>(piece => [piece.Id], _ => [])
             );
         return stored;
     }

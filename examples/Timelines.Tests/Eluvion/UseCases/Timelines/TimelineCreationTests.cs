@@ -1,7 +1,7 @@
 using Apia;
 using Apia.Test.Shared.Backends;
-using Eluvion.Refusal;
 using Eluvion.UseCase;
+using Replycate;
 using Timelines.Eluvion.UseCases.Timelines.Creation;
 using Timelines.Tests.Memory;
 using Timelines.UseCases.Timelines;

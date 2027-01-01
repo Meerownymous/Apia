@@ -1,12 +1,13 @@
-using Apia.Memory;
 using Apia.File;
 using Apia.Identity;
+using Apia.Memory;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Storing;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.File;
@@ -60,7 +61,7 @@ public sealed class PublicationFinishingStoreTests
         Assert.Equal(
             post,
             await reading.WaitAsync(TimeSpan.FromSeconds(90))
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
         await commit;
     }

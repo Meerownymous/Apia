@@ -1,8 +1,8 @@
 using Apia;
 using Apia.Memory;
 using Eluvion.Craft;
-using Eluvion.Refusal;
 using OneOf;
+using Replycate;
 using Timelines.UseCases.Posts.SharedQueries;
 
 namespace Timelines.Eluvion.UseCases.Posts.ByTimeline;

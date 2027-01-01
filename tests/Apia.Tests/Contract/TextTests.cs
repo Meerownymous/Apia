@@ -3,6 +3,7 @@ using Apia.Memory.Blueprint;
 using Apia.Test.Shared;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -119,7 +120,7 @@ public sealed class TextTests
             smile,
             await memory.Entities<Note>()
                 .Entity(smile.NoteId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 

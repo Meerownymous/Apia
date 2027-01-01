@@ -11,6 +11,7 @@ using Marten.Schema;
 using Marten.Storage;
 using Npgsql;
 using OneOf;
+using Replycate;
 
 // Marten only accepts notnull types. The warning is turned off here, so the library above doesn't need this constraint.
 #pragma warning disable CS8714
@@ -19,7 +20,7 @@ namespace Apia.Postgres;
 /// <summary>Store that keeps entities in Marten's table and queues its writes in the session.</summary>
 public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> identity, IColumnValues columnValues)
     : StoreEnvelope<T>(
-        async id => id == Guid.Empty ? new NotFound(id) : await EntityOrNotFound(session, id),
+        async id => id == Guid.Empty ? new NoSuch<Guid>(id) : await EntityOrNotFound(session, id),
         ids =>
             VersionsOfIds(
                 session,
@@ -228,7 +229,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                 )
         );
 
-    private static async Task<OneOf<Versioned<T>, NotFound>> EntityOrNotFound(IDocumentSession session, Guid id)
+    private static async Task<OneOf<Versioned<T>, NoSuch<Guid>>> EntityOrNotFound(IDocumentSession session, Guid id)
     {
         var mapping = await MappingWithTable(session);
         await using var rows = await session.ExecuteReaderAsync(
@@ -241,7 +242,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             )
         );
         return await rows.ReadAsync()
-            ? OneOf<Versioned<T>, NotFound>.FromT0(
+            ? OneOf<Versioned<T>, NoSuch<Guid>>.FromT0(
                 new Versioned<T>(
 #pragma warning disable SNIP1021_Cast
                     (T)session.DocumentStore.Options.Serializer()
@@ -254,7 +255,7 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
                     rows.GetGuid(1)
                 )
             )
-            : new NotFound(id);
+            : new NoSuch<Guid>(id);
     }
 
     private static string ClassColumnOrEmpty(IDocumentType mapping) =>

@@ -1,6 +1,6 @@
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia_App.Tests;
 
@@ -10,5 +10,5 @@ public static class AssertMemory
 {
     public static Task<T> Commits<T>(Func<Task<OneOf<T, Stale>>> commit) => AssertBranch.Commits(commit);
 
-    public static Task<T> Finds<T>(Func<Task<OneOf<T, NotFound>>> read) => AssertRecall.Finds(read);
+    public static Task<T> Finds<T>(Func<Task<OneOf<T, NoSuch<Guid>>>> read) => AssertRecall.Finds(read);
 }

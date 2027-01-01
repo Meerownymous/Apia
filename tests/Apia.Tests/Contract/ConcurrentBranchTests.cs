@@ -4,6 +4,7 @@ using Apia.Query;
 using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -31,7 +32,7 @@ public sealed class ConcurrentBranchTests
                     Task.Run(() =>
                         branch.Entities<Post>()
                             .Entity(post.PostId)
-                            .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
                     )
                 )
             )

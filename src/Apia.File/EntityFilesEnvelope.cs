@@ -1,12 +1,13 @@
 using Apia.Indexes;
 using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.File;
 
 /// <summary>Entity files made of functions.</summary>
 public abstract class EntityFilesEnvelope<T>(
-    Func<Guid, LogState, Task<OneOf<Versioned<T>, NotFound>>> entity,
+    Func<Guid, LogState, Task<OneOf<Versioned<T>, NoSuch<Guid>>>> entity,
     Func<IReadOnlyCollection<Guid>, LogState, Task<IReadOnlyDictionary<Guid, Guid>>> versions,
     Func<LogState, Task<IAsyncEnumerable<Versioned<T>>>> logStateAsEntities,
     Func<MemberValues, LogState, Task<IAsyncEnumerable<Versioned<T>>>> holdingEntities,
@@ -20,7 +21,7 @@ public abstract class EntityFilesEnvelope<T>(
     {
     }
 
-    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id, LogState logState) => entity(id, logState);
+    public Task<OneOf<Versioned<T>, NoSuch<Guid>>> Entity(Guid id, LogState logState) => entity(id, logState);
 
     public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids, LogState logState) => versions(ids, logState);
 

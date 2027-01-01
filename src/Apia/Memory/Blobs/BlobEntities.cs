@@ -1,8 +1,8 @@
 using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Memory.Entities;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Blobs;
 
@@ -31,7 +31,7 @@ public sealed class BlobEntities<TDetails>(
         _ => throw ForbiddenConditionException()
     )
 {
-    private static async Task<OneOf<IBlob<TDetails>, NotFound>> WholeBlob(
+    private static async Task<OneOf<IBlob<TDetails>, NoSuch<Guid>>> WholeBlob(
         Guid id, IEntities<TDetails> details, IEntities<BlobLocation<TDetails>> locations, IContents contents
     )
     {
@@ -39,14 +39,14 @@ public sealed class BlobEntities<TDetails>(
         var detailed = details.Entity(id);
         await Task.WhenAll(located, detailed);
         return await detailed is { Value: TDetails found }
-            ? OneOf<IBlob<TDetails>, NotFound>.FromT0(BlobAtLocation(id, found, () => located, locations, contents))
-            : new NotFound(id);
+            ? OneOf<IBlob<TDetails>, NoSuch<Guid>>.FromT0(BlobAtLocation(id, found, () => located, locations, contents))
+            : new NoSuch<Guid>(id);
     }
 
     private static IBlob<TDetails> BlobAtLocation(
         Guid id,
         TDetails found,
-        Func<Task<OneOf<BlobLocation<TDetails>, NotFound>>> location,
+        Func<Task<OneOf<BlobLocation<TDetails>, NoSuch<Guid>>>> location,
         IEntities<BlobLocation<TDetails>> locations,
         IContents contents
     ) =>

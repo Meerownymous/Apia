@@ -1,5 +1,4 @@
 using Apia.Eluvion;
-using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Test.Shared;
@@ -9,9 +8,9 @@ using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Planting;
 using Eluvion.Craft;
-using Eluvion.Refusal;
 using Eluvion.Seed;
 using OneOf;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Eluvion;
@@ -87,7 +86,7 @@ public sealed class CommittedBranchTests
             "too late",
             await new AsSeed<string>("saved")
                 .VerifiedAgainst(
-                    new ConditionalCraft<string, OneOf<string, NotFound, None, Conflict>>(_ => false, _ => new NotFound(post.PostId))
+                    new ConditionalCraft<string, OneOf<string, NoSuch<Guid>, None, Conflict>>(_ => false, _ => new NoSuch<Guid>(post.PostId))
                 ).CraftOrElse(new CommittedBranch<string>(branch, "too late"), (_, conflict) => conflict)
                 .Settled()
                 .Yield()

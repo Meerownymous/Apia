@@ -1,7 +1,7 @@
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Blobs;
 
@@ -107,7 +107,7 @@ public sealed class PieceJoiningBranch<TDetails>(
     private static Task<BlobLocation<TDetails>[]> StoredLocation(IBranch branch, Guid blobId) =>
         branch.Entities<BlobLocation<TDetails>>()
             .Entity(blobId)
-            .Match<BlobLocation<TDetails>, NotFound, BlobLocation<TDetails>[]>(stored => [stored], _ => []);
+            .Match<BlobLocation<TDetails>, NoSuch<Guid>, BlobLocation<TDetails>[]>(stored => [stored], _ => []);
 
     private static async Task<OneOf<Committed, Stale>> CommitJoinedPieces(
         IContents contents,
@@ -208,7 +208,7 @@ public sealed class PieceJoiningBranch<TDetails>(
             present.AddRange(
                 await branch.Entities<BlobPiece<TDetails>>()
                     .Entity(piece.Id)
-                    .Match<BlobPiece<TDetails>, NotFound, BlobPiece<TDetails>[]>(stored => [stored], _ => [])
+                    .Match<BlobPiece<TDetails>, NoSuch<Guid>, BlobPiece<TDetails>[]>(stored => [stored], _ => [])
             );
         return present;
     }

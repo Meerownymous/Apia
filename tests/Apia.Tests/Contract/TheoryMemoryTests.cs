@@ -4,6 +4,7 @@ using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -25,7 +26,7 @@ public sealed class TheoryMemoryTests
             ada,
             await memory.Entities<User>()
                 .Entity(ada.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -45,7 +46,7 @@ public sealed class TheoryMemoryTests
             await blueprint.In(backend)
                 .Entities<User>()
                 .Entity(ada.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 

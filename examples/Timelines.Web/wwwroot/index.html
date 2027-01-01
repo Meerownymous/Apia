@@ -89,9 +89,9 @@
       body: picture ? body : body ? JSON.stringify(body) : undefined
     });
     if (response.ok) return response.status === 204 ? {} : response.json();
-    const answer = await response.json().catch(() => ({}));
+    const answer = await response.json().catch(() => "");
     const meaning = { 404: "That is gone already." };
-    throw new Error(answer.reason || meaning[response.status] || `The request failed (${response.status}).`);
+    throw new Error((typeof answer === "string" && answer) || meaning[response.status] || `The request failed (${response.status}).`);
   };
 
   const attempt = async action => {

@@ -2,7 +2,6 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Branch.Revisions;
 using Apia.Memory.Scope;
-using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Test.Shared;
@@ -13,6 +12,7 @@ using Apia.Tests.Identity;
 using Apia.Tests.Query;
 using Apia.Tests.Scoping;
 using OneOf;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -324,7 +324,7 @@ public sealed class AnswerComparisonTests
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(
-                new AsProjectionQuery<OneOf<Post, NotFound>>(recall =>
+                new AsProjectionQuery<OneOf<Post, NoSuch<Guid>>>(recall =>
                     recall.Entities<Post>()
                         .Entity(sought)
                 )
@@ -349,7 +349,7 @@ public sealed class AnswerComparisonTests
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(
-                new AsProjectionQuery<OneOf<Post, NotFound>>(recall =>
+                new AsProjectionQuery<OneOf<Post, NoSuch<Guid>>>(recall =>
                     recall.Entities<Post>()
                         .Entity(sought)
                 )
@@ -555,7 +555,7 @@ public sealed class AnswerComparisonTests
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(
-                new AsProjectionQuery<OneOf<User, NotFound>>(recall =>
+                new AsProjectionQuery<OneOf<User, NoSuch<Guid>>>(recall =>
                     recall.Entities<User>()
                         .Entity(user.UserId)
                 )

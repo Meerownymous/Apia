@@ -2,8 +2,8 @@ using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Scope;
 
@@ -69,7 +69,7 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
     {
         var stored = await inner.Entities<T>()
             .Entity(id);
-        return stored is { Value: NotFound }
+        return stored is { Value: NoSuch<Guid> }
             ? await IsIncompleteAndForbidden(id, isForbidden)
             : stored.Match(isForbidden, _ => false);
     }

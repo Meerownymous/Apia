@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Branch.Counts;
 
@@ -30,13 +31,13 @@ public sealed class StoreCommitCounts(IStore<CommitCount> store) : ICommitCounts
             MD5.HashData(Encoding.UTF8.GetBytes($"{entity}"))
         );
 
-    private static CommitCount Incremented(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
+    private static CommitCount Incremented(Guid id, OneOf<Versioned<CommitCount>, NoSuch<Guid>> found) =>
         found.Match(
             stored => stored.Entity with { Count = stored.Entity.Count + 1 },
             _ => new CommitCount(id, 1)
         );
 
-    private static Reads VersionOrAbsence(Guid id, OneOf<Versioned<CommitCount>, NotFound> found) =>
+    private static Reads VersionOrAbsence(Guid id, OneOf<Versioned<CommitCount>, NoSuch<Guid>> found) =>
         found.Match(
             stored => new Reads(new Dictionary<Guid, Guid> { [id] = stored.Version }, []),
             _ => new Reads(new Dictionary<Guid, Guid>(), [id])

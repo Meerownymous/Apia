@@ -1,12 +1,13 @@
 using System.Collections.Concurrent;
-using System.Runtime.CompilerServices;
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Marten;
 using Npgsql;
 using OneOf;
+using Replycate;
 using Member = (
     Apia.Memory.Branch.IStagings Staged,
     System.Threading.Tasks.TaskCompletionSource<OneOf.OneOf<Apia.Memory.Branch.Commit.Committed, Apia.None>> Answer
@@ -239,7 +240,7 @@ public sealed class BundlingCommit : CommitEnvelope
     private sealed class ReadNotingStore<T>(ICollection<Changed> reads)
         : StoreEnvelope<T>(
             id =>
-                Task.FromResult<OneOf<Versioned<T>, NotFound>>(new NotFound(id)),
+                Task.FromResult<OneOf<Versioned<T>, NoSuch<Guid>>>(new NoSuch<Guid>(id)),
             ids =>
             {
                 foreach (var id in ids)

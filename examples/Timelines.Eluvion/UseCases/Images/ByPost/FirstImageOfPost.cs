@@ -3,8 +3,8 @@ using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Store;
 using Eluvion.Craft;
-using Eluvion.Refusal;
 using OneOf;
+using Replycate;
 using Timelines.UseCases.Images;
 using Timelines.UseCases.Posts;
 
@@ -18,7 +18,7 @@ public sealed class FirstImageOfPost(IRecall recall)
         return imageIds is [var imageId, ..]
             ? await recall.Blobs<Image>()
                 .Entity(imageId)
-                .Match<IBlob<Image>, NotFound, OneOf<IBlob<ImageByPost.ImageFormat>, NoSuch<Guid>>>(
+                .Match<IBlob<Image>, NoSuch<Guid>, OneOf<IBlob<ImageByPost.ImageFormat>, NoSuch<Guid>>>(
                     image => image.Mapped(details => new ImageByPost.ImageFormat(details.MediaType)),
                     _ => new NoSuch<Guid>(wish.PostId)
                 )

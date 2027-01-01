@@ -5,6 +5,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using OneOf;
 using OneOf.Types;
+using Replycate;
 
 namespace ResourcePlanning.UseCases.Allocations.Deletion;
 

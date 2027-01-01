@@ -8,6 +8,7 @@ using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Marten;
 using Marten.Linq.SoftDeletes;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Postgres;
@@ -30,7 +31,7 @@ public sealed class PostgresReadAgreementTests
             .Plant(memory);
         await AssertMemory.Commits(() => memory.Commit(branch => branch.Delete<Post>(post.PostId)));
 
-        Assert.IsType<NotFound>(
+        Assert.IsType<NoSuch<Guid>>(
             (
                 await memory.Recall()
                     .Entities<Post>()
@@ -228,7 +229,7 @@ public sealed class PostgresReadAgreementTests
         await new PlantableEntity<Clip>(clip)
             .Plant(memory);
 
-        Assert.IsType<NotFound>(
+        Assert.IsType<NoSuch<Guid>>(
             (
                 await memory.Recall()
                     .Entities<Photo>()

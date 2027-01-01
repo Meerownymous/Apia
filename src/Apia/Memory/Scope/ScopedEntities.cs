@@ -1,17 +1,17 @@
-using Apia.Memory.Store;
 using Apia.Memory.Entities;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Scope;
 
 /// <summary>Entities inside the scope.</summary>
-// Any other id reads as NotFound.
+// Any other id reads as NoSuch.
 public sealed class ScopedEntities<T>(IEntities<T> inner, IScope<T> scope)
     : EntitiesEnvelope<T>(
         async id => await
             inner.Entity(id)
                 .Match(
-                    OneOf<T, NotFound> (entity) => scope.CanRead(entity) ? entity : new NotFound(id),
+                    OneOf<T, NoSuch<Guid>> (entity) => scope.CanRead(entity) ? entity : new NoSuch<Guid>(id),
                     missing => missing
                 ),
         () =>

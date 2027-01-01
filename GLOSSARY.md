@@ -23,7 +23,7 @@ _Avoid_: Blob store, bucket
 
 **Piece**:
 A part of the raw data of a **Blob**, saved before the rest is there (`PartialContent`). A new blob is only found once
-every byte is there, and until then it is incomplete (`IncompleteBlob`). `MissingBytesQuery` names the bytes that are
+every byte is there, and until then it is incomplete (`Incomplete<Guid>`). `MissingBytesQuery` names the bytes that are
 still to be saved.
 _Avoid_: Upload, part, chunk, block
 
@@ -167,7 +167,7 @@ _Avoid_: Counter, version of the whole
 **Absent**:
 An id that a branch read and found empty. The branch remembers it, so if an entity with this id is stored in the
 meantime, the commit is **Stale**.
-_Avoid_: Missing, empty, not found (NotFound is a read's answer)
+_Avoid_: Missing, empty, not found (NoSuch is a read's answer)
 
 **Query**:
 A question to a **Memory** that contains its own implementation. Each time it answers, the entities it reads are noted.

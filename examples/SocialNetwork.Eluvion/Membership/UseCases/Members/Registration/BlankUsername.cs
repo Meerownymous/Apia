@@ -1,6 +1,6 @@
 using Eluvion.Craft;
-using Eluvion.Refusal;
 using OneOf;
+using Replycate;
 using Tonga;
 
 namespace SocialNetwork.Eluvion.Membership.UseCases.Members.Registration;

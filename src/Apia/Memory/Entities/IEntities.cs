@@ -1,14 +1,14 @@
 using System.Linq.Expressions;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Entities;
 
 /// <summary>Stored entities of one kind, read by id, by conditions or all together.</summary>
 public interface IEntities<T>
 {
-    /// <summary>Entity with this id, or <see cref="NotFound"/>.</summary>
-    Task<OneOf<T, NotFound>> Entity(Guid id);
+    /// <summary>Entity with this id, or <see cref="NoSuch{T}"/>.</summary>
+    Task<OneOf<T, NoSuch<Guid>>> Entity(Guid id);
 
     /// <summary>Every entity, ascending by id.</summary>
     // Ids are compared by their 32 hexadecimal digits.

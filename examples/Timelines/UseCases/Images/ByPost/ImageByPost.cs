@@ -1,8 +1,8 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Blobs;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Images.ByPost;
@@ -23,7 +23,7 @@ public sealed class ImageByPost(IRecall recall)
         return imageIds is [var imageId, ..]
             ? await recall.Blobs<Image>()
                 .Entity(imageId)
-                .Match<IBlob<Image>, NotFound, OneOf<IBlob<ImageFormat>, NoSuchImage>>(
+                .Match<IBlob<Image>, NoSuch<Guid>, OneOf<IBlob<ImageFormat>, NoSuchImage>>(
                     image => image.Mapped(details => new ImageFormat(details.MediaType)),
                     _ => new NoSuchImage(wish.PostId)
                 )

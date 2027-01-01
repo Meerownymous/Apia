@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
-using Apia.Sources;
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
 using Apia.Memory.Entities;
 using Apia.Query;
+using Apia.Sources;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Branch;
 
@@ -57,15 +57,15 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
             : this(
                 inner,
                 inner.Entity,
-                new ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>>(1, 2)
+                new ConcurrentDictionary<Guid, Task<OneOf<T, NoSuch<Guid>>>>(1, 2)
             )
         {
         }
 
         private RememberingEntities(
             IEntities<T> inner,
-            Func<Guid, Task<OneOf<T, NotFound>>> idAsEntity,
-            ConcurrentDictionary<Guid, Task<OneOf<T, NotFound>>> answers
+            Func<Guid, Task<OneOf<T, NoSuch<Guid>>>> idAsEntity,
+            ConcurrentDictionary<Guid, Task<OneOf<T, NoSuch<Guid>>>> answers
         )
             : base(id => answers.GetOrAdd(id, idAsEntity), inner.All, inner.Matching)
         {
