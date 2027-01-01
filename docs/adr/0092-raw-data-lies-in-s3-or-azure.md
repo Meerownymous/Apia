@@ -5,6 +5,7 @@ status: accepted
 # Raw data lies in S3 or Azure
 
 Amends [ADR-0083](0083-a-memory-brings-the-contents-of-its-blobs.md).
+Amended by [ADR-0096](0096-a-browser-sends-raw-data-to-the-storage.md): a browser can send and load raw data directly.
 
 ## Decision
 
@@ -36,7 +37,7 @@ Large raw data is cheap to keep there, and any number of servers reach it.
 
 - One package for both: an app would load the client of the storage it doesn't use.
 - Creating the bucket: the app may lack the right, and a typing error would create a second one.
-- URLs for a browser in the same classes: that is a choice of its own, and comes later.
+- URLs for a browser in the same classes: that is a choice of its own, and is made in [ADR-0096](0096-a-browser-sends-raw-data-to-the-storage.md).
 
 ## Format
 

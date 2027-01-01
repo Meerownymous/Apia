@@ -25,7 +25,8 @@ public sealed class BlobMemorizing<TDetails>(
     ) =>
         new BlobBranch<TDetails>(
             recallAsBlobRecall,
-            new LocationNotingContents(contents, writtenLocations, unnamedLocations),
+            new LocationNotingContents(contents, unnamedLocations),
+            writtenLocations,
             identity,
             savedPieces,
             new PieceJoiningBranch<TDetails>(

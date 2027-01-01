@@ -2,7 +2,7 @@ namespace Apia.Memory.Blobs;
 
 /// <summary>Blob with its details mapped by the function.</summary>
 public sealed class MappedBlob<TDetails, TMapped>(IBlob<TDetails> blob, Func<TDetails, TMapped> detailsAsMapped)
-    : BlobEnvelope<TMapped>(() => detailsAsMapped(blob.Details()), blob.Stream);
+    : BlobEnvelope<TMapped>(() => detailsAsMapped(blob.Details()), blob.Stream, blob.WriteTo);
 
 /// <summary>Extensions for blobs.</summary>
 public static partial class BlobSmarts

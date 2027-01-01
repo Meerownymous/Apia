@@ -6,7 +6,10 @@ public interface IBlob<TDetails>
     /// <summary>Details about the raw data.</summary>
     TDetails Details();
 
-    /// <summary>Raw data from its first byte, as a stream that the caller has to dispose.</summary>
+    /// <summary>Raw data to read, as a stream that the caller has to dispose.</summary>
     /// <remarks>It throws InvalidOperationException while a piece of the raw data is missing.</remarks>
     Task<Stream> Stream();
+
+    /// <summary>Writes the raw data to the contents at the location.</summary>
+    Task WriteTo(IContents contents, Guid location);
 }

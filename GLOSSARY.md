@@ -11,7 +11,8 @@ Anything that a **Memory** stores, identified by a Guid.
 _Avoid_: Record, document, item, content
 
 **Blob**:
-An **Entity** of opaque raw data of any size, read and written as a stream. It is a separate entity, and others refer to
+An **Entity** of opaque raw data of any size. An app reads it as a stream (`Stream`), and a **Memory** writes it to its **Contents**
+(`WriteTo`) when the app saves it. It is a separate entity, and others refer to
 it by its id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
@@ -24,6 +25,11 @@ _Avoid_: Blob store, bucket
 A part of the raw data of a **Blob**, saved before the rest is there (`PartialContent`). Once every byte is there, the
 blob is readable. `MissingBytesQuery` names the bytes that are still to be saved.
 _Avoid_: Upload, part, chunk, block
+
+**Transfer**:
+The direct way of raw data between a browser and S3 or Azure (`S3Transfer`, `AzureTransfer`). The browser sends a file
+to a URL, and the app saves it as the raw data of a **Blob**.
+_Avoid_: Upload, download, presigned URL
 
 **Blueprint**:
 The plan of a **Memory**: each **Entity** with its id, its **Indexes** and its **Features** (`IBlueprint`,
