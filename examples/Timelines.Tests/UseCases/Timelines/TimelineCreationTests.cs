@@ -30,6 +30,24 @@ public sealed class TimelineCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersTheIdOfTheTimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = await new TimelineCreation(memory.Memorizing())
+            .Run(new(Guid.NewGuid(), "Travel"))
+            .Match(created => created.TimelineId, _ => Guid.Empty, _ => Guid.Empty);
+
+        Assert.Equal(
+            [timelineId],
+            await memory.Entities<Timeline>()
+                .All()
+                .Select(timeline => timeline.TimelineId)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_IsUnacceptable_WhenTheTitleIsBlank(IFreshMemories memories) =>
         Assert.True(
             await new TimelineCreation(

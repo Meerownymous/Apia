@@ -11,6 +11,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.Tests.Memory;
 using SocialNetwork.Tests.Racing;
 using SocialNetwork.Tests.Scenarios;
+using SocialNetwork.UseCases;
 using Xunit;
 
 namespace SocialNetwork.Tests.Discussion.UseCases.Posts;
@@ -58,7 +59,7 @@ public sealed class PostLikingTests
                 wish => wish.MemberId,
                 discussion => new PostLiking(discussion.Memorizing())
             ).Run(new(adaId, postId))
-                .Match(like => true, _ => false, _ => false)
+                .Match(liked => true, _ => false, _ => false, _ => false)
         );
     }
 
@@ -76,7 +77,7 @@ public sealed class PostLikingTests
                 wish => wish.MemberId,
                 discussion => new PostLiking(discussion.Memorizing())
             ).Run(new(Guid.NewGuid(), postId))
-                .Match(_ => false, noSuchPost => true, _ => false)
+                .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
     }
 
@@ -100,7 +101,7 @@ public sealed class PostLikingTests
 
         Assert.True(
             await liking.Run(wish)
-                .Match(_ => false, _ => false, alreadyLiked => true)
+                .Match(_ => false, _ => false, alreadyLiked => true, _ => false)
         );
     }
 
@@ -148,7 +149,7 @@ public sealed class PostLikingTests
 
         Assert.True(
             await liking.Run(new(graceId, otherPostId))
-                .Match(like => true, _ => false, _ => false)
+                .Match(liked => true, _ => false, _ => false, _ => false)
         );
     }
 
@@ -161,7 +162,7 @@ public sealed class PostLikingTests
                     wish => wish.MemberId,
                     discussion => new PostLiking(discussion.Memorizing())
                 ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
-                .Match(_ => false, noSuchPost => true, _ => false)
+                .Match(_ => false, noSuchPost => true, _ => false, _ => false)
         );
 
     [SkippableTheory]
@@ -178,6 +179,32 @@ public sealed class PostLikingTests
             await memory.Entities<Like>()
                 .All()
                 .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersConflict_WhenThePostIsDeletedMeanwhile(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var postId = Guid.NewGuid();
+        await new GreetingPost(postId)
+            .Plant(memory);
+
+        Assert.Equal<object>(
+            new Conflict("The post or your like changed in the meantime. Try again."),
+            (
+                await memory.ScopedUseCase(
+                    wish => wish.MemberId,
+                    discussion =>
+                        new PostLiking(
+                            new CommitDelayingMemorizing(
+                                discussion.Memorizing(),
+                                () => memory.CommitOrThrow(branch => branch.Delete<Post>(postId))
+                            )
+                        )
+                ).Run(new(Guid.NewGuid(), postId))
+            ).Value
         );
     }
 
@@ -202,7 +229,7 @@ public sealed class PostLikingTests
                             RACERS
                         ).ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(like => true, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(liked => true, _ => false, _ => false, _ => false)))
                 .Distinct()
         );
     }
@@ -227,7 +254,7 @@ public sealed class PostLikingTests
                             .Select(_ => new PostLiking.Wish(Guid.NewGuid(), postId))
                             .ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(like => true, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(liked => true, _ => false, _ => false, _ => false)))
                 .Distinct()
         );
     }

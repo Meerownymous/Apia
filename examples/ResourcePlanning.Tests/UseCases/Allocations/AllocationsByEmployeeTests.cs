@@ -3,6 +3,7 @@ using Apia.Test.Shared.Seeding;
 using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
+using ResourcePlanning.UseCases.Allocations;
 using ResourcePlanning.UseCases.Allocations.ByEmployee;
 using ResourcePlanning.UseCases.Employees;
 using Xunit;
@@ -33,6 +34,36 @@ public sealed class AllocationsByEmployeeTests
                 await new AllocationsByEmployee(memory.Recall())
                     .Run(new(ada.EmployeeId, ada.EmployeeId))
             ).Select(allocation => allocation.FirstDay)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsTheIdTheDaysAndTheCapacity(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var allocation = new Allocation(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            new DateOnly(2026, 3, 2),
+            new DateOnly(2026, 3, 6),
+            60
+        );
+        await new Seed<Allocation>(allocation)
+            .Plant(memory);
+
+        Assert.Equal(
+            [
+                new AllocationsByEmployee.PlannedWork(
+                    allocation.AllocationId,
+                    allocation.FirstDay,
+                    allocation.LastDay,
+                    60
+                )
+            ],
+            await new AllocationsByEmployee(memory.Recall())
+                .Run(new(allocation.EmployeeId, allocation.EmployeeId))
         );
     }
 
