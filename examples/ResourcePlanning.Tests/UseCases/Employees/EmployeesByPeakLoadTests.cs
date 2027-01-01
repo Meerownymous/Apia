@@ -1,5 +1,5 @@
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
@@ -20,11 +20,11 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Ada"),
                 new BelongingAllocation(monday, friday, 20)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
@@ -50,7 +50,7 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(monday, friday, 20)
         ).Plant(memory);
@@ -71,8 +71,8 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(new Employee(Guid.NewGuid(), "Ada")),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(new Employee(Guid.NewGuid(), "Ada")),
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
@@ -99,11 +99,11 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Ada"),
                 new BelongingAllocation(monday, friday, 30)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)
@@ -130,11 +130,11 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingAllocation(monday, friday, 60)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(Guid.NewGuid()),
                 new BelongingAllocation(monday, friday, 30)
@@ -161,7 +161,7 @@ public sealed class EmployeesByPeakLoadTests
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
         var friday = monday.AddDays(4);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(monday, wednesday, 30),
             new BelongingAllocation(wednesday, friday, 40)
@@ -185,7 +185,7 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(monday, wednesday, 30)
         ).Plant(memory);
@@ -214,7 +214,7 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(
                 wednesday,
@@ -241,7 +241,7 @@ public sealed class EmployeesByPeakLoadTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(
                 monday,

@@ -54,9 +54,9 @@ public sealed class ScopedBranchTests
     {
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(new AuthorScopes(Guid.NewGuid()))
                 .NewBranch();

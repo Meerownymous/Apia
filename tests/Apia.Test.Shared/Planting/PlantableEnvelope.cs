@@ -3,7 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 
-namespace Apia.Test.Shared.Seeding;
+namespace Apia.Test.Shared.Planting;
 
 /// <summary>Plantable whose entities are staged by a function.</summary>
 // Planting saves them in one commit.
