@@ -27,7 +27,7 @@ public sealed class LanguageHeldCondition<T>(
                 => FirstUnsupportedPart(
                     InstanceAndArguments(call)
                 ),
-            MethodCallExpression call when IsAnyOverItems(call) => new None(typeof(string)),
+            MethodCallExpression call when IsAnyItem(call) || IsAnyOverItems(call) => new None(typeof(string)),
             _ => NamedConstruct(piece),
         };
 #pragma warning restore SNIP1022_ClassQuestion
@@ -81,6 +81,14 @@ public sealed class LanguageHeldCondition<T>(
             && call.Method.GetParameters()
                 .All(parameter => parameter.ParameterType == typeof(string))
             && call.Arguments.All(argument => argument is ConstantExpression);
+#pragma warning restore SNIP1022_ClassQuestion
+
+    private static bool IsAnyItem(MethodCallExpression call) =>
+#pragma warning disable SNIP1022_ClassQuestion
+        call.Method.DeclaringType == typeof(Enumerable)
+            && call.Method.Name == "Any"
+            && call.Arguments is [MemberExpression { Expression: ParameterExpression, Type.IsArray: true } items]
+            && items.Type != typeof(byte[]);
 #pragma warning restore SNIP1022_ClassQuestion
 
     private static bool IsAnyOverItems(MethodCallExpression call) =>
