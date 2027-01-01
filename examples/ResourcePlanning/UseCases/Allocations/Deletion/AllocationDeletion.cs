@@ -1,38 +1,34 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using OneOf;
-using ResourcePlanning.UseCases.Teams;
+using OneOf.Types;
 
 namespace ResourcePlanning.UseCases.Allocations.Deletion;
 
 /// <summary>Deletes an allocation if the scopes allow it.</summary>
 public sealed class AllocationDeletion(IMemorizing memorizing, IScopes scopes)
-    : UseCaseEnvelope<AllocationDeletion.Wish, OneOf<Deleted, NoSuchAllocation, NotInTeam, StalePlan>>(async (wish, answer) =>
+    : UseCaseEnvelope<AllocationDeletion.Wish, OneOf<Success, NoSuchAllocation, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var allocation = await branch.Recall()
             .Entities<Allocation>()
             .Entity(wish.AllocationId);
-        var employeeId = allocation.Match(foundAllocation => foundAllocation.EmployeeId, _ => Guid.Empty);
         return await answer
             .Require(
-                allocation.Match(foundAllocation => true, _ => false),
-                () => new NoSuchAllocation(wish.AllocationId)
-            ).Require(
                 allocation.Match(
                     new EntityScope<Allocation>(scopes).CanDelete,
                     _ => false
                 ),
-                () => new NotInTeam(employeeId)
+                () => new NoSuchAllocation(wish.AllocationId)
             ).Then(async () =>
             {
                 await branch.Delete<Allocation>(wish.AllocationId);
-                return await branch.Commit()
-                    .Match(_ => false, stale => true)
-                        ? new StalePlan(employeeId)
-                        : new Deleted(wish.AllocationId);
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The allocation or your team changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

@@ -58,15 +58,20 @@ What she asks for is the `Wish`:
 
 ```csharp
 public sealed class PostsByAuthor(IRecall recall)
-    : IUseCase<PostsByAuthor.Wish, IReadOnlyList<Post>>
+    : IUseCase<PostsByAuthor.Wish, IReadOnlyList<PostsByAuthor.Entry>>
 {
     // What Ada asks for: the posts of one author.
     public sealed record Wish(Guid AuthorId);
 
+    // What she gets of each post. Our Post stays inside, so we can
+    // change what we store, and only what she needs goes out.
+    public sealed record Entry(string Content, DateTime PostedAt);
+
     // We read the posts that she wrote.
-    public async Task<IReadOnlyList<Post>> Run(Wish wish) =>
+    public async Task<IReadOnlyList<Entry>> Run(Wish wish) =>
         await recall.Entities<Post>()
             .Matching(post => post.AuthorId == wish.AuthorId)
+            .Select(post => new Entry(post.Content, post.PostedAt))
             .ToListAsync();
 }
 ```
@@ -105,13 +110,14 @@ to it, and when the block ends, Apia writes all our changes at once:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
-    : IUseCase<PostCreation.Wish, Post>
+    : IUseCase<PostCreation.Wish, Success>
 {
     // What Ada asks for: her text, posted under her name.
     public sealed record Wish(Guid AuthorId, string Content);
 
-    // We save a new post, and commit when the block ends.
-    public Task<Post> Run(Wish wish) =>
+    // We save a new post, and commit when the block ends. Ada needs
+    // no value back, so she gets the Success of OneOf.
+    public Task<Success> Run(Wish wish) =>
         memorizing.CommitOrThrow(async branch =>
         {
             var post = new Post(
@@ -122,7 +128,7 @@ public sealed class PostCreation(IMemorizing memorizing)
                 DateTime.UtcNow
             );
             await branch.Save(post);
-            return post;
+            return new Success();
         });
 }
 ```
@@ -406,11 +412,13 @@ app.MapGet("/posts", async (User user) =>
 
 // We create a post: the use case gets the side for changes.
 app.MapPost("/posts", async (User user, string text) =>
+{
     await new PostCreation(
         new SignedInMemory(memory, user)
             .Memorizing()
-    ).Run(new(user.UserId, text))
-);
+    ).Run(new(user.UserId, text));
+    return Results.NoContent();
+});
 ```
 
 When we write a use case, we don't have to think about roles. `PostsByAuthor` is the same for all three, but an admin
@@ -736,6 +744,13 @@ var nightly = recall.Entities<Poster>()
     .Matching(each => each.Title == "Night");
 ```
 
+If a caller needs the picture but not the whole `Poster`, we map the details. The raw data stays the same:
+
+```csharp
+// The caller gets the picture and its title, without the id.
+var titled = blob.Mapped(poster => new Titled(poster.Title));
+```
+
 We read and search the details like every other entity. Each memory has its own place for the raw data, which we call
 its contents:
 
@@ -964,14 +979,14 @@ await memory.CommitOrThrow(branch =>
 );
 ```
 
-For a test, we first plant entities into the memory. A `Seed` is one entity, a `Scenario` is several.
+For a test, we first plant entities into the memory. A `PlantableEntity` is one, a `Scenario` is several.
 
 ```csharp
 var ada = new User(Guid.NewGuid(), "Ada");
 // We describe the situation: Ada, and a post of hers.
 var adaGreets = new Scenario(
-    new Seed<User>(ada),
-    new Seed<Post>(
+    new PlantableEntity<User>(ada),
+    new PlantableEntity<Post>(
         new Post(
             Guid.NewGuid(),
             ada.UserId,
@@ -986,7 +1001,7 @@ var adaGreets = new Scenario(
 await adaGreets.Plant(memory);
 ```
 
-We put what belongs to an entity into its seed:
+We put what belongs to an entity into its `PlantableEntity`:
 
 ```csharp
 // We define a post that belongs to a user.
@@ -994,7 +1009,7 @@ public sealed class BelongingPost(string content)
     : IBelonging<User>
 {
     public IPlantable Of(User user) =>
-        new Seed<Post>(
+        new PlantableEntity<Post>(
             new Post(
                 Guid.NewGuid(),
                 user.UserId,
@@ -1006,7 +1021,7 @@ public sealed class BelongingPost(string content)
 }
 
 // We plant Ada together with two posts.
-await new Seed<User>(
+await new PlantableEntity<User>(
     ada,
     new BelongingPost("Hello"),
     new BelongingPost("Bye")
@@ -1018,14 +1033,14 @@ If we need a situation often, we give it a name:
 ```csharp
 // We name the situation: a user who said hello.
 public sealed class GreetingUser(User user) : PlantableEnvelope(
-    new Seed<User>(
+    new PlantableEntity<User>(
         user,
         new BelongingPost("Hello")
     )
 );
 ```
 
-If we plant a seed with an id that is already stored, it replaces what was there. Details:
+If we plant an entity with an id that is already stored, it replaces what was there. Details:
 [ADR-0029](docs/adr/0029-a-scenario-is-planted-beside-the-blueprint.md).
 
 ## Examples

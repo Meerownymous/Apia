@@ -17,10 +17,10 @@ public sealed class ConcurrentBranchTests
         var posts = Enumerable.Range(1, 600)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
 
         Assert.Equal(
@@ -45,10 +45,10 @@ public sealed class ConcurrentBranchTests
         var posts = Enumerable.Range(1, 600)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts.Take(300))
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var lateBranch = memory.NewBranch();
         await Task.WhenAll(
             posts.Select(post => Task.Run(() =>
@@ -137,10 +137,10 @@ public sealed class ConcurrentBranchTests
         var posts = Enumerable.Range(1, 600)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch = memory.NewBranch();
         await Task.WhenAll(
             posts.Select(post => Task.Run(() => branch.Delete<Post>(post.PostId)))

@@ -76,9 +76,9 @@ public sealed class IdentifiedMemoryTests
     {
         var memory = memories.Memory(new EntityBlueprint<User>(user => user.UserId));
         var ada = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(ada);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(ada);
+        await plantingBranch.CommitOrThrow();
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(ada.UserId);

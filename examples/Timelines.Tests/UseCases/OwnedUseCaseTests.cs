@@ -1,7 +1,7 @@
 using Apia;
 using Apia.Memory.Blobs;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
@@ -20,7 +20,7 @@ public sealed class OwnedUseCaseTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -44,7 +44,7 @@ public sealed class OwnedUseCaseTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.False(
@@ -93,7 +93,7 @@ public sealed class OwnedUseCaseTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 travel,
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
@@ -123,7 +123,7 @@ public sealed class OwnedUseCaseTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 travel,
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
@@ -153,7 +153,7 @@ public sealed class OwnedUseCaseTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 travel,
                 new BelongingImagePost(Guid.NewGuid(), imageId, "Vienna at night")
             )
@@ -184,7 +184,7 @@ public sealed class OwnedUseCaseTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 travel,
                 new BelongingVideoPost(Guid.NewGuid(), videoId, "Vienna at night")
             )
