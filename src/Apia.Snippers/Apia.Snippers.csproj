@@ -9,6 +9,12 @@
         <DebugType>embedded</DebugType>
     </PropertyGroup>
 
+    <!-- Snippers.Boilerplate gives each rule this category and this page. -->
+    <PropertyGroup>
+        <SnippersRuleCategory>Apia.Snippers</SnippersRuleCategory>
+        <SnippersRulePage>https://github.com/Meerownymous/Apia/blob/main/docs/rules/{id}.md</SnippersRulePage>
+    </PropertyGroup>
+
     <!-- One pack makes both packages: the target PackTolerant packs the project a second time. -->
     <PropertyGroup>
         <Strictness Condition="'$(Strictness)' == ''">Harsh</Strictness>
@@ -31,6 +37,7 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" PrivateAssets="all" />
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all" />
+        <PackageReference Include="Snippers.Boilerplate" Version="0.1.0-preview.14" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>

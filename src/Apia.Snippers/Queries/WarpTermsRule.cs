@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Snippers.Boilerplate;
 
 namespace Apia.Snippers.Queries;
 
@@ -11,16 +12,13 @@ namespace Apia.Snippers.Queries;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WarpTermsRule : DiagnosticAnalyzer
 {
-    private readonly DiagnosticDescriptor descriptor = new(
+    private readonly DiagnosticDescriptor descriptor = new PagedDescriptor(
         "APIA6002_WarpTerms",
         "A warp is made for the terms of its query",
         "'{0}' is made for '{1}', {2}. A warp is made for the record named Terms nested in a query of its own result, "
         + "or for the NoTerms of a query without values.",
-        "Apia.Snippers",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true,
-        helpLinkUri: "https://github.com/Meerownymous/Apia/blob/main/docs/rules/APIA6002_WarpTerms.md"
-    );
+        DiagnosticSeverity.Error
+    ).Value();
 
     private readonly ImmutableDictionary<string, string> queryNameByWarp =
         ImmutableDictionary<string, string>.Empty

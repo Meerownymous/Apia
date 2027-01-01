@@ -1,4 +1,5 @@
 using Apia.Modelling;
+using Snippers.Boilerplate.Testing;
 using Xunit;
 
 namespace Apia.Snippers.Tests.Modelling;
@@ -16,6 +17,7 @@ public sealed class UnreadCommitRuleTests
             new ReportedIds(
                 new UnreadCommitRule(),
                 new CommitSnippet(statements)
+                    .Code()
             )
         );
 
@@ -32,6 +34,7 @@ public sealed class UnreadCommitRuleTests
             new ReportedIds(
                 new UnreadCommitRule(),
                 new CommitSnippet(statements)
+                    .Code()
             )
         );
 }

@@ -1,4 +1,5 @@
 using Apia.Snippers.Queries;
+using Snippers.Boilerplate.Testing;
 using Xunit;
 
 namespace Apia.Snippers.Tests.Queries;
@@ -18,7 +19,7 @@ public sealed class TermsRuleTests
                         public sealed record Terms(int Limit);
                     }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -34,7 +35,7 @@ public sealed class TermsRuleTests
                     public sealed class FeedQuery(int limit)
                         : Apia.Query.AggregateQueryEnvelope<string>(new Apia.Query.TermedAggregateQuery<Terms, string>(new Terms(limit)));
                     """
-                )
+                ).Code()
             )
         );
 
@@ -54,7 +55,7 @@ public sealed class TermsRuleTests
                     public sealed class CountQuery(int limit)
                         : Apia.Query.ProjectionQueryEnvelope<int>(new Apia.Query.TermedProjectionQuery<FeedQuery.Terms, int>(new FeedQuery.Terms(limit)));
                     """
-                )
+                ).Code()
             )
         );
 
@@ -72,7 +73,7 @@ public sealed class TermsRuleTests
                         public sealed record Asked(int Limit);
                     }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -87,7 +88,7 @@ public sealed class TermsRuleTests
                     public sealed class CountQuery(int limit)
                         : Apia.Query.ProjectionQueryEnvelope<int>(new Apia.Query.TermedProjectionQuery<int, int>(limit));
                     """
-                )
+                ).Code()
             )
         );
 
@@ -105,7 +106,7 @@ public sealed class TermsRuleTests
                         private sealed class Counted : Apia.Query.IProjectionQuery<int> { public int Result() => 0; }
                     }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -122,7 +123,7 @@ public sealed class TermsRuleTests
                         public sealed record Terms;
                     }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -136,6 +137,7 @@ public sealed class TermsRuleTests
             new ReportedIds(
                 new TermsRule(),
                 new QuerySnippet(query)
+                    .Code()
             )
         );
 
@@ -152,7 +154,7 @@ public sealed class TermsRuleTests
                     public sealed class OtherQuery;
                     public sealed class AllQuery() : Apia.Query.AggregateQueryEnvelope<string>({made});
                     """
-                )
+                ).Code()
             )
         );
 }
