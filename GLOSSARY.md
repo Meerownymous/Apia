@@ -17,7 +17,7 @@ _Avoid_: Attachment, streamable, asset, file, binary
 
 **Contents**:
 The place where the raw data of **Blobs** is stored (`IContents`). A **Memory** has its own, and a `BlobFeature` may
-name others.
+name others, such as `S3Contents` or `AzureContents`.
 _Avoid_: Blob store, bucket
 
 **Piece**:

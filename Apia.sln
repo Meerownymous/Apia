@@ -40,6 +40,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SocialNetwork.Tests", "exam
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Modelling", "src\Apia.Modelling\Apia.Modelling.csproj", "{962CC809-3E14-4B4A-A2BF-5961BE98AB6D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.S3", "src\Apia.S3\Apia.S3.csproj", "{793342AD-A323-48CE-904A-9B1D3A09BB02}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Azure", "src\Apia.Azure\Apia.Azure.csproj", "{F35F914B-5539-43DC-A043-F217578BD087}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Eluvion", "src\Apia.Eluvion\Apia.Eluvion.csproj", "{6DD16B1A-A933-479D-AFCB-5F3C98BA6F83}"
 EndProject
 Global
@@ -112,6 +116,14 @@ Global
 		{962CC809-3E14-4B4A-A2BF-5961BE98AB6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{962CC809-3E14-4B4A-A2BF-5961BE98AB6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{962CC809-3E14-4B4A-A2BF-5961BE98AB6D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{793342AD-A323-48CE-904A-9B1D3A09BB02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{793342AD-A323-48CE-904A-9B1D3A09BB02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{793342AD-A323-48CE-904A-9B1D3A09BB02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{793342AD-A323-48CE-904A-9B1D3A09BB02}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F35F914B-5539-43DC-A043-F217578BD087}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F35F914B-5539-43DC-A043-F217578BD087}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F35F914B-5539-43DC-A043-F217578BD087}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F35F914B-5539-43DC-A043-F217578BD087}.Release|Any CPU.Build.0 = Release|Any CPU
 		{6DD16B1A-A933-479D-AFCB-5F3C98BA6F83}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{6DD16B1A-A933-479D-AFCB-5F3C98BA6F83}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6DD16B1A-A933-479D-AFCB-5F3C98BA6F83}.Release|Any CPU.ActiveCfg = Release|Any CPU
