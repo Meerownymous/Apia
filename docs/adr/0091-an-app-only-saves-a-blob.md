@@ -26,8 +26,8 @@ If the connection breaks after 3 GB, a user only resends one piece.
 - Pieces belong together by blob id, details and size. Where they overlap, their bytes must be equal.
   An app that replaces files adds a mark of the file to the details, such as a hash.
 - Pieces come in any order, at the same time and to different servers. If one comes twice, the later one counts.
-- Until the last piece is there, a replaced blob stays as it was. A new one is only found by its id, and its
-  `RawData` throws.
+- Until the last piece is there, a replaced blob stays as it was. A new one is not found, and
+  `Blobs<Video>().EntityOr(id, missing, incomplete)` tells the two apart.
 - Reading pieces fails if the blob is replaced meanwhile.
 - A scope checks each piece. If a blob with other details comes in during the commit, that blob stays. The commit throws
   `UnauthorizedAccessException` and removes the pieces, even for the same owner.

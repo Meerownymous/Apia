@@ -17,11 +17,17 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
                         identity,
                         recall.Entities<TDetails>(),
                         recall.Entities<BlobLocation<TDetails>>(),
-                        recall.Entities<BlobPiece<TDetails>>(),
-                        inner.Recall()
-                            .Entities<BlobPiece<TDetails>>(),
                         contents
                     )
+                )
+            ),
+            new PresetObjectSource<Func<IRecall, IEntities<UnfinishedBlob<IBlob<TDetails>>>>>(recall =>
+                new UnfinishedBlobEntities<TDetails>(
+                    recall.Entities<BlobLocation<TDetails>>(),
+                    recall.Entities<BlobPiece<TDetails>>(),
+                    inner.Recall()
+                        .Entities<BlobPiece<TDetails>>(),
+                    contents
                 )
             ),
             contents,
@@ -33,15 +39,16 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
 
     private BlobMemory(
         PresetObjectSource<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities,
+        PresetObjectSource<Func<IRecall, IEntities<UnfinishedBlob<IBlob<TDetails>>>>> unfinishedBlobs,
         IContents contents,
         IIdentity<TDetails> identity,
         IMemory inner
     )
         : base(
-            () => new BlobRecall<TDetails>(blobEntities, inner.Recall()),
+            () => new BlobRecall<TDetails>(blobEntities, unfinishedBlobs, inner.Recall()),
             () =>
                 new BlobMemorizing<TDetails>(
-                    recall => new BlobRecall<TDetails>(blobEntities, recall),
+                    recall => new BlobRecall<TDetails>(blobEntities, unfinishedBlobs, recall),
                     contents,
                     identity,
                     inner

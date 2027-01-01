@@ -823,6 +823,19 @@ The pieces may come in any order, at the same time and more than once, so we jus
 every byte is there, we read the new picture, and until then the old one. Each piece needs the same details and the same
 size.
 
+A new poster is only found once its picture is whole. If we want to tell a missing piece from a missing poster, we name
+two answers:
+
+```csharp
+// We say what the caller gets if the picture is not whole yet.
+var answer = await recall.Blobs<Poster>()
+    .EntityOr(
+        posterId,
+        new NoSuchPoster(posterId),
+        new IncompletePoster(posterId)
+    );
+```
+
 If the connection breaks, we ask which bytes are still missing:
 
 ```csharp
@@ -902,6 +915,7 @@ var location = await memory.Recall()
 return location.Match(
     found => Results.Redirect($"{direct.Loading(found).Url}"),
     missing => Results.NotFound(),
+    incomplete => Results.NotFound(),
     pieces => Results.Redirect($"/posters/{id}/picture")
 );
 ```

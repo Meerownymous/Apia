@@ -22,8 +22,9 @@ name others, such as `S3Contents` or `AzureContents`.
 _Avoid_: Blob store, bucket
 
 **Piece**:
-A part of the raw data of a **Blob**, saved before the rest is there (`PartialContent`). Once every byte is there, the
-blob is readable. `MissingBytesQuery` names the bytes that are still to be saved.
+A part of the raw data of a **Blob**, saved before the rest is there (`PartialContent`). A new blob is only found once
+every byte is there, and until then it is incomplete (`IncompleteBlob`). `MissingBytesQuery` names the bytes that are
+still to be saved.
 _Avoid_: Upload, part, chunk, block
 
 **Transfer**:

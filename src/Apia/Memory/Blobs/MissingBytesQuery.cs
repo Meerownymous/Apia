@@ -20,8 +20,12 @@ public sealed class MissingBytesQuery<TDetails>(Guid id, TDetails details, long 
                 .ToListAsync();
             var location = await recall.Entities<BlobLocation<TDetails>>()
                 .Entity(id);
-            var found = await recall.Entities<IBlob<TDetails>>()
-                .Entity(id);
+            var found = await recall.Blobs<TDetails>()
+                .EntityOr(
+                    id,
+                    new NotFound(id),
+                    new IncompleteBlob(id)
+                );
             var isWhole = location is { Value: BlobLocation<TDetails> stored }
                 && stored.DetailsFingerprint == fingerprint
                 && found is { Value: IBlob<TDetails> blob }

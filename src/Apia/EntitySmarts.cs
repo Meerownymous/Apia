@@ -1,6 +1,8 @@
 using Apia.Memory;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Entities;
+using Apia.Memory.Store;
 using OneOf;
 
 namespace Apia;
@@ -20,5 +22,23 @@ public static class EntitySmarts
     public static Task<OneOf<T, TAnswer>> EntityOr<T, TAnswer>(this IEntities<T> entities, Guid id, TAnswer answer) =>
         entities.Entity(id)
             .Match(OneOf<T, TAnswer>.FromT0, _ => answer);
+
+    /// <summary>Blob with this id, or the answer if there is none or if a piece of its raw data is missing.</summary>
+    // It reads the blob once more at the end, because its last piece may have come in between.
+    public static async Task<OneOf<IBlob<TDetails>, TMissing, TIncomplete>> EntityOr<TDetails, TMissing, TIncomplete>(
+        this BlobsAsEntities<TDetails> blobs, Guid id, TMissing missing, TIncomplete incomplete
+    )
+    {
+        var found = await blobs.Entity(id);
+        var isIncomplete = found is { Value: NotFound }
+            && await new BlobsAsEntities<TDetails>.UnfinishedEntities(blobs)
+                .Entity(id)
+                .Match(unfinished => true, _ => false);
+        if (found is { Value: NotFound } && !isIncomplete)
+            found = await blobs.Entity(id);
+        return isIncomplete
+            ? incomplete
+            : found.Match(OneOf<IBlob<TDetails>, TMissing, TIncomplete>.FromT0, _ => missing);
+    }
 #pragma warning restore SNIP1025_InstantiatingSmart
 }

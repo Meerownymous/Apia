@@ -33,6 +33,7 @@ public sealed class TransferTests
             .Match(
                 found => found,
                 notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
+                incomplete => throw new XunitException($"The blob {incomplete.Id} lacks a piece."),
                 noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
             );
 
@@ -187,6 +188,7 @@ public sealed class TransferTests
             .Match(
                 found => found,
                 notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
+                incomplete => throw new XunitException($"The blob {incomplete.Id} lacks a piece."),
                 noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
             );
         var sentId = Guid.CreateVersion7();

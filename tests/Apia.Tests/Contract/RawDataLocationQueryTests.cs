@@ -28,6 +28,7 @@ public sealed class RawDataLocationQueryTests
             .Match(
                 found => found,
                 notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
+                incomplete => throw new XunitException($"The blob {incomplete.Id} lacks a piece."),
                 noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
             );
         await using var raw = await contents.RawData(location);
@@ -56,14 +57,14 @@ public sealed class RawDataLocationQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_IsNoSingleLocation_WhenAPieceIsMissing(IFreshMemories memories)
+    public async Task Result_IsIncomplete_WhenAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
 
-        Assert.IsType<NoSingleLocation>(
+        Assert.IsType<IncompleteBlob>(
             (
                 await memory.Recall()
                     .Projection(new RawDataLocationQuery<Poster>(id))
