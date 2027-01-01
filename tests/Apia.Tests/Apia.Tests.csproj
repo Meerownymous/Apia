@@ -24,6 +24,7 @@
         <ProjectReference Include="..\..\src\Apia.Postgres\Apia.Postgres.csproj" />
         <ProjectReference Include="..\..\src\Apia.S3\Apia.S3.csproj" />
         <ProjectReference Include="..\..\src\Apia.Azure\Apia.Azure.csproj" />
+        <ProjectReference Include="..\..\src\Apia.Eluvion\Apia.Eluvion.csproj" />
         <ProjectReference Include="..\Apia.Test.Shared\Apia.Test.Shared.csproj" />
     </ItemGroup>
 

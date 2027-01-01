@@ -13,7 +13,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 | Apply / remove labels | `gh issue edit <number> --add-label "..."` / `--remove-label "..."` |
 | Close | `gh issue close <number> --comment "..."` |
 
-The body of an issue starts with `## Goal`. Then come `## Why`, which gives the reason for that goal, `## Today` and `## Done when`. A pull request has `## What`, `## Why` and `## Verified`. You find the form and the limit of both in `docs/writing.md`. Run `scripts/prose-check issue <file>` or `scripts/prose-check pr <file>` on the body and `scripts/prose-check title "<title>"` on the title before `gh` sends them.
+The body of an issue starts with `## Goal`. Then come `## Why`, which gives the reason for that goal, `## Today` and `## Done when`. A pull request has `## Goal`, `## What`, `## Why` and `## Verified`. You find the form and the limit of both in `docs/writing.md`. Run `scripts/prose-check issue <file>` or `scripts/prose-check pr <file>` on the body and `scripts/prose-check title "<title>"` on the title before `gh` sends them.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
