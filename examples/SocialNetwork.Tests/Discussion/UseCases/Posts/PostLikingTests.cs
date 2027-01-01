@@ -2,7 +2,7 @@ using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Likes;
 using SocialNetwork.Discussion.UseCases.Posts;
@@ -50,7 +50,7 @@ public sealed class PostLikingTests
         var graceId = Guid.NewGuid();
         var postId = Guid.NewGuid();
         await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, graceId)),
             new GreetingPost(postId, graceId, Audience.Followers)
         ).Plant(memory);
 

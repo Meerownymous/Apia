@@ -3,7 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -43,10 +43,10 @@ public sealed class CommitComparisonTests
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memorizing.NewBranch();
+        var plantingBranch = memorizing.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch = memorizing.NewBranch();
         foreach (var post in posts)
             await branch.Entities<Post>()
@@ -86,10 +86,10 @@ public sealed class CommitComparisonTests
         var posts = Enumerable.Range(0, read)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memorizing.NewBranch();
+        var plantingBranch = memorizing.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch = memorizing.NewBranch();
         foreach (var post in posts)
             await branch.Entities<Post>()
@@ -155,7 +155,7 @@ public sealed class CommitComparisonTests
             .Projection(new AuthorNotingCountQuery(Guid.NewGuid(), askings));
         await askingBranch.Recall()
             .Projection(new CountQuery<User>(user => user.Username == "Ada"));
-        await new Seed<User>(new User(Guid.NewGuid(), "Ralph"))
+        await new PlantableEntity<User>(new User(Guid.NewGuid(), "Ralph"))
             .Plant(memory);
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();

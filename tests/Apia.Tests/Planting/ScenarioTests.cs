@@ -1,24 +1,24 @@
 using Apia.Memory.Blueprint;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
 
-namespace Apia.Tests.Seeding;
+namespace Apia.Tests.Planting;
 
 public sealed class ScenarioTests
 {
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Plant_SavesTheSeedsOfEveryNestedScenario(ITheoryMemory backend)
+    public async Task Plant_SavesTheEntitiesOfEveryNestedScenario(ITheoryMemory backend)
     {
         var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
         await new Scenario(
             new Scenario(
-                new Seed<User>(new User(Guid.NewGuid(), "Ada"))
+                new PlantableEntity<User>(new User(Guid.NewGuid(), "Ada"))
             ),
-            new Seed<User>(new User(Guid.NewGuid(), "Bob"))
+            new PlantableEntity<User>(new User(Guid.NewGuid(), "Bob"))
         ).Plant(memory);
 
         Assert.Equal(
@@ -40,8 +40,8 @@ public sealed class ScenarioTests
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
         await new Scenario(
-            new Seed<User>(ada),
-            new Seed<User>(ada with { Username = "Grace" })
+            new PlantableEntity<User>(ada),
+            new PlantableEntity<User>(ada with { Username = "Grace" })
         ).Plant(memory);
 
         Assert.Equal(
@@ -54,7 +54,7 @@ public sealed class ScenarioTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
-    public async Task Plant_WritesNothing_WhenOneSeedCannotBeSaved(ITheoryMemory backend)
+    public async Task Plant_WritesNothing_WhenOneEntityCannotBeSaved(ITheoryMemory backend)
     {
         var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
@@ -62,8 +62,8 @@ public sealed class ScenarioTests
         await Record.ExceptionAsync(
             () =>
                 new Scenario(
-                    new Seed<User>(ada),
-                    new Seed<Note>(new Note(Guid.NewGuid(), "unidentified"))
+                    new PlantableEntity<User>(ada),
+                    new PlantableEntity<Note>(new Note(Guid.NewGuid(), "unidentified"))
                 ).Plant(memory)
         );
 
@@ -79,7 +79,7 @@ public sealed class ScenarioTests
     public async Task Plant_AnswersCommitted(ITheoryMemory backend) =>
         Assert.True(
             await new Scenario(
-                new Seed<User>(new User(Guid.NewGuid(), "Ada"))
+                new PlantableEntity<User>(new User(Guid.NewGuid(), "Ada"))
             ).Plant(
                 new EntityBlueprint<User>(user => user.UserId)
                     .In(backend)
@@ -94,7 +94,7 @@ public sealed class ScenarioTests
             .In(backend);
 
         Assert.True(
-            await new OvertakenSeed(
+            await new OvertakenUser(
                 memory,
                 new User(Guid.NewGuid(), "Ada")
             ).Plant(memory)
@@ -109,7 +109,7 @@ public sealed class ScenarioTests
         var memory = new EntityBlueprint<User>(user => user.UserId)
             .In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
-        await new OvertakenSeed(memory, ada)
+        await new OvertakenUser(memory, ada)
             .Plant(memory);
 
         Assert.Equal(

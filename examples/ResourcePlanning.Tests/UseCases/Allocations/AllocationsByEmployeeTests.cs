@@ -1,5 +1,5 @@
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
@@ -21,7 +21,7 @@ public sealed class AllocationsByEmployeeTests
         var monday = new DateOnly(2026, 3, 2);
         var wednesday = monday.AddDays(2);
         var friday = monday.AddDays(4);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingAllocation(wednesday, friday, 20),
             new BelongingAllocation(friday, friday, 30),
@@ -50,7 +50,7 @@ public sealed class AllocationsByEmployeeTests
             new DateOnly(2026, 3, 6),
             60
         );
-        await new Seed<Allocation>(allocation)
+        await new PlantableEntity<Allocation>(allocation)
             .Plant(memory);
 
         Assert.Equal(
@@ -76,11 +76,11 @@ public sealed class AllocationsByEmployeeTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingAllocation(monday, friday, 60)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(Guid.NewGuid()),
                 new BelongingAllocation(monday, friday, 30)
@@ -108,11 +108,11 @@ public sealed class AllocationsByEmployeeTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingAllocation(monday, friday, 60)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 grace,
                 new BelongingTeam(Guid.NewGuid()),
                 new BelongingAllocation(monday, friday, 30)
@@ -140,11 +140,11 @@ public sealed class AllocationsByEmployeeTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingAllocation(monday, friday, 60)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 30)

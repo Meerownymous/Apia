@@ -3,7 +3,7 @@ using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using OneOf;
 using Timelines.Tests.Memory;
 using Timelines.UseCases;
@@ -29,7 +29,7 @@ public sealed class TimelineImagePostingTests
         var raw = Enumerable.Range(0, 200_000)
             .Select(index => (byte)(index % 251))
             .ToArray();
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelineImagePosting(
             memory.Memorizing(),
@@ -56,7 +56,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelineImagePosting(
             memory.Memorizing(),
@@ -82,7 +82,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelineImagePosting(
             memory.Memorizing(),
@@ -105,7 +105,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -128,7 +128,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -147,7 +147,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelineImagePosting(
             memory.Memorizing(),
@@ -173,7 +173,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(

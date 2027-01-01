@@ -1,5 +1,5 @@
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.SocialGraph;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.SocialGraph.UseCases.Follows.CountByMember;
@@ -17,8 +17,8 @@ public sealed class FollowerCountByMemberTests
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
         await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId)),
-            new Seed<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId))
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId)),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), Guid.NewGuid(), adaId))
         ).Plant(memory);
 
         Assert.Equal(
@@ -36,7 +36,7 @@ public sealed class FollowerCountByMemberTests
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
-        await new Seed<Follow>(new(Guid.NewGuid(), adaId, Guid.NewGuid()))
+        await new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, Guid.NewGuid()))
             .Plant(memory);
 
         Assert.Equal(

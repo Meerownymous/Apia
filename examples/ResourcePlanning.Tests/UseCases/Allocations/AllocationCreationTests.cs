@@ -1,7 +1,7 @@
 using Apia;
 using Apia.Memory.Branch;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using OneOf;
 using OneOf.Types;
 using ResourcePlanning.Tests.Memory;
@@ -468,12 +468,12 @@ public sealed class AllocationCreationTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Project>(relaunch),
-            new Seed<Employee>(
+            new PlantableEntity<Project>(relaunch),
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingTeam(managerId)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId),
                 new BelongingAllocation(monday, friday, 100)
@@ -499,7 +499,7 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingTeam(managerId)
             )
@@ -533,7 +533,7 @@ public sealed class AllocationCreationTests
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingTeam(managerId)
             )
@@ -569,12 +569,12 @@ public sealed class AllocationCreationTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Project>(relaunch),
-            new Seed<Employee>(
+            new PlantableEntity<Project>(relaunch),
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingTeam(Guid.NewGuid())
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId)
             )
@@ -609,12 +609,12 @@ public sealed class AllocationCreationTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Project>(relaunch),
-            new Seed<Employee>(
+            new PlantableEntity<Project>(relaunch),
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingTeam(Guid.NewGuid())
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(managerId)
             )
@@ -838,8 +838,8 @@ public sealed class AllocationCreationTests
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
         await new Scenario(
-            new Seed<Project>(relaunch),
-            new Seed<Employee>(
+            new PlantableEntity<Project>(relaunch),
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingTeam(managerId),
                 new BelongingTeam(otherManagerId)
@@ -883,7 +883,7 @@ public sealed class AllocationCreationTests
                             new CommitDelayingMemorizing(
                                 scopedMemory.Memorizing(),
                                 () =>
-                                    new Seed<Employee>(
+                                    new PlantableEntity<Employee>(
                                         ada,
                                         new BelongingAllocation(monday, friday, 30)
                                     ).Plant(memory)
@@ -914,7 +914,7 @@ public sealed class AllocationCreationTests
                     new CommitDelayingMemorizing(
                         scopedMemory.Memorizing(),
                         () =>
-                            new Seed<Employee>(
+                            new PlantableEntity<Employee>(
                                 ada,
                                 new BelongingAllocation(monday, friday, 50)
                             ).Plant(memory)
@@ -943,8 +943,8 @@ public sealed class AllocationCreationTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Project>(relaunch),
-            new Seed<Employee>(
+            new PlantableEntity<Project>(relaunch),
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingTeam(teamId, managerId)
             )
@@ -959,7 +959,7 @@ public sealed class AllocationCreationTests
                             new CommitDelayingMemorizing(
                                 scopedMemory.Memorizing(),
                                 () =>
-                                    new Seed<Team>(new Team(teamId, managerId, "Development", []))
+                                    new PlantableEntity<Team>(new Team(teamId, managerId, "Development", []))
                                         .Plant(memory)
                             ),
                             scopes
@@ -989,8 +989,8 @@ public sealed class AllocationCreationTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Project>(relaunch),
-            new Seed<Employee>(
+            new PlantableEntity<Project>(relaunch),
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingTeam(teamId, managerId)
             )
@@ -1005,7 +1005,7 @@ public sealed class AllocationCreationTests
                             new CommitDelayingMemorizing(
                                 scopedMemory.Memorizing(),
                                 () =>
-                                    new Seed<Team>(new Team(teamId, Guid.NewGuid(), "Development", [ada.EmployeeId]))
+                                    new PlantableEntity<Team>(new Team(teamId, Guid.NewGuid(), "Development", [ada.EmployeeId]))
                                         .Plant(memory)
                             ),
                             scopes
@@ -1046,7 +1046,7 @@ public sealed class AllocationCreationTests
                             new CommitDelayingMemorizing(
                                 scopedMemory.Memorizing(),
                                 () =>
-                                    new Seed<Employee>(
+                                    new PlantableEntity<Employee>(
                                         new Employee(Guid.NewGuid(), "Grace"),
                                         new BelongingAllocation(monday, friday, 30)
                                     ).Plant(memory)
@@ -1069,9 +1069,9 @@ public sealed class AllocationCreationTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Project>(relaunch),
-            new Seed<Employee>(ada),
-            new Seed<Team>(new Team(teamId, managerId, "Development", []))
+            new PlantableEntity<Project>(relaunch),
+            new PlantableEntity<Employee>(ada),
+            new PlantableEntity<Team>(new Team(teamId, managerId, "Development", []))
         ).Plant(memory);
 
         Assert.IsType<NotInTeam>(
@@ -1081,7 +1081,7 @@ public sealed class AllocationCreationTests
                     (scopedMemory, scopes) =>
                         new AsUseCase<AllocationCreation.Wish, OneOf<Success, NoSuchProject, NotInTeam, Unacceptable, Overbooked, Conflict>>(async wish =>
                         {
-                            await new Seed<Team>(new Team(teamId, managerId, "Development", [ada.EmployeeId]))
+                            await new PlantableEntity<Team>(new Team(teamId, managerId, "Development", [ada.EmployeeId]))
                                 .Plant(memory);
                             return await new AllocationCreation(scopedMemory.Memorizing(), scopes)
                                 .Run(wish);
