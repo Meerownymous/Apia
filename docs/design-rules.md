@@ -214,8 +214,11 @@ new AsMemory(
 
 ### Eluvion
 
-- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that
-  project references Eluvion ([ADR-0098](adr/0098-steps-of-eluvion-over-a-branch.md)).
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Of
+  the projects in `src`, only that one references Eluvion ([ADR-0098](adr/0098-steps-of-eluvion-over-a-branch.md)).
+- `examples/Timelines.Eluvion` and `examples/SocialNetwork.Eluvion` contain only use cases and their steps. They take
+  the entities, queries and blueprint from the example without Eluvion, and their tests are in the folder `Eluvion` of
+  its test project.
 - `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case writes the reason:
   `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals,
   `CraftOrElse` puts the `Conflict` beside them:
