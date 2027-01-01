@@ -1064,6 +1064,50 @@ five, `new SemaphoreSlim(5, 5)`, as a fourth argument
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
+## Use cases as chains with Eluvion
+
+If a use case has many steps, we can write it as a chain with [Eluvion](https://github.com/Meerownymous/Eluvion). The
+package `Apia.Eluvion` has the steps that write through a branch:
+
+```csharp
+public sealed class PostTagging(IMemorizing memorizing)
+    : UseCaseEnvelope<
+        PostTagging.Wish,
+        OneOf<Success, NoSuch<Guid>, Conflict>
+    >(wish =>
+    {
+        // Each run opens its own branch, so we can run it again.
+        var branch = memorizing.NewBranch();
+        return wish
+            // If there is no such post, the chain ends here.
+            .VerifiedAgainst(new UnknownPost(branch))
+            .Craft(new WishAsTag())
+            // We stage the tag.
+            .Effect(new InBranch<Tag>(branch))
+            .Craft(new TagAsSuccess())
+            // We commit. If we are too late, we say why.
+            .CraftOrElse(
+                new CommittedBranch<Success>(
+                    branch, "The post changed in the meantime."
+                ),
+                (_, conflict) => conflict
+            );
+    })
+{
+    public sealed record Wish(Guid PostId, string Label);
+}
+```
+
+| Step | What it does |
+|---|---|
+| `new InBranch<Tag>(branch)` | Stages an entity to be saved. |
+| `new DeletionsInBranch<Tag>(branch)` | Stages entities to be deleted. |
+| `new CommittedBranch<Success>(branch, reason)` | Commits, and returns the value or a `Conflict` with the reason. |
+
+If our use case has no other refusal, we write `.Craft(new CommittedBranch<Success>(branch, reason))`. `Conflict` comes
+from Eluvion, and we write its reason ourselves, so nothing stored gets out. Apia itself doesn't need Eluvion. Details:
+[ADR-0098](docs/adr/0098-steps-of-eluvion-over-a-branch.md).
+
 ## Start a project
 
 We start with one of two templates in `templates`:
@@ -1077,7 +1121,7 @@ We pack the templates and the packages from this repository:
 
 ```bash
 # We pack Apia and its templates.
-for project in Apia Apia.Ram Apia.Snippers; do
+for project in Apia Apia.Ram Apia.Snippers Apia.Eluvion; do
     dotnet pack src/$project -o packages
 done
 dotnet pack templates/Apia.Templates.csproj -o packages
