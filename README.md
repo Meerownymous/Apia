@@ -296,6 +296,7 @@ public sealed class UserFeedQuery(Guid userId, int limit)
 }
 
 // The warp answers the same query with one SQL statement.
+// APIA7003_WarpRecall warns if it reads through its recall.
 public sealed class PostgresUserFeedWarp(IDocumentStore store)
     : AggregateWarpEnvelope<UserFeedQuery.Terms, UserPostSummary>(
         // Use new IsInScope<User>(scopes) to narrow the reads.
@@ -474,7 +475,7 @@ and her commit is `Stale`. Then we run the use case again. We choose how we find
 | We write | If the commit is `Stale` |
 |---|---|
 | `await memory.CommitOrThrow(async branch => …)` | It throws `DBConcurrencyException`, which names what changed. |
-| `await memory.Commit(async branch => …)` | It returns `Stale` as a value, and APIA7002 warns us if nothing reads it. |
+| `await memory.Commit(async branch => …)` | It returns `Stale` as a value, and APIA7002_UnreadCommit warns us if nothing reads it. |
 
 If we open a branch ourselves, we call `branch.CommitOrThrow()` or `branch.Commit()`. Details:
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
@@ -652,7 +653,7 @@ So that our users don't have to wait for each other, we spread their changes ove
 | A unique name | A claim whose id is derived from the name. |
 | A count without a limit | One fact per event, and a query that counts them. |
 
-Our build helps us notice a hot entity early. If we write this line, it warns us with APIA7001:
+Our build helps us notice a hot entity early. If we write this line, it warns us with APIA7001_AccumulatingMember:
 
 ```csharp
 // Everybody who likes the post changes this one entity.

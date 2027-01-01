@@ -11,7 +11,7 @@ namespace Apia.Modelling;
 public sealed class UnreadCommitRule : DiagnosticAnalyzer
 {
     private readonly DiagnosticDescriptor descriptor = new(
-        "APIA7002",
+        "APIA7002_UnreadCommit",
         "The outcome of a commit is read",
         "This commit may be Stale, and then nothing was written. Answer it with Match, or leave it to an exception "
         + "with CommitOrThrow.",

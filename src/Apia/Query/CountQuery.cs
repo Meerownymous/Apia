@@ -5,9 +5,9 @@ namespace Apia.Query;
 /// <summary>Number of entities that satisfy all conditions.</summary>
 public sealed class CountQuery<T>(params Expression<Func<T, bool>>[] conditions)
     : ProjectionQueryEnvelope<int>(
-#pragma warning disable APIA6001
+#pragma warning disable APIA6001_ForeignTerms
         new TermedProjectionQuery<ICountTerms, int>(
-#pragma warning restore APIA6001
+#pragma warning restore APIA6001_ForeignTerms
             new MatchingCountTerms<T>(conditions),
             (terms, recall) =>
                 terms.Number(new RecallEntityCounts(recall))

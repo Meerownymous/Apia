@@ -1,4 +1,4 @@
-namespace Apia.Rules.Tests.Queries;
+namespace Apia.Snippers.Tests.Queries;
 
 /// <summary>Snippet with a query and the parts of Apia it uses.</summary>
 public sealed class QuerySnippet(string query) : ISnippet

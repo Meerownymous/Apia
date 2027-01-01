@@ -8,7 +8,7 @@ namespace Apia.Postgres;
 
 /// <summary>Warp that lets Postgres count the entities for any <see cref="CountQuery{T}"/>.</summary>
 // One warp serves every kind of entity, so its terms include the entity and are not nested in the query.
-#pragma warning disable APIA6002
+#pragma warning disable APIA6002_WarpTerms
 public sealed class PostgresCountWarp(
     IDocumentStore recallDocuments,
     IDocumentStore memorizingDocuments,
@@ -16,10 +16,10 @@ public sealed class PostgresCountWarp(
     IBlueprint blueprint,
     IChangeStagingStores<IDocumentSession> changeStagingStores
 ) : ProjectionWarpEnvelope<ICountTerms, int>(
-#pragma warning restore APIA6002
-#pragma warning disable APIA6004 // it counts through its recall where SQL would answer differently
+#pragma warning restore APIA6002_WarpTerms
+#pragma warning disable APIA7003_WarpRecall // it counts through its recall where SQL would answer differently
     (terms, recall, scopes) =>
-#pragma warning restore APIA6004
+#pragma warning restore APIA7003_WarpRecall
         terms.Number(
             new ImprintedEntityCounts(
                 blueprint,

@@ -6,8 +6,8 @@ status: accepted
 
 ## Decision
 
-The Apia package includes the analyzer `Apia.Modelling`. APIA7001 warns if a `with` gives a saved entity a number or a
-collection that is made from its own old value:
+The Apia package includes the analyzer `Apia.Modelling`. APIA7001_AccumulatingMember warns if a `with` gives a saved
+entity a number or a collection that is made from its own old value:
 
 ```csharp
 post with { Likes = post.Likes + 1 }
@@ -33,7 +33,7 @@ to change.
 
 - Marking hot entities where the memory is composed: the marker would make the hot entity official, and a kind of entity
   is never hot as a whole.
-- The rule in `Apia.Rules`: that project only serves this repo.
+- The rule in `Apia.Snippers`: that project only serves this repo.
 - An error: the analyzer cannot count how many people write.
 
 ## Measured
