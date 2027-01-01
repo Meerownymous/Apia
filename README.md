@@ -788,6 +788,29 @@ The pieces may come in any order, at the same time and more than once, so we jus
 every byte is there, we read the new picture, and until then the old one. Each piece needs the same details and the same
 size.
 
+If the connection breaks, we ask which bytes are still missing:
+
+```csharp
+// We pass the details and the size that we save each piece with.
+var missing = await memory.Recall()
+    .Projection(
+        new MissingBytesQuery<Poster>(id, poster, sizeBytes)
+    );
+
+// We save these bytes again. No range means the blob is whole.
+foreach (var range in missing)
+    Console.WriteLine($"{range.Bytes} bytes from {range.From}");
+```
+
+Two different files for one poster can have the same size. Apia only tells them apart by the details, so we add
+something that marks the file:
+
+```csharp
+public sealed record Poster(
+    Guid PosterId, string Title, string FileHash
+);
+```
+
 If we want the raw data somewhere else, we choose the contents ourselves. On Postgres we do this if many people stream
 large files at once, because each stream keeps a connection of the memory busy:
 

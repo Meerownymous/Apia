@@ -4,6 +4,7 @@ status: accepted
 
 # An app only saves a blob, also in pieces
 
+Amended by [ADR-0095](0095-a-query-names-the-missing-bytes.md).
 Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) and [ADR-0048](0048-a-blobs-details-are-an-entity.md).
 
 ## Decision
@@ -23,7 +24,8 @@ If the connection breaks after 3 GB, a user only sends the missing piece again.
 
 ## Consequences
 
-- Pieces belong together if they have the same blob id, details and size.
+- Pieces belong together if they have the same blob id, details and size. An app that replaces files adds a
+  mark of the file to the details, such as a hash.
 - Pieces come in any order, at the same time and to different servers. If two have the same byte, the later one counts.
 - Until the last piece is there, a replaced blob stays as it was. A new one is only found by its id, once a piece is
   committed, and its `Stream` throws.
@@ -33,8 +35,7 @@ If the connection breaks after 3 GB, a user only sends the missing piece again.
 
 ## Rejected
 
-- An upload that the app begins, writes to and completes: `IBlob<T>` got three more members, and the app had to know the
-  state of the upload.
+- An upload that the app begins, writes to and completes: the app had to know its state.
 - Pieces noted in the location of the blob: pieces at the same time would make each other stale.
 - Copying the pieces together: a blob of 3 GB would be written twice.
 
