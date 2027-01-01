@@ -141,6 +141,31 @@ public sealed class EntitySmartsTests
     }
 
     [Fact]
+    public async Task EntityOr_GivesTheEntity()
+    {
+        var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
+        await memory.CommitOrThrow(branch => branch.Save(post));
+
+        Assert.Equal(
+            post,
+            await memory.Entities<Post>()
+                .EntityOr(post.PostId, "No such post")
+                .Match(found => found, _ => post with { Content = "missed" })
+        );
+    }
+
+    [Fact]
+    public async Task EntityOr_GivesTheAnswer_WhenThereIsNoEntity() =>
+        Assert.Equal(
+            "No such post",
+            await new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                .Entities<Post>()
+                .EntityOr(Guid.NewGuid(), "No such post")
+                .Match(found => found.Content, answer => answer)
+        );
+
+    [Fact]
     public async Task EntityOrThrow_NamesTheIdThatHoldsNothing()
     {
         var id = Guid.NewGuid();

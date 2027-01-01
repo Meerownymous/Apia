@@ -28,7 +28,7 @@ public sealed class MappedBlobTests
                 new GivenContent(new MemoryStream([1, 2, 3]))
             ),
             poster => poster.Title
-        ).Stream();
+        ).RawData();
         var copy = new MemoryStream();
         await raw.CopyToAsync(copy);
 

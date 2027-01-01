@@ -23,7 +23,7 @@ public sealed class RawDataLocationQueryTests
             .Plant(memory);
         var location = await memory.Recall()
             .Projection(new RawDataLocationQuery<Poster>(id));
-        await using var raw = await contents.Stream(location);
+        await using var raw = await contents.RawData(location);
 
         Assert.Equal(3, raw.Length);
     }

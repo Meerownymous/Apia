@@ -17,7 +17,7 @@ public sealed class StreamDelayingContentTests
                 worked = true;
                 return Task.CompletedTask;
             }
-        ).Stream();
+        ).RawData();
 
         Assert.True(worked);
     }

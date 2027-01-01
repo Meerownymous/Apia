@@ -79,7 +79,7 @@ public sealed class TransferTests
         ).Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var raw = await blob.Stream();
+        await using var raw = await blob.RawData();
 
         Assert.Equal(3, raw.Length);
     }
@@ -102,11 +102,9 @@ public sealed class TransferTests
         var sentId = Guid.CreateVersion7();
         await storage.Send(sentId, [1, 2, 3]);
         var branch = memory.NewBranch();
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(id, "Night"),
-                storage.Sent(sentId)
-            )
+        await branch.SaveBlob(
+            new Poster(id, "Night"),
+            storage.Sent(sentId)
         );
         await new PlantableBlob<Poster>(new Poster(id, "Day"), [7])
             .Plant(memory);
@@ -138,7 +136,7 @@ public sealed class TransferTests
         await sent.Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var raw = await blob.Stream();
+        await using var raw = await blob.RawData();
 
         Assert.Equal(3, raw.Length);
     }
@@ -163,7 +161,7 @@ public sealed class TransferTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             storage.Contents()
-                .Stream(replaced)
+                .RawData(replaced)
         );
     }
 
@@ -188,7 +186,7 @@ public sealed class TransferTests
         using var second = await browser.PutAsync(sending.Url, secondBody);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var raw = await blob.Stream();
+        await using var raw = await blob.RawData();
 
         Assert.Equal(3, raw.Length);
     }
@@ -227,7 +225,7 @@ public sealed class TransferTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             storage.Sent(oldId)
-                .Stream()
+                .RawData()
         );
     }
 

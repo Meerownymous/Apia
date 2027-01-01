@@ -1,6 +1,7 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Entities;
+using OneOf;
 
 namespace Apia;
 
@@ -22,5 +23,10 @@ public static class EntitySmarts
                 entity => entity,
                 missing => throw new KeyNotFoundException($"There is no {typeof(T).Name} with the id {missing.Id}.")
             );
+
+    /// <summary>Entity with this id, or the answer if there is none.</summary>
+    public static Task<OneOf<T, TAnswer>> EntityOr<T, TAnswer>(this IEntities<T> entities, Guid id, TAnswer answer) =>
+        entities.Entity(id)
+            .Match(OneOf<T, TAnswer>.FromT0, _ => answer);
 #pragma warning restore SNIP1025_InstantiatingSmart
 }

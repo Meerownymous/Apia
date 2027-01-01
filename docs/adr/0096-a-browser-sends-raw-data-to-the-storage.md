@@ -11,7 +11,7 @@ Amends [ADR-0092](0092-raw-data-lies-in-s3-or-azure.md).
 `S3Transfer` and `AzureTransfer` give a browser URLs. The app saves what the browser sent as the content of a blob:
 
 ```csharp
-new AsBlob<Poster>(poster, direct.Sent(sending.Id))
+await branch.SaveBlob(poster, direct.Sent(sending.Id));
 ```
 
 `IContent` and `IBlob<T>` get the method `WriteTo(contents, location)`. By default it writes the stream. Sent content

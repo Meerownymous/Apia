@@ -44,17 +44,13 @@ public sealed class EntityBlueprintTests
             )
         ).In(backend)
             .NewBranch();
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(new MemoryStream([1]))
-            )
+        await branch.SaveBlob(
+            new Poster(Guid.NewGuid(), "Night"),
+            new MemoryStream([1])
         );
-        await branch.Save<IBlob<Scan>>(
-            new AsBlob<Scan>(
-                new Scan(Guid.NewGuid(), Guid.NewGuid()),
-                new GivenContent(new MemoryStream([2]))
-            )
+        await branch.SaveBlob(
+            new Scan(Guid.NewGuid(), Guid.NewGuid()),
+            new MemoryStream([2])
         );
         await branch.CommitOrThrow();
 
@@ -70,11 +66,9 @@ public sealed class EntityBlueprintTests
             .WithBlobs(new RWChangeNotingContents(new RamContents(), posters, []))
             .In(backend)
             .NewBranch();
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(new MemoryStream([1]))
-            )
+        await branch.SaveBlob(
+            new Poster(Guid.NewGuid(), "Night"),
+            new MemoryStream([1])
         );
         await branch.CommitOrThrow();
 
@@ -171,11 +165,9 @@ public sealed class EntityBlueprintTests
         ).In(backend);
         var night = new Poster(Guid.NewGuid(), "Night");
         var branch = memory.NewBranch();
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                night,
-                new GivenContent(new MemoryStream([1]))
-            )
+        await branch.SaveBlob(
+            night,
+            new MemoryStream([1])
         );
         await branch.CommitOrThrow();
 
@@ -200,7 +192,7 @@ public sealed class EntityBlueprintTests
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(night.PosterId)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
 
         Assert.Equal(1, stream.ReadByte());
     }
@@ -222,7 +214,7 @@ public sealed class EntityBlueprintTests
             .Entities<IBlob<Poster>>()
             .Entity(night.PosterId)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
 
         Assert.Equal(1, stream.ReadByte());
     }

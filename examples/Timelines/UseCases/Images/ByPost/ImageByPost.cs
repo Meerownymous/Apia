@@ -21,7 +21,7 @@ public sealed class ImageByPost(IRecall recall)
                 _ => []
             );
         return imageIds is [var imageId, ..]
-            ? await recall.Entities<IBlob<Image>>()
+            ? await recall.Blobs<Image>()
                 .Entity(imageId)
                 .Match<IBlob<Image>, NotFound, OneOf<IBlob<ImageFormat>, NoSuchImage>>(
                     image => image.Mapped(details => new ImageFormat(details.MediaType)),

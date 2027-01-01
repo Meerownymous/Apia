@@ -6,7 +6,7 @@ public sealed class StreamDelayingContent(IContent inner, Func<Task> workAhead)
         async () =>
         {
             await workAhead();
-            return await inner.Stream();
+            return await inner.RawData();
         },
         async (contents, location) =>
         {

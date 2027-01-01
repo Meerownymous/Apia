@@ -16,7 +16,7 @@ public sealed class ReadSizeNotingContents(IContents inner, List<int> asked)
 {
     private static async Task<byte[]> Bytes(IContents contents, Guid location)
     {
-        await using var source = await contents.Stream(location);
+        await using var source = await contents.RawData(location);
         using var copy = new MemoryStream();
         await source.CopyToAsync(copy);
         return copy.ToArray();

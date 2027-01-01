@@ -759,16 +759,15 @@ We save and read the picture together with its details:
 
 ```csharp
 // We save a picture together with its details.
-await branch.Save<IBlob<Poster>>(
-    new AsBlob<Poster>(
-        poster,
-        new GivenContent(picture)
-    )
-);
+await branch.SaveBlob(poster, picture);
 
 // We read the blob: the details and the picture.
-var found = await recall.Entities<IBlob<Poster>>()
-    .Entity(poster.PosterId);
+var found = await recall.Blobs<Poster>()
+    .Entity(posterId);
+
+// We say what the caller gets if there is no such blob.
+var answer = await recall.Blobs<Poster>()
+    .EntityOr(posterId, new NoSuchPoster(posterId));
 
 // We only search the details.
 var nightly = recall.Entities<Poster>()
@@ -795,11 +794,9 @@ Big raw data often comes in pieces, for example from a browser. We save the same
 
 ```csharp
 // The piece begins at this byte. The size is that of all pieces.
-await branch.Save<IBlob<Poster>>(
-    new AsBlob<Poster>(
-        poster,
-        new PartialContent(piece, from, sizeBytes)
-    )
+await branch.SaveBlob(
+    poster,
+    new PartialContent(piece, from, sizeBytes)
 );
 ```
 
@@ -871,9 +868,7 @@ Then the browser tells us that it is done, and we save the blob as always. S3 co
 
 ```csharp
 // Only now the file belongs to the poster.
-await branch.Save<IBlob<Poster>>(
-    new AsBlob<Poster>(poster, direct.Sent(sending.Id))
-);
+await branch.SaveBlob(poster, direct.Sent(sending.Id));
 ```
 
 The browser can also load the picture straight from S3. Only who may read the blob learns its location:
@@ -900,7 +895,7 @@ its PUT. A few things to know:
 | Pieces | A blob saved in pieces has no single location, so the query throws |
 | Tests | We test this with MinIO and Azurite, and not yet with S3 and Azure themselves |
 
-An app reads raw data with `Stream()`. `WriteTo` is for Apia, which calls it when we save a blob. We only implement it
+An app reads raw data with `RawData()`. `WriteTo` is for Apia, which calls it when we save a blob. We only implement it
 if we write our own content and it can reach the contents without a stream.
 
 Details: [ADR-0096](docs/adr/0096-a-browser-sends-raw-data-to-the-storage.md),

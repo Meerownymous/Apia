@@ -213,11 +213,9 @@ public sealed class EntityCountTests
     {
         var memory = memories.Memory(new EmptyWarps());
         await memory.CommitOrThrow(branch =>
-            branch.Save<IBlob<Poster>>(
-                new AsBlob<Poster>(
-                    new Poster(Guid.NewGuid(), "Night"),
-                    new GivenContent(new MemoryStream([1, 2]))
-                )
+            branch.SaveBlob(
+                new Poster(Guid.NewGuid(), "Night"),
+                new MemoryStream([1, 2])
             )
         );
 

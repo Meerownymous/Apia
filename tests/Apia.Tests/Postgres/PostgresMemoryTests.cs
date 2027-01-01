@@ -93,11 +93,9 @@ public sealed class PostgresMemoryTests
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                 {
-                    await branch.Save<IBlob<Poster>>(
-                        new AsBlob<Poster>(
-                            new Poster(Guid.NewGuid(), "Night"),
-                            new GivenContent(new MemoryStream([1]))
-                        )
+                    await branch.SaveBlob(
+                        new Poster(Guid.NewGuid(), "Night"),
+                        new MemoryStream([1])
                     );
                     await branch.CommitOrThrow();
                 })

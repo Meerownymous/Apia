@@ -301,11 +301,9 @@ public sealed class DeterminismVerifyingMemoryTests
     {
         var memory = new VerifiedRamMemory();
         var branch = memory.NewBranch();
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(new MemoryStream([1]))
-            )
+        await branch.SaveBlob(
+            new Poster(Guid.NewGuid(), "Night"),
+            new MemoryStream([1])
         );
         await branch.CommitOrThrow();
 

@@ -7,7 +7,7 @@ public interface IContents
     Task Write(Guid location, Stream raw);
 
     /// <summary>Raw data at this location, as a seekable stream of known length that the caller has to dispose.</summary>
-    Task<Stream> Stream(Guid location);
+    Task<Stream> RawData(Guid location);
 
     /// <summary>Removes the raw data at these locations and skips empty ones.</summary>
     Task Remove(IReadOnlyCollection<Guid> locations);

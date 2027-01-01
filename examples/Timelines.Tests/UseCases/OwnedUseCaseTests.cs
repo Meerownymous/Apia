@@ -106,7 +106,7 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
-                            .Entities<IBlob<Image>>()
+                            .Blobs<Image>()
                             .Entity(imageId)
                             .Match(blob => true, _ => false)
                     )
@@ -136,7 +136,7 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(imageId =>
                         owned.Recall()
-                            .Entities<IBlob<Image>>()
+                            .Blobs<Image>()
                             .Entity(imageId)
                             .Match(blob => true, _ => false)
                     )
@@ -197,7 +197,7 @@ public sealed class OwnedUseCaseTests
                 owned =>
                     new AsUseCase<Guid, bool>(id =>
                         owned.Recall()
-                            .Entities<IBlob<Video>>()
+                            .Blobs<Video>()
                             .Entity(id)
                             .Match(blob => true, _ => false)
                     )

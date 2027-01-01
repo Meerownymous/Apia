@@ -354,22 +354,18 @@ public sealed class ScopeBoundaryTests
         var owner = Guid.NewGuid();
         var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
         var plantingBranch = memory.NewBranch();
-        await plantingBranch.Save<IBlob<Scan>>(
-            new AsBlob<Scan>(
-                scan,
-                new GivenContent(new MemoryStream([1, 2]))
-            )
+        await plantingBranch.SaveBlob(
+            scan,
+            new MemoryStream([1, 2])
         );
         await plantingBranch.CommitOrThrow();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, owner))
                 .NewBranch()
-                .Save<IBlob<Scan>>(
-                    new AsBlob<Scan>(
-                        scan with { OwnerId = owner },
-                        new GivenContent(new MemoryStream([3, 4]))
-                    )
+                .SaveBlob(
+                    scan with { OwnerId = owner },
+                    new MemoryStream([3, 4])
                 )
         );
     }
@@ -446,11 +442,9 @@ public sealed class ScopeBoundaryTests
             await memories.Memory(new EmptyWarps())
                 .Scoped(new EmptyScopes())
                 .NewBranch()
-                .Save<IBlob<Scan>>(
-                    new AsBlob<Scan>(
-                        new Scan(Guid.NewGuid(), Guid.NewGuid()),
-                        new GivenContent(new MemoryStream([1, 2]))
-                    )
+                .SaveBlob(
+                    new Scan(Guid.NewGuid(), Guid.NewGuid()),
+                    new MemoryStream([1, 2])
                 )
         );
 

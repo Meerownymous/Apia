@@ -118,11 +118,9 @@ public sealed class MissingBytesQueryTests
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         await memory.CommitOrThrow(branch =>
-            branch.Save<IBlob<Poster>>(
-                new AsBlob<Poster>(
-                    new Poster(id, "Night"),
-                    new GivenContent(new MemoryStream([1, 2, 3]))
-                )
+            branch.SaveBlob(
+                new Poster(id, "Night"),
+                new MemoryStream([1, 2, 3])
             )
         );
 

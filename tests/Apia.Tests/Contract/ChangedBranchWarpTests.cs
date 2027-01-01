@@ -115,11 +115,9 @@ public sealed class ChangedBranchWarpTests
             .NewBranch();
         await branch.Recall()
             .Projection(new CountQuery<Poster>());
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(new MemoryStream([1, 2]))
-            )
+        await branch.SaveBlob(
+            new Poster(Guid.NewGuid(), "Night"),
+            new MemoryStream([1, 2])
         );
 
         Assert.Equal(

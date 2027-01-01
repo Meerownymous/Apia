@@ -35,7 +35,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -58,7 +58,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
 
         Assert.Equal(300_000, stream.Length);
     }
@@ -79,7 +79,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         stream.Seek(177_777, SeekOrigin.Begin);
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -97,7 +97,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -115,7 +115,7 @@ public sealed class BlobPieceTests
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.Stream);
+        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
 
     [SkippableTheory]
@@ -131,7 +131,7 @@ public sealed class BlobPieceTests
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.Stream);
+        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
 
     [SkippableTheory]
@@ -196,7 +196,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -215,7 +215,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -236,7 +236,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -297,7 +297,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -318,7 +318,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -341,7 +341,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -403,7 +403,7 @@ public sealed class BlobPieceTests
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.Stream);
+        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
 
     [SkippableTheory]
@@ -419,7 +419,7 @@ public sealed class BlobPieceTests
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.Stream);
+        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
 
     [SkippableTheory]
@@ -514,7 +514,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -587,7 +587,7 @@ public sealed class BlobPieceTests
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.Stream);
+        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
 
     [SkippableTheory]
@@ -633,7 +633,7 @@ public sealed class BlobPieceTests
         );
         var blob = await memory.Entities<IBlob<Scan>>()
             .EntityOrThrow(details.ScanId);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -659,7 +659,7 @@ public sealed class BlobPieceTests
         );
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -677,11 +677,9 @@ public sealed class BlobPieceTests
         await Task.WhenAll(
             asked.Select(counts =>
                 memory.CommitOrThrow(async branch =>
-                    await branch.Save<IBlob<Poster>>(
-                        new AsBlob<Poster>(
-                            new Poster(Guid.NewGuid(), "Night"),
-                            new PartialContent(new ReadSizeNotingStream(new byte[1_000_000], counts), 0, 2_000_000)
-                        )
+                    await branch.SaveBlob(
+                        new Poster(Guid.NewGuid(), "Night"),
+                        new PartialContent(new ReadSizeNotingStream(new byte[1_000_000], counts), 0, 2_000_000)
                     )
                 )
             )
@@ -741,7 +739,7 @@ public sealed class BlobPieceTests
         ).Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
@@ -846,7 +844,7 @@ public sealed class BlobPieceTests
         var blob = await blueprint.In(backend)
             .Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
 
