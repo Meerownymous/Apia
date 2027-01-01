@@ -1194,6 +1194,30 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopedBranch_Delete_Throws_WhenThePieceOfAnotherOwnerCameFirst(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var laterOwner = Guid.NewGuid();
+        foreach (var owner in new[] { Guid.NewGuid(), laterOwner })
+        {
+            var branch = memory.NewBranch();
+            await branch.SaveBlob(
+                new Scan(id, owner),
+                new PartialContent(new MemoryStream([1, 2]), 0, 4)
+            );
+            await AssertBranch.Commits(() => branch.Commit());
+        }
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, laterOwner))
+                .NewBranch()
+                .Delete<IBlob<Scan>>(id)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_RawData_Throws_WhenACommitReplacedItsDetailsSinceItWasRead(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());

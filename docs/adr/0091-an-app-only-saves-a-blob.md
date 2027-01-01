@@ -15,7 +15,7 @@ An app only saves, reads and deletes. The app saves each piece:
 await branch.SaveBlob(video, new PartialContent(raw, from, blobSizeBytes));
 ```
 
-With every byte there, the blob is readable.
+With every byte there, it is readable.
 
 ## Why
 
@@ -25,14 +25,15 @@ If the connection breaks after 3 GB, a user only resends one piece.
 
 - Pieces belong together by blob id, details and size. Where they overlap, their bytes must be equal.
   An app that replaces files adds a mark of the file to the details, such as a hash.
-- Pieces come in any order, at the same time and to different servers. If one comes twice, the later one counts.
+- Pieces come in any order, at once and to different servers. If one comes twice, the later one counts.
 - Until the last piece is there, a replaced blob stays as it was. A new one is not found, and
   `Blobs<Video>().EntityOr(id, missing, incomplete)` tells the two apart.
 - Reading pieces fails if the blob is replaced meanwhile.
-- A scope checks each piece. If a blob with other details comes in during the commit, it stays, and the pieces wait.
-  Sending the last one again joins them, or throws `UnauthorizedAccessException` for another owner.
-- A piece repeated after the last one waits for a next blob.
-- A piece older than seven days is removed when another blob is whole.
+- A scope checks each piece, and the first piece says whose an incomplete blob is. Other details that
+  come in during the commit stay, and the pieces wait. Sending the last one again joins them, or throws
+  `UnauthorizedAccessException` for another owner.
+- A piece repeated after the last waits for a next blob.
+- A piece older than seven days goes when another blob is whole.
 
 ## Rejected
 

@@ -16,14 +16,14 @@ public sealed class IncompleteBlobEntities<TDetails>(
     : EntitiesEnvelope<IncompleteNewBlob<IBlob<TDetails>>>(
         async id =>
         {
-            var newestId = await storedPieces.Matching(piece => piece.BlobId == id)
-                .OrderByDescending(piece => piece.ArrivedAt)
+            var firstId = await storedPieces.Matching(piece => piece.BlobId == id)
+                .OrderBy(piece => piece.ArrivedAt)
                 .Select(piece => piece.Id)
                 .Take(1)
                 .ToListAsync();
-            var isNew = newestId.Count > 0 && await locations.Entity(id) is { Value: NotFound };
+            var isNew = firstId.Count > 0 && await locations.Entity(id) is { Value: NotFound };
             return isNew
-                ? await IncompleteOrNotFound(id, newestId[0], pieces, contents)
+                ? await IncompleteOrNotFound(id, firstId[0], pieces, contents)
                 : new NotFound(id);
         },
         () => throw ForbiddenReadException(),
@@ -31,9 +31,9 @@ public sealed class IncompleteBlobEntities<TDetails>(
     )
 {
     private static Task<OneOf<IncompleteNewBlob<IBlob<TDetails>>, NotFound>> IncompleteOrNotFound(
-        Guid id, Guid newestId, IEntities<BlobPiece<TDetails>> pieces, IContents contents
+        Guid id, Guid firstId, IEntities<BlobPiece<TDetails>> pieces, IContents contents
     ) =>
-        pieces.Entity(newestId)
+        pieces.Entity(firstId)
             .Match(
                 OneOf<IncompleteNewBlob<IBlob<TDetails>>, NotFound> (piece) =>
                     IncompleteBlob(
@@ -45,11 +45,11 @@ public sealed class IncompleteBlobEntities<TDetails>(
                 _ => new NotFound(id)
             );
 
-    private static IncompleteNewBlob<IBlob<TDetails>> IncompleteBlob(IBlob<TDetails> newest) =>
+    private static IncompleteNewBlob<IBlob<TDetails>> IncompleteBlob(IBlob<TDetails> first) =>
         scopes =>
             scopes.Scope<IBlob<TDetails>>()
-                .Match(scope => scope.CanRead(newest), _ => true)
-                    ? [newest]
+                .Match(scope => scope.CanRead(first), _ => true)
+                    ? [first]
                     : [];
 
     private static InvalidOperationException ForbiddenReadException() =>
