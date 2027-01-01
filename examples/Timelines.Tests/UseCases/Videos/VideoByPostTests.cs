@@ -30,16 +30,14 @@ public sealed class VideoByPostTests
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             )
         ).Plant(memory);
+        var video = await new VideoByPost(memory.Recall())
+            .Run(new(travel.OwnerId, postId))
+            .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
+        await using var raw = await video.Stream();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Equal(
-            videoId,
-            await new VideoByPost(memory.Recall())
-                .Run(new(travel.OwnerId, postId))
-                .Match(
-                    found => found.Details().VideoId,
-                    _ => throw new InvalidOperationException("NotShown")
-                )
-        );
+        Assert.Equal(new byte[] { 1, 2, 3 }, copy.ToArray());
     }
 
     [SkippableTheory]

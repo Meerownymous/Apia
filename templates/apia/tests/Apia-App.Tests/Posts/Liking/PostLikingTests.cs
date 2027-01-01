@@ -50,6 +50,24 @@ public sealed class PostLikingTests
         );
 
     [Fact]
+    public async Task Run_SaysWhatChanged_WhenThePostIsDeletedMeanwhile()
+    {
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "Hello");
+        var memory = await MemoryWith(post);
+        Assert.Equal<object>(
+            new Conflict("The post or your like changed in the meantime. Try again."),
+            (
+                await new PostLiking(
+                    new CommitDelayingMemorizing(
+                        memory.Memorizing(),
+                        () => memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId))
+                    )
+                ).Run(new(Guid.NewGuid(), post.PostId))
+            ).Value
+        );
+    }
+
+    [Fact]
     public async Task Run_SavesTheLikesOfTwoReadersAtOnce()
     {
         var adaId = Guid.NewGuid();

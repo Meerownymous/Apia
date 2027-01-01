@@ -38,7 +38,27 @@ public sealed class EmployeesByPeakLoadTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(managerId, monday, friday))
-            ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+            ).Select(listed => (listed.Name, listed.PeakPercent))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsTheEmployeeWithTheirId(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Employee(Guid.NewGuid(), "Ada");
+        var monday = new DateOnly(2026, 3, 2);
+        var friday = monday.AddDays(4);
+        await new Seed<Employee>(
+            ada,
+            new BelongingAllocation(monday, friday, 20)
+        ).Plant(memory);
+
+        Assert.Equal(
+            [new EmployeesByPeakLoad.LoadedEmployee(ada.EmployeeId, "Ada", 20)],
+            await new EmployeesByPeakLoad(memory.Recall())
+                .Run(new(ada.EmployeeId, monday, friday))
         );
     }
 
@@ -66,7 +86,7 @@ public sealed class EmployeesByPeakLoadTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(managerId, monday, friday))
-            ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+            ).Select(listed => (listed.Name, listed.PeakPercent))
         );
     }
 
@@ -97,7 +117,7 @@ public sealed class EmployeesByPeakLoadTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(managerId, monday, friday))
-            ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+            ).Select(listed => (listed.Name, listed.PeakPercent))
         );
     }
 
@@ -128,7 +148,7 @@ public sealed class EmployeesByPeakLoadTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(ada.EmployeeId, monday, friday))
-            ).Select(listed => (listed.Employee.Name, listed.PeakLoad.CapacityPercent))
+            ).Select(listed => (listed.Name, listed.PeakPercent))
         );
     }
 
@@ -153,8 +173,7 @@ public sealed class EmployeesByPeakLoadTests
                 await new EmployeesByPeakLoad(memory.Recall())
                     .Run(new(ada.EmployeeId, monday, friday))
             ).Single()
-                .PeakLoad
-                .CapacityPercent
+                .PeakPercent
         );
     }
 
@@ -183,8 +202,7 @@ public sealed class EmployeesByPeakLoadTests
                         )
                     )
             ).Single()
-                .PeakLoad
-                .CapacityPercent
+                .PeakPercent
         );
     }
 
@@ -211,8 +229,7 @@ public sealed class EmployeesByPeakLoadTests
                 await new EmployeesByPeakLoad(memory.Recall())
                     .Run(new(ada.EmployeeId, monday, wednesday))
             ).Single()
-                .PeakLoad
-                .CapacityPercent
+                .PeakPercent
         );
     }
 
@@ -245,8 +262,7 @@ public sealed class EmployeesByPeakLoadTests
                 await new EmployeesByPeakLoad(memory.Recall())
                     .Run(new(ada.EmployeeId, wednesday, wednesday))
             ).Single()
-                .PeakLoad
-                .CapacityPercent
+                .PeakPercent
         );
     }
 }

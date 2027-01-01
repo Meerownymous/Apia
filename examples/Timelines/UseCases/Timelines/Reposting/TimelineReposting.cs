@@ -3,13 +3,14 @@ using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
+using OneOf.Types;
 using Timelines.UseCases.Posts;
 
 namespace Timelines.UseCases.Timelines.Reposting;
 
 /// <summary>Posts the images and videos of a post again, with a new caption, to a timeline of the same person.</summary>
 public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now)
-    : UseCaseEnvelope<TimelineReposting.Wish, OneOf<Post, NoSuchTimeline, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelineReposting.Wish, OneOf<Success, NoSuchTimeline, NoSuchPost, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var knownTimeline = await branch.Recall()
@@ -31,7 +32,9 @@ public sealed class TimelineReposting(IMemorizing memorizing, Func<DateTime> now
             ).Then(async () =>
             {
                 await branch.Save(post);
-                return await branch.Commit() is { Value: Stale stale } ? stale : post;
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The post or the timeline changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {
