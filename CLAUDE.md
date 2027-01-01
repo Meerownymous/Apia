@@ -46,7 +46,7 @@ Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the 
 
 - The pillars of the library are pictures that tell its story: Memory, Recall, Blueprint, Branch, Warp. The names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
 - SNIP4001 to SNIP4010 check the naming rules of the Home repo in the build.
-- Name a condition and a fact after what they state, and a use case after what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
+- Name a condition and a fact after what they state, a use case after what it does, and a step of Eluvion after its result. `.editorconfig` lists `ICondition`, `IFact`, `IUseCase`, `ICraft` and `IEffect` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
 
 ### Words
 
@@ -113,6 +113,11 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 - `EntitySmarts` gives you the entities of a branch and of a memory in the same way: `branch.Entities<Post>()` is an `EntitiesOfBranch<Post>`.
 - Ask a branch or a memory for an aggregate query: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfBranch`. Ask a recall for a projection: `branch.Recall().Projection(…)`.
+
+### Eluvion
+
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that project references Eluvion (docs/adr/0098).
+- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case writes the reason: `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals, `CraftOrElse` puts the `Conflict` beside them: `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
 
 ### Folders
 

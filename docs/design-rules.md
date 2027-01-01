@@ -51,8 +51,8 @@ the page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds and
   names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
 - A participle in a name tells you who did it, because each verb belongs to only one pillar: blueprints imprint, warps
   warp, scopes scope. So there are `ImprintedMemory`, `WarpedMemory` and `ScopedMemory`.
-- SNIP4001 to SNIP4010 check the names in the build. The classes of `ICondition`, `IFact` and `IUseCase` have no noun in
-  their names, as [Exceptions to Snippers](#exceptions-to-snippers) says.
+- SNIP4001 to SNIP4010 check the names in the build. The classes of `ICondition`, `IFact`, `IUseCase`, `ICraft` and
+  `IEffect` have no noun in their names, as [Exceptions to Snippers](#exceptions-to-snippers) says.
 
 ### Words
 
@@ -200,6 +200,15 @@ new AsMemory(
 - Ask a branch or a memory for an aggregate query: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an
   `AggregateOfBranch`. Ask a recall for a projection: `branch.Recall().Projection(…)`.
 
+### Eluvion
+
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that
+  project references Eluvion ([ADR-0098](adr/0098-steps-of-eluvion-over-a-branch.md)).
+- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case writes the reason:
+  `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals,
+  `CraftOrElse` puts the `Conflict` beside them:
+  `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
+
 ### Folders
 
 - The examples keep their entity folders under `UseCases`: `examples/Timelines/UseCases`.
@@ -306,7 +315,7 @@ The id of a rule ends in its name, as in Snippers.
 
 | Rule | What is allowed | Why |
 | --- | --- | --- |
-| [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named after what they state, and a use case after what it does. |
+| [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) | the classes of `ICondition`, `IFact`, `IUseCase`, `ICraft` and `IEffect` | A condition and a fact are named after what they state, a use case after what it does, and a step of Eluvion after its result. |
 
 An exception for a single place needs a pragma, and this table gives the reason:
 
