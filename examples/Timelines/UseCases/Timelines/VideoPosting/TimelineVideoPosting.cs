@@ -4,6 +4,7 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
+using OneOf.Types;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Videos;
 
@@ -11,7 +12,7 @@ namespace Timelines.UseCases.Timelines.VideoPosting;
 
 /// <summary>Posts a video with a caption to a person's timeline.</summary>
 public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> now, IContent footage)
-    : UseCaseEnvelope<TimelineVideoPosting.Wish, OneOf<Post, NoSuchTimeline, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelineVideoPosting.Wish, OneOf<Success, NoSuchTimeline, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -28,7 +29,9 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
             {
                 await branch.Save(post);
                 await branch.Save(video);
-                return await branch.Commit() is { Value: Stale stale } ? stale : post;
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The timeline changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {

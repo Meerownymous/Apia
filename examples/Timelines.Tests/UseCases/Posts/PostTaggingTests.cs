@@ -1,7 +1,7 @@
 using Apia;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using OneOf;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
@@ -24,7 +24,7 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "Café Central")
         ).Plant(memory);
@@ -48,7 +48,7 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "Café Central")
         ).Plant(memory);
@@ -74,7 +74,7 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "Café Central")
         ).Plant(memory);
@@ -99,7 +99,7 @@ public sealed class PostTaggingTests
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "Mine")
         ).Plant(memory);
@@ -120,7 +120,7 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "Mine")
         ).Plant(memory);
@@ -139,7 +139,7 @@ public sealed class PostTaggingTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "mine")
         ).Plant(memory);
@@ -159,7 +159,7 @@ public sealed class PostTaggingTests
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
             new BelongingPost(postId, "mine")
         ).Plant(memory);

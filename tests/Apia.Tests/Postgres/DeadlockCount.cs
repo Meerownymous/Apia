@@ -8,7 +8,7 @@ namespace Apia.Tests.Postgres;
 
 /// <summary>Number of deadlocks Postgres finds while pairs of commits race in a new database.</summary>
 public sealed class DeadlockCount(
-    Func<IBranch, Task> seeding, Func<IBranch, Task> firstStaging, Func<IBranch, Task> secondStaging
+    Func<IBranch, Task> planting, Func<IBranch, Task> firstStaging, Func<IBranch, Task> secondStaging
 )
     : ICount
 {
@@ -35,7 +35,7 @@ public sealed class DeadlockCount(
                 var memory = new ExamplePostgresMemory(documents);
                 foreach (var _ in Enumerable.Range(0, COMMIT_PAIRS))
                 {
-                    await memory.CommitOrThrow(seeding);
+                    await memory.CommitOrThrow(planting);
                     await Task.WhenAll(
                         Task.Run(() => memory.Commit(firstStaging)),
                         Task.Run(() => memory.Commit(secondStaging))

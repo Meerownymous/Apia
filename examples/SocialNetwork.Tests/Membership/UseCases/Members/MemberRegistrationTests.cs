@@ -166,7 +166,7 @@ public sealed class MemberRegistrationTests
 
         Assert.True(
             await registration.Run(new("a da"))
-                .Match(member => true, _ => false, _ => false)
+                .Match(registered => true, _ => false, _ => false)
         );
     }
 
@@ -217,7 +217,7 @@ public sealed class MemberRegistrationTests
                             RACERS
                         ).ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(member => true, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(registered => true, _ => false, _ => false)))
                 .Distinct()
         );
     }
@@ -264,7 +264,7 @@ public sealed class MemberRegistrationTests
                             new($"aDa-{round} ")
                         ]
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(member => true, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(registered => true, _ => false, _ => false)))
                 .Distinct()
         );
 
@@ -272,28 +272,35 @@ public sealed class MemberRegistrationTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_KeepsTheMemberItAnswers_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
     {
+        Func<int, IReadOnlyCollection<MemberRegistration.Wish>> roundAsWishes = round =>
+            [
+                new($"ada-{round}"),
+                new($"ADA-{round}"),
+                new($" Ada-{round}"),
+                new($"aDa-{round} ")
+            ];
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
         var outcomes = await membership.Memorizing()
             .RacingUseCase(memorizing => new MemberRegistration(memorizing))
-            .Run(round =>
-                [
-                    new($"ada-{round}"),
-                    new($"ADA-{round}"),
-                    new($" Ada-{round}"),
-                    new($"aDa-{round} ")
-                ]
-            );
+            .Run(roundAsWishes);
 
         Assert.Equal(
             outcomes
-                .SelectMany(round => round)
-                .SelectMany(outcome => outcome.Match<string[]>(member => [member.Username], _ => [], _ => []))
-                .Order(),
+                .SelectMany((answers, round) =>
+                    answers.Zip(
+                        roundAsWishes(round)
+                    )
+                ).SelectMany(raced =>
+                    raced.First.Match<Member[]>(
+                        registered => [new Member(registered.MemberId, raced.Second.Username.Trim())],
+                        _ => [],
+                        _ => []
+                    )
+                ).OrderBy(member => member.Username),
             await membership.Entities<Member>()
                 .All()
-                .Select(member => member.Username)
-                .OrderBy(username => username)
+                .OrderBy(member => member.Username)
                 .ToListAsync()
         );
     }
@@ -316,7 +323,7 @@ public sealed class MemberRegistrationTests
                             .Select(racer => new MemberRegistration.Wish($"ada-{round}-{racer}"))
                             .ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(member => true, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(registered => true, _ => false, _ => false)))
                 .Distinct()
         );
     }

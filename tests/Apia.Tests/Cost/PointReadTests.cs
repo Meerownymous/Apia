@@ -49,16 +49,16 @@ public sealed class PointReadTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var bodySizes = new List<int>();
-        var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
+        var plantingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         foreach (var index in Enumerable.Range(1, stored))
-            await seedingBranch.Save(
+            await plantingBranch.Save(
                 new User(
                     Guid.ParseExact($"{index:x32}", "N"),
                     $"user-{index}"
                 )
             );
-        await seedingBranch.CommitOrThrow();
+        await plantingBranch.CommitOrThrow();
         await new FileStore<User>(
             new IdVerifyingIdentity<User>(new ExampleIdentities()),
             new DirectoryFileChangeSet(

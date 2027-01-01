@@ -1,12 +1,12 @@
 using Apia.Memory.Blueprint;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
 
-namespace Apia.Tests.Seeding;
+namespace Apia.Tests.Planting;
 
-public sealed class SeedTests
+public sealed class PlantableEntityTests
 {
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
@@ -17,7 +17,7 @@ public sealed class SeedTests
             new EntityBlueprint<Post>(post => post.PostId)
         ).In(backend);
         var ada = new User(Guid.NewGuid(), "Ada");
-        await new Seed<User>(
+        await new PlantableEntity<User>(
             ada,
             new BelongingPost("Hello"),
             new BelongingPost("Bye")

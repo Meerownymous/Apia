@@ -1,4 +1,4 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Timelines;
 
@@ -8,7 +8,7 @@ namespace Timelines.Tests.Scenarios;
 // Posted on 1 January 2026.
 public sealed class BelongingVideoPost(Guid postId, Guid videoId, string caption, params IBelonging<Post>[] belongings)
     : BelongingEnvelope<Timeline>(timeline =>
-        new Seed<Post>(
+        new PlantableEntity<Post>(
             new Post(
                 postId,
                 timeline.TimelineId,

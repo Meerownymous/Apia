@@ -1,5 +1,5 @@
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases.Posts.TaggedByOwner;
@@ -17,7 +17,7 @@ public sealed class TaggedPostsByOwnerTests
         var memory = memories.Memory();
         var person = Guid.NewGuid();
         await new Scenario(
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingPost(
                     new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
@@ -25,7 +25,7 @@ public sealed class TaggedPostsByOwnerTests
                     new BelongingTags("vienna")
                 )
             ),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Recipes"),
                 new BelongingPost(
                     new DateTime(2026, 1, 1, 12, 2, 0, DateTimeKind.Utc),
@@ -55,14 +55,14 @@ public sealed class TaggedPostsByOwnerTests
         var memory = memories.Memory();
         var person = Guid.NewGuid();
         await new Scenario(
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingPost(
                     "mine",
                     new BelongingTags("x")
                 )
             ),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"),
                 new BelongingPost(
                     "theirs",
@@ -82,11 +82,35 @@ public sealed class TaggedPostsByOwnerTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_NamesTheKindOfThePost_WhenItShowsNoImageAndNoVideo(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new PlantableEntity<Timeline>(
+            travel,
+            new BelongingPost(
+                Guid.NewGuid(),
+                "Vienna",
+                new BelongingTags("city")
+            )
+        ).Plant(memory);
+
+        Assert.Equal(
+            ["Text"],
+            (
+                await new TaggedPostsByOwner(memory.Recall())
+                    .Run(new(travel.OwnerId, "city"))
+            ).Select(found => found.Post.Kind)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_FindsNothing_WhenNoPostCarriesTheLabel(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(Guid.NewGuid(), "untagged")
         ).Plant(memory);

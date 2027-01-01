@@ -4,7 +4,7 @@ using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Test.Shared.Databases;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -148,14 +148,14 @@ public sealed class PostgresStoreTests
             options.Schema.For<Post>()
                 .Identity(post => post.PostId);
         });
-        await using (var seeding = documents.LightweightSession())
+        await using (var planting = documents.LightweightSession())
         {
-            seeding.Store(
+            planting.Store(
                 Enumerable.Range(0, 100)
-                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"seed-{index}", index, DateTime.UnixEpoch))
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
                     .ToArray()
             );
-            await seeding.SaveChangesAsync();
+            await planting.SaveChangesAsync();
         }
         await using var database = documents.Storage.Database.CreateConnection();
         await database.OpenAsync();
@@ -197,14 +197,14 @@ public sealed class PostgresStoreTests
             options.Schema.For<Post>()
                 .Identity(post => post.PostId);
         });
-        await using (var seeding = documents.LightweightSession())
+        await using (var planting = documents.LightweightSession())
         {
-            seeding.Store(
+            planting.Store(
                 Enumerable.Range(0, 100)
-                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"seed-{index}", index, DateTime.UnixEpoch))
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
                     .ToArray()
             );
-            await seeding.SaveChangesAsync();
+            await planting.SaveChangesAsync();
         }
         await using var database = documents.Storage.Database.CreateConnection();
         await database.OpenAsync();
@@ -256,14 +256,14 @@ public sealed class PostgresStoreTests
                 .Identity(post => post.PostId)
                 .Duplicate(post => post.CreatedAt);
         });
-        await using (var seeding = documents.LightweightSession())
+        await using (var planting = documents.LightweightSession())
         {
-            seeding.Store(
+            planting.Store(
                 Enumerable.Range(0, 100)
-                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"seed-{index}", index, new DateTime(2026, 1, 1)))
+                    .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, new DateTime(2026, 1, 1)))
                     .ToArray()
             );
-            await seeding.SaveChangesAsync();
+            await planting.SaveChangesAsync();
         }
         await using var database = documents.Storage.Database.CreateConnection();
         await database.OpenAsync();
@@ -464,10 +464,10 @@ public sealed class PostgresStoreTests
         var posts = Enumerable.Range(0, 1000)
             .Select(index => new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch))
             .ToList();
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
-            await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var removingBranch = memory.NewBranch();
         foreach (var post in posts)
             await removingBranch.Delete<Post>(post.PostId);
@@ -493,10 +493,10 @@ public sealed class PostgresStoreTests
                 .AddSubClass<Clip>();
         });
         var clip = new Clip(Guid.NewGuid());
-        await using (var seeding = documents.LightweightSession())
+        await using (var planting = documents.LightweightSession())
         {
-            seeding.Store(clip);
-            await seeding.SaveChangesAsync();
+            planting.Store(clip);
+            await planting.SaveChangesAsync();
         }
         await using var session = documents.LightweightSession();
         await new PostgresStore<Photo>(session, new PhotoIdentity())
@@ -606,14 +606,14 @@ public sealed class PostgresStoreTests
         );
         var memory = new ExamplePostgresMemory(documents);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(new Comment(Guid.NewGuid(), post.PostId, Guid.NewGuid(), $"comment-{index}", DateTime.UnixEpoch));
         await branch.Entities<Post>()
             .Entity(post.PostId);
-        await new Seed<Post>(post with { Content = "rewritten" })
+        await new PlantableEntity<Post>(post with { Content = "rewritten" })
             .Plant(memory);
 
         Assert.Equal(
