@@ -4,12 +4,12 @@ namespace Apia.Azure;
 
 /// <summary>Place for one file, and the URL that a browser sends it to with PUT.</summary>
 // The ids grow with time, so an id tells how old a file is, and the container lists the oldest files first.
-public sealed record Sending(Guid Id, Uri Url)
+public sealed record SendingPlace(Guid Id, Uri Url)
 {
     /// <summary>New place in the container of the transfer.</summary>
-    public Sending(AzureTransfer transfer) : this(transfer, Guid.CreateVersion7()) { }
+    public SendingPlace(AzureTransfer transfer) : this(transfer, Guid.CreateVersion7()) { }
 
-    private Sending(AzureTransfer transfer, Guid id)
+    private SendingPlace(AzureTransfer transfer, Guid id)
         : this(
             id,
             transfer.Container
@@ -27,5 +27,5 @@ public sealed record Sending(Guid Id, Uri Url)
 public static partial class AzureTransferSmarts
 {
     /// <summary>New place that a browser can send a file to.</summary>
-    public static Sending Sending(this AzureTransfer transfer) => new Sending(transfer);
+    public static SendingPlace SendingPlace(this AzureTransfer transfer) => new SendingPlace(transfer);
 }

@@ -18,7 +18,7 @@ public sealed class TransferTests
 {
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Loading_GivesABrowser_TheFileThatAnotherOneSent(IStorage storage)
+    public async Task RawDataUrl_GivesABrowser_TheFileThatAnotherOneSent(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
@@ -40,7 +40,7 @@ public sealed class TransferTests
         Assert.Equal(
             raw,
             await browser.GetByteArrayAsync(
-                storage.Loading(
+                storage.RawDataUrl(
                     location,
                     TimeSpan.FromMinutes(5)
                 )
@@ -211,7 +211,7 @@ public sealed class TransferTests
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var sending = storage.Sending(
+        var sending = storage.SendingPlace(
             TimeSpan.FromMinutes(5)
         );
         using var browser = new HttpClient();
@@ -314,9 +314,9 @@ public sealed class TransferTests
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Sending_GivesAUrl_ThatExpires(IStorage storage)
+    public async Task SendingPlace_GivesAUrl_ThatExpires(IStorage storage)
     {
-        var sending = storage.Sending(
+        var sending = storage.SendingPlace(
             TimeSpan.FromSeconds(1)
         );
         await Task.Delay(4_000);
@@ -329,12 +329,12 @@ public sealed class TransferTests
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Loading_GivesAUrl_ThatExpires(IStorage storage)
+    public async Task RawDataUrl_GivesAUrl_ThatExpires(IStorage storage)
     {
         var location = Guid.NewGuid();
         await storage.Contents()
             .Write(location, new MemoryStream([1, 2, 3]));
-        var url = storage.Loading(
+        var url = storage.RawDataUrl(
             location,
             TimeSpan.FromSeconds(1)
         );

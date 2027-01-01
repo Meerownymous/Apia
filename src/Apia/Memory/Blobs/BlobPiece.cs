@@ -8,7 +8,7 @@ public sealed record BlobPiece<TDetails>(
     TDetails Details,
     Guid DetailsFingerprint,
     long From,
-    long Bytes,
-    long SizeBytes,
+    long LengthBytes,
+    long BlobSizeBytes,
     DateTime ArrivedAt
 );

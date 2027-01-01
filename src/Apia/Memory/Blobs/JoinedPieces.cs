@@ -6,7 +6,7 @@ namespace Apia.Memory.Blobs;
 // If a piece came twice, the later one counts. Other pieces that overlap have the same bytes there.
 public sealed class JoinedPieces<TDetails>(IReadOnlyCollection<BlobPiece<TDetails>> arrivedPieces)
     : ReadOnlyCollectionEnvelope<LocatedPiece>(() =>
-        arrivedPieces.Count > 0 && arrivedPieces.Sum(piece => piece.Bytes) >= arrivedPieces.First().SizeBytes
+        arrivedPieces.Count > 0 && arrivedPieces.Sum(piece => piece.LengthBytes) >= arrivedPieces.First().BlobSizeBytes
             ? PiecesUnlessBroken(arrivedPieces)
             : []
     )
@@ -14,7 +14,7 @@ public sealed class JoinedPieces<TDetails>(IReadOnlyCollection<BlobPiece<TDetail
     private static IReadOnlyCollection<LocatedPiece> PiecesUnlessBroken(IReadOnlyCollection<BlobPiece<TDetails>> arrivedPieces)
     {
         var joined = new List<LocatedPiece>();
-        var sizeBytes = arrivedPieces.First().SizeBytes;
+        var blobSizeBytes = arrivedPieces.First().BlobSizeBytes;
         var reachedBytes = 0L;
         var isBroken = false;
         do
@@ -26,12 +26,12 @@ public sealed class JoinedPieces<TDetails>(IReadOnlyCollection<BlobPiece<TDetail
             joined.AddRange(
                 next.Select(piece => new LocatedPiece(piece.Id, piece.From))
             );
-            reachedBytes = next.Sum(piece => piece.From + piece.Bytes);
+            reachedBytes = next.Sum(piece => piece.From + piece.LengthBytes);
             isBroken = next.Count == 0;
-        } while (!isBroken && reachedBytes < sizeBytes);
+        } while (!isBroken && reachedBytes < blobSizeBytes);
         return isBroken ? [] : joined;
     }
 
     private static bool Reaches(BlobPiece<TDetails> piece, long position) =>
-        piece.From + piece.Bytes > position || piece.SizeBytes == 0;
+        piece.From + piece.LengthBytes > position || piece.BlobSizeBytes == 0;
 }

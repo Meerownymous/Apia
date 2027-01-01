@@ -319,7 +319,7 @@ public sealed class MissingBytesQueryTests
         Assert.Empty(
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
                 .Entities<BlobPiece<Scan>>()
-                .Matching(piece => piece.SizeBytes == 3)
+                .Matching(piece => piece.BlobSizeBytes == 3)
                 .ToListAsync()
         );
     }

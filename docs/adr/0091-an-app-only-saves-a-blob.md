@@ -12,7 +12,7 @@ Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) and [ADR-0048](0048-a
 An app only saves, reads and deletes. Uploads stay behind Apia. The app saves each piece:
 
 ```csharp
-await branch.SaveBlob(video, new PartialContent(raw, from, sizeBytes));
+await branch.SaveBlob(video, new PartialContent(raw, from, blobSizeBytes));
 ```
 
 With every byte there, the blob is readable.

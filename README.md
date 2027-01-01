@@ -815,7 +815,7 @@ Big raw data often comes in pieces, for example from a browser. We save the same
 // The piece begins at this byte. The size is that of all pieces.
 await branch.SaveBlob(
     poster,
-    new PartialContent(piece, from, sizeBytes)
+    new PartialContent(piece, from, blobSizeBytes)
 );
 ```
 
@@ -842,12 +842,12 @@ If the connection breaks, we ask which bytes are still missing:
 // We pass the details and the size that we save each piece with.
 var missing = await memory.Recall()
     .Projection(
-        new MissingBytesQuery<Poster>(id, poster, sizeBytes)
+        new MissingBytesQuery<Poster>(id, poster, blobSizeBytes)
     );
 
 // We save these bytes again. No range means the blob is whole.
 foreach (var range in missing)
-    Console.WriteLine($"{range.Bytes} bytes from {range.From}");
+    Console.WriteLine($"{range.LengthBytes} bytes from {range.From}");
 ```
 
 Two different files for one poster can have the same size. Apia only tells them apart by the details, so we add
@@ -892,8 +892,8 @@ var direct = new S3Transfer(
     s3, "posters", TimeSpan.FromMinutes(10)
 );
 
-// The browser sends the file to sending.Url with PUT.
-var sending = direct.Sending();
+// The browser sends the file to place.Url with PUT.
+var place = direct.SendingPlace();
 ```
 
 Then the browser tells us that it is done, and we save the blob as always. S3 copies the file itself:
@@ -901,7 +901,7 @@ Then the browser tells us that it is done, and we save the blob as always. S3 co
 ```csharp
 // Only now the file belongs to the poster. If the browser sent
 // nothing, or too long ago, we get a NoSuchFile.
-var content = await direct.SentContent(sending.Id);
+var content = await direct.SentContent(place.Id);
 return await content.Match<Task<IResult>>(
     async sent =>
     {
@@ -922,7 +922,7 @@ var location = await memory.Recall()
 // The browser loads the picture from a URL with GET. Without a
 // single location, it loads the picture through our app.
 return location.Match(
-    found => Results.Redirect($"{direct.Loading(found).Url}"),
+    found => Results.Redirect($"{direct.RawDataUrl(found).Url}"),
     missing => Results.NotFound(),
     incomplete => Results.NotFound(),
     pieces => Results.Redirect($"/posters/{id}/picture")
@@ -938,7 +938,7 @@ its PUT. A few things to know:
 | Size | A file has at most about 5 GB, and if the connection breaks, the browser starts over |
 | URL | Anyone who has the URL can use it until it expires |
 | Leftovers | Saving a sent file also looks at the 100 oldest ones, and removes those whose URL expired more than a day ago |
-| Another storage | If the blueprint names another contents, the bytes pass through the app, and `Loading` finds nothing |
+| Another storage | If the blueprint names another contents, the bytes pass through the app, and `RawDataUrl` finds nothing |
 | Pieces | A blob saved in pieces has no single location, and the query answers `NoSingleLocation` |
 | Tests | We test this with MinIO and Azurite, and not yet with S3 and Azure themselves |
 

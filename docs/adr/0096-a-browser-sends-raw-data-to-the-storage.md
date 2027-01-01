@@ -12,7 +12,7 @@ Amends [ADR-0092](0092-raw-data-lies-in-s3-or-azure.md).
 content of a blob:
 
 ```csharp
-var content = await direct.SentContent(sending.Id);
+var content = await direct.SentContent(place.Id);
 ```
 
 The answer is the content or `NoSuchFile`. `IContent` and `IBlob<T>` get the method `WriteTo(contents, location)`. By

@@ -12,11 +12,11 @@ An app reads which bytes of a blob are still to be saved:
 
 ```csharp
 await memory.Recall().Projection(
-    new MissingBytesQuery<Video>(id, video, sizeBytes)
+    new MissingBytesQuery<Video>(id, video, blobSizeBytes)
 );
 ```
 
-The answer is a list of `RawDataRange(From, Bytes)`. It is empty once the blob is whole.
+The answer is a list of `RawDataRange(From, LengthBytes)`. It is empty once the blob is whole.
 
 ## Why
 

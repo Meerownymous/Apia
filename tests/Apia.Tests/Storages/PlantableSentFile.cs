@@ -7,7 +7,7 @@ namespace Apia.Tests.Storages;
 public sealed class PlantableSentFile<TDetails>(TDetails details, byte[] rawData, IStorage storage, HttpClient browser)
     : PlantableEnvelope(async branch =>
         {
-            var sending = storage.Sending(
+            var sending = storage.SendingPlace(
                 TimeSpan.FromMinutes(5)
             );
             using var body = new FileBody(rawData);

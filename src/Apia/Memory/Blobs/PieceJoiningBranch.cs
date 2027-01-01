@@ -30,7 +30,7 @@ public sealed class PieceJoiningBranch<TDetails>(
             if (outcome.Match(committed => true, _ => false))
                 foreach (
                     var piece in savedPieces.Values
-                        .DistinctBy(piece => (piece.BlobId, piece.DetailsFingerprint, piece.SizeBytes))
+                        .DistinctBy(piece => (piece.BlobId, piece.DetailsFingerprint, piece.BlobSizeBytes))
                 )
                     overtakenIds.AddRange(
                         await Join(contents, memory, piece, knownDetails)
@@ -108,7 +108,7 @@ public sealed class PieceJoiningBranch<TDetails>(
             .Matching(piece =>
                 piece.BlobId == saved.BlobId
                     && piece.DetailsFingerprint == saved.DetailsFingerprint
-                    && piece.SizeBytes == saved.SizeBytes
+                    && piece.BlobSizeBytes == saved.BlobSizeBytes
             ).ToListAsync();
 
     private static Task<BlobLocation<TDetails>[]> StoredLocation(IBranch branch, Guid blobId) =>

@@ -203,7 +203,7 @@ new AsMemory(
 
 - An app only saves, reads and deletes. How data gets to the storage, such as an upload, stays behind Apia
   ([ADR-0091](adr/0091-an-app-only-saves-a-blob.md)). A piece of raw data is saved like a whole blob:
-  `branch.SaveBlob(video, new PartialContent(raw, from, sizeBytes))`.
+  `branch.SaveBlob(video, new PartialContent(raw, from, blobSizeBytes))`.
 
 ### Reading
 

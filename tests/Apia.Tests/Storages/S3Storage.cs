@@ -30,10 +30,10 @@ public sealed class S3Storage : IStorage
 
     public IContents Contents() => new S3Contents(client.Value, bucket);
 
-    public (Guid Id, Uri Url) Sending(TimeSpan validFor)
+    public (Guid Id, Uri Url) SendingPlace(TimeSpan validFor)
     {
         var sending = Transfer(validFor)
-            .Sending();
+            .SendingPlace();
         return (sending.Id, sending.Url);
     }
 
@@ -53,9 +53,9 @@ public sealed class S3Storage : IStorage
             TimeSpan.FromMinutes(5)
         ).SentContent(id);
 
-    public Uri Loading(Guid location, TimeSpan validFor) =>
+    public Uri RawDataUrl(Guid location, TimeSpan validFor) =>
         Transfer(validFor)
-            .Loading(location)
+            .RawDataUrl(location)
             .Url;
 
     private S3Transfer Transfer(TimeSpan validFor) => new(client.Value, bucket, validFor);

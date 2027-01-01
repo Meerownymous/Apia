@@ -4,7 +4,7 @@ namespace Apia.Memory.Blobs;
 
 /// <summary>Raw data that begins at this byte and may end early, with the length of the whole.</summary>
 /// <remarks>A byte outside the whole throws InvalidOperationException.</remarks>
-public sealed class PartialStream(Stream inner, long from, long sizeBytes) : Stream
+public sealed class PartialStream(Stream inner, long from, long blobSizeBytes) : Stream
 {
     private readonly StrongBox<long> position = new(from);
 
@@ -14,7 +14,7 @@ public sealed class PartialStream(Stream inner, long from, long sizeBytes) : Str
 
     public override bool CanWrite => false;
 
-    public override long Length => sizeBytes;
+    public override long Length => blobSizeBytes;
 
     public override long Position
     {
@@ -49,10 +49,10 @@ public sealed class PartialStream(Stream inner, long from, long sizeBytes) : Str
     {
         var chunkBytes = await inner.ReadAsync(buffer, cancellation);
         position.Value += chunkBytes;
-        return from >= 0 && position.Value <= sizeBytes
+        return from >= 0 && position.Value <= blobSizeBytes
             ? chunkBytes
             : throw new InvalidOperationException(
-                $"The piece reaches from byte {from} to byte {position.Value}, and the raw data has {sizeBytes} bytes."
+                $"The piece reaches from byte {from} to byte {position.Value}, and the raw data has {blobSizeBytes} bytes."
             );
     }
 

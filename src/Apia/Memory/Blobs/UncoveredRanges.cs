@@ -18,7 +18,7 @@ public sealed class UncoveredRanges(IReadOnlyCollection<RawDataRange> coveredRan
         {
             if (range.From > reachedBytes)
                 gaps.Add(new RawDataRange(reachedBytes, range.From - reachedBytes));
-            reachedBytes = Math.Max(reachedBytes, range.From + range.Bytes);
+            reachedBytes = Math.Max(reachedBytes, range.From + range.LengthBytes);
         }
         return gaps;
     }
