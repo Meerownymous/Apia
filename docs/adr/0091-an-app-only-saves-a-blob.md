@@ -9,7 +9,7 @@ Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) and [ADR-0048](0048-a
 
 ## Decision
 
-An app only saves, reads and deletes. Uploads stay behind Apia. The app saves each piece:
+An app only saves, reads and deletes. The app saves each piece:
 
 ```csharp
 await branch.SaveBlob(video, new PartialContent(raw, from, blobSizeBytes));
@@ -29,8 +29,8 @@ If the connection breaks after 3 GB, a user only resends one piece.
 - Until the last piece is there, a replaced blob stays as it was. A new one is not found, and
   `Blobs<Video>().EntityOr(id, missing, incomplete)` tells the two apart.
 - Reading pieces fails if the blob is replaced meanwhile.
-- A scope checks each piece. If a blob with other details comes in during the commit, that blob stays. The commit throws
-  `UnauthorizedAccessException` and removes the pieces, even for the same owner.
+- A scope checks each piece. If a blob with other details comes in during the commit, it stays, and the pieces wait.
+  Sending the last one again joins them, or throws `UnauthorizedAccessException` for another owner.
 - A piece repeated after the last one waits for a next blob.
 - A piece older than seven days is removed when another blob is whole.
 

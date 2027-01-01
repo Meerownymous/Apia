@@ -6,8 +6,9 @@ namespace Apia.Memory.Blobs;
 
 /// <summary>Bytes that a blob with these details and this size lacks.</summary>
 /// <remarks>Pass the details and the size that each piece is saved with.</remarks>
-// It reads the pieces before the location, so a blob that becomes whole in between has no missing bytes. If all bytes are
-// there and nobody joined them, for example after a crash, it names the last piece, because saving that one joins them.
+// It reads the pieces first, because they are gone once the blob is whole, and every byte would count as missing. If all
+// bytes are there and nobody joined them, for example after a crash or because another blob came first, it names the last
+// piece, because saving that one joins them.
 public sealed class MissingBytesQuery<TDetails>(Guid id, TDetails details, long blobSizeBytes)
     : ProjectionQueryEnvelope<IReadOnlyCollection<RawDataRange>>(async recall =>
         {

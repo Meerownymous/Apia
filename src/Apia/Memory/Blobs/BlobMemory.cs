@@ -21,8 +21,8 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
                     )
                 )
             ),
-            new PresetObjectSource<Func<IRecall, IEntities<UnfinishedBlob<IBlob<TDetails>>>>>(recall =>
-                new UnfinishedBlobEntities<TDetails>(
+            new PresetObjectSource<Func<IRecall, IEntities<IncompleteNewBlob<IBlob<TDetails>>>>>(recall =>
+                new IncompleteBlobEntities<TDetails>(
                     recall.Entities<BlobLocation<TDetails>>(),
                     recall.Entities<BlobPiece<TDetails>>(),
                     inner.Recall()
@@ -39,16 +39,16 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
 
     private BlobMemory(
         PresetObjectSource<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities,
-        PresetObjectSource<Func<IRecall, IEntities<UnfinishedBlob<IBlob<TDetails>>>>> unfinishedBlobs,
+        PresetObjectSource<Func<IRecall, IEntities<IncompleteNewBlob<IBlob<TDetails>>>>> incompleteBlobs,
         IContents contents,
         IIdentity<TDetails> identity,
         IMemory inner
     )
         : base(
-            () => new BlobRecall<TDetails>(blobEntities, unfinishedBlobs, inner.Recall()),
+            () => new BlobRecall<TDetails>(blobEntities, incompleteBlobs, inner.Recall()),
             () =>
                 new BlobMemorizing<TDetails>(
-                    recall => new BlobRecall<TDetails>(blobEntities, unfinishedBlobs, recall),
+                    recall => new BlobRecall<TDetails>(blobEntities, incompleteBlobs, recall),
                     contents,
                     identity,
                     inner

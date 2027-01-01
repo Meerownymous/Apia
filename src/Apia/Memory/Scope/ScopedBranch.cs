@@ -70,22 +70,28 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
         var stored = await inner.Entities<T>()
             .Entity(id);
         return stored is { Value: NotFound }
-            ? await IsUnfinishedAndForbidden(id, isForbidden)
+            ? await IsIncompleteAndForbidden(id, isForbidden)
             : stored.Match(isForbidden, _ => false);
     }
 
-    private Task<bool> IsUnfinishedAndForbidden<T>(Guid id, Func<T, bool> isForbidden) =>
+    private Task<bool> IsIncompleteAndForbidden<T>(Guid id, Func<T, bool> isForbidden) =>
         IsBlob(typeof(T))
-            ? inner.Entities<UnfinishedBlob<T>>()
-                .Entity(id)
-                .Match(unfinished => isForbidden(unfinished.Newest), _ => false)
-            : inner.Entities<UnfinishedBlob<IBlob<T>>>()
+            ? inner.Entities<IncompleteNewBlob<T>>()
                 .Entity(id)
                 .Match(
-                    unfinished => isForbidden(
-                        unfinished.Newest
-                            .Details()
-                    ),
+                    incomplete =>
+                        incomplete(new JoinedScopes())
+                            .Any(isForbidden),
+                    _ => false
+                )
+            : inner.Entities<IncompleteNewBlob<IBlob<T>>>()
+                .Entity(id)
+                .Match(
+                    incomplete =>
+                        incomplete(new JoinedScopes())
+                            .Any(blob =>
+                                isForbidden(blob.Details())
+                            ),
                     _ => false
                 );
 

@@ -63,7 +63,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ### Decorate and compose
 
-- A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOr`, `EntityOr` and `SaveBlob`. A smart of a feature returns the blueprint, so that you can chain the next one.
+- A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOr`, `EntityOr`, `SaveBlob` and `SentContent`. A smart of a feature returns the blueprint, so that you can chain the next one.
 - If a memory does more for an entity than store it, that is a feature of the entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. If a memory needs a new option, check whether it can be a feature before you add a constructor parameter.
 - A feature has a smart that adds it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The constructor keeps its array of features as well.
 - Blueprints and features only set up a memory: they decorate its stores and the memory itself, and answer nothing at run time. The decorated store does the work at run time: the store of a seldom written entity counts its own commits.

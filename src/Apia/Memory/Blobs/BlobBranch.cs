@@ -185,7 +185,7 @@ public sealed class BlobBranch<TDetails>(
                 {
                     DetailsFingerprint = Fingerprint(details)
                 },
-                _ => throw MissingRawDataException(details)
+                _ => throw UnsavedBlobException(details)
             );
         await inner.Save(restamped);
         await inner.Save(details);
@@ -206,7 +206,7 @@ public sealed class BlobBranch<TDetails>(
         new JsonIdentity<TDetails>()
             .Of(details);
 
-    private static InvalidOperationException MissingRawDataException(TDetails details) =>
+    private static InvalidOperationException UnsavedBlobException(TDetails details) =>
         new(
             $"{typeof(TDetails).Name} {details} was saved without raw data. Save it with its raw data as "
             + $"IBlob<{typeof(TDetails).Name}> first."

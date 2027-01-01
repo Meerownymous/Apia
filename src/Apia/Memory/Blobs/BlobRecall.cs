@@ -8,19 +8,19 @@ namespace Apia.Memory.Blobs;
 /// <summary>Recall that reads blobs too.</summary>
 public sealed class BlobRecall<TDetails>(
     PresetObjectSource<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities,
-    PresetObjectSource<Func<IRecall, IEntities<UnfinishedBlob<IBlob<TDetails>>>>> unfinishedBlobs,
+    PresetObjectSource<Func<IRecall, IEntities<IncompleteNewBlob<IBlob<TDetails>>>>> incompleteBlobs,
     IRecall inner
 )
     : IRecall
 {
     public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
         inner.Aggregate(
-            new RecallDecoratingAggregateQuery<T>(recall => new BlobRecall<TDetails>(blobEntities, unfinishedBlobs, recall), query)
+            new RecallDecoratingAggregateQuery<T>(recall => new BlobRecall<TDetails>(blobEntities, incompleteBlobs, recall), query)
         );
 
     public Task<T> Projection<T>(IProjectionQuery<T> query) =>
         inner.Projection(
-            new RecallDecoratingProjectionQuery<T>(recall => new BlobRecall<TDetails>(blobEntities, unfinishedBlobs, recall), query)
+            new RecallDecoratingProjectionQuery<T>(recall => new BlobRecall<TDetails>(blobEntities, incompleteBlobs, recall), query)
         );
 
     public IEntities<T> Entities<T>() =>
@@ -28,7 +28,7 @@ public sealed class BlobRecall<TDetails>(
             .Match(
                 recallAsEntities => recallAsEntities(inner),
                 _ =>
-                    unfinishedBlobs.Object<Func<IRecall, IEntities<T>>>()
+                    incompleteBlobs.Object<Func<IRecall, IEntities<T>>>()
                         .Match(recallAsEntities => recallAsEntities(inner), _ => inner.Entities<T>())
             );
 }

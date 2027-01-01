@@ -12,11 +12,12 @@ public sealed class BlobMemorizing<TDetails>(
     IIdentity<TDetails> identity,
     IMemory inner
 )
-    : MemorizingEnvelope(() => BranchWithCleanup(recallAsBlobRecall, contents, identity, inner, [], [], new()))
+    : MemorizingEnvelope(() => BranchWithCleanup(recallAsBlobRecall, contents, new RemovalForgivingContents(contents), identity, inner, [], [], new()))
 {
     private static IBranch BranchWithCleanup(
         Func<IRecall, IRecall> recallAsBlobRecall,
         IContents contents,
+        IContents forgivingContents,
         IIdentity<TDetails> identity,
         IMemory inner,
         List<Guid> writtenLocations,
@@ -30,11 +31,11 @@ public sealed class BlobMemorizing<TDetails>(
             identity,
             savedPieces,
             new PieceJoiningBranch<TDetails>(
-                new RemovalForgivingContents(contents),
+                forgivingContents,
                 inner,
                 savedPieces,
                 new RawDataRemovingBranch<TDetails>(
-                    new RemovalForgivingContents(contents),
+                    forgivingContents,
                     writtenLocations,
                     unnamedLocations,
                     savedPieces,

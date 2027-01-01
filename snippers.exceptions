@@ -48,6 +48,8 @@ SNIP1025_InstantiatingSmart  src/Apia/OutcomeSmarts.cs  answers a Task, which no
 SNIP1025_InstantiatingSmart  src/Apia/CommitSmarts.cs  answers a Task, which no class of ours is
 SNIP1025_InstantiatingSmart  src/Apia/BranchSmarts.cs  answers a Task, which no class of ours is
 SNIP1025_InstantiatingSmart  src/Apia/EntitySmarts.cs  answers a Task, which no class of ours is
+SNIP1025_InstantiatingSmart  src/Apia.S3/SentContent.cs  answers a Task, which no class of ours is
+SNIP1025_InstantiatingSmart  src/Apia.Azure/SentContent.cs  answers a Task, which no class of ours is
 SNIP1025_InstantiatingSmart  src/Apia/Memory/Blobs/BlobFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow
 SNIP1025_InstantiatingSmart  src/Apia/Memory/Store/SeldomWrittenFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow
 SNIP1025_InstantiatingSmart  src/Apia/Memory/Store/UnwarpedFilteringFeatureSmarts.cs  answers an EntityBlueprint, so that the next one can follow

@@ -60,14 +60,12 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
             ? DetailsScope<T>(scope)
             : typeof(T) == typeof(BlobPiece<TEntity>)
                 ? PieceScope<T>(scope)
-                : UnfinishedScopeOrNone<T>();
+                : IncompleteScopeOrNone<T>();
 
-    private OneOf<IScope<T>, None> UnfinishedScopeOrNone<T>() =>
-        typeof(T) == typeof(UnfinishedBlob<IBlob<TEntity>>)
-            ? UnfinishedDetailsScope<T>(scope)
-            : typeof(T) == typeof(UnfinishedBlob<TEntity>)
-                ? new UnfinishedScope<T>(scope)
-                : new None(typeof(T));
+    private OneOf<IScope<T>, None> IncompleteScopeOrNone<T>() =>
+        typeof(TEntity) == typeof(IncompleteNewBlob<object>) && typeof(T).IsAssignableTo(typeof(TEntity))
+            ? IncompleteScope<T>(scope)
+            : new None(typeof(T));
 
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>
         new(
@@ -87,23 +85,13 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
 #pragma warning restore SNIP1022_ClassQuestion
         );
 
-    private static BlobScope<T> UnfinishedDetailsScope<T>(IScope<TEntity> details) =>
+    private static BlobScope<T> IncompleteScope<T>(IScope<TEntity> incomplete) =>
         new(
 #pragma warning disable SNIP1022_ClassQuestion
-            entity => entity is UnfinishedBlob<IBlob<TEntity>> unfinished && details.CanRead(unfinished.Newest.Details()),
-            entity => entity is UnfinishedBlob<IBlob<TEntity>> unfinished && details.CanWrite(unfinished.Newest.Details()),
-            entity => entity is UnfinishedBlob<IBlob<TEntity>> unfinished && details.CanDelete(unfinished.Newest.Details())
+            entity => entity is TEntity blob && incomplete.CanRead(blob),
+            entity => entity is TEntity blob && incomplete.CanWrite(blob),
+            entity => entity is TEntity blob && incomplete.CanDelete(blob)
 #pragma warning restore SNIP1022_ClassQuestion
-        );
-
-    private sealed class UnfinishedScope<T>(IScope<TEntity> blobs)
-        : ScopeEnvelope<T>(
-#pragma warning disable SNIP1022_ClassQuestion
-            entity => entity is UnfinishedBlob<TEntity> unfinished && blobs.CanRead(unfinished.Newest),
-            entity => entity is UnfinishedBlob<TEntity> unfinished && blobs.CanWrite(unfinished.Newest),
-            entity => entity is UnfinishedBlob<TEntity> unfinished && blobs.CanDelete(unfinished.Newest),
-#pragma warning restore SNIP1022_ClassQuestion
-            () => new None(typeof(T))
         );
 
     private sealed class GivenScope : ScopeEnvelope<TEntity>

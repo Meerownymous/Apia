@@ -850,6 +850,9 @@ foreach (var range in missing)
     Console.WriteLine($"{range.LengthBytes} bytes from {range.From}");
 ```
 
+If somebody changes the details while we save the last piece, the blob stays as it is, and no piece is lost. We ask for
+the missing bytes and save them again.
+
 Two different files for one poster can have the same size. Apia only tells them apart by the details, so we add
 something that marks the file:
 
@@ -906,9 +909,13 @@ return await content.Match<Task<IResult>>(
     async sent =>
     {
         await branch.SaveBlob(poster, sent);
-        return Results.Ok();
+        return await branch.Commit()
+            .Match(
+                committed => Results.Ok(),
+                stale => Results.Conflict()
+            );
     },
-    async missing => Results.NotFound()
+    missing => Task.FromResult(Results.NotFound())
 );
 ```
 
@@ -935,6 +942,7 @@ its PUT. A few things to know:
 | Topic | What holds |
 |---|---|
 | CORS | The bucket or the storage account must allow PUT and GET from the address of the web page |
+| Permission | On S3 the app needs `s3:ListBucket`, because S3 answers 403 for a missing file without it |
 | Size | A file has at most about 5 GB, and if the connection breaks, the browser starts over |
 | URL | Anyone who has the URL can use it until it expires |
 | Leftovers | Saving a sent file also looks at the 100 oldest ones, and removes those whose URL expired more than a day ago |

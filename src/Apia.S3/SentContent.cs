@@ -8,7 +8,7 @@ using OneOf;
 namespace Apia.S3;
 
 /// <summary>Content of a file that a browser sent to a bucket.</summary>
-/// <remarks>A file that is not there throws MissingSentFileException, and as a task it answers NoSuchFile.</remarks>
+/// <remarks>Reading or saving it throws MissingSentFileException if the file is not there.</remarks>
 public sealed class SentContent(S3Transfer transfer, Guid id)
     : ContentEnvelope(
         new CopiedContent(
@@ -21,26 +21,6 @@ public sealed class SentContent(S3Transfer transfer, Guid id)
     )
 {
     private const int OLDEST_FILES = 100;
-    private readonly Func<Task<OneOf<IContent, NoSuchFile>>> contentOrMissing = () => ContentOrMissing(transfer, id);
-
-    public static implicit operator Task<OneOf<IContent, NoSuchFile>>(SentContent content) => content.contentOrMissing();
-
-    private static async Task<OneOf<IContent, NoSuchFile>> ContentOrMissing(S3Transfer transfer, Guid id)
-    {
-        var isThere = true;
-        try
-        {
-            await transfer.Client
-                .GetObjectMetadataAsync(transfer.Bucket, $"sent/{id:N}");
-        }
-        catch (AmazonS3Exception exception) when (exception.StatusCode == HttpStatusCode.NotFound)
-        {
-            isThere = false;
-        }
-        return isThere
-            ? new SentContent(transfer, id)
-            : new NoSuchFile(id);
-    }
 
     private static async Task<Stream> Opened(S3Transfer transfer, Guid id)
     {
@@ -100,5 +80,10 @@ public sealed class SentContent(S3Transfer transfer, Guid id)
 public static partial class S3TransferSmarts
 {
     /// <summary>Content of the file that a browser sent to this place, or NoSuchFile.</summary>
-    public static Task<OneOf<IContent, NoSuchFile>> SentContent(this S3Transfer transfer, Guid id) => new SentContent(transfer, id);
+    // It returns a Task, and none of our classes is a Task.
+#pragma warning disable SNIP1025_InstantiatingSmart
+    public static Task<OneOf<IContent, NoSuchFile>> SentContent(this S3Transfer transfer, Guid id) =>
+        new SentContentEntities(transfer)
+            .EntityOr(id, new NoSuchFile(id));
+#pragma warning restore SNIP1025_InstantiatingSmart
 }

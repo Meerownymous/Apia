@@ -6,13 +6,11 @@ using OneOf;
 namespace Apia.Memory.Blobs;
 
 /// <summary>Branch whose commit also joins the saved pieces of a blob once all of them are there.</summary>
-/// <remarks>
-/// If a blob with other details came in meanwhile, the commit removes the pieces and throws UnauthorizedAccessException.
-/// </remarks>
+/// <remarks>If a blob with other details came in meanwhile, that one stays, and the pieces wait for the next save.</remarks>
 // Each branch looks for the pieces after its own commit, so the last one sees all of them. It reads them by id once more,
 // which makes joining stale if another branch joins or deletes them first. If joining fails, the commit throws although the
 // piece is stored, and saving the piece again joins them. A scope has only decided about the blob that was there before
-// the commit, so joining never replaces a later one.
+// the commit, so joining never replaces a later one. Saving the piece again asks the scope about that one.
 public sealed class PieceJoiningBranch<TDetails>(
     IContents contents,
     IMemory memory,
@@ -26,18 +24,13 @@ public sealed class PieceJoiningBranch<TDetails>(
         {
             var knownDetails = await KnownDetails(memory, savedPieces);
             var outcome = await inner.Commit();
-            var overtakenIds = new List<Guid>();
             if (outcome.Match(committed => true, _ => false))
                 foreach (
                     var piece in savedPieces.Values
                         .DistinctBy(piece => (piece.BlobId, piece.DetailsFingerprint, piece.BlobSizeBytes))
                 )
-                    overtakenIds.AddRange(
-                        await Join(contents, memory, piece, knownDetails)
-                    );
-            return overtakenIds.Count == 0
-                ? outcome
-                : throw OvertakenException(overtakenIds);
+                    await Join(contents, memory, piece, knownDetails);
+            return outcome;
         }
     )
 {
@@ -63,25 +56,20 @@ public sealed class PieceJoiningBranch<TDetails>(
         return known;
     }
 
-    private static async Task<IReadOnlyCollection<Guid>> Join(
+    private static async Task Join(
         IContents contents,
         IMemory memory,
         BlobPiece<TDetails> saved,
         IReadOnlySet<(Guid BlobId, Guid DetailsFingerprint)> knownDetails
     )
     {
-        OneOf<Committed, Stale, Overtaken> outcome;
+        OneOf<Committed, Stale> outcome;
         do
-            outcome = await JoinOrRemovePieces(contents, memory, saved, knownDetails);
+            outcome = await CommitUnlessOvertaken(contents, memory, saved, knownDetails);
         while (outcome is { Value: Stale });
-        return outcome.Match<IReadOnlyCollection<Guid>>(
-            _ => [],
-            _ => [],
-            overtaken => [overtaken.BlobId]
-        );
     }
 
-    private static async Task<OneOf<Committed, Stale, Overtaken>> JoinOrRemovePieces(
+    private static async Task<OneOf<Committed, Stale>> CommitUnlessOvertaken(
         IContents contents,
         IMemory memory,
         BlobPiece<TDetails> saved,
@@ -91,15 +79,9 @@ public sealed class PieceJoiningBranch<TDetails>(
         var arrivedPieces = await ArrivedPieces(memory, saved);
         var branch = memory.NewBranch();
         var replaced = await StoredLocation(branch, saved.BlobId);
-        var isOvertaken = replaced.Any(stored => !knownDetails.Contains((stored.Id, stored.DetailsFingerprint)));
-        return (
-            isOvertaken
-                ? await RemovePieces(contents, memory.NewBranch(), arrivedPieces)
-                : await CommitJoinedPieces(contents, memory, branch, saved, arrivedPieces, replaced)
-        ).Match<OneOf<Committed, Stale, Overtaken>>(
-            committed => isOvertaken ? new Overtaken(saved.BlobId) : committed,
-            stale => stale
-        );
+        return replaced.All(stored => knownDetails.Contains((stored.Id, stored.DetailsFingerprint)))
+            ? await CommitJoinedPieces(contents, memory, branch, saved, arrivedPieces, replaced)
+            : new Committed([]);
     }
 
     private static async Task<IReadOnlyCollection<BlobPiece<TDetails>>> ArrivedPieces(IMemory memory, BlobPiece<TDetails> saved) => await
@@ -194,7 +176,7 @@ public sealed class PieceJoiningBranch<TDetails>(
         }
     }
 
-    private static async Task<OneOf<Committed, Stale>> RemovePieces(
+    private static async Task RemovePieces(
         IContents contents, IBranch branch, IReadOnlyCollection<BlobPiece<TDetails>> pieces
     )
     {
@@ -208,7 +190,6 @@ public sealed class PieceJoiningBranch<TDetails>(
                 presentPieces.Select(piece => piece.Id)
                     .ToList()
             );
-        return outcome;
     }
 
     private static async Task<IReadOnlyCollection<BlobPiece<TDetails>>> PresentPieces(
@@ -230,13 +211,4 @@ public sealed class PieceJoiningBranch<TDetails>(
         foreach (var piece in pieces)
             await branch.Delete<BlobPiece<TDetails>>(piece.Id);
     }
-
-    private static UnauthorizedAccessException OvertakenException(IReadOnlyCollection<Guid> blobIds) =>
-        new(
-            $"Cannot save {typeof(TDetails).Name} {string.Join(", ", blobIds)}: a blob with other details came in under "
-            + "this id since the commit began. The pieces were removed. Read the blob, and save them again to replace it."
-        );
-
-    /// <summary>Blob that came in with other details while the pieces were committed.</summary>
-    private sealed record Overtaken(Guid BlobId);
 }
