@@ -20,7 +20,7 @@ namespace Apia.Tests.Contract;
 public sealed class BlobPieceTests
 {
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheWhole_WhateverOrderItsPiecesCameIn(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -43,7 +43,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_HasTheLengthOfTheWhole(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -64,7 +64,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_ReadsOnFromTheOffsetSoughtTo_AcrossPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -88,7 +88,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesNoBytes_ForAnEmptyPieceOfAnEmptyWhole(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -105,7 +105,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_Throws_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -119,7 +119,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_Throws_WhileAGapIsHiddenByARepeatedPiece(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -135,7 +135,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Details_AreGiven_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -149,7 +149,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Entities_All_LeavesOutABlob_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -164,7 +164,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Entities_Matching_FindsTheDetails_OnceThePiecesAreThere(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -183,7 +183,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheLaterBytes_WhenAPieceCameTwice(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -204,7 +204,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheWhole_WhenPiecesOverlap(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -223,7 +223,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheWhole_WhenAPieceThatEndedEarlyCameAgain(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -244,7 +244,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Save_Throws_ForAPieceThatReachesPastTheWhole(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -256,7 +256,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Save_Throws_ForAPieceBeforeTheFirstByte(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -286,7 +286,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheReplacedBytes_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -305,7 +305,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheNewBytes_OnceThePiecesAreThere(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -326,7 +326,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheNewBytes_WhenPiecesReplacedPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -391,7 +391,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_KeepsPiecesOfOtherDetailsApart(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -407,7 +407,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_KeepsPiecesOfAnotherSizeApart(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -423,7 +423,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitOfAPieceWentStale(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -522,7 +522,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Commit_NamesTheBlob_AmongWhatAPieceWrote(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -539,7 +539,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Entities_Entity_ReturnsNotFound_WhenAnUnfinishedBlobWasDeleted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -574,7 +574,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_Throws_WhenTheBlobWasDeletedBeforeItsLastPieceCame(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -591,7 +591,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Branch_Commit_IsNeverStale_WhenScopedPiecesAreSavedAtTheSameTime(IFreshMemories memories)
     {
         var ownerId = Guid.NewGuid();
@@ -617,7 +617,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheWhole_WhenItsPiecesAreSavedAtTheSameTime(IFreshMemories memories)
     {
         var ownerId = Guid.NewGuid();
@@ -645,7 +645,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheWhole_WhenEachPieceIsSavedTwiceAtTheSameTime(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -695,7 +695,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task ScopeBranch_Save_Throws_ForAPieceTheScopeOfItsDetailsForbids(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -709,7 +709,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task ScopeBranch_Save_Throws_ForAPieceOfAnUnfinishedBlobOfSomebodyElse(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -727,7 +727,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_Stream_GivesTheWhole_WhenOneCommitSavedAllPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -804,7 +804,7 @@ public sealed class BlobPieceTests
     }
 
     [SkippableTheory]
-    [ClassData(typeof(FreshMemoriesBundle))]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task BranchRecall_Entity_ReturnsNotFound_WhenTheBranchDeletedAnUnfinishedBlob(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());

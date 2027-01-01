@@ -4,6 +4,7 @@ status: accepted
 
 # A memory brings the contents of its blobs
 
+Amended by [ADR-0092](0092-raw-data-lies-in-s3-or-azure.md): packages for S3 and Azure.
 Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) and [ADR-0033](0033-a-memory-is-composed-of-blueprints.md).
 
 ## Decision

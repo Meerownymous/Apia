@@ -28,6 +28,8 @@ jobs:
 
     env:
       APIA_POSTGRES_CONNECTION: Host=localhost;Port=5432;Database=apia;Username=apia;Password=apia
+      APIA_S3_CONNECTION: http://minioadmin:minioadmin@localhost:9000
+      APIA_AZURE_CONNECTION: UseDevelopmentStorage=true
 
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +37,24 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+
+      # MinIO has no public image any more, so we build it from source once and cache it.
+      - uses: actions/cache@v4
+        id: minio
+        with:
+          path: ~/go/bin/minio
+          key: minio-v0.0.0-20260212201848-7aac2a2c5b7c
+
+      - name: Build MinIO
+        if: steps.minio.outputs.cache-hit != 'true'
+        run: go install github.com/minio/minio@v0.0.0-20260212201848-7aac2a2c5b7c
+
+      - name: Start S3 And Azure
+        run: |
+          ~/go/bin/minio server "$RUNNER_TEMP/minio" --address :9000 > "$RUNNER_TEMP/minio.txt" 2>&1 &
+          npx --yes --package azurite@3.38.0 azurite-blob --silent --skipApiVersionCheck --location "$RUNNER_TEMP/azurite" &
+          curl --retry 60 --retry-delay 1 --retry-all-errors -fsS http://localhost:9000/minio/health/live
+          curl --retry 60 --retry-delay 1 --retry-all-errors -sS -o /dev/null http://localhost:10000/
 
       - run: dotnet test --configuration Release
       - run: scripts/template-check

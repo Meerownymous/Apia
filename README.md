@@ -758,8 +758,9 @@ await branch.Save<IBlob<Poster>>(
 );
 ```
 
-The pieces may come in any order, at the same time and more than once, so we just send a missing one again. As soon as every byte is there, we read the new
-picture, and until then the old one. Each piece needs the same details and the same size.
+The pieces may come in any order, at the same time and more than once, so we just send a missing one again. As soon as
+every byte is there, we read the new picture, and until then the old one. Each piece needs the same details and the same
+size.
 
 If we want the raw data somewhere else, we choose the contents ourselves. On Postgres we do this if many people stream
 large files at once, because each stream keeps a connection of the memory busy:
@@ -772,7 +773,21 @@ new EntityBlueprint<Poster>(poster => poster.PosterId)
     )
 ```
 
-Details: [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
+If we want the raw data in S3 or in Azure Blob Storage, we add the package `Apia.S3` or `Apia.Azure`. The bucket or the
+container must exist, and nothing else in the app changes:
+
+```csharp
+// The pictures lie in a bucket of S3.
+new EntityBlueprint<Poster>(poster => poster.PosterId)
+    .WithBlobs(new S3Contents(s3, "posters"));
+
+// Or they lie in a container of Azure.
+new EntityBlueprint<Poster>(poster => poster.PosterId)
+    .WithBlobs(new AzureContents(container));
+```
+
+Details: [ADR-0092](docs/adr/0092-raw-data-lies-in-s3-or-azure.md),
+[ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
 [ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md),
 [ADR-0091](docs/adr/0091-an-app-only-saves-a-blob.md).
 
