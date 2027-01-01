@@ -16,7 +16,7 @@ namespace Apia.Modelling;
 public sealed class AccumulatingMemberRule : DiagnosticAnalyzer
 {
     private readonly DiagnosticDescriptor descriptor = new(
-        "APIA7001",
+        "APIA7001_AccumulatingMember",
         "An entity that many change at once is many entities",
         "'{0}.{1}' is made from its own old value, so of two branches that change it at once one is Stale. Where "
         + "many may change it at once, save one entity for each event and count them with a query. A limited supply "

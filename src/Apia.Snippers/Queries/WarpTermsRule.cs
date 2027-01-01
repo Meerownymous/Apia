@@ -1,0 +1,137 @@
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
+
+namespace Apia.Snippers.Queries;
+
+/// <summary>Rule that a warp is made for the Terms of a query with the same kind and result.</summary>
+/// <remarks>A warp that leaves its terms open breaks the rule too, unless it is abstract.</remarks>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class WarpTermsRule : DiagnosticAnalyzer
+{
+    private readonly DiagnosticDescriptor descriptor = new(
+        "APIA6002_WarpTerms",
+        "A warp is made for the terms of its query",
+        "'{0}' is made for '{1}', {2}. A warp is made for the record named Terms nested in a query of its own result, "
+        + "or for the NoTerms of a query without values.",
+        "Queries",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    private readonly ImmutableDictionary<string, string> queryNameByWarp =
+        ImmutableDictionary<string, string>.Empty
+            .Add("Apia.Query.IAggregateWarp`2", "Apia.Query.IAggregateQuery`1")
+            .Add("Apia.Query.IProjectionWarp`2", "Apia.Query.IProjectionQuery`1");
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
+
+    public override void Initialize(AnalysisContext context)
+    {
+        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        context.EnableConcurrentExecution();
+        context.RegisterCompilationStartAction(
+            started =>
+            {
+                var queryInterfacesByWarp = ImmutableDictionary
+                    .Create<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>>(SymbolEqualityComparer.Default)
+                    .AddRange(
+                        queryNameByWarp.SelectMany(names =>
+                            started.Compilation
+                                .GetTypesByMetadataName(names.Key)
+                                .Select(warp =>
+                                    new KeyValuePair<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>>(
+                                        warp,
+                                        started.Compilation
+                                            .GetTypesByMetadataName(names.Value)
+                                            .ToImmutableHashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default)
+                                    )
+                                )
+                        )
+                    );
+                started.RegisterSymbolAction(
+#pragma warning disable SNIP1021_Cast
+                    symbol => ReportMisfittingTerms(symbol, (INamedTypeSymbol)symbol.Symbol, queryInterfacesByWarp),
+#pragma warning restore SNIP1021_Cast
+                    SymbolKind.NamedType
+                );
+            }
+        );
+    }
+
+    private void ReportMisfittingTerms(
+        SymbolAnalysisContext context,
+        INamedTypeSymbol warp,
+        ImmutableDictionary<INamedTypeSymbol, ImmutableHashSet<INamedTypeSymbol>> queryInterfacesByWarp
+    )
+    {
+        foreach (var worn in warp.AllInterfaces.Where(_ => warp.TypeKind != TypeKind.Interface))
+            if (
+                queryInterfacesByWarp.TryGetValue(worn.OriginalDefinition, out var queryInterfaces) &&
+                !(warp.IsAbstract && worn.TypeArguments[0].TypeKind == TypeKind.TypeParameter) &&
+                TermsFlaw(worn.TypeArguments[0], worn.TypeArguments[1], queryInterfaces) is { Length: > 0 } flaw
+            )
+                context.ReportDiagnostic(
+                    Diagnostic.Create(
+                        descriptor,
+                        warp.Locations[0],
+                        warp.Name,
+                        worn.TypeArguments[0].ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
+                        flaw
+                    )
+                );
+    }
+
+    private static string TermsFlaw(
+        ITypeSymbol terms,
+        ITypeSymbol result,
+        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
+    ) =>
+        terms.TypeKind == TypeKind.TypeParameter
+            ? "which is a type parameter the warp leaves open"
+            : new IsNestedTerms(terms)
+                .Holds()
+                    ? ResultFlaw(terms.ContainingType, result, queryInterfaces)
+                    : NoTermsFlaw(terms, result, queryInterfaces);
+
+    private static string NoTermsFlaw(
+        ITypeSymbol terms,
+        ITypeSymbol result,
+        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
+    ) =>
+        terms is INamedTypeSymbol { TypeArguments: { Length: 1 } queries } &&
+        new IsNoTerms(terms)
+            .Holds()
+                ? NamedQueryFlaw(queries[0], result, queryInterfaces)
+                : "which is no record named Terms nested in a query";
+
+    private static string NamedQueryFlaw(
+        ITypeSymbol query,
+        ITypeSymbol result,
+        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
+    ) =>
+        query.GetTypeMembers("Terms")
+            .Any(nested =>
+                new IsNestedTerms(nested)
+                    .Holds()
+            )
+                ? "whose query has terms of its own"
+                : ResultFlaw(query, result, queryInterfaces);
+
+    private static string ResultFlaw(
+        ITypeSymbol query,
+        ITypeSymbol result,
+        ImmutableHashSet<INamedTypeSymbol> queryInterfaces
+    ) =>
+        query.AllInterfaces
+            .Where(worn => queryInterfaces.Contains(worn.OriginalDefinition))
+            .Select(worn => worn.TypeArguments[0])
+            .Select(answered =>
+                SymbolEqualityComparer.Default.Equals(answered, result)
+                    ? string.Empty
+                    : $"whose query answers '{answered.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"
+            ).DefaultIfEmpty("whose type is no query of this kind")
+            .First();
+}

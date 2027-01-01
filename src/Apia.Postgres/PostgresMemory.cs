@@ -128,23 +128,33 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
         : base(
             new ImprintedMemory(
-                new JoinedWarps(
+                EntityWarps(
                     warps,
-                    new PostgresCountWarp(
+                    recallDocuments,
+                    memorizingDocuments,
+                    new IdMemberVerifyingIdentities(
                         recallDocuments,
-                        memorizingDocuments,
                         new IdMemberVerifyingIdentities(
-                            recallDocuments,
-                            new IdMemberVerifyingIdentities(
-                                memorizingDocuments,
-                                new JoinedBlueprint(blueprints)
-                                    .Identities()
-                            )
-                        ),
-                        changeStagingStores
-                    ).AsWarps()
+                            memorizingDocuments,
+                            new JoinedBlueprint(blueprints)
+                                .Identities()
+                        )
+                    ),
+                    new JoinedBlueprint(blueprints),
+                    changeStagingStores
                 ),
-                warps,
+                EntityWarps(
+                    warps,
+                    memorizingDocuments,
+                    memorizingDocuments,
+                    new IdMemberVerifyingIdentities(
+                        memorizingDocuments,
+                        new JoinedBlueprint(blueprints)
+                            .Identities()
+                    ),
+                    new JoinedBlueprint(blueprints),
+                    changeStagingStores
+                ),
                 new PostgresContents(memorizingDocuments),
                 (identities, _) =>
                     MemoryOfTwoStores(
@@ -214,18 +224,16 @@ public sealed class PostgresMemory : MemoryEnvelope
                     idMembers,
                     indexMembers,
                     new Lazy<IWarps>(() =>
-                        new JoinedWarps(
+                        EntityWarps(
                             warps.Value,
-                            new PostgresCountWarp(
-                                documents.Value,
-                                documents.Value,
-                                new MemberVerifyingIdentities(blueprint.Identities()),
-                                changeStagingStores
-                            ).AsWarps()
+                            documents.Value,
+                            documents.Value,
+                            new MemberVerifyingIdentities(blueprint.Identities()),
+                            blueprint,
+                            changeStagingStores
                         )
                     )
                 ),
-                new MemberNotingWarps(blueprint, idMembers, indexMembers, warps),
                 new PostgresContents(documents),
                 (identities, indexes) =>
                     MemoryOfOneStore(
@@ -243,6 +251,21 @@ public sealed class PostgresMemory : MemoryEnvelope
         )
     {
     }
+
+    private static JoinedWarps EntityWarps(
+        IWarps given,
+        IDocumentStore readDocuments,
+        IDocumentStore memorizingDocuments,
+        IIdentities identities,
+        IBlueprint blueprint,
+        IChangeStagingStores<IDocumentSession> changeStagingStores
+    ) =>
+        new(
+            given,
+            new PostgresCountWarp(readDocuments, memorizingDocuments, identities, blueprint, changeStagingStores)
+                .AsWarps(),
+            new NewestByKeyWarps(readDocuments, memorizingDocuments, identities, blueprint, changeStagingStores)
+        );
 
     private static string WithoutConnectionReset(NpgsqlConnectionStringBuilder settings)
     {

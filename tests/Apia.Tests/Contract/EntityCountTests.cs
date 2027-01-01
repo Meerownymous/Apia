@@ -4,6 +4,7 @@ using Apia.Query;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Scoping;
+using Apia.Tests.Storing;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -115,6 +116,94 @@ public sealed class EntityCountTests
                 )
             ).Recall()
                 .Projection(new CountQuery<Post>())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Result_LeavesOutWhatAFeatureHides_WithoutACondition(IFreshMemories memories)
+    {
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            [new ValueHidingFeature("Content", "archived")]
+        );
+        await memory.CommitOrThrow(async branch =>
+        {
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
+        });
+
+        Assert.Equal(
+            2,
+            await memory.Recall()
+                .Projection(new CountQuery<Post>())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Result_LeavesOutWhatAFeatureHides_ByAMatchingCondition(IFreshMemories memories)
+    {
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            [new ValueHidingFeature("Content", "archived")]
+        );
+        await memory.CommitOrThrow(async branch =>
+        {
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
+        });
+
+        Assert.Equal(
+            1,
+            await memory.Recall()
+                .Projection(new CountQuery<Post>(post => post.LikeCount > 3))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Result_LeavesOutWhatAFeatureHidesOnceItIsRead_WithoutACondition(IFreshMemories memories)
+    {
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            [new ReadValueHidingFeature("Content", "archived")]
+        );
+        await memory.CommitOrThrow(async branch =>
+        {
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
+        });
+
+        Assert.Equal(
+            2,
+            await memory.Recall()
+                .Projection(new CountQuery<Post>())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Result_LeavesOutWhatAFeatureHidesOnceItIsRead_ByAMatchingCondition(IFreshMemories memories)
+    {
+        var memory = memories.Memory(
+            new EmptyWarps(),
+            [new ReadValueHidingFeature("Content", "archived")]
+        );
+        await memory.CommitOrThrow(async branch =>
+        {
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
+            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
+        });
+
+        Assert.Equal(
+            1,
+            await memory.Recall()
+                .Projection(new CountQuery<Post>(post => post.LikeCount > 3))
         );
     }
 

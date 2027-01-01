@@ -7,6 +7,8 @@ status: accepted
 Amended by [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md): the warp gets noting scopes, and `Bypasses` is
 gone.
 Amended by [ADR-0086](0086-a-warp-answers-once-its-reads-are-noted.md): the revisions are noted before the warp answers.
+Amended by [ADR-0089](0089-a-branch-answers-a-query-it-has-changed-itself.md): a query over changed entities
+answers itself.
 
 ## Decision
 
@@ -21,15 +23,14 @@ If a warp answered a query in a branch, the query is asked again through that wa
 
 ## Why
 
-Guardrail 6 of ADR-0004 put the warp into the commit's transaction. The revisions already make answer and write one
-step.
+Guardrail 6 put the warp into the commit's transaction. The revisions already make answer and write one step.
 
 Inside the transaction, every commit pays for the statement again. If the statement scans the posts there, it conflicts
 with every commit that writes one.
 
 ## Consequences
 
-- A commit notices what is written through a memory. Rows written past the memory move no revision.
+- A commit only notices what is written through a memory.
 - A warp must be deterministic. One that reads a clock gives `Stale` whenever it is asked again.
 - A warp can't reach a session of the branch.
 - Amends guardrail 6 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md).

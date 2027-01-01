@@ -125,6 +125,8 @@ public sealed class FreshPostgresMemories(
                 .Identity(concert => concert.ConcertId);
             options.Schema.For<Album>()
                 .Identity(album => album.AlbumId);
+            options.Schema.For<Seat>()
+                .Identity(seat => seat.SeatId);
             options.Schema.For<Poster>()
                 .Identity(poster => poster.PosterId);
             options.Schema.For<Scan>()

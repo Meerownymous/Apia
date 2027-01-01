@@ -40,7 +40,7 @@ Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the 
 - For something that may be missing, use an array that may be empty, `Func<T, object[]>`, or a `OneOf` if the caller has to handle it. A signature never has a `?` (SNIP1026_NullableSignature).
 - An entity of an app may still have a `?`, and Apia stores it. `Booking` and `MeasuredPicture` in the tests check this.
 - If an exception should report the refusal, use `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
-- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002 warns if nothing reads the outcome of a commit.
+- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002_UnreadCommit warns if nothing reads the outcome of a commit.
 
 ## Names
 
@@ -87,8 +87,8 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
 - A warp's name ends in `Warp`: GivenPostCountWarp.
 - A query keeps the values it asks with private. If a warp answers the query, the values are a record named `Terms`, nested in the query. The query passes them to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
-- If a warp answers a query that asks with no values, the query names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0088). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`, and only an abstract warp leaves them open as a type parameter. If it reads an entity without its recall, it always narrows it by the scopes it gets: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). APIA6001 to APIA6003 check this in the build.
-- A count is a `CountQuery`, and an app writes no warp for it. Only its terms are declared outside the query (docs/adr/0082).
+- If a warp answers a query that asks with no values, the query names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0088). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`, and only an abstract warp leaves them open as a type parameter. If it reads an entity without its recall, it always narrows it by the scopes it gets: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). A warp that needs its recall suppresses APIA7003_WarpRecall and says why beside it. APIA6001_ForeignTerms to APIA6003_UnhandedTerms and APIA7003_WarpRecall check this in the build.
+- A count is a `CountQuery`, and the newest entity of each key is a `NewestByKeyQuery`. An app writes no warp for them, and only their terms are declared outside the query (docs/adr/0082, docs/adr/0093).
 
 ## Application
 
@@ -102,7 +102,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - A use case has at most these two nested types. A part of one sits inside it: `PostsByTimeline.LabelledPost.ShownPost`.
 - Every refusal has a file of its own beside the use cases, which may share it: `NoSuchPost`.
 - `UseCaseEnvelope` gives a use case the `IAnswer` that it states its requirements with.
-- Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`. APIA7001 warns about the second form (docs/adr/0062).
+- Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`. APIA7001_AccumulatingMember warns about the second form (docs/adr/0062).
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
 - If several use cases share a step, each one has it as a private method.
@@ -116,7 +116,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ### Eluvion
 
-- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that project references Eluvion (docs/adr/0089).
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that project references Eluvion (docs/adr/0098).
 - `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case writes the reason: `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals, `CraftOrElse` puts the `Conflict` beside them: `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
 
 ### Folders
@@ -166,7 +166,7 @@ Every comment in code, checked again before each commit:
 
 ## Working on a change
 
-- Write a rule of Apia here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Snippers.
+- Write a rule of Apia here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Snippers. The id of a rule ends in its name: `APIA7003_WarpRecall` is `WarpRecallRule`.
 - The External Memory Pattern as the user describes it is the target, and the code is still behind it. If the two differ, report it as a gap in the code.
 - Apia is in alpha and no production database uses it, so a change takes the better stored format without a migration.
 - You may start and stop Apia's Postgres without asking, and the same goes for its builds and its tests.

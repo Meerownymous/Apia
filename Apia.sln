@@ -22,9 +22,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Timelines", "examples\Timel
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Timelines.Tests", "examples\Timelines.Tests\Timelines.Tests.csproj", "{27D6A2A4-4786-443F-A79B-183524105445}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Rules", "src\Apia.Rules\Apia.Rules.csproj", "{9F0BFFB9-89C3-45A5-B2BD-6DCCB66A5B01}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Snippers", "src\Apia.Snippers\Apia.Snippers.csproj", "{9F0BFFB9-89C3-45A5-B2BD-6DCCB66A5B01}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Rules.Tests", "tests\Apia.Rules.Tests\Apia.Rules.Tests.csproj", "{887CDA71-DBD9-4821-B885-59EDD64B6CE9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Snippers.Tests", "tests\Apia.Snippers.Tests\Apia.Snippers.Tests.csproj", "{887CDA71-DBD9-4821-B885-59EDD64B6CE9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Timelines.Web", "examples\Timelines.Web\Timelines.Web.csproj", "{5AEC272A-3C58-48AF-9FD0-C5754B1646AE}"
 EndProject

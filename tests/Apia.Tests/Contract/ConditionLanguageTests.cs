@@ -239,7 +239,7 @@ public sealed class ConditionLanguageTests
             "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
-            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "array, alone or asking such a test of an item's Guid or string. Narrow by what the language holds " +
             "and work the rest out over what the read returns, allow unwarped filtering with " +
             "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
@@ -258,7 +258,7 @@ public sealed class ConditionLanguageTests
             "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
-            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "array, alone or asking such a test of an item's Guid or string. Narrow by what the language holds " +
             "and work the rest out over what the read returns, allow unwarped filtering with " +
             "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
@@ -279,7 +279,7 @@ public sealed class ConditionLanguageTests
             "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
-            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "array, alone or asking such a test of an item's Guid or string. Narrow by what the language holds " +
             "and work the rest out over what the read returns, allow unwarped filtering with " +
             "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
@@ -301,7 +301,7 @@ public sealed class ConditionLanguageTests
             "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
-            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "array, alone or asking such a test of an item's Guid or string. Narrow by what the language holds " +
             "and work the rest out over what the read returns, allow unwarped filtering with " +
             "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
@@ -324,7 +324,7 @@ public sealed class ConditionLanguageTests
             "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
-            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "array, alone or asking such a test of an item's Guid or string. Narrow by what the language holds " +
             "and work the rest out over what the read returns, allow unwarped filtering with " +
             "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
@@ -394,7 +394,7 @@ public sealed class ConditionLanguageTests
             "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
-            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "array, alone or asking such a test of an item's Guid or string. Narrow by what the language holds " +
             "and work the rest out over what the read returns, allow unwarped filtering with " +
             "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
@@ -443,7 +443,7 @@ public sealed class ConditionLanguageTests
             "does not hold. The language holds a member of " +
             "the entity read, a value, comparisons of those joined by &&, || and !, the narrowing " +
             "reads of a string, a containment test over a collection of values, and Any over a member " +
-            "array asking such a test of an item's Guid or string. Narrow by what the language holds " +
+            "array, alone or asking such a test of an item's Guid or string. Narrow by what the language holds " +
             "and work the rest out over what the read returns, allow unwarped filtering with " +
             "new EntityBlueprint<Post>(…).AllowingUnwarpedFiltering(), or give the query a warp.",
             Assert.Throws<InvalidOperationException>(
@@ -530,6 +530,111 @@ public sealed class ConditionLanguageTests
             await memory.Entities<Album>()
                 .Matching(album => !album.Tracks.Any(track => names.Contains(track.Name)))
                 .Select(album => album.Title)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsTheEntitiesWithAnItem_WhenAnyAsksNothing(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await new PlantableEntities<Seat>(
+            new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
+            new Seat(Guid.NewGuid(), "free", [])
+        ).Plant(memory);
+
+        Assert.Equal(
+            ["taken"],
+            await memory.Entities<Seat>()
+                .Matching(seat => seat.Guests.Any())
+                .Select(seat => seat.Label)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_StreamsTheEntitiesWithoutAnItem_WhenTheConditionNegatesAnAnyThatAsksNothing(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await new PlantableEntities<Seat>(
+            new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
+            new Seat(Guid.NewGuid(), "free", [])
+        ).Plant(memory);
+
+        Assert.Equal(
+            ["free"],
+            await memory.Entities<Seat>()
+                .Matching(seat => !seat.Guests.Any())
+                .Select(seat => seat.Label)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Scoped_Entities_All_StreamsTheEntitiesWithAnItem_WhenTheScopeAsksAny(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await new PlantableEntities<Seat>(
+            new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
+            new Seat(Guid.NewGuid(), "free", [])
+        ).Plant(memory);
+
+        Assert.Equal(
+            ["taken"],
+            await memory.Scoped(new EntityScopes<Seat>(seat => seat.Guests.Any()))
+                .Entities<Seat>()
+                .All()
+                .Select(seat => seat.Label)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Scoped_Entities_All_StreamsTheEntitiesWithoutAnItem_WhenTheScopeNegatesAny(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await new PlantableEntities<Seat>(
+            new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
+            new Seat(Guid.NewGuid(), "free", [])
+        ).Plant(memory);
+
+        Assert.Equal(
+            ["free"],
+            await memory.Scoped(new EntityScopes<Seat>(seat => !seat.Guests.Any()))
+                .Entities<Seat>()
+                .All()
+                .Select(seat => seat.Label)
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Matching_CombinesAnAnyThatAsksNothing_WithAComparison(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await new PlantableEntities<Album>(
+            new Album(Guid.NewGuid(), "Dawn", [], DayOfWeek.Friday),
+            new Album(Guid.NewGuid(), "Dusk", [], DayOfWeek.Friday),
+            new Album(
+                Guid.NewGuid(),
+                "Dawn",
+                [
+                    new Track(Guid.NewGuid(), "one")
+                ],
+                DayOfWeek.Monday
+            )
+        ).Plant(memory);
+
+        Assert.Equal(
+            [DayOfWeek.Friday],
+            await memory.Entities<Album>()
+                .Matching(album => album.Title == "Dawn" && !album.Tracks.Any())
+                .Select(album => album.Released)
                 .ToListAsync()
         );
     }

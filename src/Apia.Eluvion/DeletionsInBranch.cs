@@ -6,9 +6,7 @@ namespace Apia.Eluvion;
 /// <summary>Effect that stages entities to be deleted.</summary>
 public sealed class DeletionsInBranch<T>(IBranch branch) : EffectEnvelope<T[]>(async entities =>
     {
-        foreach (var entity in entities)
-            await branch.Delete<T>(
-                branch.Id(entity)
-            );
+        foreach (var id in entities.Select(branch.Id))
+            await branch.Delete<T>(id);
     }
 );

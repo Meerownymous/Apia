@@ -20,34 +20,12 @@ public sealed class PostgresEntityCounts(
 ) : IEntityCounts
 {
     public Task<int> Count<T>(IReadOnlyList<Expression<Func<T, bool>>> conditions) =>
-        HasOwnTable<T>(recallDocuments, identities, changeStagingStores) && AreInLanguage(conditions, scopes)
-            ? MatchingRowCount(recallDocuments, memorizingDocuments, conditions, scopes)
-            : inner.Count(conditions);
-
-    private static bool HasOwnTable<T>(
-        IDocumentStore recallDocuments,
-        IIdentities identities,
-        IChangeStagingStores<IDocumentSession> changeStagingStores
-    )
-    {
-        using var session = recallDocuments.LightweightSession();
-        return identities.Identity<T>()
-            .Match(_ => true, _ => false)
-                && changeStagingStores.Store<T>(session)
-                    .Match(_ => false, _ => true);
-    }
-
-    private static bool AreInLanguage<T>(IReadOnlyList<Expression<Func<T, bool>>> conditions, IScopes scopes) =>
-        conditions
-            .Append(
-                new IsInScope<T>(scopes)
-                    .Statement()
-            ).All(condition =>
-                new IsInLanguage<T>(
-                    new ValueResolvingCondition<T>(condition)
-                        .Statement()
-                ).Holds()
-            );
+        new HasOwnTable<T>(recallDocuments, identities, changeStagingStores)
+            .Holds()
+            && new AreInLanguage<T>(conditions, scopes)
+                .Holds()
+                ? MatchingRowCount(recallDocuments, memorizingDocuments, conditions, scopes)
+                : inner.Count(conditions);
 
     private static async Task<int> MatchingRowCount<T>(
         IDocumentStore recallDocuments,
