@@ -14,10 +14,10 @@ public sealed class CommitVisibilityTests
         var memory = memories.Memory(new EmptyWarps());
         var userId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new User(userId, "seeded"));
-        await seedingBranch.Save(new Post(postId, userId, "seeded", 0, DateTime.UnixEpoch));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new User(userId, "stored"));
+        await plantingBranch.Save(new Post(postId, userId, "stored", 0, DateTime.UnixEpoch));
+        await plantingBranch.CommitOrThrow();
         var inversions = new List<bool>();
         foreach (var round in Enumerable.Range(0, 20))
         {

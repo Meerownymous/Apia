@@ -46,14 +46,16 @@ A **Backend** at one location, such as a directory or a database schema, where a
 _Avoid_: Storage, storage technique, provider
 
 **Scenario**:
-Entities to start from, made of **Seeds** and smaller scenarios, planted into a **Memory** in one **Commit**.
+Entities to start from, made of **Plantable entities** and smaller scenarios, planted into a **Memory** in one
+**Commit**.
 _Avoid_: Fixture, priming, test data
 
-**Seed**:
-One **Entity** of a **Scenario**.
+**Plantable entity**:
+One **Entity** of a **Scenario** (`PlantableEntity`).
+_Avoid_: Seed
 
 **Belonging**:
-Entities that are planted along with a seeded **Entity** and built from it: the posts of a timeline take its id.
+Entities that are planted along with another **Entity** and built from it: the posts of a timeline take its id.
 
 **Recall**:
 The side of a **Memory** to read from: it answers a **Query** and reads **Entities**. Use cases that read get it from

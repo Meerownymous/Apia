@@ -1,5 +1,5 @@
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases.Allocations.Creation;
@@ -17,7 +17,7 @@ public sealed class RacingAllocationTests
     {
         var memory = memories.Memory();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
-        await new Seed<Project>(relaunch)
+        await new PlantableEntity<Project>(relaunch)
             .Plant(memory);
         var plannedCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
@@ -26,7 +26,7 @@ public sealed class RacingAllocationTests
             var managerIds = Enumerable.Range(0, 8)
                 .Select(_ => Guid.NewGuid())
                 .ToList();
-            await new Seed<Employee>(
+            await new PlantableEntity<Employee>(
                 ada,
                 managerIds.Select(managerId => new BelongingTeam(managerId))
                     .ToArray<IBelonging<Employee>>()
@@ -58,7 +58,7 @@ public sealed class RacingAllocationTests
     {
         var memory = memories.Memory();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
-        await new Seed<Project>(relaunch)
+        await new PlantableEntity<Project>(relaunch)
             .Plant(memory);
         var plannedCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, 20))
@@ -70,7 +70,7 @@ public sealed class RacingAllocationTests
             await new Scenario(
                 employees
                     .Select(employee =>
-                        new Seed<Employee>(
+                        new PlantableEntity<Employee>(
                             employee,
                             new BelongingTeam(managerId)
                         )

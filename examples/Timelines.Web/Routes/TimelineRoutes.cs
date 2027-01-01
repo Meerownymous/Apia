@@ -8,7 +8,6 @@ using OneOf;
 using Timelines.UseCases;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Posts.ByTimeline;
-using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.ByOwner;
 using Timelines.UseCases.Timelines.Creation;
@@ -44,7 +43,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
         timelines.MapDelete("/{timelineId:guid}", (string person, Guid timelineId) => DeleteTimeline(memory, person, timelineId));
     }
 
-    private static Task<IReadOnlyList<Timeline>> Owned(IMemory memory, string person) =>
+    private static Task<IReadOnlyList<TimelinesByOwner.TitledTimeline>> Owned(IMemory memory, string person) =>
         memory.OwnedUseCase(
             wish => wish.OwnerId,
             owned => new TimelinesByOwner(owned.Recall())
@@ -64,9 +63,9 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 timeline.Title
             )
         ).Match(
-            started => Results.Ok(started),
+            created => Results.Ok(created),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> Listed(IMemory memory, string person, Guid timelineId) =>
@@ -95,10 +94,10 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 post.Text
             )
         ).Match(
-            posted => Results.Ok(posted),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> AddImagePost(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
@@ -118,10 +117,10 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 request.Headers.ContentType.ToString()
             )
         ).Match(
-            posted => Results.Ok(posted),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> AddVideoPost(IMemory memory, Func<DateTime> now, string person, Guid timelineId, string caption, HttpRequest request) =>
@@ -141,10 +140,10 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
                 request.Headers.ContentType.ToString()
             )
         ).Match(
-            posted => Results.Ok(posted),
+            _ => Results.NoContent(),
             _ => Results.NotFound(),
             unacceptable => Results.BadRequest(unacceptable),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Task<IResult> DeleteTimeline(IMemory memory, string person, Guid timelineId) =>
@@ -159,7 +158,7 @@ public sealed class TimelineRoutes(IMemory memory, Func<DateTime> now)
         ).Match(
             _ => Results.NoContent(),
             _ => Results.NotFound(),
-            _ => Results.Conflict()
+            conflict => Results.Conflict(conflict)
         );
 
     private static Guid Id(string person) =>

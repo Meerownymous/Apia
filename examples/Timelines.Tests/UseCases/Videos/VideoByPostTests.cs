@@ -1,7 +1,7 @@
 using Apia;
 using Apia.Memory.Blobs;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using OneOf;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
@@ -25,21 +25,19 @@ public sealed class VideoByPostTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 travel,
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             )
         ).Plant(memory);
+        var video = await new VideoByPost(memory.Recall())
+            .Run(new(travel.OwnerId, postId))
+            .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
+        await using var raw = await video.Stream();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Equal(
-            videoId,
-            await new VideoByPost(memory.Recall())
-                .Run(new(travel.OwnerId, postId))
-                .Match(
-                    found => found.Details().VideoId,
-                    _ => throw new InvalidOperationException("NotShown")
-                )
-        );
+        Assert.Equal(new byte[] { 1, 2, 3 }, copy.ToArray());
     }
 
     [SkippableTheory]
@@ -52,7 +50,7 @@ public sealed class VideoByPostTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, travel.OwnerId, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 travel,
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             )
@@ -74,7 +72,7 @@ public sealed class VideoByPostTests
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         var postId = Guid.NewGuid();
-        await new Seed<Timeline>(
+        await new PlantableEntity<Timeline>(
             travel,
             new BelongingPost(postId, "just words")
         ).Plant(memory);

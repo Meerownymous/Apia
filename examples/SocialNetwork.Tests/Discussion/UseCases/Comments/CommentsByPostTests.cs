@@ -1,7 +1,8 @@
 using Apia;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.Discussion;
+using SocialNetwork.Discussion.UseCases.Comments;
 using SocialNetwork.Discussion.UseCases.Comments.ByPost;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Tests.Memory;
@@ -44,6 +45,29 @@ public sealed class CommentsByPostTests
                 discussion => new CommentsByPost(discussion.Recall())
             ).Run(new(Guid.NewGuid(), postId))
                 .Match(comments => comments.Select(comment => comment.Text), _ => [])
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsTheCommentWithItsAuthorAndItsTime(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        var postId = Guid.NewGuid();
+        var graceId = Guid.NewGuid();
+        await new Scenario(
+            new GreetingPost(postId),
+            new PlantableEntity<Comment>(new(Guid.NewGuid(), postId, graceId, "Welcome", noon))
+        ).Plant(memory);
+
+        Assert.Equal(
+            [new CommentsByPost.WrittenComment(graceId, "Welcome", noon)],
+            await memory.ScopedUseCase(
+                wish => wish.MemberId,
+                discussion => new CommentsByPost(discussion.Recall())
+            ).Run(new(Guid.NewGuid(), postId))
+                .Match(comments => comments, _ => [])
         );
     }
 

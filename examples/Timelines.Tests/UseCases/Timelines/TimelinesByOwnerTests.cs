@@ -1,5 +1,5 @@
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Timelines.Tests.Memory;
 using Timelines.UseCases.Timelines;
 using Timelines.UseCases.Timelines.ByOwner;
@@ -16,9 +16,9 @@ public sealed class TimelinesByOwnerTests
         var memory = memories.Memory();
         var person = Guid.NewGuid();
         await new Scenario(
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Travel")),
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Reading")),
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), person, "Recipes"))
+            new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), person, "Travel")),
+            new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), person, "Reading")),
+            new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), person, "Recipes"))
         ).Plant(memory);
 
         Assert.Equal(
@@ -35,7 +35,7 @@ public sealed class TimelinesByOwnerTests
     public async Task Run_LeavesOutTheTimelinesOfOtherPeople(IFreshMemories memories)
     {
         var memory = memories.Memory();
-        await new Seed<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"))
+        await new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"))
             .Plant(memory);
 
         Assert.Empty(
