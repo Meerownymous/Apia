@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Eluvion.Snippers.Harsh" Version="0.4.0" PrivateAssets="all" />
+        <ProjectReference Include="..\..\src\Apia.Eluvion\Apia.Eluvion.csproj" />
+        <ProjectReference Include="..\Timelines\Timelines.csproj" />
+    </ItemGroup>
+
+</Project>
