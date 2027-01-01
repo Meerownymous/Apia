@@ -29,6 +29,36 @@ public sealed class S3Storage : IStorage
 
     public IContents Contents() => new S3Contents(client.Value, bucket);
 
+    public (Guid Id, Uri Url) Sending(TimeSpan validFor)
+    {
+        var sending = Transfer(validFor)
+            .Sending();
+        return (sending.Id, sending.Url);
+    }
+
+    public Task Send(Guid id, byte[] rawData) =>
+        client.Value
+            .PutObjectAsync(
+                new PutObjectRequest
+                {
+                    BucketName = bucket,
+                    Key = $"sent/{id:N}",
+                    InputStream = new MemoryStream(rawData)
+                }
+            );
+
+    public IContent Sent(Guid id) =>
+        Transfer(
+            TimeSpan.FromMinutes(5)
+        ).Sent(id);
+
+    public Uri Loading(Guid location, TimeSpan validFor) =>
+        Transfer(validFor)
+            .Loading(location)
+            .Url;
+
+    private S3Transfer Transfer(TimeSpan validFor) => new(client.Value, bucket, validFor);
+
     private static IAmazonS3 Client(UriBuilder server) =>
         new AmazonS3Client(
             server.UserName,

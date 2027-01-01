@@ -854,7 +854,57 @@ new EntityBlueprint<Poster>(poster => poster.PosterId)
     .WithBlobs(new AzureContents(container));
 ```
 
-Details: [ADR-0092](docs/adr/0092-raw-data-lies-in-s3-or-azure.md),
+If many people send large files at once, we let the browser send them straight to S3. First we give it a URL. The
+transfer names the bucket, and says how long a URL stays valid:
+
+```csharp
+// The URLs of this transfer stay valid for ten minutes.
+var direct = new S3Transfer(
+    s3, "posters", TimeSpan.FromMinutes(10)
+);
+
+// The browser sends the file to sending.Url with PUT.
+var sending = direct.Sending();
+```
+
+Then the browser tells us that it is done, and we save the blob as always. S3 copies the file itself:
+
+```csharp
+// Only now the file belongs to the poster.
+await branch.Save<IBlob<Poster>>(
+    new AsBlob<Poster>(poster, direct.Sent(sending.Id))
+);
+```
+
+The browser can also load the picture straight from S3. Only who may read the blob learns its location:
+
+```csharp
+// Where the picture of this poster lies.
+var location = await memory.Recall()
+    .Projection(new RawDataLocationQuery<Poster>(id));
+
+// The browser loads the picture from this URL with GET.
+var url = direct.Loading(location).Url;
+```
+
+On Azure it is an `AzureTransfer(container, lifetime)`, and the browser adds the header `x-ms-blob-type: BlockBlob` to
+its PUT. A few things to know:
+
+| Topic | What holds |
+|---|---|
+| CORS | The bucket or the storage account must allow PUT and GET from the address of the web page |
+| Size | A file has at most about 5 GB, and if the connection breaks, the browser starts over |
+| URL | Anyone who has the URL can use it until it expires |
+| Leftovers | Saving a sent file also removes files whose URL expired more than a day ago |
+| Another storage | If the blueprint names another contents, the bytes pass through the app, and `Loading` finds nothing |
+| Pieces | A blob saved in pieces has no single location, so the query throws |
+| Tests | We test this with MinIO and Azurite, and not yet with S3 and Azure themselves |
+
+An app reads raw data with `Stream()`. `WriteTo` is for Apia, which calls it when we save a blob. We only implement it
+if we write our own content and it can reach the contents without a stream.
+
+Details: [ADR-0096](docs/adr/0096-a-browser-sends-raw-data-to-the-storage.md),
+[ADR-0092](docs/adr/0092-raw-data-lies-in-s3-or-azure.md),
 [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
 [ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md),
 [ADR-0091](docs/adr/0091-an-app-only-saves-a-blob.md).

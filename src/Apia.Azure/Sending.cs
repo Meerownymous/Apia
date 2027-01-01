@@ -1,0 +1,24 @@
+using Azure.Storage.Sas;
+
+namespace Apia.Azure;
+
+/// <summary>Place for one file, and the URL that a browser sends it to with PUT.</summary>
+// The ids grow with time, so an id tells how old a file is, and the container lists the oldest files first.
+public sealed record Sending(Guid Id, Uri Url)
+{
+    /// <summary>New place in the container of the transfer.</summary>
+    public Sending(AzureTransfer transfer) : this(transfer, Guid.CreateVersion7()) { }
+
+    private Sending(AzureTransfer transfer, Guid id)
+        : this(
+            id,
+            transfer.Container
+                .GetBlobClient($"sent/{id:N}")
+                .GenerateSasUri(
+                    BlobSasPermissions.Create | BlobSasPermissions.Write,
+                    DateTimeOffset.UtcNow + transfer.ValidFor
+                )
+        )
+    {
+    }
+}

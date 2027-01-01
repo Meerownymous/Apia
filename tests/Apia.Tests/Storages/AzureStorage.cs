@@ -29,6 +29,29 @@ public sealed class AzureStorage : IStorage
 
     public IContents Contents() => new AzureContents(container.Value);
 
+    public (Guid Id, Uri Url) Sending(TimeSpan validFor)
+    {
+        var sending = Transfer(validFor)
+            .Sending();
+        return (sending.Id, sending.Url);
+    }
+
+    public Task Send(Guid id, byte[] rawData) =>
+        container.Value
+            .UploadBlobAsync($"sent/{id:N}", new MemoryStream(rawData));
+
+    public IContent Sent(Guid id) =>
+        Transfer(
+            TimeSpan.FromMinutes(5)
+        ).Sent(id);
+
+    public Uri Loading(Guid location, TimeSpan validFor) =>
+        Transfer(validFor)
+            .Loading(location)
+            .Url;
+
+    private AzureTransfer Transfer(TimeSpan validFor) => new(container.Value, validFor);
+
     private static BlobContainerClient Created(BlobContainerClient container)
     {
         container.Create();

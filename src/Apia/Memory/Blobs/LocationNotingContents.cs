@@ -1,8 +1,8 @@
 namespace Apia.Memory.Blobs;
 
 /// <summary>Contents that only note a removal and leave the raw data in place.</summary>
-// Each written location is noted too. If a write breaks off, what it left is removed at once.
-public sealed class LocationNotingContents(IContents inner, ICollection<Guid> writtenLocations, ICollection<Guid> removedLocations)
+// If a write breaks off, what it left is removed at once.
+public sealed class LocationNotingContents(IContents inner, ICollection<Guid> removedLocations)
     : ContentsEnvelope(
         async (location, raw) =>
         {
@@ -15,8 +15,6 @@ public sealed class LocationNotingContents(IContents inner, ICollection<Guid> wr
                 await inner.Remove([location]);
                 throw;
             }
-            lock (writtenLocations)
-                writtenLocations.Add(location);
         },
         inner.Stream,
         locations =>
