@@ -1,4 +1,5 @@
 using Apia.Modelling;
+using Snippers.Boilerplate.Testing;
 using Xunit;
 
 namespace Apia.Snippers.Tests.Modelling;
@@ -15,7 +16,7 @@ public sealed class WarpRecallRuleTests
                 new WarpRecallRule(),
                 new RecallWarpSnippet(
                     $"public sealed class CountWarp() : Apia.Query.{kind}WarpEnvelope<string, int>((_, recall, _) => recall.Count());"
-                )
+                ).Code()
             )
         );
 
@@ -28,7 +29,7 @@ public sealed class WarpRecallRuleTests
                 new WarpRecallRule(),
                 new RecallWarpSnippet(
                     $"public sealed class CountWarp() : Apia.Query.{kind}WarpEnvelope<string, int>((terms, _, scopes) => scopes.Count());"
-                )
+                ).Code()
             )
         );
 
@@ -42,7 +43,7 @@ public sealed class WarpRecallRuleTests
                     public sealed class CountWarp()
                         : Apia.Query.ProjectionWarpEnvelope<string, int>((_, recall, _) => recall.Count() + recall.Count());
                     """
-                )
+                ).Code()
             )
         );
 
@@ -60,7 +61,7 @@ public sealed class WarpRecallRuleTests
                             recall.Count();
                     }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -78,7 +79,7 @@ public sealed class WarpRecallRuleTests
                             recall.Count();
                     }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -94,7 +95,7 @@ public sealed class WarpRecallRuleTests
                         : Apia.Query.ProjectionWarpEnvelope<TTerms, int>((_, recall, _) => recall.Count());
                     public sealed class TextCountWarp() : CountWarp<string>;
                     """
-                )
+                ).Code()
             )
         );
 
@@ -109,7 +110,7 @@ public sealed class WarpRecallRuleTests
                     public sealed class CountWarp(System.Func<Apia.Memory.IRecall, int> count)
                         : Apia.Query.ProjectionWarpEnvelope<string, int>((_, recall, _) => count(recall));
                     """
-                )
+                ).Code()
             )
         );
 
@@ -125,7 +126,7 @@ public sealed class WarpRecallRuleTests
                         public int Of(Apia.Memory.IRecall recall, Apia.Memory.Scope.IScopes scopes) => recall.Count();
                     }
                     """
-                )
+                ).Code()
             )
         );
 }

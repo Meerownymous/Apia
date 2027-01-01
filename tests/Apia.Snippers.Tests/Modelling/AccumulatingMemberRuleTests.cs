@@ -1,4 +1,5 @@
 using Apia.Modelling;
+using Snippers.Boilerplate.Testing;
 using Xunit;
 
 namespace Apia.Snippers.Tests.Modelling;
@@ -19,6 +20,7 @@ public sealed class AccumulatingMemberRuleTests
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(changedPost)
+                    .Code()
             )
         );
 
@@ -36,6 +38,7 @@ public sealed class AccumulatingMemberRuleTests
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(changedPost)
+                    .Code()
             )
         );
 
@@ -58,6 +61,7 @@ public sealed class AccumulatingMemberRuleTests
             new ReportedIds(
                 new AccumulatingMemberRule(),
                 new SaveSnippet(changedPost)
+                    .Code()
             )
         );
 
@@ -76,7 +80,7 @@ public sealed class AccumulatingMemberRuleTests
                     public sealed record Counter(int Sum) { {{method}} }
                     public sealed class Counting(IBranch branch) { public Task Run(Counter counter) => branch.Save(counter.Next()); }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -96,7 +100,7 @@ public sealed class AccumulatingMemberRuleTests
                         public Task Run(Tally tally) => branch.Save(tally with { Sum = tally.Sum + 1 });
                     }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -111,7 +115,7 @@ public sealed class AccumulatingMemberRuleTests
                 new SaveSnippet(
                     "post",
                     $$"""public sealed class Counting(IBranch branch) { public async Task Run(Post post) { {{body}} } }"""
-                )
+                ).Code()
             )
         );
 
@@ -132,7 +136,7 @@ public sealed class AccumulatingMemberRuleTests
                             branch.Save(product with { Stock = product.Stock with { Count = product.Stock.Count - 1 } });
                     }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -147,7 +151,7 @@ public sealed class AccumulatingMemberRuleTests
                     public sealed record Tally(int Sum);
                     public sealed class Counting { public Tally Next(Tally tally) => tally with { Sum = tally.Sum + 1 }; }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -167,7 +171,7 @@ public sealed class AccumulatingMemberRuleTests
                         public Task Run(Tally tally) => branch.Save(tally with { Sum = tally.Sum + 1 });
                     }
                     """
-                )
+                ).Code()
             )
         );
 
@@ -178,6 +182,7 @@ public sealed class AccumulatingMemberRuleTests
             new ReportedDiagnostics(
                 new AccumulatingMemberRule(),
                 new SaveSnippet("post with { Likes = post.Likes + 1 }")
+                    .Code()
             ).Single()
                 .GetMessage()
         );

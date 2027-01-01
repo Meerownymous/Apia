@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
+using Snippers.Boilerplate;
 
 namespace Apia.Snippers.Queries;
 
@@ -12,28 +13,22 @@ namespace Apia.Snippers.Queries;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TermsRule : DiagnosticAnalyzer
 {
-    private readonly DiagnosticDescriptor foreignTerms = new(
+    private readonly DiagnosticDescriptor foreignTerms = new PagedDescriptor(
         "APIA6001_ForeignTerms",
         "A query hands its own terms",
         "'{0}' is handed '{1}' as its terms. A query hands its values as a record named Terms, nested in the query "
         + "itself: declare 'public sealed record Terms(...)' in '{0}'. A query without values names itself, as "
         + "UntermedAggregateQuery<{0}, ...> does.",
-        "Apia.Snippers",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true,
-        helpLinkUri: "https://github.com/Meerownymous/Apia/blob/main/docs/rules/APIA6001_ForeignTerms.md"
-    );
+        DiagnosticSeverity.Error
+    ).Value();
 
-    private readonly DiagnosticDescriptor unhandedTerms = new(
+    private readonly DiagnosticDescriptor unhandedTerms = new PagedDescriptor(
         "APIA6003_UnhandedTerms",
         "A query hands the terms it declares",
         "'{0}' declares Terms and is made of no query of them, so no warp made for them ever answers. Make '{0}' of "
         + "a TermedAggregateQuery or TermedProjectionQuery of its Terms.",
-        "Apia.Snippers",
-        DiagnosticSeverity.Error,
-        isEnabledByDefault: true,
-        helpLinkUri: "https://github.com/Meerownymous/Apia/blob/main/docs/rules/APIA6003_UnhandedTerms.md"
-    );
+        DiagnosticSeverity.Error
+    ).Value();
 
     private readonly ImmutableHashSet<string> termedQueryNames = ImmutableHashSet.Create(
         "Apia.Query.TermedAggregateQuery`2",

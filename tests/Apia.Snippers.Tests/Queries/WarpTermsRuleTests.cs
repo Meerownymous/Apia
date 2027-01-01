@@ -1,4 +1,5 @@
 using Apia.Snippers.Queries;
+using Snippers.Boilerplate.Testing;
 using Xunit;
 
 namespace Apia.Snippers.Tests.Queries;
@@ -12,7 +13,7 @@ public sealed class WarpTermsRuleTests
                 new WarpTermsRule(),
                 new WarpSnippet(
                     "public sealed class FeedWarp() : Apia.Query.AggregateWarpEnvelope<FeedQuery.Terms, string>();"
-                )
+                ).Code()
             )
         );
 
@@ -23,6 +24,7 @@ public sealed class WarpTermsRuleTests
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet("public sealed class AllWarp() : Apia.Query.AggregateWarpEnvelope<AllQuery, string>();")
+                    .Code()
             )
         );
 
@@ -33,7 +35,7 @@ public sealed class WarpTermsRuleTests
                 new WarpTermsRule(),
                 new WarpSnippet(
                     "public sealed class CountWarp() : Apia.Query.ProjectionWarpEnvelope<CountQuery.Terms, int>();"
-                )
+                ).Code()
             )
         );
 
@@ -45,7 +47,7 @@ public sealed class WarpTermsRuleTests
                 new WarpTermsRule(),
                 new WarpSnippet(
                     "public sealed class FeedWarp() : Apia.Query.AggregateWarpEnvelope<FeedQuery.Terms, int>();"
-                )
+                ).Code()
             )
         );
 
@@ -57,7 +59,7 @@ public sealed class WarpTermsRuleTests
                 new WarpTermsRule(),
                 new WarpSnippet(
                     "public sealed class FeedWarp() : Apia.Query.AggregateWarpEnvelope<FeedQuery, string>();"
-                )
+                ).Code()
             )
         );
 
@@ -68,6 +70,7 @@ public sealed class WarpTermsRuleTests
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet("public sealed class LimitWarp() : Apia.Query.AggregateWarpEnvelope<int, string>();")
+                    .Code()
             )
         );
 
@@ -79,7 +82,7 @@ public sealed class WarpTermsRuleTests
                 new WarpTermsRule(),
                 new WarpSnippet(
                     "public sealed class FeedWarp() : Apia.Query.ProjectionWarpEnvelope<FeedQuery.Terms, string>();"
-                )
+                ).Code()
             )
         );
 
@@ -88,7 +91,7 @@ public sealed class WarpTermsRuleTests
         Assert.Empty(
             new ReportedIds(
                 new WarpTermsRule(),
-                new WarpSnippet()
+                new WarpSnippet().Code()
             )
         );
 
@@ -100,7 +103,7 @@ public sealed class WarpTermsRuleTests
                 new WarpTermsRule(),
                 new WarpSnippet(
                     "public sealed class AnyWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();"
-                )
+                ).Code()
             )
         );
 
@@ -111,7 +114,7 @@ public sealed class WarpTermsRuleTests
                 new WarpTermsRule(),
                 new WarpSnippet(
                     "public abstract class StringWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();"
-                )
+                ).Code()
             )
         );
 
@@ -124,7 +127,7 @@ public sealed class WarpTermsRuleTests
                 new WarpSnippet(
                     "public abstract class StringWarp<TTerms>() : Apia.Query.AggregateWarpEnvelope<TTerms, string>();" +
                     "public sealed class LimitWarp() : StringWarp<int>();"
-                )
+                ).Code()
             )
         );
 
@@ -136,7 +139,7 @@ public sealed class WarpTermsRuleTests
                 new WarpSnippet(
                     "public sealed class EntitiesWarp<T>() : "
                     + "Apia.Query.AggregateWarpEnvelope<EntitiesQuery<T>.Terms, T>();"
-                )
+                ).Code()
             )
         );
 
@@ -147,7 +150,7 @@ public sealed class WarpTermsRuleTests
                 new WarpTermsRule(),
                 new WarpSnippet(
                     "public sealed class AllWarp() : Apia.Query.AggregateWarpEnvelope<Apia.Query.NoTerms<AllQuery>, string>();"
-                )
+                ).Code()
             )
         );
 
@@ -162,6 +165,7 @@ public sealed class WarpTermsRuleTests
             new ReportedIds(
                 new WarpTermsRule(),
                 new WarpSnippet($"public sealed class AllWarp() : Apia.Query.{envelope}();")
+                    .Code()
             )
         );
 }
