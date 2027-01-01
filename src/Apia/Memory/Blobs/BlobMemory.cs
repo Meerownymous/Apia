@@ -31,6 +31,7 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
                 )
             ),
             contents,
+            new RemovalForgivingContents(contents),
             identity,
             inner
         )
@@ -41,6 +42,7 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
         PresetObjectSource<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities,
         PresetObjectSource<Func<IRecall, IEntities<IncompleteNewBlob<IBlob<TDetails>>>>> incompleteBlobs,
         IContents contents,
+        IContents forgivingContents,
         IIdentity<TDetails> identity,
         IMemory inner
     )
@@ -50,6 +52,7 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
                 new BlobMemorizing<TDetails>(
                     recall => new BlobRecall<TDetails>(blobEntities, incompleteBlobs, recall),
                     contents,
+                    forgivingContents,
                     identity,
                     inner
                 )

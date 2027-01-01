@@ -153,7 +153,7 @@ public sealed class WarpedMemory : MemoryEnvelope
     private sealed class WarpedBranch(IWarps warps, ConcurrentDictionary<Type, EntityReads> knownReads, IBranch inner)
         : IBranch
     {
-        private readonly ConcurrentDictionary<Type, bool> changedEntities = new(1, 2);
+        private readonly HashSet<Type> changedEntities = [];
 
         public IRecall Recall() =>
             new WarpedRecall(
@@ -161,32 +161,39 @@ public sealed class WarpedMemory : MemoryEnvelope
                     new ChangeAvoidingWarps(
                         new ReadNotingWarps(warps, knownReads),
                         knownReads,
-                        new Lazy<IReadOnlySet<Type>>(() => changedEntities.Keys.ToHashSet())
+                        new Lazy<IReadOnlySet<Type>>(ChangedEntities)
                     ),
                 inner.Recall()
             );
 
         public Task Save<T>(T entity)
         {
-            changedEntities.TryAdd(
-                DetailsOrEntity(typeof(T)),
-                true
-            );
+            Note(typeof(T));
             return inner.Save(entity);
         }
 
         public Task Delete<T>(Guid id)
         {
-            changedEntities.TryAdd(
-                DetailsOrEntity(typeof(T)),
-                true
-            );
+            Note(typeof(T));
             return inner.Delete<T>(id);
         }
 
         public Guid Id<T>(T entity) => inner.Id(entity);
 
         public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
+
+        private void Note(Type changed)
+        {
+            lock (changedEntities)
+                changedEntities.Add(changed);
+        }
+
+        private IReadOnlySet<Type> ChangedEntities()
+        {
+            lock (changedEntities)
+                return changedEntities.Select(DetailsOrEntity)
+                    .ToHashSet();
+        }
     }
 
     /// <summary>Warps that leave a query to itself if its warp reads a changed entity.</summary>

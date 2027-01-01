@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -9,10 +8,11 @@ namespace Apia.Memory.Blobs;
 public sealed class BlobMemorizing<TDetails>(
     Func<IRecall, IRecall> recallAsBlobRecall,
     IContents contents,
+    IContents forgivingContents,
     IIdentity<TDetails> identity,
     IMemory inner
 )
-    : MemorizingEnvelope(() => BranchWithCleanup(recallAsBlobRecall, contents, new RemovalForgivingContents(contents), identity, inner, [], [], new()))
+    : MemorizingEnvelope(() => BranchWithCleanup(recallAsBlobRecall, contents, forgivingContents, identity, inner, [], [], []))
 {
     private static IBranch BranchWithCleanup(
         Func<IRecall, IRecall> recallAsBlobRecall,
@@ -22,7 +22,7 @@ public sealed class BlobMemorizing<TDetails>(
         IMemory inner,
         List<Guid> writtenLocations,
         List<Guid> unnamedLocations,
-        ConcurrentDictionary<Guid, BlobPiece<TDetails>> savedPieces
+        Dictionary<Guid, BlobPiece<TDetails>> savedPieces
     ) =>
         new BlobBranch<TDetails>(
             recallAsBlobRecall,

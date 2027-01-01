@@ -17,24 +17,35 @@ public sealed class PieceJoiningBranch<TDetails>(
     IReadOnlyDictionary<Guid, BlobPiece<TDetails>> savedPieces,
     IBranch inner
 )
-    : BranchEnvelope(
-        inner,
-        inner.Recall,
-        async () =>
-        {
-            var knownDetails = await KnownDetails(memory, savedPieces);
-            var outcome = await inner.Commit();
-            if (outcome.Match(committed => true, _ => false))
-                foreach (
-                    var piece in savedPieces.Values
-                        .DistinctBy(piece => (piece.BlobId, piece.DetailsFingerprint, piece.BlobSizeBytes))
-                )
-                    await Join(contents, memory, piece, knownDetails);
-            return outcome;
-        }
-    )
+    : IBranch
 {
     private const int LEFTOVER_DAYS = 7;
+
+    public IRecall Recall() => inner.Recall();
+
+    public Task Save<T>(T entity) => inner.Save(entity);
+
+    public Task Delete<T>(Guid id) => inner.Delete<T>(id);
+
+    public Guid Id<T>(T entity) => inner.Id(entity);
+
+    public Task<OneOf<Committed, Stale>> Commit() =>
+        savedPieces.Count > 0
+            ? CommitAndJoin()
+            : inner.Commit();
+
+    private async Task<OneOf<Committed, Stale>> CommitAndJoin()
+    {
+        var knownDetails = await KnownDetails(memory, savedPieces);
+        var outcome = await inner.Commit();
+        if (outcome.Match(committed => true, _ => false))
+            foreach (
+                var piece in savedPieces.Values
+                    .DistinctBy(piece => (piece.BlobId, piece.DetailsFingerprint, piece.BlobSizeBytes))
+            )
+                await Join(contents, memory, piece, knownDetails);
+        return outcome;
+    }
 
     private static async Task<IReadOnlySet<(Guid BlobId, Guid DetailsFingerprint)>> KnownDetails(
         IMemory memory, IReadOnlyDictionary<Guid, BlobPiece<TDetails>> savedPieces
