@@ -44,6 +44,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.S3", "src\Apia.S3\Apia
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Azure", "src\Apia.Azure\Apia.Azure.csproj", "{F35F914B-5539-43DC-A043-F217578BD087}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Apia.Eluvion", "src\Apia.Eluvion\Apia.Eluvion.csproj", "{6DD16B1A-A933-479D-AFCB-5F3C98BA6F83}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -122,6 +124,10 @@ Global
 		{F35F914B-5539-43DC-A043-F217578BD087}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F35F914B-5539-43DC-A043-F217578BD087}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F35F914B-5539-43DC-A043-F217578BD087}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6DD16B1A-A933-479D-AFCB-5F3C98BA6F83}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6DD16B1A-A933-479D-AFCB-5F3C98BA6F83}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6DD16B1A-A933-479D-AFCB-5F3C98BA6F83}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6DD16B1A-A933-479D-AFCB-5F3C98BA6F83}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{843CFF1B-5326-4B99-A134-2E21CFC37213} = {0DB07B76-A82D-4940-A29F-109F8F9A80F6}
