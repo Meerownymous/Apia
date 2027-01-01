@@ -1,4 +1,5 @@
 using Apia.Memory.Blobs;
+using OneOf;
 
 namespace Apia.Tests.Storages;
 
@@ -15,8 +16,8 @@ public interface IStorage
     /// <summary>Puts a file where a browser would have sent it.</summary>
     Task Send(Guid id, byte[] rawData);
 
-    /// <summary>Content of the file that a browser sent.</summary>
-    IContent Sent(Guid id);
+    /// <summary>Content of the file that a browser sent, or NoSuchFile.</summary>
+    Task<OneOf<IContent, NoSuchFile>> SentContent(Guid id);
 
     /// <summary>URL for the raw data at a location, which stays valid for this time.</summary>
     Uri Loading(Guid location, TimeSpan validFor);

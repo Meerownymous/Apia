@@ -15,7 +15,7 @@ public sealed class PlantableSentFile<TDetails>(TDetails details, byte[] rawData
             answer.EnsureSuccessStatusCode();
             await branch.SaveBlob(
                 details,
-                storage.Sent(sending.Id)
+                new PresentSentContent(storage, sending.Id)
             );
         }
     );

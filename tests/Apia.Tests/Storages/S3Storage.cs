@@ -3,6 +3,7 @@ using Amazon.S3.Model;
 using Apia.Memory.Blobs;
 using Apia.S3;
 using Apia.Test.Shared.Databases;
+using OneOf;
 
 namespace Apia.Tests.Storages;
 
@@ -47,10 +48,10 @@ public sealed class S3Storage : IStorage
                 }
             );
 
-    public IContent Sent(Guid id) =>
+    public Task<OneOf<IContent, NoSuchFile>> SentContent(Guid id) =>
         Transfer(
             TimeSpan.FromMinutes(5)
-        ).Sent(id);
+        ).SentContent(id);
 
     public Uri Loading(Guid location, TimeSpan validFor) =>
         Transfer(validFor)

@@ -899,8 +899,17 @@ var sending = direct.Sending();
 Then the browser tells us that it is done, and we save the blob as always. S3 copies the file itself:
 
 ```csharp
-// Only now the file belongs to the poster.
-await branch.SaveBlob(poster, direct.Sent(sending.Id));
+// Only now the file belongs to the poster. If the browser sent
+// nothing, or too long ago, we get a NoSuchFile.
+var content = await direct.SentContent(sending.Id);
+return await content.Match<Task<IResult>>(
+    async sent =>
+    {
+        await branch.SaveBlob(poster, sent);
+        return Results.Ok();
+    },
+    async missing => Results.NotFound()
+);
 ```
 
 The browser can also load the picture straight from S3. Only who may read the blob learns its location:

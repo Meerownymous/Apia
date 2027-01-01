@@ -1,11 +1,12 @@
 using Apia.Memory.Blobs;
 using Azure;
 using Azure.Storage.Blobs.Models;
+using OneOf;
 
 namespace Apia.Azure;
 
 /// <summary>Content of a file that a browser sent to a container.</summary>
-/// <remarks>If no file is there, or if it was removed a day after its URL expired, it throws MissingSentFileException.</remarks>
+/// <remarks>A file that is not there throws MissingSentFileException, and as a task it answers NoSuchFile.</remarks>
 public sealed class SentContent(AzureTransfer transfer, Guid id)
     : ContentEnvelope(
         new CopiedContent(
@@ -19,6 +20,27 @@ public sealed class SentContent(AzureTransfer transfer, Guid id)
 {
     private const int OLDEST_FILES = 100;
     private const int POLL_MILLISECONDS = 100;
+    private readonly Func<Task<OneOf<IContent, NoSuchFile>>> contentOrMissing = () => ContentOrMissing(transfer, id);
+
+    public static implicit operator Task<OneOf<IContent, NoSuchFile>>(SentContent content) => content.contentOrMissing();
+
+    private static async Task<OneOf<IContent, NoSuchFile>> ContentOrMissing(AzureTransfer transfer, Guid id)
+    {
+        var isThere = true;
+        try
+        {
+            await transfer.Container
+                .GetBlobClient($"sent/{id:N}")
+                .GetPropertiesAsync();
+        }
+        catch (RequestFailedException exception) when (exception.ErrorCode == BlobErrorCode.BlobNotFound)
+        {
+            isThere = false;
+        }
+        return isThere
+            ? new SentContent(transfer, id)
+            : new NoSuchFile(id);
+    }
 
     private static async Task<Stream> Opened(AzureTransfer transfer, Guid id)
     {
@@ -77,6 +99,6 @@ public sealed class SentContent(AzureTransfer transfer, Guid id)
 /// <summary>Extensions for a transfer between a browser and a container.</summary>
 public static partial class AzureTransferSmarts
 {
-    /// <summary>Content of the file that a browser sent to this place.</summary>
-    public static IContent Sent(this AzureTransfer transfer, Guid id) => new SentContent(transfer, id);
+    /// <summary>Content of the file that a browser sent to this place, or NoSuchFile.</summary>
+    public static Task<OneOf<IContent, NoSuchFile>> SentContent(this AzureTransfer transfer, Guid id) => new SentContent(transfer, id);
 }
