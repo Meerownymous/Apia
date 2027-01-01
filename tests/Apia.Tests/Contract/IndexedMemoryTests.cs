@@ -1,4 +1,4 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using System.Linq.Expressions;
 using Apia.Indexes;
 using Apia.Memory.Blueprint;
@@ -14,7 +14,7 @@ public sealed class IndexedMemoryTests
     [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Entities_Matching_AnswersAsAScanDoes_ThroughAnIndexOfOneMemberAndOfTwo(ITheoryMemory memories)
     {
-        const int SEEDED_POSTS = 300;
+        const int PLANTED_POSTS = 300;
         const int AUTHORS = 7;
         var memory = memories.Memory(
             new EntityBlueprint<Post>(
@@ -28,7 +28,7 @@ public sealed class IndexedMemoryTests
         var authors = Enumerable.Range(1, AUTHORS)
             .Select(index => Guid.ParseExact($"{index:x32}", "N"))
             .ToList();
-        var posts = Enumerable.Range(1, SEEDED_POSTS)
+        var posts = Enumerable.Range(1, PLANTED_POSTS)
             .Select(index =>
                 new Post(
                     Guid.NewGuid(),
@@ -38,12 +38,12 @@ public sealed class IndexedMemoryTests
                     DateTime.UnixEpoch
                 )
             ).ToArray();
-        await new Seeds<Post>(posts)
+        await new PlantableEntities<Post>(posts)
             .Plant(memory);
         await memory.Entities<Post>()
             .Matching(post => post.AuthorId == authors[0])
             .ToListAsync();
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             [
                 .. posts.Take(20)
                     .Select(post => post with { AuthorId = authors[AUTHORS - 1], Content = "moved" })

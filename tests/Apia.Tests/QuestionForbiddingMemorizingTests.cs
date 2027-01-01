@@ -13,9 +13,9 @@ public sealed class QuestionForbiddingMemorizingTests
     {
         var memory = new RamMemory(new ExampleBlueprint());
         var ada = new User(Guid.NewGuid(), "ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(ada);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(ada);
+        await plantingBranch.CommitOrThrow();
 
         Assert.Equal(
             "ada",

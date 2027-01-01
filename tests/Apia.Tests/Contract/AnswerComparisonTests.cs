@@ -5,7 +5,7 @@ using Apia.Memory.Scope;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -52,9 +52,9 @@ public sealed class AnswerComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(author);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(author);
+        await plantingBranch.CommitOrThrow();
         var askingBranch = memory.NewBranch();
         await askingBranch
             .Aggregate(new UserFeedQuery(author.UserId, 10))
@@ -82,9 +82,9 @@ public sealed class AnswerComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var streamingBranch = memory.NewBranch();
         await streamingBranch.Entities<User>()
             .All()
@@ -242,10 +242,10 @@ public sealed class AnswerComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new Post(Guid.NewGuid(), author, "first", 0, DateTime.UtcNow));
-        await seedingBranch.Save(new Post(Guid.NewGuid(), author, "second", 0, DateTime.UtcNow));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new Post(Guid.NewGuid(), author, "first", 0, DateTime.UtcNow));
+        await plantingBranch.Save(new Post(Guid.NewGuid(), author, "second", 0, DateTime.UtcNow));
+        await plantingBranch.CommitOrThrow();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(new AuthoredPostIdsQuery(author));
@@ -265,9 +265,9 @@ public sealed class AnswerComparisonTests
     public async Task Commit_ReportsCommitted_WhenTheBranchStreamedAllEntitiesAndNothingWroteOneSince(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new User(Guid.NewGuid(), "Ada"));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new User(Guid.NewGuid(), "Ada"));
+        await plantingBranch.CommitOrThrow();
         var streamingBranch = memory.NewBranch();
         await streamingBranch.Entities<User>()
             .All()
@@ -289,14 +289,14 @@ public sealed class AnswerComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save<IBlob<Poster>>(
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save<IBlob<Poster>>(
             new AsBlob<Poster>(
                 new Poster(id, "Night"),
                 new GivenContent(new MemoryStream())
             )
         );
-        await seedingBranch.CommitOrThrow();
+        await plantingBranch.CommitOrThrow();
         var askingBranch = memory.NewBranch();
         await askingBranch
             .Entities<IBlob<Poster>>()
@@ -490,9 +490,9 @@ public sealed class AnswerComparisonTests
     public async Task Commit_ReportsStale_WhenAQueryThatAnsweredThrowsNow(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(new User(Guid.NewGuid(), "Ada"));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(new User(Guid.NewGuid(), "Ada"));
+        await plantingBranch.CommitOrThrow();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(
@@ -521,9 +521,9 @@ public sealed class AnswerComparisonTests
         var author = Guid.NewGuid();
         var countedPost = new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UnixEpoch);
         var saved = new Post(Guid.NewGuid(), author, "saved", 0, DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(countedPost);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(countedPost);
+        await plantingBranch.CommitOrThrow();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(
@@ -552,9 +552,9 @@ public sealed class AnswerComparisonTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(
@@ -653,7 +653,7 @@ public sealed class AnswerComparisonTests
                 {
                     if (++answerCount == 2)
                     {
-                        await new Seed<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
+                        await new PlantableEntity<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
                             .Plant(memory);
                         await recall.Entities<Post>()
                             .Entity(author);
@@ -663,7 +663,7 @@ public sealed class AnswerComparisonTests
                 })
             );
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
-        await new Seed<User>(new User(Guid.NewGuid(), "Ralph"))
+        await new PlantableEntity<User>(new User(Guid.NewGuid(), "Ralph"))
             .Plant(memory);
 
         Assert.Equal(
@@ -694,13 +694,13 @@ public sealed class AnswerComparisonTests
                         : await new PostCountQuery(author)
                             .Result(recall);
                     if (answerCount == 2)
-                        await new Seed<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
+                        await new PlantableEntity<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
                             .Plant(memory);
                     return userCount + postCount;
                 })
             );
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
-        await new Seed<User>(new User(Guid.NewGuid(), "Ralph"))
+        await new PlantableEntity<User>(new User(Guid.NewGuid(), "Ralph"))
             .Plant(memory);
 
         Assert.IsType<Stale>((await askingBranch.Commit()).Value);
@@ -736,16 +736,16 @@ public sealed class AnswerComparisonTests
                     foreach (var turn in Enumerable.Range(1, answerCount == 2 ? revisionCount : 0))
                         await (
                             turn == revisionCount
-                                ? new Seed<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
+                                ? new PlantableEntity<Post>(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow))
                                     .Plant(memory)
-                                : new Seed<Measurement>(new Measurement(Guid.NewGuid(), turn))
+                                : new PlantableEntity<Measurement>(new Measurement(Guid.NewGuid(), turn))
                                     .Plant(memory)
                         );
                     return userCount + postCount;
                 })
             );
         await askingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "another thought", 0, DateTime.UtcNow));
-        await new Seed<User>(new User(Guid.NewGuid(), "Ralph"))
+        await new PlantableEntity<User>(new User(Guid.NewGuid(), "Ralph"))
             .Plant(memory);
 
         Assert.IsType<Stale>((await askingBranch.Commit()).Value);

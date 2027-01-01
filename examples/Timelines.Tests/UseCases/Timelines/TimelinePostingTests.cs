@@ -1,7 +1,7 @@
 using Apia;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using OneOf;
 using Timelines.Tests.Memory;
 using Timelines.UseCases;
@@ -21,7 +21,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(memory.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Place, "Café Central, Vienna"));
@@ -41,7 +41,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(memory.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Link, "https://example.org/article"));
@@ -61,7 +61,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(memory.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Two eggs, one pinch of salt"));
@@ -81,7 +81,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(memory.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, "Arrived"));
@@ -102,7 +102,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -118,7 +118,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -134,7 +134,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -150,7 +150,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -166,7 +166,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -196,7 +196,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelinePosting(memory.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))
             .Run(new(travel.OwnerId, travel.TimelineId, PostKind.Text, " "));
@@ -214,7 +214,7 @@ public sealed class TimelinePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await memory.OwnedUseCase(
             wish => wish.OwnerId,

@@ -66,7 +66,7 @@ Report these as confirmations, or as regressions against their bound.
   and transaction — bound: 8 of 8 concurrent disjoint commits commit.
 - **[ADR-0023](../adr/0023-a-file-commit-is-one-frame-of-the-directorys-log.md), Consequences** "A commit costs one
   flush, no matter how many entities are stored." — bound: a one-entity File commit takes 3,9–4,9 ms at 1 000 and at 200
-  000 entities on macOS, where one `F_FULLFSYNC` takes 4 ms; eight commits at once run 217–244 a second; seeding 200 000
+  000 entities on macOS, where one `F_FULLFSYNC` takes 4 ms; eight commits at once run 217–244 a second; saving 200 000
   in one commit takes 322–328 ms with `DOTNET_TieredPGO=0`, against 367–418 ms for the code before.
 - **[ADR-0058](../adr/0058-a-class-wears-the-envelope-of-its-interface.md), Consequences** "A call through an envelope
   costs about 4 ns." — bound: the objects around an entity are created only once, by `AsRecall`, `TurnTakingStores` and

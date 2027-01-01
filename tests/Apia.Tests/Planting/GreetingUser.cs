@@ -1,11 +1,11 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 
-namespace Apia.Tests.Seeding;
+namespace Apia.Tests.Planting;
 
 /// <summary>User with a post that says hello.</summary>
 public sealed class GreetingUser(User user) : PlantableEnvelope(
-    new Seed<User>(
+    new PlantableEntity<User>(
         user,
         new BelongingPost("Hello")
     )

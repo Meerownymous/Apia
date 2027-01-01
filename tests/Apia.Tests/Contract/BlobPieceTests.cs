@@ -5,13 +5,13 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Scoping;
-using Apia.Tests.Seeding;
+using Apia.Tests.Planting;
 using Apia.Tests.Storing;
 using Xunit;
 
@@ -27,11 +27,11 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
         var raw = new byte[300_000];
         Random.Shared.NextBytes(raw);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), raw[..100_000], 0, 300_000)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[..100_000], 0, 300_000)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), raw[100_000..200_000], 100_000, 300_000)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[100_000..200_000], 100_000, 300_000)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -50,11 +50,11 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
         var raw = new byte[300_000];
         Random.Shared.NextBytes(raw);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), raw[..100_000], 0, 300_000)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[..100_000], 0, 300_000)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), raw[100_000..200_000], 100_000, 300_000)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[100_000..200_000], 100_000, 300_000)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -71,11 +71,11 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
         var raw = new byte[300_000];
         Random.Shared.NextBytes(raw);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), raw[..100_000], 0, 300_000)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[..100_000], 0, 300_000)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), raw[100_000..200_000], 100_000, 300_000)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[100_000..200_000], 100_000, 300_000)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -93,7 +93,7 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [], 0, 0)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [], 0, 0)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -110,7 +110,7 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -124,9 +124,9 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 4)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 4)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 4)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 4)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -140,7 +140,7 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -153,7 +153,7 @@ public sealed class BlobPieceTests
     public async Task Entities_All_LeavesOutABlob_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new PieceSeed<Poster>(new Poster(Guid.NewGuid(), "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [1, 2], 0, 3)
             .Plant(memory);
 
         Assert.Empty(
@@ -169,9 +169,9 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
 
         Assert.Equal(
@@ -188,11 +188,11 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [9, 9], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [9, 9], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -209,9 +209,9 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2, 3], 0, 5)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2, 3], 0, 5)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [2, 3, 4, 5], 1, 5)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [2, 3, 4, 5], 1, 5)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -228,11 +228,11 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -250,7 +250,7 @@ public sealed class BlobPieceTests
         var memory = memories.Memory(new EmptyWarps());
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new PieceSeed<Poster>(new Poster(Guid.NewGuid(), "Night"), [2, 3, 4], 1, 3)
+            new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [2, 3, 4], 1, 3)
                 .Plant(memory)
         );
     }
@@ -262,7 +262,7 @@ public sealed class BlobPieceTests
         var memory = memories.Memory(new EmptyWarps());
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new PieceSeed<Poster>(new Poster(Guid.NewGuid(), "Night"), [2], -1, 3)
+            new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [2], -1, 3)
                 .Plant(memory)
         );
     }
@@ -278,7 +278,7 @@ public sealed class BlobPieceTests
             new RWChangeNotingContents(new RamContents(), written, removed)
         );
         await Record.ExceptionAsync(() =>
-            new PieceSeed<Poster>(new Poster(Guid.NewGuid(), "Night"), [2, 3, 4], 1, 3)
+            new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [2, 3, 4], 1, 3)
                 .Stage(memory.NewBranch())
         );
 
@@ -291,9 +291,9 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3])
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Day"), [7, 8], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Day"), [7, 8], 0, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -310,11 +310,11 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3])
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Day"), [7, 8], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Day"), [7, 8], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Day"), [9], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Day"), [9], 2, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -331,13 +331,13 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [7, 8], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [7, 8], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [9], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [9], 2, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -359,11 +359,11 @@ public sealed class BlobPieceTests
             new RWChangeNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
-        await new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3])
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Day"), [7, 8], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Day"), [7, 8], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Day"), [9], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Day"), [9], 2, 3)
             .Plant(memory);
 
         Assert.Equal([written[0]], removed);
@@ -380,11 +380,11 @@ public sealed class BlobPieceTests
             new RWChangeNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [9, 9], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [9, 9], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
 
         Assert.Equal([written[0]], removed);
@@ -396,9 +396,9 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Day"), [9], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Day"), [9], 2, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -412,9 +412,9 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 4)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 4)
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [9], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [9], 2, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -429,14 +429,14 @@ public sealed class BlobPieceTests
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         var user = new User(Guid.NewGuid(), "Ada");
-        await new Seeds<User>(user)
+        await new PlantableEntities<User>(user)
             .Plant(memory);
         var stale = memory.NewBranch();
         await stale.Entities<User>()
             .Entity(user.UserId);
-        await new Seeds<User>(user with { Username = "Ralph" })
+        await new PlantableEntities<User>(user with { Username = "Ralph" })
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Stage(stale);
         await Record.ExceptionAsync(stale.CommitOrThrow);
 
@@ -458,14 +458,14 @@ public sealed class BlobPieceTests
             new RWChangeNotingContents(new RamContents(), written, removed)
         );
         var user = new User(Guid.NewGuid(), "Ada");
-        await new Seeds<User>(user)
+        await new PlantableEntities<User>(user)
             .Plant(memory);
         var stale = memory.NewBranch();
         await stale.Entities<User>()
             .Entity(user.UserId);
-        await new Seeds<User>(user with { Username = "Ralph" })
+        await new PlantableEntities<User>(user with { Username = "Ralph" })
             .Plant(memory);
-        await new PieceSeed<Poster>(new Poster(Guid.NewGuid(), "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [1, 2], 0, 3)
             .Stage(stale);
         await Record.ExceptionAsync(stale.CommitOrThrow);
 
@@ -479,7 +479,7 @@ public sealed class BlobPieceTests
         var memory = memories.Memory(new EmptyWarps(), new ReadOnlyStore<Comment>());
         var id = Guid.NewGuid();
         var branch = memory.NewBranch();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Stage(branch);
         await branch.Save(new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Nice", DateTime.UtcNow));
         await Record.ExceptionAsync(branch.Commit);
@@ -501,7 +501,7 @@ public sealed class BlobPieceTests
         var memory = new BlobMemory<Poster>(contents, identity, inner);
         var id = Guid.NewGuid();
         await Record.ExceptionAsync(() =>
-            new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+            new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
                 .Plant(
                     new BlobMemory<Poster>(
                         contents,
@@ -510,7 +510,7 @@ public sealed class BlobPieceTests
                     )
                 )
         );
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -528,7 +528,7 @@ public sealed class BlobPieceTests
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         var branch = memory.NewBranch();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Stage(branch);
 
         Assert.Equal(
@@ -544,7 +544,7 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
         await memory.CommitOrThrow(async branch => await branch.Delete<IBlob<Poster>>(id));
 
@@ -566,7 +566,7 @@ public sealed class BlobPieceTests
             new RWChangeNotingContents(new RamContents(), written, removed)
         );
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
         await memory.CommitOrThrow(async branch => await branch.Delete<IBlob<Poster>>(id));
 
@@ -579,10 +579,10 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
         await memory.CommitOrThrow(async branch => await branch.Delete<IBlob<Poster>>(id));
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -603,7 +603,7 @@ public sealed class BlobPieceTests
             .ToList();
         await Task.WhenAll(
             branches.Select((branch, index) =>
-                new PieceSeed<Scan>(details, [(byte)index], index, 20)
+                new PlantablePiece<Scan>(details, [(byte)index], index, 20)
                     .Stage(branch)
             )
         );
@@ -627,7 +627,7 @@ public sealed class BlobPieceTests
         await Task.WhenAll(
             Enumerable.Range(0, 20)
                 .Select(index =>
-                    new PieceSeed<Scan>(details, [(byte)index], index, 20)
+                    new PlantablePiece<Scan>(details, [(byte)index], index, 20)
                         .Plant(memory)
                 )
         );
@@ -653,7 +653,7 @@ public sealed class BlobPieceTests
         await Task.WhenAll(
             Enumerable.Range(0, 20)
                 .Select(index =>
-                    new PieceSeed<Poster>(new Poster(id, "Night"), [(byte)(index / 2)], index / 2, 10)
+                    new PlantablePiece<Poster>(new Poster(id, "Night"), [(byte)(index / 2)], index / 2, 10)
                         .Plant(memory)
                 )
         );
@@ -701,7 +701,7 @@ public sealed class BlobPieceTests
         var memory = memories.Memory(new EmptyWarps());
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
-            new PieceSeed<Scan>(new Scan(Guid.NewGuid(), Guid.NewGuid()), [1], 0, 3)
+            new PlantablePiece<Scan>(new Scan(Guid.NewGuid(), Guid.NewGuid()), [1], 0, 3)
                 .Plant(
                     memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
                 )
@@ -714,12 +714,12 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Scan>(new Scan(id, Guid.NewGuid()), [1], 0, 3)
+        await new PlantablePiece<Scan>(new Scan(id, Guid.NewGuid()), [1], 0, 3)
             .Plant(memory);
         var otherId = Guid.NewGuid();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
-            new PieceSeed<Scan>(new Scan(id, otherId), [1], 0, 3)
+            new PlantablePiece<Scan>(new Scan(id, otherId), [1], 0, 3)
                 .Plant(
                     memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, otherId))
                 )
@@ -735,9 +735,9 @@ public sealed class BlobPieceTests
         var raw = new byte[300_000];
         Random.Shared.NextBytes(raw);
         await new Scenario(
-            new PieceSeed<Poster>(new Poster(id, "Night"), raw[100_000..200_000], 100_000, 300_000),
-            new PieceSeed<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000),
-            new PieceSeed<Poster>(new Poster(id, "Night"), raw[..100_000], 0, 300_000)
+            new PlantablePiece<Poster>(new Poster(id, "Night"), raw[100_000..200_000], 100_000, 300_000),
+            new PlantablePiece<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000),
+            new PlantablePiece<Poster>(new Poster(id, "Night"), raw[..100_000], 0, 300_000)
         ).Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
@@ -758,7 +758,7 @@ public sealed class BlobPieceTests
             new RWChangeNotingContents(new RamContents(), new List<Guid>(), removed)
         );
         var leftoverId = Guid.NewGuid();
-        await new Seeds<BlobPiece<Poster>>(
+        await new PlantableEntities<BlobPiece<Poster>>(
             new BlobPiece<Poster>(
                 leftoverId,
                 Guid.NewGuid(),
@@ -770,7 +770,7 @@ public sealed class BlobPieceTests
                 DateTime.UtcNow.AddDays(-8)
             )
         ).Plant(memory);
-        await new PieceSeed<Poster>(new Poster(Guid.NewGuid(), "Night"), [1], 0, 1)
+        await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [1], 0, 1)
             .Plant(memory);
 
         Assert.Equal([leftoverId], removed);
@@ -785,7 +785,7 @@ public sealed class BlobPieceTests
             new EmptyWarps(),
             new RWChangeNotingContents(new RamContents(), new List<Guid>(), removed)
         );
-        await new Seeds<BlobPiece<Poster>>(
+        await new PlantableEntities<BlobPiece<Poster>>(
             new BlobPiece<Poster>(
                 Guid.NewGuid(),
                 Guid.NewGuid(),
@@ -797,7 +797,7 @@ public sealed class BlobPieceTests
                 DateTime.UtcNow.AddDays(-6)
             )
         ).Plant(memory);
-        await new PieceSeed<Poster>(new Poster(Guid.NewGuid(), "Night"), [1], 0, 1)
+        await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [1], 0, 1)
             .Plant(memory);
 
         Assert.Empty(removed);
@@ -809,7 +809,7 @@ public sealed class BlobPieceTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
         var branch = memory.NewBranch();
         await branch.Delete<IBlob<Poster>>(id);
@@ -830,14 +830,14 @@ public sealed class BlobPieceTests
             new BlobFeature()
         );
         var id = Guid.NewGuid();
-        await new PieceSeed<Poster>(new Poster(Guid.NewGuid(), "Day"), [0], 0, 1)
+        await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Day"), [0], 0, 1)
             .Plant(
                 blueprint.In(backend)
             );
         await Task.WhenAll(
             Enumerable.Range(0, 6)
                 .Select(index =>
-                    new PieceSeed<Poster>(new Poster(id, "Night"), [(byte)index], index, 6)
+                    new PlantablePiece<Poster>(new Poster(id, "Night"), [(byte)index], index, 6)
                         .Plant(
                             blueprint.In(backend)
                         )

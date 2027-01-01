@@ -1,4 +1,4 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Timelines;
 
@@ -44,7 +44,7 @@ public sealed class BelongingPost : BelongingEnvelope<Timeline>
 
     private BelongingPost(Lazy<Guid> postId, DateTime postedAt, string content, IBelonging<Post>[] belongings)
         : base(timeline =>
-            new Seed<Post>(
+            new PlantableEntity<Post>(
                 new Post(postId.Value, timeline.TimelineId, timeline.OwnerId, PostKind.Text, content, postedAt),
                 belongings
             )
