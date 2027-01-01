@@ -31,17 +31,15 @@ public sealed class TimelineVideoPostingTests
             .ToArray();
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        var postId = await new TimelineVideoPosting(
+        await new TimelineVideoPosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(new MemoryStream(raw))
-        ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"))
-            .Match(
-                post => post.PostId,
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted")
-            );
+        ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));
+        var postId = await memory.Entities<Post>()
+            .All()
+            .Select(post => post.PostId)
+            .SingleAsync();
         var video = await new VideoByPost(memory.Recall())
             .Run(new(travel.OwnerId, postId))
             .Match(found => found, _ => throw new InvalidOperationException("NoSuchVideo"));
@@ -60,17 +58,15 @@ public sealed class TimelineVideoPostingTests
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
         await new Seed<Timeline>(travel)
             .Plant(memory);
-        var postId = await new TimelineVideoPosting(
+        await new TimelineVideoPosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(new MemoryStream([1, 2, 3]))
-        ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/webm"))
-            .Match(
-                post => post.PostId,
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted")
-            );
+        ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/webm"));
+        var postId = await memory.Entities<Post>()
+            .All()
+            .Select(post => post.PostId)
+            .SingleAsync();
 
         Assert.Equal(
             "video/webm",

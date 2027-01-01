@@ -46,6 +46,25 @@ public sealed class PostsByTimelineTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_NamesTheKindOfThePost_WhenItShowsNoImageAndNoVideo(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost("Vienna")
+        ).Plant(memory);
+
+        Assert.Equal(
+            ["Text"],
+            await new PostsByTimeline(memory.Recall())
+                .Run(new(travel.OwnerId, travel.TimelineId))
+                .Match(listed => listed.Select(entry => entry.Post.Kind), _ => [])
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_ListsNothing_WhenTheTimelineHoldsNoPost(IFreshMemories memories)
     {
         var memory = memories.Memory();

@@ -254,7 +254,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStale_WhenAnotherPostShowsTheImageAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenAnotherPostShowsTheImageAtTheSameMoment(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -281,7 +281,7 @@ public sealed class PostDeletionTests
                         ).Run(new(person, reading.TimelineId, postId, "Again"))
                 )
             ).Run(new(person, postId))
-                .Match(_ => false, _ => false, stale => true)
+                .Match(_ => false, _ => false, conflict => true)
         );
     }
 

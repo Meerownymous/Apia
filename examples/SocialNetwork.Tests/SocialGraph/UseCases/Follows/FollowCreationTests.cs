@@ -10,6 +10,7 @@ using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 using SocialNetwork.Tests.Memory;
 using SocialNetwork.Tests.Racing;
+using SocialNetwork.UseCases;
 using Xunit;
 
 namespace SocialNetwork.Tests.SocialGraph.UseCases.Follows;
@@ -57,7 +58,7 @@ public sealed class FollowCreationTests
 
         Assert.True(
             await creation.Run(wish)
-                .Match(_ => false, _ => false, _ => false, alreadyFollowed => true)
+                .Match(_ => false, _ => false, _ => false, alreadyFollowed => true, _ => false)
         );
     }
 
@@ -80,7 +81,7 @@ public sealed class FollowCreationTests
 
         Assert.True(
             await creation.Run(new(grace.MemberId, ada.MemberId))
-                .Match(follow => true, _ => false, _ => false, _ => false)
+                .Match(followed => true, _ => false, _ => false, _ => false, _ => false)
         );
     }
 
@@ -93,7 +94,7 @@ public sealed class FollowCreationTests
                     .Scoped(new SocialGraphScopes())
                     .Memorizing()
             ).Run(new(Guid.NewGuid(), Guid.NewGuid()))
-                .Match(_ => false, noSuchMember => true, _ => false, _ => false)
+                .Match(_ => false, noSuchMember => true, _ => false, _ => false, _ => false)
         );
 
     [SkippableTheory]
@@ -126,7 +127,7 @@ public sealed class FollowCreationTests
                 memory.Scoped(new SocialGraphScopes())
                     .Memorizing()
             ).Run(new(ada.MemberId, ada.MemberId))
-                .Match(_ => false, _ => false, unacceptable => true, _ => false)
+                .Match(_ => false, _ => false, unacceptable => true, _ => false, _ => false)
         );
     }
 
@@ -173,6 +174,29 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_AnswersConflict_WhenTheOtherMemberLeavesMeanwhile(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var ada = new Member(Guid.NewGuid(), "ada");
+        await new Seed<Member>(ada)
+            .Plant(memory);
+
+        Assert.Equal<object>(
+            new Conflict("The member or your follow changed in the meantime. Try again."),
+            (
+                await new FollowCreation(
+                    new CommitDelayingMemorizing(
+                        memory.Scoped(new SocialGraphScopes())
+                            .Memorizing(),
+                        () => memory.CommitOrThrow(branch => branch.Delete<Member>(ada.MemberId))
+                    )
+                ).Run(new(Guid.NewGuid(), ada.MemberId))
+            ).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_AnswersOneFollow_WhenOneMemberRacesToFollowAnother(IFreshMemories memories)
     {
         const int RACERS = 8;
@@ -193,7 +217,7 @@ public sealed class FollowCreationTests
                             RACERS
                         ).ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(followed => true, _ => false, _ => false, _ => false, _ => false)))
                 .Distinct()
         );
     }
@@ -219,7 +243,7 @@ public sealed class FollowCreationTests
                             .Select(_ => new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId))
                             .ToList()
                     )
-            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(follow => true, _ => false, _ => false, _ => false)))
+            ).Select(outcomes => outcomes.Count(outcome => outcome.Match(followed => true, _ => false, _ => false, _ => false, _ => false)))
                 .Distinct()
         );
     }

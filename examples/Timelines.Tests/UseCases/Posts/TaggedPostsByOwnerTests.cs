@@ -82,6 +82,30 @@ public sealed class TaggedPostsByOwnerTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_NamesTheKindOfThePost_WhenItShowsNoImageAndNoVideo(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        await new Seed<Timeline>(
+            travel,
+            new BelongingPost(
+                Guid.NewGuid(),
+                "Vienna",
+                new BelongingTags("city")
+            )
+        ).Plant(memory);
+
+        Assert.Equal(
+            ["Text"],
+            (
+                await new TaggedPostsByOwner(memory.Recall())
+                    .Run(new(travel.OwnerId, "city"))
+            ).Select(found => found.Post.Kind)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_FindsNothing_WhenNoPostCarriesTheLabel(IFreshMemories memories)
     {
         var memory = memories.Memory();
