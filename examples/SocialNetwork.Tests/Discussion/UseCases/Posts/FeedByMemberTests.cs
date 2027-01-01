@@ -67,6 +67,29 @@ public sealed class FeedByMemberTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Run_ListsThePostWithItsAuthorItsTextAndItsTime(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        var adaId = Guid.NewGuid();
+        var graceId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId))
+            .Plant(memory);
+        await new Seed<Post>(new(postId, graceId, "Hello", noon, Audience.Everyone))
+            .Plant(memory);
+
+        Assert.Equal(
+            [new FeedByMember.AuthoredText(postId, graceId, "Hello", noon)],
+            await memory.ScopedUseCase(
+                wish => wish.MemberId,
+                discussion => new FeedByMember(discussion.Recall())
+            ).Run(new(adaId))
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Run_LeavesOutThePostsOfEveryoneElse(IFreshMemories memories)
     {
         var memory = memories.Memory();

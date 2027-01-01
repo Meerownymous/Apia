@@ -259,7 +259,7 @@ public sealed class ScopedUseCaseTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(managerId, monday, friday))
-            ).Select(listed => listed.PeakLoad.CapacityPercent)
+            ).Select(listed => listed.PeakPercent)
         );
     }
 
