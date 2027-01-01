@@ -10,12 +10,7 @@ namespace Apia_App.Posts.Liking;
 
 /// <summary>Likes a post, only once for each reader.</summary>
 public sealed class PostLiking(IMemorizing memorizing)
-    : IUseCase<PostLiking.Wish, OneOf<Success, NoSuchPost, Conflict>>
-{
-    /// <summary>Wish to like a post.</summary>
-    public sealed record Wish(Guid ReaderId, Guid PostId);
-
-    public async Task<OneOf<Success, NoSuchPost, Conflict>> Run(Wish wish)
+    : UseCaseEnvelope<PostLiking.Wish, OneOf<Success, NoSuchPost, Conflict>>(async wish =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -25,7 +20,10 @@ public sealed class PostLiking(IMemorizing memorizing)
         return known
             ? await SaveLike(branch, wish)
             : new NoSuchPost(wish.PostId);
-    }
+    })
+{
+    /// <summary>Wish to like a post.</summary>
+    public sealed record Wish(Guid ReaderId, Guid PostId);
 
     private static async Task<OneOf<Success, NoSuchPost, Conflict>> SaveLike(IBranch branch, Wish wish)
     {

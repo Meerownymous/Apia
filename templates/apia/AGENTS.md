@@ -13,14 +13,17 @@ records. Otherwise the stored model shapes the API and its clients, and data get
 | The outcome, nested in the same use case | Only values whose reader you can name. An enum may pass |
 | `Success`, if the caller needs no value: `PostLiking` | Nothing |
 | A record that is only a part of one of these, nested inside it | The same as the record around it |
-| A single value, such as a count: `IUseCase<LikesByPost.Wish, int>` | The value as it is |
+| A single value, such as a count: `UseCaseEnvelope<LikesByPost.Wish, int>` | The value as it is |
 | A refusal, in a file of its own beside the use cases: `NoSuchPost` | What was refused |
 
 This use case has a wish, an outcome and a part of that outcome:
 
 ```csharp
 public sealed class ChangesByPost(IRecall recall)
-    : IUseCase<ChangesByPost.Wish, ChangesByPost.History>
+    : UseCaseEnvelope<
+        ChangesByPost.Wish,
+        ChangesByPost.History
+    >(async wish => …)
 {
     public sealed record Wish(Guid PostId);
 
@@ -28,8 +31,6 @@ public sealed class ChangesByPost(IRecall recall)
     {
         public sealed record Change(string Text, DateTime ChangedAt);
     }
-
-    public async Task<History> Run(Wish wish) => …
 }
 ```
 

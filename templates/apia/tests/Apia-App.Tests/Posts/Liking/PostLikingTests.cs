@@ -1,5 +1,4 @@
 using Apia;
-using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Ram;
 using Apia_App.Likes.CountByPost;
@@ -15,12 +14,14 @@ public sealed class PostLikingTests
     public async Task Run_SavesTheLike()
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "Hello");
-        var memory = await MemoryWith(post);
+        var memory = new RamMemory(new ApplicationBlueprint());
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Save(post)));
         await new PostLiking(memory.Memorizing())
             .Run(new(Guid.NewGuid(), post.PostId));
         Assert.Equal(
             1,
-            await LikeCount(memory, post)
+            await new LikeCountByPost(memory.Recall())
+                .Run(new(post.PostId))
         );
     }
 
@@ -29,13 +30,15 @@ public sealed class PostLikingTests
     {
         var adaId = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "Hello");
-        var memory = await MemoryWith(post);
+        var memory = new RamMemory(new ApplicationBlueprint());
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Save(post)));
         var liking = new PostLiking(memory.Memorizing());
         await liking.Run(new(adaId, post.PostId));
         await liking.Run(new(adaId, post.PostId));
         Assert.Equal(
             1,
-            await LikeCount(memory, post)
+            await new LikeCountByPost(memory.Recall())
+                .Run(new(post.PostId))
         );
     }
 
@@ -53,7 +56,8 @@ public sealed class PostLikingTests
     public async Task Run_SaysWhatChanged_WhenThePostIsDeletedMeanwhile()
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "Hello");
-        var memory = await MemoryWith(post);
+        var memory = new RamMemory(new ApplicationBlueprint());
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Save(post)));
         Assert.Equal<object>(
             new Conflict("The post or your like changed in the meantime. Try again."),
             (
@@ -73,7 +77,8 @@ public sealed class PostLikingTests
         var adaId = Guid.NewGuid();
         var bobId = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "Hello");
-        var memory = await MemoryWith(post);
+        var memory = new RamMemory(new ApplicationBlueprint());
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Save(post)));
         await new PostLiking(
             new CommitDelayingMemorizing(
                 memory.Memorizing(),
@@ -84,20 +89,8 @@ public sealed class PostLikingTests
         ).Run(new(adaId, post.PostId));
         Assert.Equal(
             2,
-            await LikeCount(memory, post)
+            await new LikeCountByPost(memory.Recall())
+                .Run(new(post.PostId))
         );
     }
-
-    private static async Task<IMemory> MemoryWith(Post post)
-    {
-        var memory = new RamMemory(new ApplicationBlueprint());
-        var branch = memory.NewBranch();
-        await branch.Save(post);
-        await AssertBranch.Commits(() => branch.Commit());
-        return memory;
-    }
-
-    private static Task<int> LikeCount(IMemory memory, Post post) =>
-        new LikeCountByPost(memory.Recall())
-            .Run(new(post.PostId));
 }
