@@ -69,12 +69,25 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
     {
         var stored = await inner.Entities<T>()
             .Entity(id);
-        return stored is { Value: NotFound } && IsBlob(typeof(T))
-            ? await inner.Entities<UnfinishedBlob<T>>()
-                .Entity(id)
-                .Match(unfinished => isForbidden(unfinished.Newest), _ => false)
+        return stored is { Value: NotFound }
+            ? await IsUnfinishedAndForbidden(id, isForbidden)
             : stored.Match(isForbidden, _ => false);
     }
+
+    private Task<bool> IsUnfinishedAndForbidden<T>(Guid id, Func<T, bool> isForbidden) =>
+        IsBlob(typeof(T))
+            ? inner.Entities<UnfinishedBlob<T>>()
+                .Entity(id)
+                .Match(unfinished => isForbidden(unfinished.Newest), _ => false)
+            : inner.Entities<UnfinishedBlob<IBlob<T>>>()
+                .Entity(id)
+                .Match(
+                    unfinished => isForbidden(
+                        unfinished.Newest
+                            .Details()
+                    ),
+                    _ => false
+                );
 
     private static bool IsBlob(Type entity) =>
         entity.IsGenericType && entity.GetGenericTypeDefinition() == typeof(IBlob<>);
