@@ -3,16 +3,16 @@ using Apia.Memory.Store;
 namespace Apia.Memory.Blobs;
 
 /// <summary>Bytes of a whole that are in none of the given ranges.</summary>
-public sealed class UncoveredRanges(IReadOnlyCollection<RawDataRange> covered, long sizeBytes)
-    : ReadOnlyCollectionEnvelope<RawDataRange>(() => Gaps(covered, sizeBytes))
+public sealed class UncoveredRanges(IReadOnlyCollection<RawDataRange> coveredRanges, long sizeBytes)
+    : ReadOnlyCollectionEnvelope<RawDataRange>(() => Gaps(coveredRanges, sizeBytes))
 {
-    private static IReadOnlyCollection<RawDataRange> Gaps(IReadOnlyCollection<RawDataRange> covered, long sizeBytes)
+    private static IReadOnlyCollection<RawDataRange> Gaps(IReadOnlyCollection<RawDataRange> coveredRanges, long sizeBytes)
     {
         var gaps = new List<RawDataRange>();
         var reachedBytes = 0L;
         foreach (
             var range in
-                covered.OrderBy(range => range.From)
+                coveredRanges.OrderBy(range => range.From)
                     .Append(new RawDataRange(sizeBytes, 0))
         )
         {

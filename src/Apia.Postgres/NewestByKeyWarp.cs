@@ -15,7 +15,7 @@ namespace Apia.Postgres;
 // The query answers if there is no such index, or if SQL would give a different answer.
 #pragma warning disable APIA6002_WarpTerms
 public sealed class NewestByKeyWarp<T>(
-    IDocumentStore readDocuments,
+    IDocumentStore recallDocuments,
     IDocumentStore memorizingDocuments,
     IIdentities identities,
     IBlueprint blueprint,
@@ -27,7 +27,7 @@ public sealed class NewestByKeyWarp<T>(
 #pragma warning restore APIA7003_WarpRecall
         new AreInLanguage<T>([terms.IsAsked], scopes)
             .Holds()
-            && new HasOwnTable<T>(readDocuments, identities, changeStagingStores)
+            && new HasOwnTable<T>(recallDocuments, identities, changeStagingStores)
                 .Holds()
             && new IsReadUnchanged<T>(blueprint, terms.IsAsked)
                 .Holds()
@@ -41,7 +41,7 @@ public sealed class NewestByKeyWarp<T>(
             && new EntityMembers(terms.Key.Body)
                 .Any(key => IsFoundByIndex(memorizingDocuments, key))
                 ? new NewestByKeyEntities<T>(
-                    Candidates(readDocuments, memorizingDocuments, terms, scopes),
+                    Candidates(recallDocuments, memorizingDocuments, terms, scopes),
                     terms
                 )
                 : new NewestByKeyEntities<T>(recall, terms)
@@ -59,7 +59,7 @@ public sealed class NewestByKeyWarp<T>(
         documents.Options.FindOrResolveDocumentType(typeof(T));
 
     private static async IAsyncEnumerable<T> Candidates(
-        IDocumentStore readDocuments,
+        IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
         NewestByKeyTerms<T> terms,
         IScopes scopes
@@ -69,17 +69,17 @@ public sealed class NewestByKeyWarp<T>(
         await foreach (
             var candidate in
                 new PostgresResults<T>(
-                    readDocuments,
+                    recallDocuments,
                     [
                         new NewestByKeyRows<T>(
-                            new ScopedPostgresRows<T>(readDocuments, scopes),
+                            new ScopedPostgresRows<T>(recallDocuments, scopes),
                             Mapping(memorizingDocuments),
                             terms
                         )
                     ],
                     rows => $"select d.data from {rows[0]} d order by d.id",
                     row =>
-                        readDocuments.Options.Serializer()
+                        recallDocuments.Options.Serializer()
                             .FromJsonAsync<T>(row, 0)
                             .AsTask(),
                     []

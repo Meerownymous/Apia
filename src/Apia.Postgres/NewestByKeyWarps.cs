@@ -11,7 +11,7 @@ namespace Apia.Postgres;
 
 /// <summary>Warps for the <see cref="NewestByKeyQuery{T,TKey}"/> of every kind of entity.</summary>
 public sealed class NewestByKeyWarps(
-    IDocumentStore readDocuments,
+    IDocumentStore recallDocuments,
     IDocumentStore memorizingDocuments,
     IIdentities identities,
     IBlueprint blueprint,
@@ -22,7 +22,7 @@ public sealed class NewestByKeyWarps(
 
     public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
         query.Results(
-            new NewestByKeyWarp<T>(readDocuments, memorizingDocuments, identities, blueprint, changeStagingStores),
+            new NewestByKeyWarp<T>(recallDocuments, memorizingDocuments, identities, blueprint, changeStagingStores),
             recall,
             scopes
         );

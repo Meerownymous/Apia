@@ -76,7 +76,7 @@ public sealed class BlobBranch<TDetails>(
                 )
             );
             await blob.WriteTo(
-                new WriteReplacingContents(contents, (place, raw) => Write(details, place, raw, pieces, reading)),
+                new WriteDelegatingContents(contents, (place, raw) => Write(details, place, raw, pieces, reading)),
                 location
             );
             if (pieces.Count > 0)

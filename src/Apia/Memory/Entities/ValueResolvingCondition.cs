@@ -73,7 +73,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             && call.Method.Name == "Contains"
             && call.Arguments.Count == 2
             && ArrayBehindSpan(call.Arguments[0])
-                .Match(_ => true, _ => false);
+                .Match(array => true, _ => false);
 
     private static Expression SearchInArray(MethodCallExpression call) =>
         ArrayBehindSpan(call.Arguments[0])

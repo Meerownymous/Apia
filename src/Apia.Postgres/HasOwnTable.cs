@@ -13,7 +13,7 @@ public sealed class HasOwnTable<T>(
 {
     using var session = documents.LightweightSession();
     return identities.Identity<T>()
-        .Match(_ => true, _ => false)
+        .Match(identity => true, _ => false)
             && changeStagingStores.Store<T>(session)
-                .Match(_ => false, _ => true);
+                .Match(_ => false, none => true);
 });

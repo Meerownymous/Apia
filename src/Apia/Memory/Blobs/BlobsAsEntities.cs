@@ -4,14 +4,17 @@ using Apia.Memory.Entities;
 namespace Apia.Memory.Blobs;
 
 /// <summary>Blobs, read like other entities.</summary>
-public sealed class BlobsAsEntities<TDetails>(IRecall recall)
-    : EntitiesEnvelope<IBlob<TDetails>>(recall.Entities<IBlob<TDetails>>())
+public sealed class BlobsAsEntities<TDetails>(IEntities<IBlob<TDetails>> inner)
+    : EntitiesEnvelope<IBlob<TDetails>>(inner)
 {
+    /// <summary>Blobs that a recall reads.</summary>
+    public BlobsAsEntities(IRecall recall) : this(recall.Entities<IBlob<TDetails>>()) { }
+
     /// <summary>Blobs that a branch reads.</summary>
-    public BlobsAsEntities(IBranch branch) : this(branch.Recall()) { }
+    public BlobsAsEntities(IBranch branch) : this(new EntitiesOfBranch<IBlob<TDetails>>(branch)) { }
 
     /// <summary>Blobs that a memory reads.</summary>
-    public BlobsAsEntities(IMemory memory) : this(memory.Recall()) { }
+    public BlobsAsEntities(IMemory memory) : this(new EntitiesOfMemory<IBlob<TDetails>>(memory)) { }
 }
 
 /// <summary>Extensions for blobs.</summary>

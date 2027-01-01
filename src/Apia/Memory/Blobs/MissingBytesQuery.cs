@@ -4,7 +4,7 @@ using Apia.Query;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>Bytes still to be saved before the blob with these details and this size is whole.</summary>
+/// <summary>Bytes that a blob with these details and this size lacks.</summary>
 /// <remarks>Pass the details and the size that each piece is saved with.</remarks>
 // It reads the pieces before the location, so a blob that becomes whole in between has no missing bytes. If all bytes are
 // there and nobody joined them, for example after a crash, it names the last piece, because saving that one joins them.
@@ -28,7 +28,7 @@ public sealed class MissingBytesQuery<TDetails>(Guid id, TDetails details, long 
                 && await LengthBytes(blob) == sizeBytes;
             return isWhole
                 ? []
-                : Missing(found is { Value: NotFound } ? [] : pieces, sizeBytes);
+                : MissingRanges(found is { Value: NotFound } ? [] : pieces, sizeBytes);
         }
     )
 {
@@ -41,7 +41,7 @@ public sealed class MissingBytesQuery<TDetails>(Guid id, TDetails details, long 
         return raw.Length;
     }
 
-    private static IReadOnlyCollection<RawDataRange> Missing(IReadOnlyCollection<BlobPiece<TDetails>> newestFirst, long sizeBytes)
+    private static IReadOnlyCollection<RawDataRange> MissingRanges(IReadOnlyCollection<BlobPiece<TDetails>> newestFirst, long sizeBytes)
     {
         var arrived = newestFirst.Select(piece => new RawDataRange(piece.From, piece.Bytes))
             .Where(range => range.Bytes > 0)
