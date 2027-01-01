@@ -4,6 +4,8 @@ status: accepted
 
 # The package warns about a hot entity
 
+Amended by [ADR-0094](0094-the-rules-of-terms-ship-as-two-packages.md): `Apia.Snippers` also serves apps, as two packages.
+
 ## Decision
 
 The Apia package includes the analyzer `Apia.Modelling`. APIA7001_AccumulatingMember warns if a `with` gives a saved
@@ -33,7 +35,7 @@ to change.
 
 - Marking hot entities where the memory is composed: the marker would make the hot entity official, and a kind of entity
   is never hot as a whole.
-- The rule in `Apia.Snippers`: that project only serves this repo.
+- The rule in `Apia.Snippers`: an app has to install it, and every app needs this warning.
 - An error: the analyzer cannot count how many people write.
 
 ## Measured

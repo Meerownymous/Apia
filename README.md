@@ -335,9 +335,20 @@ var memory = new PostgresMemory(
 
 A projection gets its `Terms` through `TermedProjectionQuery`, and its warp inherits from `ProjectionWarpEnvelope`.
 
+If a warp is made for the wrong terms, it never answers, and our query stays slow. So we let the build check our queries
+and warps, with one of two packages:
+
+| Package | A broken rule |
+|---|---|
+| `Apia.Snippers.Harsh` | fails the build |
+| `Apia.Snippers.Tolerant` | is a warning |
+
+The [rules](src/Apia.Snippers/README.md) each have a page.
+
 We don't change anything in the use case. In tests, `AnswerVerifyingWarps` tells us if the warp and the query disagree.
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
-[ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md).
+[ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md),
+[ADR-0094](docs/adr/0094-the-rules-of-terms-ship-as-two-packages.md).
 
 ### Swapping the storage never breaks your use cases
 
@@ -1042,7 +1053,7 @@ We pack the templates and the packages from this repository:
 
 ```bash
 # We pack Apia and its templates.
-for project in Apia Apia.Ram Apia.Eluvion; do
+for project in Apia Apia.Ram Apia.Snippers Apia.Eluvion; do
     dotnet pack src/$project -o packages
 done
 dotnet pack templates/Apia.Templates.csproj -o packages

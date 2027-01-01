@@ -16,9 +16,10 @@ public sealed class WarpTermsRule : DiagnosticAnalyzer
         "A warp is made for the terms of its query",
         "'{0}' is made for '{1}', {2}. A warp is made for the record named Terms nested in a query of its own result, "
         + "or for the NoTerms of a query without values.",
-        "Queries",
+        "Apia.Snippers",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true
+        isEnabledByDefault: true,
+        helpLinkUri: "https://github.com/Meerownymous/Apia/blob/main/docs/rules/APIA6002_WarpTerms.md"
     );
 
     private readonly ImmutableDictionary<string, string> queryNameByWarp =

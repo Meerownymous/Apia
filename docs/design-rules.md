@@ -298,13 +298,15 @@ a page with its reason, an example and its severity:
 
 The id of a rule ends in its name, as in Snippers.
 
-`Apia.Snippers` runs on every project of the solution except itself, and contains the rules for the terms of queries and warps:
+`Apia.Snippers` contains the rules for the terms of queries and warps. It runs on every project of the solution except
+itself. An app installs it as `Apia.Snippers.Harsh`, which fails the build, or as `Apia.Snippers.Tolerant`, which warns
+([ADR-0094](adr/0094-the-rules-of-terms-ship-as-two-packages.md)). `scripts/package-check` proves each rule in both packages.
 
 | ID | Build | Rule |
 | --- | --- | --- |
-| APIA6001_ForeignTerms | fails | A query is made of terms that are a record named `Terms`, nested in that query, or it names itself. |
-| APIA6002_WarpTerms | fails | A warp is made for the `Terms` of a query of its own kind and result, or for its `NoTerms`; only an abstract warp leaves them open as a type parameter. |
-| APIA6003_UnhandedTerms | fails | A query that declares `Terms` is made of a termed query of them. |
+| [APIA6001_ForeignTerms](rules/APIA6001_ForeignTerms.md) | fails | A query is made of terms that are a record named `Terms`, nested in that query, or it names itself. |
+| [APIA6002_WarpTerms](rules/APIA6002_WarpTerms.md) | fails | A warp is made for the `Terms` of a query of its own kind and result, or for its `NoTerms`; only an abstract warp leaves them open as a type parameter. |
+| [APIA6003_UnhandedTerms](rules/APIA6003_UnhandedTerms.md) | fails | A query that declares `Terms` is made of a termed query of them. |
 
 `Apia.Modelling` ships with the Apia package. It runs on every project here except the analyzers and their tests
 ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).

@@ -170,7 +170,7 @@ Every comment in code, checked again before each commit:
 
 ## Working on a change
 
-- Write a rule of Apia here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Snippers. The id of a rule ends in its name: `APIA7003_WarpRecall` is `WarpRecallRule`.
+- Write a rule of Apia here and in `docs/design-rules.md`. A rule for every repo goes to the Home repo, and its analyzer to Snippers. The id of a rule ends in its name: `APIA7003_WarpRecall` is `WarpRecallRule`. A rule of `Apia.Snippers` also has a page in `docs/rules` and a breach in `tests/Apia.Canary`.
 - The External Memory Pattern as the user describes it is the target, and the code is still behind it. If the two differ, report it as a gap in the code.
 - Apia is in alpha and no production database uses it, so a change takes the better stored format without a migration.
 - You may start and stop Apia's Postgres without asking, and the same goes for its builds and its tests.

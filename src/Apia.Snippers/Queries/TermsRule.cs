@@ -18,9 +18,10 @@ public sealed class TermsRule : DiagnosticAnalyzer
         "'{0}' is handed '{1}' as its terms. A query hands its values as a record named Terms, nested in the query "
         + "itself: declare 'public sealed record Terms(...)' in '{0}'. A query without values names itself, as "
         + "UntermedAggregateQuery<{0}, ...> does.",
-        "Queries",
+        "Apia.Snippers",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true
+        isEnabledByDefault: true,
+        helpLinkUri: "https://github.com/Meerownymous/Apia/blob/main/docs/rules/APIA6001_ForeignTerms.md"
     );
 
     private readonly DiagnosticDescriptor unhandedTerms = new(
@@ -28,9 +29,10 @@ public sealed class TermsRule : DiagnosticAnalyzer
         "A query hands the terms it declares",
         "'{0}' declares Terms and is made of no query of them, so no warp made for them ever answers. Make '{0}' of "
         + "a TermedAggregateQuery or TermedProjectionQuery of its Terms.",
-        "Queries",
+        "Apia.Snippers",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true
+        isEnabledByDefault: true,
+        helpLinkUri: "https://github.com/Meerownymous/Apia/blob/main/docs/rules/APIA6003_UnhandedTerms.md"
     );
 
     private readonly ImmutableHashSet<string> termedQueryNames = ImmutableHashSet.Create(
