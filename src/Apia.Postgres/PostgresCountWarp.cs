@@ -17,7 +17,9 @@ public sealed class PostgresCountWarp(
     IChangeStagingStores<IDocumentSession> changeStagingStores
 ) : ProjectionWarpEnvelope<ICountTerms, int>(
 #pragma warning restore APIA6002
+#pragma warning disable APIA6004 // it counts through its recall where SQL would answer differently
     (terms, recall, scopes) =>
+#pragma warning restore APIA6004
         terms.Number(
             new ImprintedEntityCounts(
                 blueprint,
