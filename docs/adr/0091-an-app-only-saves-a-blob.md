@@ -9,29 +9,29 @@ Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) and [ADR-0048](0048-a
 
 ## Decision
 
-An app only saves, reads and deletes. Uploads stay behind Apia. If raw data comes in pieces, the
-app saves the blob once for each:
+An app only saves, reads and deletes. Uploads stay behind Apia. The app saves each piece:
 
 ```csharp
 await branch.SaveBlob(video, new PartialContent(raw, from, sizeBytes));
 ```
 
-Once every byte is there, the blob is readable.
+With every byte there, the blob is readable.
 
 ## Why
 
-If the connection breaks after 3 GB, a user only resends the missing piece.
+If the connection breaks after 3 GB, a user only resends one piece.
 
 ## Consequences
 
-- Pieces belong together if they have the same blob id, details and size. Where they overlap, their bytes must be equal.
+- Pieces belong together by blob id, details and size. Where they overlap, their bytes must be equal.
   An app that replaces files adds a mark of the file to the details, such as a hash.
 - Pieces come in any order, at the same time and to different servers. If one comes twice, the later one counts.
 - Until the last piece is there, a replaced blob stays as it was. A new one is only found by its id, and its
   `RawData` throws.
-- Reading a blob in pieces fails if it is replaced meanwhile.
-- A scope checks each piece like any save.
-- If a repeated piece comes after the last one, it waits as the first piece of a next blob.
+- Reading pieces fails if the blob is replaced meanwhile.
+- A scope checks each piece. If a blob with other details comes in during the commit, that blob stays. The commit throws
+  `UnauthorizedAccessException` and removes the pieces, even for the same owner.
+- A piece repeated after the last one waits for a next blob.
 - A piece older than seven days is removed when another blob is whole.
 
 ## Rejected

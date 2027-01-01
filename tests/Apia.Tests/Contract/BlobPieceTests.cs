@@ -1,6 +1,8 @@
+using System.Collections.Concurrent;
 using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
+using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Query;
@@ -805,6 +807,164 @@ public sealed class BlobPieceTests
         Assert.IsType<Stale>(
             (await branch.Commit()).Value
         );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopeBranch_Commit_ThrowsForOneOwner_WhenTwoClaimTheSameIdAtTheSameTime(IFreshMemories memories)
+    {
+        var memory = new BlobMemory<Scan>(
+            new RamContents(),
+            new AsIdentity<Scan>(scan => scan.ScanId),
+            new CommitGatedMemory(
+                memories.Memory(new EmptyWarps()),
+                2
+            )
+        );
+        var id = Guid.NewGuid();
+        var branches = new List<IBranch>();
+        foreach (var ownerId in new[] { Guid.NewGuid(), Guid.NewGuid() })
+        {
+            var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId))
+                .NewBranch();
+            await new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 2)
+                .Stage(branch);
+            branches.Add(branch);
+        }
+
+        Assert.Single(
+            (
+                await Task.WhenAll(
+                    branches.Select(branch =>
+                        Record.ExceptionAsync(() => branch.Commit())
+                    )
+                )
+            ).OfType<UnauthorizedAccessException>()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopeBranch_Commit_RemovesTheRawDataOfTheOwnerItThrowsFor_WhenTwoClaimTheSameIdAtTheSameTime(IFreshMemories memories)
+    {
+        var written = new List<Guid>();
+        var removed = new List<Guid>();
+        var memory = new BlobMemory<Scan>(
+            new RWChangeNotingContents(new RamContents(), written, removed),
+            new AsIdentity<Scan>(scan => scan.ScanId),
+            new CommitGatedMemory(
+                memories.Memory(new EmptyWarps()),
+                2
+            )
+        );
+        var id = Guid.NewGuid();
+        var branches = new List<IBranch>();
+        foreach (var ownerId in new[] { Guid.NewGuid(), Guid.NewGuid() })
+        {
+            var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId))
+                .NewBranch();
+            await new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 2)
+                .Stage(branch);
+            branches.Add(branch);
+        }
+        var failures = await Task.WhenAll(
+            branches.Select(branch =>
+                Record.ExceptionAsync(() => branch.Commit())
+            )
+        );
+
+        Assert.Equal(
+            written.Where((_, index) => failures[index] is UnauthorizedAccessException),
+            removed
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopeBranch_Commit_KeepsTheBlobOfTheOwnerWhoCommitted_WhenTwoClaimTheSameIdAtTheSameTime(IFreshMemories memories)
+    {
+        var memory = new BlobMemory<Scan>(
+            new RamContents(),
+            new AsIdentity<Scan>(scan => scan.ScanId),
+            new CommitGatedMemory(
+                memories.Memory(new EmptyWarps()),
+                2
+            )
+        );
+        var id = Guid.NewGuid();
+        var ownerIds = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        var branches = new List<IBranch>();
+        foreach (var ownerId in ownerIds)
+        {
+            var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId))
+                .NewBranch();
+            await new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 2)
+                .Stage(branch);
+            branches.Add(branch);
+        }
+        var failures = await Task.WhenAll(
+            branches.Select(branch =>
+                Record.ExceptionAsync(() => branch.Commit())
+            )
+        );
+
+        Assert.Equal(
+            ownerIds.Where((_, index) => failures[index] is not UnauthorizedAccessException),
+            [
+                (
+                    await AssertMemory.Finds(() =>
+                        memory.Entities<Scan>()
+                            .Entity(id)
+                    )
+                ).OwnerId
+            ]
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopeBranch_Commit_WorksForOneOwnerOnly_WhenTheOtherOneSavesTwoPiecesAtTheSameTime(IFreshMemories memories)
+    {
+        var memory = new BlobMemory<Scan>(
+            new RamContents(),
+            new AsIdentity<Scan>(scan => scan.ScanId),
+            new CommitGatedMemory(
+                memories.Memory(new EmptyWarps()),
+                3
+            )
+        );
+        var id = Guid.NewGuid();
+        var wholeOwnerId = Guid.NewGuid();
+        var pieceOwnerId = Guid.NewGuid();
+        var committedOwnerIds = new ConcurrentBag<Guid>();
+        var branches = new List<(Guid OwnerId, IBranch Branch)>();
+        foreach (
+            var piece in
+                new (Guid OwnerId, byte[] RawData, long From)[]
+                {
+                    (wholeOwnerId, [1, 2], 0),
+                    (pieceOwnerId, [1], 0),
+                    (pieceOwnerId, [2], 1)
+                }
+        )
+        {
+            var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, piece.OwnerId))
+                .NewBranch();
+            await new PlantablePiece<Scan>(new Scan(id, piece.OwnerId), piece.RawData, piece.From, 2)
+                .Stage(branch);
+            branches.Add((piece.OwnerId, branch));
+        }
+        await Task.WhenAll(
+            branches.Select(saved =>
+                Record.ExceptionAsync(async () =>
+                {
+                    await AssertBranch.Commits(() => saved.Branch.Commit());
+                    committedOwnerIds.Add(saved.OwnerId);
+                })
+            )
+        );
+
+        Assert.Single(committedOwnerIds.Distinct());
     }
 
     [SkippableTheory]
