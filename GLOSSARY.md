@@ -22,7 +22,7 @@ _Avoid_: Blob store, bucket
 
 **Piece**:
 A part of the raw data of a **Blob**, saved before the rest is there (`PartialContent`). Once every byte is there, the
-blob is readable.
+blob is readable. `MissingBytesQuery` names the bytes that are still to be saved.
 _Avoid_: Upload, part, chunk, block
 
 **Blueprint**:

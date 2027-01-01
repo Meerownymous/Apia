@@ -58,7 +58,9 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
     private OneOf<IScope<T>, None> BlobScopeOrNone<T>() =>
         typeof(T).IsAssignableTo(typeof(IBlob<TEntity>))
             ? DetailsScope<T>(scope)
-            : new None(typeof(T));
+            : typeof(T) == typeof(BlobPiece<TEntity>)
+                ? PieceScope<T>(scope)
+                : new None(typeof(T));
 
     private static BlobScope<T> DetailsScope<T>(IScope<TEntity> details) =>
         new(
@@ -66,6 +68,15 @@ public sealed class EntityScopes<TEntity>(IScope<TEntity> scope) : IScopes
             entity => entity is IBlob<TEntity> blob && details.CanRead(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanWrite(blob.Details()),
             entity => entity is IBlob<TEntity> blob && details.CanDelete(blob.Details())
+#pragma warning restore SNIP1022_ClassQuestion
+        );
+
+    private static BlobScope<T> PieceScope<T>(IScope<TEntity> details) =>
+        new(
+#pragma warning disable SNIP1022_ClassQuestion
+            entity => entity is BlobPiece<TEntity> piece && details.CanRead(piece.Details),
+            entity => entity is BlobPiece<TEntity> piece && details.CanWrite(piece.Details),
+            entity => entity is BlobPiece<TEntity> piece && details.CanDelete(piece.Details)
 #pragma warning restore SNIP1022_ClassQuestion
         );
 
