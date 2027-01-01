@@ -850,8 +850,8 @@ foreach (var range in missing)
     Console.WriteLine($"{range.LengthBytes} bytes from {range.From}");
 ```
 
-If somebody changes the details while we save the last piece, the blob stays as it is, and no piece is lost. We ask for
-the missing bytes and save them again.
+If somebody changes the details while we commit the last piece, their change stays, and no piece is lost. We can ask for
+the missing bytes and save them again. The blob then gets the details that we saved with its pieces.
 
 Two different files for one poster can have the same size. Apia only tells them apart by the details, so we add
 something that marks the file:

@@ -52,7 +52,7 @@ public sealed class BlobsAsEntities<TDetails>(
                 var isIncomplete = found is { Value: NotFound }
                     && await blobs.incomplete
                         .Entity(id)
-                        .Match(newest => true, _ => false);
+                        .Match(incomplete => true, _ => false);
                 if (found is { Value: NotFound } && !isIncomplete)
                     found = await blobs.Entity(id);
                 return isIncomplete
