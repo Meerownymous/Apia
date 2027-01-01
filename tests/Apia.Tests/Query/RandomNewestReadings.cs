@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
 
-/// <summary>Answers for random readings that lie ticks apart, after each of two branches changed some.</summary>
+/// <summary>Answers for random readings that lie ticks apart, in two branches that changed some and after each commit.</summary>
 // The same seed makes the same readings and asks the same starts.
 public sealed class RandomNewestReadings(int seed, IMemory memory) : IAsyncEnumerable<Reading>
 {
@@ -45,6 +45,16 @@ public sealed class RandomNewestReadings(int seed, IMemory memory) : IAsyncEnume
                 await foreach (var reading in branch.Aggregate(new NewestReadingsQuery(start, sensors)))
                     yield return reading;
             await AssertBranch.Commits(() => branch.Commit());
+            await foreach (
+                var reading in
+                    memory.Aggregate(
+                        new NewestReadingsQuery(
+                            RandomMoment(random),
+                            sensors
+                        )
+                    )
+            )
+                yield return reading;
         }
     }
 

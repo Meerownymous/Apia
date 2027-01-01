@@ -12,7 +12,8 @@ using Marten.Schema;
 namespace Apia.Postgres;
 
 /// <summary>Warp that finds the newest entities by key through an index that begins with the key.</summary>
-// The query answers if there is no such index, or if SQL would give a different answer.
+// The query answers if there is no such index, or if SQL would give a different answer. SQL gives the rows unsorted,
+// because Postgres would sort many of them on disk.
 #pragma warning disable APIA6002_WarpTerms
 public sealed class NewestByKeyWarp<T>(
     IDocumentStore recallDocuments,
@@ -41,7 +42,7 @@ public sealed class NewestByKeyWarp<T>(
             && new EntityMembers(terms.Key.Body)
                 .Any(key => IsFoundByIndex(memorizingDocuments, key))
                 ? new NewestByKeyEntities<T>(
-                    Candidates(recallDocuments, memorizingDocuments, terms, scopes),
+                    NewestFirst(recallDocuments, memorizingDocuments, terms, scopes),
                     terms
                 )
                 : new NewestByKeyEntities<T>(recall, terms)
@@ -58,7 +59,7 @@ public sealed class NewestByKeyWarp<T>(
     private static IDocumentType Mapping(IDocumentStore documents) =>
         documents.Options.FindOrResolveDocumentType(typeof(T));
 
-    private static async IAsyncEnumerable<T> Candidates(
+    private static async IAsyncEnumerable<T> NewestFirst(
         IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
         NewestByKeyTerms<T> terms,
@@ -66,9 +67,10 @@ public sealed class NewestByKeyWarp<T>(
     )
     {
         await memorizingDocuments.Storage.Database.EnsureStorageExistsAsync(typeof(T));
+        var moment = terms.Moment.Compile();
         await foreach (
             var candidate in
-                new PostgresResults<T>(
+                new PostgresResults<(Guid Id, T Entity)>(
                     recallDocuments,
                     [
                         new NewestByKeyRows<T>(
@@ -77,14 +79,17 @@ public sealed class NewestByKeyWarp<T>(
                             terms
                         )
                     ],
-                    rows => $"select d.data from {rows[0]} d order by d.id",
-                    row =>
-                        recallDocuments.Options.Serializer()
-                            .FromJsonAsync<T>(row, 0)
-                            .AsTask(),
+                    rows => $"select d.data, d.id from {rows[0]} d",
+                    async row =>
+                        (
+                            row.GetGuid(1),
+                            await recallDocuments.Options.Serializer()
+                                .FromJsonAsync<T>(row, 0)
+                        ),
                     []
-                )
+                ).OrderByDescending(candidate => moment(candidate.Entity))
+                    .ThenByDescending(candidate => candidate.Id)
         )
-            yield return candidate;
+            yield return candidate.Entity;
     }
 }

@@ -143,6 +143,34 @@ public sealed class NewestByKeyTests
 
     [SkippableTheory]
     [ClassData(typeof(TheoryMemoryBundle))]
+    public async Task Results_BeginWithTheLatestMoment_AndTheHighestIdAmongEqualOnes(ITheoryMemory memories)
+    {
+        var start = DateTimeOffset.UnixEpoch;
+        var memory = memories.Memory(new ReadingBlueprint());
+        var sensors = Enumerable.Range(0, 3)
+            .Select(_ => Guid.NewGuid())
+            .ToArray();
+        var readings = Enumerable.Range(0, 60)
+            .Select(number =>
+                new Reading(
+                    Guid.NewGuid(),
+                    sensors[number % 3],
+                    start.AddTicks(1 + number % 4)
+                )
+            ).ToArray();
+        await new PlantableEntities<Reading>(readings)
+            .Plant(memory);
+
+        Assert.Equal(
+            readings.OrderByDescending(reading => reading.MeasuredAt)
+                .ThenByDescending(reading => reading.ReadingId),
+            await memory.Aggregate(new NewestReadingsQuery(start, sensors))
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(TheoryMemoryBundle))]
     public async Task Results_HoldAnEntityOnce_WhenItsKeyIsAskedTwice(ITheoryMemory memories)
     {
         var start = DateTimeOffset.UnixEpoch;
