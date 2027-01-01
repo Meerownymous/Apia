@@ -539,7 +539,7 @@ public sealed class ConditionLanguageTests
     public async Task Entities_Matching_StreamsTheEntitiesWithAnItem_WhenAnyAsksNothing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Seat>(
+        await new PlantableEntities<Seat>(
             new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
             new Seat(Guid.NewGuid(), "free", [])
         ).Plant(memory);
@@ -558,7 +558,7 @@ public sealed class ConditionLanguageTests
     public async Task Entities_Matching_StreamsTheEntitiesWithoutAnItem_WhenTheConditionNegatesAnAnyThatAsksNothing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Seat>(
+        await new PlantableEntities<Seat>(
             new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
             new Seat(Guid.NewGuid(), "free", [])
         ).Plant(memory);
@@ -577,7 +577,7 @@ public sealed class ConditionLanguageTests
     public async Task Scoped_Entities_All_StreamsTheEntitiesWithAnItem_WhenTheScopeAsksAny(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Seat>(
+        await new PlantableEntities<Seat>(
             new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
             new Seat(Guid.NewGuid(), "free", [])
         ).Plant(memory);
@@ -597,7 +597,7 @@ public sealed class ConditionLanguageTests
     public async Task Scoped_Entities_All_StreamsTheEntitiesWithoutAnItem_WhenTheScopeNegatesAny(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Seat>(
+        await new PlantableEntities<Seat>(
             new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
             new Seat(Guid.NewGuid(), "free", [])
         ).Plant(memory);
@@ -617,7 +617,7 @@ public sealed class ConditionLanguageTests
     public async Task Entities_Matching_CombinesAnAnyThatAsksNothing_WithAComparison(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Album>(
+        await new PlantableEntities<Album>(
             new Album(Guid.NewGuid(), "Dawn", [], DayOfWeek.Friday),
             new Album(Guid.NewGuid(), "Dusk", [], DayOfWeek.Friday),
             new Album(
