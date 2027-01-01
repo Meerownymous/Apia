@@ -2,6 +2,7 @@ using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
@@ -117,10 +118,12 @@ public sealed class MissingBytesQueryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await memory.CommitOrThrow(branch =>
-            branch.SaveBlob(
-                new Poster(id, "Night"),
-                new MemoryStream([1, 2, 3])
+        await AssertMemory.Commits(() =>
+            memory.Commit(branch =>
+                branch.SaveBlob(
+                    new Poster(id, "Night"),
+                    new MemoryStream([1, 2, 3])
+                )
             )
         );
 
@@ -329,33 +332,35 @@ public sealed class MissingBytesQueryTests
         var details = new Poster(Guid.NewGuid(), "Night");
         var fingerprint = new JsonIdentity<Poster>()
             .Of(details);
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(
-                new BlobPiece<Poster>(
-                    Guid.NewGuid(),
-                    details.PosterId,
-                    details,
-                    fingerprint,
-                    0,
-                    2,
-                    3,
-                    DateTime.UtcNow.AddMinutes(-1)
-                )
-            );
-            await branch.Save(
-                new BlobPiece<Poster>(
-                    Guid.NewGuid(),
-                    details.PosterId,
-                    details,
-                    fingerprint,
-                    2,
-                    1,
-                    3,
-                    DateTime.UtcNow
-                )
-            );
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(
+                    new BlobPiece<Poster>(
+                        Guid.NewGuid(),
+                        details.PosterId,
+                        details,
+                        fingerprint,
+                        0,
+                        2,
+                        3,
+                        DateTime.UtcNow.AddMinutes(-1)
+                    )
+                );
+                await branch.Save(
+                    new BlobPiece<Poster>(
+                        Guid.NewGuid(),
+                        details.PosterId,
+                        details,
+                        fingerprint,
+                        2,
+                        1,
+                        3,
+                        DateTime.UtcNow
+                    )
+                );
+            })
+        );
 
         Assert.Equal(
             [new RawDataRange(2, 1)],

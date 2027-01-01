@@ -5,6 +5,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
@@ -33,8 +34,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[100_000..200_000], 100_000, 300_000)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -56,8 +59,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
 
         Assert.Equal(300_000, stream.Length);
@@ -77,8 +82,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         stream.Seek(177_777, SeekOrigin.Begin);
         using var copy = new MemoryStream();
@@ -95,8 +102,10 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [], 0, 0)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -112,8 +121,10 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
 
         await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
@@ -128,8 +139,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 4)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
 
         await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
@@ -142,8 +155,10 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
 
         Assert.Equal(new Poster(id, "Night"), blob.Details());
     }
@@ -194,8 +209,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -213,8 +230,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [2, 3, 4, 5], 1, 5)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -234,8 +253,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -295,8 +316,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Day"), [7, 8], 0, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -316,8 +339,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Day"), [9], 2, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -339,8 +364,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [9], 2, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -400,8 +427,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Day"), [9], 2, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
 
         await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
@@ -416,8 +445,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [9], 2, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
 
         await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
@@ -438,7 +469,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Stage(stale);
-        await Record.ExceptionAsync(stale.CommitOrThrow);
+        _ = await stale.Commit();
 
         Assert.False(
             await memory.Entities<IBlob<Poster>>()
@@ -467,7 +498,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [1, 2], 0, 3)
             .Stage(stale);
-        await Record.ExceptionAsync(stale.CommitOrThrow);
+        _ = await stale.Commit();
 
         Assert.Equal(written, removed);
     }
@@ -512,8 +543,10 @@ public sealed class BlobPieceTests
         );
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -546,7 +579,7 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await memory.CommitOrThrow(async branch => await branch.Delete<IBlob<Poster>>(id));
+        await AssertMemory.Commits(() => memory.Commit(async branch => await branch.Delete<IBlob<Poster>>(id)));
 
         Assert.False(
             await memory.Entities<IBlob<Poster>>()
@@ -568,7 +601,7 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await memory.CommitOrThrow(async branch => await branch.Delete<IBlob<Poster>>(id));
+        await AssertMemory.Commits(() => memory.Commit(async branch => await branch.Delete<IBlob<Poster>>(id)));
 
         Assert.Equal(written, removed);
     }
@@ -581,11 +614,13 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        await memory.CommitOrThrow(async branch => await branch.Delete<IBlob<Poster>>(id));
+        await AssertMemory.Commits(() => memory.Commit(async branch => await branch.Delete<IBlob<Poster>>(id)));
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
 
         await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
     }
@@ -631,8 +666,10 @@ public sealed class BlobPieceTests
                         .Plant(memory)
                 )
         );
-        var blob = await memory.Entities<IBlob<Scan>>()
-            .EntityOrThrow(details.ScanId);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Scan>>()
+                .Entity(details.ScanId)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -657,8 +694,10 @@ public sealed class BlobPieceTests
                         .Plant(memory)
                 )
         );
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -676,10 +715,12 @@ public sealed class BlobPieceTests
             .ToArray();
         await Task.WhenAll(
             asked.Select(counts =>
-                memory.CommitOrThrow(async branch =>
-                    await branch.SaveBlob(
-                        new Poster(Guid.NewGuid(), "Night"),
-                        new PartialContent(new ReadSizeNotingStream(new byte[1_000_000], counts), 0, 2_000_000)
+                AssertMemory.Commits(() =>
+                    memory.Commit(async branch =>
+                        await branch.SaveBlob(
+                            new Poster(Guid.NewGuid(), "Night"),
+                            new PartialContent(new ReadSizeNotingStream(new byte[1_000_000], counts), 0, 2_000_000)
+                        )
                     )
                 )
             )
@@ -737,8 +778,10 @@ public sealed class BlobPieceTests
             new PlantablePiece<Poster>(new Poster(id, "Night"), raw[200_000..], 200_000, 300_000),
             new PlantablePiece<Poster>(new Poster(id, "Night"), raw[..100_000], 0, 300_000)
         ).Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -841,9 +884,11 @@ public sealed class BlobPieceTests
                         )
                 )
         );
-        var blob = await blueprint.In(backend)
-            .Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            blueprint.In(backend)
+                .Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);

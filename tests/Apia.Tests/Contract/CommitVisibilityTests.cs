@@ -1,4 +1,5 @@
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
@@ -17,7 +18,7 @@ public sealed class CommitVisibilityTests
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(new User(userId, "stored"));
         await plantingBranch.Save(new Post(postId, userId, "stored", 0, DateTime.UnixEpoch));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var inversions = new List<bool>();
         foreach (var round in Enumerable.Range(0, 20))
         {

@@ -60,7 +60,7 @@ public sealed class PostLikingTests
                 await new PostLiking(
                     new CommitDelayingMemorizing(
                         memory.Memorizing(),
-                        () => memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId))
+                        () => AssertMemory.Commits(() => memory.Commit(branch => branch.Delete<Post>(post.PostId)))
                     )
                 ).Run(new(Guid.NewGuid(), post.PostId))
             ).Value
@@ -93,7 +93,7 @@ public sealed class PostLikingTests
         var memory = new RamMemory(new ApplicationBlueprint());
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         return memory;
     }
 

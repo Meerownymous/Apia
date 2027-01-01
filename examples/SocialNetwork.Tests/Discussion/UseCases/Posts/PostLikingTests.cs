@@ -1,6 +1,7 @@
 using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Planting;
 using SocialNetwork.Discussion;
@@ -200,7 +201,7 @@ public sealed class PostLikingTests
                         new PostLiking(
                             new CommitDelayingMemorizing(
                                 discussion.Memorizing(),
-                                () => memory.CommitOrThrow(branch => branch.Delete<Post>(postId))
+                                () => AssertMemory.Commits(() => memory.Commit(branch => branch.Delete<Post>(postId)))
                             )
                         )
                 ).Run(new(Guid.NewGuid(), postId))

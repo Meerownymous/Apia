@@ -1,6 +1,7 @@
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Xunit;
@@ -16,14 +17,14 @@ public sealed class CommitDelayingMemorizingTests
         var ada = new User(Guid.NewGuid(), "ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(ada);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = new CommitDelayingMemorizing(
             memory.Memorizing(),
             async () =>
             {
                 var meddlingBranch = memory.NewBranch();
                 await meddlingBranch.Save(ada with { Username = "grace" });
-                await meddlingBranch.CommitOrThrow();
+                await AssertBranch.Commits(() => meddlingBranch.Commit());
             }
         ).NewBranch();
         await branch.Entities<User>()
@@ -44,7 +45,7 @@ public sealed class CommitDelayingMemorizingTests
         var branch = new CommitDelayingMemorizing(memory.Memorizing(), () => Task.CompletedTask)
             .NewBranch();
         await branch.Save(ada);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             "ada",

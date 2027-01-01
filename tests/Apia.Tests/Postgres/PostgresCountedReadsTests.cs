@@ -1,6 +1,7 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Store;
 using Apia.Postgres;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Databases;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -23,11 +24,11 @@ public sealed class PostgresCountedReadsTests
             )
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
-        await memory.CommitOrThrow(branch => branch.Save(post));
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Save(post)));
 
         async IAsyncEnumerable<Post> RewriteCommittingPosts(IStore<Post> store)
         {
-            await memory.CommitOrThrow(branch => branch.Save(post with { Content = "second" }));
+            await AssertMemory.Commits(() => memory.Commit(branch => branch.Save(post with { Content = "second" })));
             await foreach (var stored in
                 store.All()
             )

@@ -1,5 +1,6 @@
 using Apia.Memory.Branch;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Xunit;
@@ -15,7 +16,7 @@ public sealed class QuestionForbiddingMemorizingTests
         var ada = new User(Guid.NewGuid(), "ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(ada);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         Assert.Equal(
             "ada",

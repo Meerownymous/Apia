@@ -1,4 +1,7 @@
 # The maintainer alone approves a line: rule, file, reason.
+SNIP1001_StaticClass  tests/Apia.Test.Shared/AssertBranch.cs  an assertion is called on its class, as in xUnit
+SNIP1001_StaticClass  tests/Apia.Test.Shared/AssertMemory.cs  an assertion is called on its class, as in xUnit
+SNIP1001_StaticClass  tests/Apia.Test.Shared/AssertRecall.cs  an assertion is called on its class, as in xUnit
 SNIP1002_InterfaceCount  src/Apia.Postgres/BatchCommittingTransformOperation.cs  Marten asks the operation itself and offers no other way
 SNIP1002_InterfaceCount  src/Apia.Postgres/DeadlockTransformOperation.cs         Marten asks the operation itself and offers no other way
 SNIP1003_InterfaceRequired  tests/Apia.Tests/Foreign/CaselessTitle.cs    stands for a result of an app without Snippers
@@ -14,6 +17,9 @@ SNIP1009_RecordBehaviour  tests/Apia.Tests/Foreign/DatedTitle.cs  stands for a r
 SNIP1009_RecordBehaviour  tests/Apia.Tests/Foreign/LikeLevel.cs  stands for a result of an app without Snippers
 SNIP1009_RecordBehaviour  tests/Apia.Tests/Foreign/ViewedPicture.cs  stands for a result of an app without Snippers
 SNIP1010_PublicMember  tests/Apia.Tests/Foreign/LabelledAddress.cs  stands for a result of an app without Snippers
+SNIP1010_PublicMember  tests/Apia.Test.Shared/AssertBranch.cs  an assertion is called on its class, as in xUnit
+SNIP1010_PublicMember  tests/Apia.Test.Shared/AssertMemory.cs  an assertion is called on its class, as in xUnit
+SNIP1010_PublicMember  tests/Apia.Test.Shared/AssertRecall.cs  an assertion is called on its class, as in xUnit
 SNIP1016_NullLiteral  src/Apia/Null/NullFallback.cs  a third-party API answers null, and this class alone takes it
 SNIP1021_Cast  src/Apia/Sources/StickyObjectSource.cs  a source of objects of any type by design, which keeps each under its type
 SNIP1021_Cast  src/Apia/Memory/Scope/EntityScopes.cs  a source of scopes for any entity by design, which holds the one of its own

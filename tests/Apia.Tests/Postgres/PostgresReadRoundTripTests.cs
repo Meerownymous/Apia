@@ -1,3 +1,4 @@
+using Apia.Test.Shared;
 using Apia.Test.Shared.Databases;
 using Apia.Tests.Entities;
 using Xunit;
@@ -14,7 +15,7 @@ public sealed class PostgresReadRoundTripTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = memory.NewBranch();
         commands.Clear();
         await branch.Entities<Post>()

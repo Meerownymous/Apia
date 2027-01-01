@@ -1,4 +1,5 @@
 using Apia.Memory.Blueprint;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
@@ -16,7 +17,7 @@ public sealed class RamTheoryMemoryTests
         var branch = blueprint.In(backend)
             .NewBranch();
         await branch.Save(ada);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.True(
             await blueprint.In(backend)

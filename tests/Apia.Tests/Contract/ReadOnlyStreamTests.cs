@@ -1,6 +1,7 @@
 using Apia.Memory.Blobs;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
@@ -19,8 +20,10 @@ public sealed class ReadOnlyStreamTests
         var id = Guid.NewGuid();
         await new PlantableBlob<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var raw = await blob.RawData();
 
         Assert.False(raw.CanWrite);
@@ -36,8 +39,10 @@ public sealed class ReadOnlyStreamTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var raw = await blob.RawData();
 
         Assert.False(raw.CanWrite);

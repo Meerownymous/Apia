@@ -3,6 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
@@ -46,14 +47,14 @@ public sealed class CommitComparisonTests
         var plantingBranch = memorizing.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = memorizing.NewBranch();
         foreach (var post in posts)
             await branch.Entities<Post>()
                 .Entity(post.PostId);
         await branch.Save(posts[0] with { Content = "rewritten" });
         askedIds.Clear();
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Empty(askedIds);
     }
@@ -89,17 +90,17 @@ public sealed class CommitComparisonTests
         var plantingBranch = memorizing.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = memorizing.NewBranch();
         foreach (var post in posts)
             await branch.Entities<Post>()
                 .Entity(post.PostId);
         var overtakingBranch = memorizing.NewBranch();
         await overtakingBranch.Save(posts[0] with { Content = "overtaken" });
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
         await branch.Save(posts[0] with { Content = "rewritten" });
         askedIds.Clear();
-        await Record.ExceptionAsync(branch.CommitOrThrow);
+        await Record.ExceptionAsync(branch.Commit);
 
         Assert.Single(askedIds);
     }
@@ -115,10 +116,10 @@ public sealed class CommitComparisonTests
             .Projection(new AuthorNotingCountQuery(Guid.NewGuid(), askings));
         var elsewhere = memory.NewBranch();
         await elsewhere.Save(new User(Guid.NewGuid(), "Ralph"));
-        await elsewhere.CommitOrThrow();
+        await AssertBranch.Commits(() => elsewhere.Commit());
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();
-        await askingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => askingBranch.Commit());
 
         Assert.Empty(askings);
     }
@@ -134,10 +135,10 @@ public sealed class CommitComparisonTests
             .Projection(new AuthorNotingCountQuery(Guid.NewGuid(), askings));
         var elsewhere = memory.NewBranch();
         await elsewhere.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await elsewhere.CommitOrThrow();
+        await AssertBranch.Commits(() => elsewhere.Commit());
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();
-        await askingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => askingBranch.Commit());
 
         Assert.Equal(2, askings.Count);
     }
@@ -159,7 +160,7 @@ public sealed class CommitComparisonTests
             .Plant(memory);
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
         askings.Clear();
-        await askingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => askingBranch.Commit());
 
         Assert.Empty(askings);
     }

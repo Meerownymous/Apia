@@ -1,3 +1,4 @@
+using Apia.Test.Shared;
 using System.Diagnostics;
 using Apia.Memory.Branch;
 using Apia.Test.Shared.Databases;
@@ -35,7 +36,7 @@ public sealed class DeadlockCount(
                 var memory = new ExamplePostgresMemory(documents);
                 foreach (var _ in Enumerable.Range(0, COMMIT_PAIRS))
                 {
-                    await memory.CommitOrThrow(planting);
+                    await AssertMemory.Commits(() => memory.Commit(planting));
                     await Task.WhenAll(
                         Task.Run(() => memory.Commit(firstStaging)),
                         Task.Run(() => memory.Commit(secondStaging))

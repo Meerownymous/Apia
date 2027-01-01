@@ -3,6 +3,7 @@ using Apia.Indexes;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Store;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
@@ -34,7 +35,7 @@ public sealed class RamMemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(user);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var postReading = memory.Entities<Post>()
             .Entity(Guid.NewGuid());
         try

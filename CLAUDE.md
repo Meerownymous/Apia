@@ -39,8 +39,13 @@ Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the 
 - Pass what a third-party API returns through `NullFallback`, which uses the value or the fallback, or through `NoNull`, which uses the value or throws. Only `NullFallback` compares with null, and only these two take a `?` (SNIP1016_NullLiteral, SNIP1026_NullableSignature).
 - For something that may be missing, use an array that may be empty, `Func<T, object[]>`, or a `OneOf` if the caller has to handle it. A signature never has a `?` (SNIP1026_NullableSignature).
 - An entity of an app may still have a `?`, and Apia stores it. `Booking` and `MeasuredPicture` in the tests check this.
-- If an exception should report the refusal, use `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
-- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002_UnreadCommit warns if nothing reads the outcome of a commit.
+
+### Outcomes
+
+- An expected outcome that the code can't settle itself is a value in the return type, up to the edge of the app. The edge answers it, as an endpoint makes a status of it (docs/adr/0097).
+- An exception only reports what the caller can't expect, such as a lost connection or a broken promise of the code.
+- Name the answer where you ask: `branch.CommitOr(new Conflict(…))`, `entities.EntityOr(id, new NoSuchPost(id))`.
+- `memory.Commit(async branch => …)` and `memory.CommitOr(async branch => …, answer)` run a block on a new branch and commit it. APIA7002_UnreadCommit warns if nothing reads the outcome of a commit.
 
 ## Names
 
@@ -58,7 +63,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ### Decorate and compose
 
-- A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOrThrow`, `EntityOrThrow`, `EntityOr` and `SaveBlob`. A smart of a feature returns the blueprint, so that you can chain the next one.
+- A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOr`, `EntityOr` and `SaveBlob`. A smart of a feature returns the blueprint, so that you can chain the next one.
 - If a memory does more for an entity than store it, that is a feature of the entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. If a memory needs a new option, check whether it can be a feature before you add a constructor parameter.
 - A feature has a smart that adds it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The constructor keeps its array of features as well.
 - Blueprints and features only set up a memory: they decorate its stores and the memory itself, and answer nothing at run time. The decorated store does the work at run time: the store of a seldom written entity counts its own commits.
@@ -128,6 +133,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ## Tests
 
+- A test commits with `AssertBranch.Commits` or `AssertMemory.Commits`, and reads one entity with `Finds` of `AssertMemory`, `AssertRecall` or `AssertBranch`. They fail with the names of what changed or is missing.
 - The whole suite runs against a real Postgres, and no test is skipped.
 - If a suite checks that a surface keeps its promises, name it after what it checks.
 - An entity made for tests goes into `Entities`.

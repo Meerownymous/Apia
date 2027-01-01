@@ -4,6 +4,8 @@ status: accepted
 
 # A memory runs a block and commits it
 
+Amended by [ADR-0097](0097-an-expected-outcome-is-a-value.md): `CommitOr` replaces `CommitOrThrow`.
+
 ## Decision
 
 A memory runs a block on a new branch and commits the branch when the block ends:

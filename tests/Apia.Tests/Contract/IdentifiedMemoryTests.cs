@@ -1,4 +1,5 @@
 using Apia.Memory.Blueprint;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
@@ -15,7 +16,7 @@ public sealed class IdentifiedMemoryTests
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(ada);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             ada,
@@ -42,7 +43,7 @@ public sealed class IdentifiedMemoryTests
         );
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             post,
@@ -60,7 +61,7 @@ public sealed class IdentifiedMemoryTests
         var photo = new Photo(Guid.NewGuid());
         var branch = memory.NewBranch();
         await branch.Save(photo);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             photo,
@@ -78,13 +79,13 @@ public sealed class IdentifiedMemoryTests
         var ada = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(ada);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(ada.UserId);
         var writingBranch = memory.NewBranch();
         await writingBranch.Save(ada with { Username = "Grace" });
-        await writingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => writingBranch.Commit());
         await readingBranch.Save(ada with { Username = "Ralph" });
 
         Assert.True(
@@ -106,7 +107,7 @@ public sealed class IdentifiedMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                 {
                     await branch.Save(new Note(Guid.NewGuid(), "nobody gave an identity"));
-                    await branch.CommitOrThrow();
+                    await AssertBranch.Commits(() => branch.Commit());
                 })
             ).Message
         );
