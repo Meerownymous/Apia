@@ -9,6 +9,7 @@ using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Planting;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Identity;
@@ -178,7 +179,7 @@ public sealed class EntityBlueprintTests
             night,
             await memory.Entities<IBlob<Poster>>()
                 .Entity(night.PosterId)
-                .Match(found => found.Details(), _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found.Details(), _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -194,7 +195,7 @@ public sealed class EntityBlueprintTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(night.PosterId)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
 
         Assert.Equal(1, stream.ReadByte());
@@ -214,7 +215,7 @@ public sealed class EntityBlueprintTests
         var blob = await blueprint.In(backend)
             .Entities<IBlob<Poster>>()
             .Entity(night.PosterId)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
 
         Assert.Equal(1, stream.ReadByte());

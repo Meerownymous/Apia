@@ -1,11 +1,12 @@
-using Apia.Memory;
 using Apia.File;
+using Apia.Memory;
 using Apia.Memory.Branch.Commit;
 using Apia.Query;
 using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.File;
@@ -129,7 +130,7 @@ public sealed class FileMemoryTests
             measuredMeasurement,
             await memory.Entities<Measurement>()
                 .Entity(measuredMeasurement.MeasurementId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -303,7 +304,7 @@ public sealed class FileMemoryTests
             user with { Username = "round 49" },
             await memory.Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -784,7 +785,7 @@ public sealed class FileMemoryTests
             await new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
                 .Entities<User>()
                 .Entity(lateUser.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -811,7 +812,7 @@ public sealed class FileMemoryTests
             user with { Username = "changed in round 1" },
             await idleMemory.Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 

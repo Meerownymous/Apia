@@ -1,3 +1,4 @@
+using System.Text;
 using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
@@ -13,7 +14,7 @@ using Apia.Tests.Entities;
 using Apia.Tests.Planting;
 using Apia.Tests.Scoping;
 using Apia.Tests.Storing;
-using System.Text;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -37,7 +38,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -62,7 +63,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
 
         Assert.Equal(raw.Length, stream.Length);
@@ -85,7 +86,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         stream.Seek(131_077, SeekOrigin.Begin);
@@ -111,7 +112,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         await stream.CopyToAsync(Stream.Null);
         using var copy = new MemoryStream();
@@ -135,7 +136,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -160,7 +161,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             await memory.Entities<IBlob<Poster>>()
                 .Entity(id)
-                .Match(found => found.Details(), _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found.Details(), _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -184,7 +185,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => secondBranch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -210,7 +211,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -231,7 +232,7 @@ public sealed class BlobTests
         );
         var blob = await branch.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -403,7 +404,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var poster = await memory.Entities<Concert>()
             .Entity(concert.ConcertId)
-            .Match(found => found.PosterId, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found.PosterId, _ => throw new InvalidOperationException("NoSuch<Guid>"));
 
         Assert.True(
             await memory.Entities<IBlob<Poster>>()
@@ -740,7 +741,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -766,7 +767,7 @@ public sealed class BlobTests
         await Record.ExceptionAsync(branch.Commit);
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -1087,7 +1088,7 @@ public sealed class BlobTests
         await Record.ExceptionAsync(branch.Commit);
         var blob = await memory.Entities<IBlob<Scan>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -1141,7 +1142,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         await stream.ReadExactlyAsync(new byte[16]);
 
@@ -1220,7 +1221,7 @@ public sealed class BlobTests
         ).Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await new PlantableBlob<Poster>(
             new Poster(id, "Day"),
             [4, 5, 6]
@@ -1246,7 +1247,7 @@ public sealed class BlobTests
         ).Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await new PlantableBlob<Poster>(
             new Poster(id, "Night"),
             [4, 5, 6]
@@ -1306,7 +1307,7 @@ public sealed class BlobTests
         {
             var blob = await memory.Entities<IBlob<Recording>>()
                 .Entity(recording.RecordingId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
             await using var stream = await blob.RawData();
             await stream.CopyToAsync(copy);
         }
@@ -1330,7 +1331,7 @@ public sealed class BlobTests
         ).Plant(memory);
         var blob = await memory.Entities<IBlob<Recording>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
@@ -1353,7 +1354,7 @@ public sealed class BlobTests
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
-            .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
+            .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);

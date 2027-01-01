@@ -1,12 +1,13 @@
-using Apia.Memory;
-using Apia.Test.Shared;
 using System.Text;
 using Apia.File;
 using Apia.Identity;
+using Apia.Memory;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Cost;
@@ -39,7 +40,7 @@ public sealed class PointReadTests
             sought,
             await memory.Entities<User>()
                 .Entity(sought.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 

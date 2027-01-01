@@ -1,6 +1,6 @@
 using Apia.Memory.Entities;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Blobs;
 
@@ -21,28 +21,28 @@ public sealed class IncompleteBlobEntities<TDetails>(
                 .Select(piece => piece.Id)
                 .Take(1)
                 .ToListAsync();
-            var isNew = firstId.Count > 0 && await locations.Entity(id) is { Value: NotFound };
+            var isNew = firstId.Count > 0 && await locations.Entity(id) is { Value: NoSuch<Guid> };
             return isNew
                 ? await IncompleteOrNotFound(id, firstId[0], pieces, contents)
-                : new NotFound(id);
+                : new NoSuch<Guid>(id);
         },
         () => throw ForbiddenReadException(),
         _ => throw ForbiddenReadException()
     )
 {
-    private static Task<OneOf<IncompleteNewBlob<IBlob<TDetails>>, NotFound>> IncompleteOrNotFound(
+    private static Task<OneOf<IncompleteNewBlob<IBlob<TDetails>>, NoSuch<Guid>>> IncompleteOrNotFound(
         Guid id, Guid firstId, IEntities<BlobPiece<TDetails>> pieces, IContents contents
     ) =>
         pieces.Entity(firstId)
             .Match(
-                OneOf<IncompleteNewBlob<IBlob<TDetails>>, NotFound> (piece) =>
+                OneOf<IncompleteNewBlob<IBlob<TDetails>>, NoSuch<Guid>> (piece) =>
                     IncompleteBlob(
                         new AsBlob<TDetails>(
                             piece.Details,
                             new LambdaContent(() => contents.RawData(piece.Id))
                         )
                     ),
-                _ => new NotFound(id)
+                _ => new NoSuch<Guid>(id)
             );
 
     private static IncompleteNewBlob<IBlob<TDetails>> IncompleteBlob(IBlob<TDetails> first) =>

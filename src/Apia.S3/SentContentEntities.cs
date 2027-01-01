@@ -2,8 +2,8 @@ using System.Net;
 using Amazon.S3;
 using Apia.Memory.Blobs;
 using Apia.Memory.Entities;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.S3;
 
@@ -16,7 +16,7 @@ public sealed class SentContentEntities(S3Transfer transfer)
         _ => throw ForbiddenReadException()
     )
 {
-    private static async Task<OneOf<IContent, NotFound>> ContentOrNotFound(S3Transfer transfer, Guid id)
+    private static async Task<OneOf<IContent, NoSuch<Guid>>> ContentOrNotFound(S3Transfer transfer, Guid id)
     {
         var isThere = true;
         try
@@ -30,7 +30,7 @@ public sealed class SentContentEntities(S3Transfer transfer)
         }
         return isThere
             ? new SentContent(transfer, id)
-            : new NotFound(id);
+            : new NoSuch<Guid>(id);
     }
 
     private static InvalidOperationException ForbiddenReadException() =>

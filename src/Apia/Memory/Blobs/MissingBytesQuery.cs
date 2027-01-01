@@ -1,6 +1,6 @@
 using Apia.Identity;
-using Apia.Memory.Store;
 using Apia.Query;
+using Replycate;
 
 namespace Apia.Memory.Blobs;
 
@@ -24,8 +24,8 @@ public sealed class MissingBytesQuery<TDetails>(Guid id, TDetails details, long 
             var found = await recall.Blobs<TDetails>()
                 .EntityOr(
                     id,
-                    new NotFound(id),
-                    new IncompleteBlob(id)
+                    new NoSuch<Guid>(id),
+                    new Incomplete<Guid>(id)
                 );
             var isWhole = location is { Value: BlobLocation<TDetails> stored }
                 && stored.DetailsFingerprint == fingerprint
@@ -33,7 +33,7 @@ public sealed class MissingBytesQuery<TDetails>(Guid id, TDetails details, long 
                 && await LengthBytes(blob) == blobSizeBytes;
             return isWhole
                 ? []
-                : MissingRanges(found is { Value: NotFound } ? [] : pieces, blobSizeBytes);
+                : MissingRanges(found is { Value: NoSuch<Guid> } ? [] : pieces, blobSizeBytes);
         }
     )
 {

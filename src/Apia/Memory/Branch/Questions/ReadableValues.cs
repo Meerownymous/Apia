@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Apia.Null;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Branch.Questions;
 
@@ -101,10 +102,17 @@ public sealed class ReadableValues : IShownValues
                 ? SharedIdWriter(given)
                 : given.IsAssignableTo(typeof(IOneOf))
                     ? UnionWriter(known, given)
-                    : ShapeWriter(
-                        known,
-                        MembersAndKind(known, given)
-                    );
+                    : given.IsAssignableTo(typeof(IRefusal))
+                        ? NamedWriter(
+                            given,
+#pragma warning disable SNIP1021_Cast
+                            (target, value) => WriteValue(known, target, ((IRefusal)value).Content())
+#pragma warning restore SNIP1021_Cast
+                        )
+                        : ShapeWriter(
+                            known,
+                            MembersAndKind(known, given)
+                        );
 
     private static Action<ResultJson, object> UnionWriter(KnownWriters known, Type given) =>
         new HidesState(given, [])

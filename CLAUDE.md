@@ -111,7 +111,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
 - If several use cases share a step, it is a use case of its own, such as `UnshownBlobDeletion` (SNIP1040_CopiedBody).
-- `Stale` stays inside a use case, because it names entities with their ids. The use case returns a refusal instead. Its text says what happened and contains nothing stored. An app with Eluvion takes the `Conflict` of Eluvion, and any other app declares its own beside its `IUseCase`.
+- `Stale` stays inside a use case, because it names entities with their ids. The use case returns a refusal instead. Its text says what happened and contains nothing stored. Take it from Replycate if one fits, such as `Conflict`.
 - If the commit of a use case is stale, its caller gets that refusal. A caller that wants a new decision wraps the whole use case in a decorator, which runs it once more on a new branch with new scopes: `RetryingWhen` in `examples/ResourcePlanning`. Never repeat a use case that reads a stream, such as an upload, because the second run finds it empty.
 
 ### Storage
@@ -126,7 +126,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 ### Eluvion
 
 - Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that project references Eluvion (docs/adr/0098).
-- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case writes the reason: `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals, `CraftOrElse` puts the `Conflict` beside them: `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
+- `CommittedBranch` turns `Stale` into the `Conflict` of Replycate. The use case writes the reason: `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals, `CraftOrElse` puts the `Conflict` beside them: `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
 
 ### Folders
 

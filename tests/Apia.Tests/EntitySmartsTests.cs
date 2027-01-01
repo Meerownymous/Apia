@@ -4,6 +4,7 @@ using Apia.Ram;
 using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests;
@@ -22,7 +23,7 @@ public sealed class EntitySmartsTests
             "staged",
             await branch.Entities<Post>()
                 .Entity(post.PostId)
-                .Match(found => found.Content, _ => "NotFound")
+                .Match(found => found.Content, _ => "NoSuch<Guid>")
         );
     }
 
@@ -100,7 +101,7 @@ public sealed class EntitySmartsTests
             await memory.Recall()
                 .Entities<Post>()
                 .Entity(post.PostId)
-                .Match(found => found.Content, _ => "NotFound")
+                .Match(found => found.Content, _ => "NoSuch<Guid>")
         );
     }
 

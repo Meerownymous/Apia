@@ -65,7 +65,7 @@ before or after. The test: the comment is still true and complete if we move the
 | Made of functions | Store made of functions. |
 | Query | Every post of a user. |
 | Fact, `bool` | Whether the exception comes from a lost connection to the database. |
-| Method with a result | Entity with this id, or NotFound. |
+| Method with a result | Entity with this id, or NoSuch. |
 | Method without a result | Removes raw data no blob needs. |
 | Class of tests | Several tasks use one branch at the same time. |
 
@@ -80,7 +80,7 @@ If you see one of these signs, only the writer understands the comment:
 | a word that only the code explains | A query for the fingerprint of the given query's results. | One number that stands for all results of a query. |
 | a thing named by what it does | What came of each member. | Outcome of each member. |
 | "that", "one" or "it" with two possible meanings | The equality a class defines; one it inherits leaves it false. | Whether a class has its own Equals. |
-| "where" for a condition | NotFound where no entity has it. | Entity, or NotFound. |
+| "where" for a condition | NoSuch where no entity has it. | Entity, or NoSuch. |
 | a verb that does not fit the thing: a class answers, holds, stands, hands | A store that answers as the given functions do. | Store made of functions. |
 
 ## AGENTS.md of the template

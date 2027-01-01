@@ -2,6 +2,7 @@ using Apia;
 using Apia.Memory.Branch;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Planting;
+using Replycate;
 using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;

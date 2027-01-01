@@ -137,8 +137,8 @@ public sealed class PostCreation(IMemorizing memorizing)
 }
 ```
 
-`Conflict` is a record with a text that we write ourselves, as in
-[`examples/Timelines`](examples/Timelines/UseCases/Conflict.cs). If something fails halfway and our block throws, Apia writes nothing. So we never end up with half a change in our
+`Conflict` comes from [Replycate](https://github.com/Meerownymous/Replycate), a small package that Apia brings along. It
+has the refusals that most use cases share, and we write the reason ourselves. If something fails halfway and our block throws, Apia writes nothing. So we never end up with half a change in our
 storage.
 
 ## Test both
@@ -456,7 +456,7 @@ app.MapPost("/posts", async (User user, string text) =>
     ).Run(new(user.UserId, text))
         .Match(
             _ => Results.NoContent(),
-            conflict => Results.Conflict(conflict.Reason)
+            conflict => Results.Conflict(conflict.Content())
         );
 });
 ```
@@ -1160,7 +1160,7 @@ public sealed class PostTagging(IMemorizing memorizing)
 | `new CommittedBranch<Success>(branch, reason)` | Commits, and returns the value or a `Conflict` with the reason. |
 
 If our use case has no other refusal, we write `.Craft(new CommittedBranch<Success>(branch, reason))`. `Conflict` comes
-from Eluvion, and we write its reason ourselves, so nothing stored gets out. Apia itself doesn't need Eluvion. Details:
+from Replycate, and we write its reason ourselves, so nothing stored gets out. Apia itself doesn't need Eluvion. Details:
 [ADR-0098](docs/adr/0098-steps-of-eluvion-over-a-branch.md).
 
 ## Start a project

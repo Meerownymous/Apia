@@ -32,8 +32,8 @@ public sealed class TransferTests
             .Projection(new RawDataLocationQuery<Poster>(id))
             .Match(
                 found => found,
-                notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
-                incomplete => throw new XunitException($"The blob {incomplete.Id} lacks a piece."),
+                notFound => throw new XunitException($"The blob {notFound.Content()} was not found."),
+                incomplete => throw new XunitException($"The blob {incomplete.Content()} lacks a piece."),
                 noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
             );
 
@@ -187,8 +187,8 @@ public sealed class TransferTests
             .Projection(new RawDataLocationQuery<Poster>(id))
             .Match(
                 found => found,
-                notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
-                incomplete => throw new XunitException($"The blob {incomplete.Id} lacks a piece."),
+                notFound => throw new XunitException($"The blob {notFound.Content()} was not found."),
+                incomplete => throw new XunitException($"The blob {incomplete.Content()} lacks a piece."),
                 noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
             );
         var sentId = Guid.CreateVersion7();

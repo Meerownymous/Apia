@@ -1,10 +1,11 @@
-using Apia.Test.Shared;
 using System.Text;
-using Apia.Memory;
 using Apia.File;
+using Apia.Memory;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.File;
@@ -60,7 +61,7 @@ public sealed class FileCommitLogTests
             await new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
                 .Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -97,7 +98,7 @@ public sealed class FileCommitLogTests
             await new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
                 .Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -160,7 +161,7 @@ public sealed class FileCommitLogTests
             user with { Username = "latest" },
             await readingMemory.Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -260,7 +261,7 @@ public sealed class FileCommitLogTests
             await new FileMemory(directory, new ExampleBlueprint())
                 .Entities<User>()
                 .Entity(user.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 

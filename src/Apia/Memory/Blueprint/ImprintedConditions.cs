@@ -4,6 +4,7 @@ using Apia.Memory.Branch.Counts;
 using Apia.Memory.Entities;
 using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Blueprint;
 
@@ -40,7 +41,7 @@ public sealed class ImprintedConditions<T>(IBlueprint blueprint, Expression<Func
         List<(IAsyncEnumerable<TEntity> Entities, Expression<Func<TEntity, bool>>[] Conditions)> reads
     )
         : StoreEnvelope<TEntity>(
-            id => Task.FromResult<OneOf<Versioned<TEntity>, NotFound>>(new NotFound(id)),
+            id => Task.FromResult<OneOf<Versioned<TEntity>, NoSuch<Guid>>>(new NoSuch<Guid>(id)),
             _ => Task.FromResult<IReadOnlyDictionary<Guid, Guid>>(new Dictionary<Guid, Guid>()),
             () => NotedEntities(reads, []),
             conditions => NotedEntities(reads, conditions),

@@ -1,6 +1,6 @@
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 using Xunit.Sdk;
 
 namespace Apia.Test.Shared;
@@ -18,7 +18,7 @@ public static class AssertBranch
                 )
             );
 
-    public static Task<T> Finds<T>(Func<Task<OneOf<T, NotFound>>> read) => AssertRecall.Finds(read);
+    public static Task<T> Finds<T>(Func<Task<OneOf<T, NoSuch<Guid>>>> read) => AssertRecall.Finds(read);
 
     private static string CommaSeparatedChanges(Stale stale) =>
         string.Join(

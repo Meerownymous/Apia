@@ -1,9 +1,10 @@
 using System.Linq.Expressions;
 using Apia.Identity;
 using Apia.Memory.Branch.Commit;
-using Apia.Memory.Store;
 using Apia.Memory.Entities;
+using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Branch;
 
@@ -73,26 +74,26 @@ public sealed class KeyedStaging<T> : StagingEnvelope<T>
             return (new Dictionary<Guid, T>(staged.Saved), new HashSet<Guid>(staged.Removed));
     }
 
-    private static bool HasStagedChange(StagedState staged, Guid id, out OneOf<T, NotFound> found)
+    private static bool HasStagedChange(StagedState staged, Guid id, out OneOf<T, NoSuch<Guid>> found)
     {
         lock (staged.Saved)
         {
-            found = staged.Saved.TryGetValue(id, out var entity) ? entity : new NotFound(id);
+            found = staged.Saved.TryGetValue(id, out var entity) ? entity : new NoSuch<Guid>(id);
             return staged.Saved.ContainsKey(id) || staged.Removed.Contains(id);
         }
     }
 
     private static Reads VersionsAndAbsences(StagedState staged) => new(staged.FoundVersions, staged.AbsentIds);
 
-    private static OneOf<T, NotFound> StoredEntity(
-        IIdentity<T> identity, StagedState staged, Guid id, OneOf<Versioned<T>, NotFound> found
+    private static OneOf<T, NoSuch<Guid>> StoredEntity(
+        IIdentity<T> identity, StagedState staged, Guid id, OneOf<Versioned<T>, NoSuch<Guid>> found
     )
     {
         if (found is { Value: Versioned<T> versioned })
             NoteVersion(identity, staged, versioned);
         else
             NoteAbsence(staged, id);
-        return found.Match<OneOf<T, NotFound>>(stored => stored.Entity, none => none);
+        return found.Match<OneOf<T, NoSuch<Guid>>>(stored => stored.Entity, none => none);
     }
 
     private static void NoteVersion(IIdentity<T> identity, StagedState staged, Versioned<T> stored)

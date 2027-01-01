@@ -17,6 +17,7 @@ using Apia.Tests.Entities;
 using Apia.Tests.Planting;
 using Apia.Tests.Scoping;
 using Apia.Tests.Storing;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -126,10 +127,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new IncompleteBlob(id),
+            new Incomplete<Guid>(id),
             (
                 await memory.Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -146,10 +147,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new IncompleteBlob(id),
+            new Incomplete<Guid>(id),
             (
                 await memory.Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -163,7 +164,7 @@ public sealed class BlobPieceTests
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
 
-        Assert.IsType<NotFound>(
+        Assert.IsType<NoSuch<Guid>>(
             (
                 await memory.Entities<IBlob<Poster>>()
                     .Entity(id)
@@ -193,12 +194,12 @@ public sealed class BlobPieceTests
         var id = Guid.NewGuid();
 
         Assert.Equal(
-            new NotFound(id),
+            new NoSuch<Guid>(id),
             (
                 await memories.Memory(new EmptyWarps())
                     .Recall()
                     .Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -233,11 +234,11 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new NotFound(id),
+            new NoSuch<Guid>(id),
             (
                 await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
                     .Blobs<Scan>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -252,7 +253,7 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new NotFound(id),
+            new NoSuch<Guid>(id),
             (
                 await memory.Scoped(
                     new EntityScopes<IBlob<Scan>>(
@@ -260,7 +261,7 @@ public sealed class BlobPieceTests
                         () => new None(typeof(IBlob<Scan>))
                     )
                 ).Blobs<Scan>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -275,15 +276,15 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new IncompleteBlob(scan.ScanId),
+            new Incomplete<Guid>(scan.ScanId),
             (
                 await memory.Scoped(new OwnerScopes<Scan>(owned => owned.OwnerId, scan.OwnerId))
                     .NewBranch()
                     .Blobs<Scan>()
                     .EntityOr(
                         scan.ScanId,
-                        new NotFound(scan.ScanId),
-                        new IncompleteBlob(scan.ScanId)
+                        new NoSuch<Guid>(scan.ScanId),
+                        new Incomplete<Guid>(scan.ScanId)
                     )
             ).Value
         );
@@ -299,13 +300,13 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new NotFound(id),
+            new NoSuch<Guid>(id),
             (
                 await memory
                     .Scoped(
                         new SingleEntityScopes<IBlob<Scan>>(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
                     ).Blobs<Scan>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -321,12 +322,12 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new IncompleteBlob(id),
+            new Incomplete<Guid>(id),
             (
                 await memory
                     .Scoped(new SingleEntityScopes<IBlob<Scan>>(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId)))
                     .Blobs<Scan>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -711,10 +712,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new IncompleteBlob(id),
+            new Incomplete<Guid>(id),
             (
                 await memory.Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -731,10 +732,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new IncompleteBlob(id),
+            new Incomplete<Guid>(id),
             (
                 await memory.Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -758,10 +759,10 @@ public sealed class BlobPieceTests
         _ = await stale.Commit();
 
         Assert.Equal(
-            new NotFound(id),
+            new NoSuch<Guid>(id),
             (
                 await memory.Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -804,10 +805,10 @@ public sealed class BlobPieceTests
         await Record.ExceptionAsync(branch.Commit);
 
         Assert.Equal(
-            new NotFound(id),
+            new NoSuch<Guid>(id),
             (
                 await memory.Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -872,10 +873,10 @@ public sealed class BlobPieceTests
         await AssertMemory.Commits(() => memory.Commit(async branch => await branch.Delete<IBlob<Poster>>(id)));
 
         Assert.Equal(
-            new NotFound(id),
+            new NoSuch<Guid>(id),
             (
                 await memory.Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -911,10 +912,10 @@ public sealed class BlobPieceTests
             .Plant(memory);
 
         Assert.Equal(
-            new IncompleteBlob(id),
+            new Incomplete<Guid>(id),
             (
                 await memory.Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }
@@ -1426,10 +1427,10 @@ public sealed class BlobPieceTests
         await branch.Delete<IBlob<Poster>>(id);
 
         Assert.Equal(
-            new NotFound(id),
+            new NoSuch<Guid>(id),
             (
                 await branch.Blobs<Poster>()
-                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+                    .EntityOr(id, new NoSuch<Guid>(id), new Incomplete<Guid>(id))
             ).Value
         );
     }

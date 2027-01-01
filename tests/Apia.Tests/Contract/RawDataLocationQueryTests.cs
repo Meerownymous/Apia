@@ -1,12 +1,12 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
-using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Planting;
+using Replycate;
 using Xunit;
 using Xunit.Sdk;
 
@@ -27,8 +27,8 @@ public sealed class RawDataLocationQueryTests
             .Projection(new RawDataLocationQuery<Poster>(id))
             .Match(
                 found => found,
-                notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
-                incomplete => throw new XunitException($"The blob {incomplete.Id} lacks a piece."),
+                notFound => throw new XunitException($"The blob {notFound.Content()} was not found."),
+                incomplete => throw new XunitException($"The blob {incomplete.Content()} lacks a piece."),
                 noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
             );
         await using var raw = await contents.RawData(location);
@@ -64,7 +64,7 @@ public sealed class RawDataLocationQueryTests
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
 
-        Assert.IsType<IncompleteBlob>(
+        Assert.IsType<Incomplete<Guid>>(
             (
                 await memory.Recall()
                     .Projection(new RawDataLocationQuery<Poster>(id))
@@ -75,7 +75,7 @@ public sealed class RawDataLocationQueryTests
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Result_IsNotFound_WhenThereIsNoBlob(IFreshMemories memories) =>
-        Assert.IsType<NotFound>(
+        Assert.IsType<NoSuch<Guid>>(
             (
                 await memories.Memory(new EmptyWarps())
                     .Recall()
@@ -111,7 +111,7 @@ public sealed class RawDataLocationQueryTests
         await new PlantableBlob<Scan>(scan, [1, 2, 3])
             .Plant(memory);
 
-        Assert.IsType<NotFound>(
+        Assert.IsType<NoSuch<Guid>>(
             (
                 await memory.Scoped(new OwnerScopes<Scan>(stored => stored.OwnerId, Guid.NewGuid()))
                     .Recall()

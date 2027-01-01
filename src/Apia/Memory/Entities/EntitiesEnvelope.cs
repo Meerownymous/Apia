@@ -1,12 +1,12 @@
 using System.Linq.Expressions;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Entities;
 
 /// <summary>Entities made of functions.</summary>
 public abstract class EntitiesEnvelope<T>(
-    Func<Guid, Task<OneOf<T, NotFound>>> idAsEntity,
+    Func<Guid, Task<OneOf<T, NoSuch<Guid>>>> idAsEntity,
     Func<IAsyncEnumerable<T>> all,
     Func<Expression<Func<T, bool>>[], IAsyncEnumerable<T>> conditionsAsEntities
 )
@@ -15,7 +15,7 @@ public abstract class EntitiesEnvelope<T>(
     /// <summary>Entities that behave as the given ones.</summary>
     public EntitiesEnvelope(IEntities<T> inner) : this(inner.Entity, inner.All, inner.Matching) { }
 
-    public Task<OneOf<T, NotFound>> Entity(Guid id) => idAsEntity(id);
+    public Task<OneOf<T, NoSuch<Guid>>> Entity(Guid id) => idAsEntity(id);
 
     public IAsyncEnumerable<T> All() => all();
 

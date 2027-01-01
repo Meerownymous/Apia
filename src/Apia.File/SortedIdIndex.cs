@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Unicode;
 using Microsoft.Win32.SafeHandles;
 using OneOf;
-using Apia.Memory.Store;
+using Replycate;
 
 namespace Apia.File;
 
@@ -241,13 +241,13 @@ public sealed class SortedIdIndex(string directory, string entity)
         return places;
     }
 
-    private static OneOf<StoredPlace, NotFound> PlaceByBinarySearch(string directory, string entity, Stream file, IndexHead head, Guid id)
+    private static OneOf<StoredPlace, NoSuch<Guid>> PlaceByBinarySearch(string directory, string entity, Stream file, IndexHead head, Guid id)
     {
         var wantedId = Encoding.ASCII.GetBytes(id.ToString("N"));
         var line = new byte[ENTRY_BYTES];
         var firstLine = 0L;
         var lastLine = head.Count - 1;
-        OneOf<StoredPlace, NotFound> place = new NotFound(id);
+        OneOf<StoredPlace, NoSuch<Guid>> place = new NoSuch<Guid>(id);
         while (firstLine <= lastLine && place.Match(static _ => false, static notFound => true))
         {
             var middle = (firstLine + lastLine) / 2;

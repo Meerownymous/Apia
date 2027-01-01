@@ -9,6 +9,7 @@ using Apia.Identity;
 using Apia.Indexes;
 using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Ram;
 
@@ -60,11 +61,11 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     {
     }
 
-    private static Task<OneOf<Versioned<T>, NotFound>> Entity(KeptEntities kept, Guid id) =>
+    private static Task<OneOf<Versioned<T>, NoSuch<Guid>>> Entity(KeptEntities kept, Guid id) =>
         Task.FromResult(
             kept.Latest.TryGetValue(id, out var entity)
-                ? OneOf<Versioned<T>, NotFound>.FromT0(entity)
-                : new NotFound(id)
+                ? OneOf<Versioned<T>, NoSuch<Guid>>.FromT0(entity)
+                : new NoSuch<Guid>(id)
         );
 
     private static IEnumerable<T> EntitiesById(StoredState stored)
@@ -293,15 +294,15 @@ public sealed class RamStore<T> : StoreEnvelope<T>
             [[]]
         );
 
-    private static IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> LastChangesById(IEnumerable<LoggedChange> changes)
+    private static IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NoSuch<Guid>>> LastChangesById(IEnumerable<LoggedChange> changes)
     {
-        var lastChanges = new Dictionary<Guid, OneOf<Versioned<T>, NotFound>>();
+        var lastChanges = new Dictionary<Guid, OneOf<Versioned<T>, NoSuch<Guid>>>();
         foreach (var change in changes)
         {
             foreach (var id in change.Removed)
                 lastChanges.TryAdd(
                     id,
-                    new NotFound(id)
+                    new NoSuch<Guid>(id)
                 );
             foreach (var entity in change.Saved.Reverse())
                 lastChanges.TryAdd(entity.Key, entity.Value);
@@ -312,7 +313,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
     private static StoredState StateAfterChanges(
         StoredState state,
         long sequence,
-        IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> changes,
+        IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NoSuch<Guid>>> changes,
         IReadOnlyDictionary<MemberInfo, Func<T, object[]>> indexedMembers
     ) =>
         new(
@@ -341,14 +342,14 @@ public sealed class RamStore<T> : StoreEnvelope<T>
 
     private static ImmutableSortedDictionary<Guid, Versioned<T>> ChangedEntities(
         ImmutableSortedDictionary<Guid, Versioned<T>> entities,
-        IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> changes
+        IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NoSuch<Guid>>> changes
     )
     {
         var changed = entities.ToBuilder();
         foreach (var change in changes)
             change.Value.Switch(
                 entity => changed[change.Key] = entity,
-                absent => changed.Remove(absent.Id)
+                _ => changed.Remove(change.Key)
             );
         return changed.ToImmutable();
     }
@@ -357,7 +358,7 @@ public sealed class RamStore<T> : StoreEnvelope<T>
         ImmutableDictionary<object, ImmutableSortedSet<Guid>> ids,
         ImmutableSortedDictionary<Guid, Versioned<T>> entities,
         Func<T, object[]> entityAsValues,
-        IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NotFound>> changes
+        IReadOnlyDictionary<Guid, OneOf<Versioned<T>, NoSuch<Guid>>> changes
     )
     {
         var changedIds = new Dictionary<object, ImmutableSortedSet<Guid>.Builder>();

@@ -1,9 +1,9 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Entities;
-using Apia.Memory.Store;
 using Azure;
 using Azure.Storage.Blobs.Models;
 using OneOf;
+using Replycate;
 
 namespace Apia.Azure;
 
@@ -16,7 +16,7 @@ public sealed class SentContentEntities(AzureTransfer transfer)
         _ => throw ForbiddenReadException()
     )
 {
-    private static async Task<OneOf<IContent, NotFound>> ContentOrNotFound(AzureTransfer transfer, Guid id)
+    private static async Task<OneOf<IContent, NoSuch<Guid>>> ContentOrNotFound(AzureTransfer transfer, Guid id)
     {
         var isThere = true;
         try
@@ -31,7 +31,7 @@ public sealed class SentContentEntities(AzureTransfer transfer)
         }
         return isThere
             ? new SentContent(transfer, id)
-            : new NotFound(id);
+            : new NoSuch<Guid>(id);
     }
 
     private static InvalidOperationException ForbiddenReadException() =>

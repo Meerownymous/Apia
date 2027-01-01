@@ -1,13 +1,14 @@
 using System.Linq.Expressions;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Store;
 
 /// <summary>Stored entities of one kind, each with its version.</summary>
 public interface IStore<T>
 {
-    /// <summary>Stored entity with its version, or <see cref="NotFound"/>.</summary>
-    Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id);
+    /// <summary>Stored entity with its version, or <see cref="NoSuch{T}"/>.</summary>
+    Task<OneOf<Versioned<T>, NoSuch<Guid>>> Entity(Guid id);
 
     /// <summary>Stored version of each id, except for ids without an entity.</summary>
     Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids);

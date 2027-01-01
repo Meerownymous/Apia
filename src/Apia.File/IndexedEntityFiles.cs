@@ -3,9 +3,10 @@ using System.Collections.Immutable;
 using System.Linq.Expressions;
 using System.Reflection;
 using Apia.Indexes;
+using Apia.Memory.Store;
 using Microsoft.Win32.SafeHandles;
 using OneOf;
-using Apia.Memory.Store;
+using Replycate;
 
 namespace Apia.File;
 
@@ -42,24 +43,24 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     {
     }
 
-    private static async Task<OneOf<Versioned<T>, NotFound>> Entity(string directory, IEntityJson<T> json, Lazy<IIdIndex> idIndex, Guid id, LogState logState) => await
+    private static async Task<OneOf<Versioned<T>, NoSuch<Guid>>> Entity(string directory, IEntityJson<T> json, Lazy<IIdIndex> idIndex, Guid id, LogState logState) => await
         (
             LogOfEntity(directory, logState).Entries
                 .TryGetValue(id, out var entry)
                     ? Task.FromResult(
-                        entry.Match<OneOf<Versioned<T>, NotFound>>(
+                        entry.Match<OneOf<Versioned<T>, NoSuch<Guid>>>(
                             place => StoredEntity(json, place),
-                            _ => new NotFound(id)
+                            _ => new NoSuch<Guid>(id)
                         )
                     )
                     : EntityOrNotFound(json, idIndex, id)
         );
 
-    private static async Task<OneOf<Versioned<T>, NotFound>> EntityOrNotFound(IEntityJson<T> json, Lazy<IIdIndex> idIndex, Guid id) =>
+    private static async Task<OneOf<Versioned<T>, NoSuch<Guid>>> EntityOrNotFound(IEntityJson<T> json, Lazy<IIdIndex> idIndex, Guid id) =>
         (await idIndex.Value.Places([id])).Places
             .TryGetValue(id, out var stored)
                 ? StoredEntity(json, stored)
-                : new NotFound(id);
+                : new NoSuch<Guid>(id);
 
     private static Versioned<T> StoredEntity(IEntityJson<T> json, StoredPlace place)
     {

@@ -4,6 +4,7 @@ using Apia.Ram;
 using Apia_App.Likes.CountByPost;
 using Apia_App.Posts;
 using Apia_App.Posts.Liking;
+using Replycate;
 using Xunit;
 
 namespace Apia_App.Tests.Posts.Liking;

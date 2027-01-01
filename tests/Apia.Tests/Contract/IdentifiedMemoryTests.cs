@@ -2,6 +2,7 @@ using Apia.Memory.Blueprint;
 using Apia.Test.Shared;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Contract;
@@ -22,7 +23,7 @@ public sealed class IdentifiedMemoryTests
             ada,
             await memory.Entities<User>()
                 .Entity(ada.UserId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -49,7 +50,7 @@ public sealed class IdentifiedMemoryTests
             post,
             await memory.Entities<Post>()
                 .Entity(post.PostId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 
@@ -67,7 +68,7 @@ public sealed class IdentifiedMemoryTests
             photo,
             await memory.Entities<Photo>()
                 .Entity(photo.MediumId)
-                .Match(found => found, _ => throw new InvalidOperationException("NotFound"))
+                .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"))
         );
     }
 

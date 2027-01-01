@@ -1,6 +1,7 @@
 using Apia.Memory.Blueprint;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
+using Replycate;
 using Xunit;
 
 namespace Apia.Tests.Planting;
@@ -23,7 +24,7 @@ public sealed class PlantableEnvelopeTests
             "Ada",
             await memory.Entities<User>()
                 .Entity(ada.UserId)
-                .Match(found => found.Username, _ => "NotFound")
+                .Match(found => found.Username, _ => "NoSuch<Guid>")
         );
     }
 

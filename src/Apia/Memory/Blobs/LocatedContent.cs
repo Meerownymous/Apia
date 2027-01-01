@@ -1,7 +1,7 @@
 using Apia.Identity;
 using Apia.Memory.Entities;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Blobs;
 
@@ -10,7 +10,7 @@ namespace Apia.Memory.Blobs;
 public sealed class LocatedContent<TDetails>(
     Guid id,
     TDetails details,
-    Func<Task<OneOf<BlobLocation<TDetails>, NotFound>>> location,
+    Func<Task<OneOf<BlobLocation<TDetails>, NoSuch<Guid>>>> location,
     IEntities<BlobLocation<TDetails>> locations,
     IContents contents
 )
@@ -31,7 +31,7 @@ public sealed class LocatedContent<TDetails>(
     })
 {
     private static Task<Stream> RawDataOrThrow(
-        Guid id, TDetails details, IContents contents, OneOf<BlobLocation<TDetails>, NotFound> located
+        Guid id, TDetails details, IContents contents, OneOf<BlobLocation<TDetails>, NoSuch<Guid>> located
     ) =>
         located.Match(
             location => location.DetailsFingerprint == Fingerprint(details)

@@ -1,7 +1,7 @@
 using Apia.Memory.Branch;
 using Apia.Memory.Entities;
-using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Blobs;
 
@@ -45,21 +45,21 @@ public sealed class BlobsAsEntities<TDetails>(
     /// <remarks>Any other read throws InvalidOperationException.</remarks>
     // It reads the blob once more at the end, because its last piece may have come in between.
     public sealed class WholeOrIncompleteEntities(BlobsAsEntities<TDetails> blobs)
-        : EntitiesEnvelope<OneOf<IBlob<TDetails>, IncompleteBlob>>(
+        : EntitiesEnvelope<OneOf<IBlob<TDetails>, Incomplete<Guid>>>(
             async id =>
             {
                 var found = await blobs.Entity(id);
-                var isIncomplete = found is { Value: NotFound }
+                var isIncomplete = found is { Value: NoSuch<Guid> }
                     && await blobs.incomplete
                         .Entity(id)
                         .Match(incomplete => true, _ => false);
-                if (found is { Value: NotFound } && !isIncomplete)
+                if (found is { Value: NoSuch<Guid> } && !isIncomplete)
                     found = await blobs.Entity(id);
                 return isIncomplete
-                    ? OneOf<IBlob<TDetails>, IncompleteBlob>.FromT1(new IncompleteBlob(id))
+                    ? OneOf<IBlob<TDetails>, Incomplete<Guid>>.FromT1(new Incomplete<Guid>(id))
                     : found.Match(
-                        OneOf<OneOf<IBlob<TDetails>, IncompleteBlob>, NotFound> (blob) =>
-                            OneOf<IBlob<TDetails>, IncompleteBlob>.FromT0(blob),
+                        OneOf<OneOf<IBlob<TDetails>, Incomplete<Guid>>, NoSuch<Guid>> (blob) =>
+                            OneOf<IBlob<TDetails>, Incomplete<Guid>>.FromT0(blob),
                         missing => missing
                     );
             },

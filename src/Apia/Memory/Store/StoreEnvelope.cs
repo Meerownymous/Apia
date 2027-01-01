@@ -1,11 +1,12 @@
 using System.Linq.Expressions;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Store;
 
 /// <summary>Store made of functions.</summary>
 public abstract class StoreEnvelope<T>(
-    Func<Guid, Task<OneOf<Versioned<T>, NotFound>>> idAsEntity,
+    Func<Guid, Task<OneOf<Versioned<T>, NoSuch<Guid>>>> idAsEntity,
     Func<IReadOnlyCollection<Guid>, Task<IReadOnlyDictionary<Guid, Guid>>> idsAsVersions,
     Func<IAsyncEnumerable<T>> all,
     Func<Expression<Func<T, bool>>[], IAsyncEnumerable<T>> conditionsAsEntities,
@@ -19,7 +20,7 @@ public abstract class StoreEnvelope<T>(
     {
     }
 
-    public Task<OneOf<Versioned<T>, NotFound>> Entity(Guid id) => idAsEntity(id);
+    public Task<OneOf<Versioned<T>, NoSuch<Guid>>> Entity(Guid id) => idAsEntity(id);
 
     public Task<IReadOnlyDictionary<Guid, Guid>> Versions(IReadOnlyCollection<Guid> ids) => idsAsVersions(ids);
 

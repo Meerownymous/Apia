@@ -1,5 +1,6 @@
 using Apia.Memory.Store;
 using OneOf;
+using Replycate;
 
 namespace Apia.Memory.Branch.Revisions;
 
@@ -16,13 +17,13 @@ public sealed class RevisionStore<T> : StoreEnvelope<Revision<T>>
 
     private RevisionStore(IStore<Revision<T>> inner, Lazy<Task<IReadOnlyDictionary<Guid, Guid>>> versions)
         : base(
-            async Task<OneOf<Versioned<Revision<T>>, NotFound>> (id) =>
+            async Task<OneOf<Versioned<Revision<T>>, NoSuch<Guid>>> (id) =>
                 (await versions.Value).TryGetValue(id, out var version)
                     ? new Versioned<Revision<T>>(
                         new Revision<T>(id),
                         version
                     )
-                    : new NotFound(id),
+                    : new NoSuch<Guid>(id),
             inner.Versions,
             inner.All,
             inner.Matching,
