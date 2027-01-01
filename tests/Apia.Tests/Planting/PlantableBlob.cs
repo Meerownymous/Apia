@@ -1,10 +1,10 @@
 using Apia.Memory.Blobs;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 
-namespace Apia.Tests.Seeding;
+namespace Apia.Tests.Planting;
 
 /// <summary>Blob to plant, with details and raw data.</summary>
-public sealed class BlobSeed<TDetails>(TDetails details, byte[] rawData)
+public sealed class PlantableBlob<TDetails>(TDetails details, byte[] rawData)
     : PlantableEnvelope(branch =>
         branch.Save<IBlob<TDetails>>(
             new AsBlob<TDetails>(

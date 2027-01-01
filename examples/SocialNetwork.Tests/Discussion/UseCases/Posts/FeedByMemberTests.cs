@@ -1,5 +1,5 @@
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Feed;
@@ -21,11 +21,11 @@ public sealed class FeedByMemberTests
         var graceId = Guid.NewGuid();
         var linusId = Guid.NewGuid();
         await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, linusId))
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, linusId))
         ).Plant(memory);
         await new Scenario(
-            new Seed<Post>(
+            new PlantableEntity<Post>(
                 new(
                     Guid.NewGuid(),
                     graceId,
@@ -34,7 +34,7 @@ public sealed class FeedByMemberTests
                     Audience.Everyone
                 )
             ),
-            new Seed<Post>(
+            new PlantableEntity<Post>(
                 new(
                     Guid.NewGuid(),
                     graceId,
@@ -43,7 +43,7 @@ public sealed class FeedByMemberTests
                     Audience.Everyone
                 )
             ),
-            new Seed<Post>(
+            new PlantableEntity<Post>(
                 new(
                     Guid.NewGuid(),
                     linusId,
@@ -74,9 +74,9 @@ public sealed class FeedByMemberTests
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        await new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId))
+        await new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, graceId))
             .Plant(memory);
-        await new Seed<Post>(new(postId, graceId, "Hello", noon, Audience.Everyone))
+        await new PlantableEntity<Post>(new(postId, graceId, "Hello", noon, Audience.Everyone))
             .Plant(memory);
 
         Assert.Equal(
@@ -97,13 +97,13 @@ public sealed class FeedByMemberTests
         var adaId = Guid.NewGuid();
         var followerId = Guid.NewGuid();
         await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, Guid.NewGuid())),
-            new Seed<Follow>(new(Guid.NewGuid(), followerId, adaId))
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, Guid.NewGuid())),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), followerId, adaId))
         ).Plant(memory);
         await new Scenario(
-            new Seed<Post>(new(Guid.NewGuid(), adaId, "by the member", noon, Audience.Everyone)),
-            new Seed<Post>(new(Guid.NewGuid(), followerId, "by a follower", noon, Audience.Everyone)),
-            new Seed<Post>(new(Guid.NewGuid(), Guid.NewGuid(), "by a stranger", noon, Audience.Everyone))
+            new PlantableEntity<Post>(new(Guid.NewGuid(), adaId, "by the member", noon, Audience.Everyone)),
+            new PlantableEntity<Post>(new(Guid.NewGuid(), followerId, "by a follower", noon, Audience.Everyone)),
+            new PlantableEntity<Post>(new(Guid.NewGuid(), Guid.NewGuid(), "by a stranger", noon, Audience.Everyone))
         ).Plant(memory);
 
         Assert.Empty(
@@ -122,7 +122,7 @@ public sealed class FeedByMemberTests
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         var postId = Guid.NewGuid();
-        await new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId))
+        await new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, graceId))
             .Plant(memory);
         await new GreetingPost(postId, graceId, Audience.Followers)
             .Plant(memory);

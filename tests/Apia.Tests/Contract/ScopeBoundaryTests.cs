@@ -311,9 +311,9 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new AuthorScopes(author))
@@ -329,9 +329,9 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         var branch =
             memory.Scoped(new AuthorScopes(author))
                 .NewBranch();
@@ -353,14 +353,14 @@ public sealed class ScopeBoundaryTests
         var memory = memories.Memory(new EmptyWarps());
         var owner = Guid.NewGuid();
         var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save<IBlob<Scan>>(
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save<IBlob<Scan>>(
             new AsBlob<Scan>(
                 scan,
                 new GivenContent(new MemoryStream([1, 2]))
             )
         );
-        await seedingBranch.CommitOrThrow();
+        await plantingBranch.CommitOrThrow();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, owner))
@@ -390,9 +390,9 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "uncovered");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new EmptyScopes())
@@ -407,9 +407,9 @@ public sealed class ScopeBoundaryTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "uncovered");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
 
         Assert.Equal(
             user,

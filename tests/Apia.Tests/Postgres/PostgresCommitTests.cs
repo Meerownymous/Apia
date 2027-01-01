@@ -4,11 +4,11 @@ using Apia.Identity;
 using Apia.Memory.Blueprint;
 using Apia.Postgres;
 using Apia.Query;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
+using Apia.Tests.Planting;
 using Apia.Tests.Query;
-using Apia.Tests.Seeding;
 using Marten;
 using Npgsql;
 using Xunit;
@@ -55,7 +55,7 @@ public sealed class PostgresCommitTests
             new EntityBlueprint<Post>(post => post.PostId)
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
 
         Assert.Equal(

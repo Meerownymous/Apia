@@ -1,7 +1,7 @@
 using Apia;
 using Apia.Memory.Branch;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
@@ -30,7 +30,7 @@ public sealed class RetryingWhenTests
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
         var arrival = new Lazy<Task>(() =>
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingAllocation(monday, friday, 80)
             ).Plant(memory)
@@ -64,7 +64,7 @@ public sealed class RetryingWhenTests
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
         var arrival = new Lazy<Task>(() =>
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingAllocation(monday, friday, 50)
             ).Plant(memory)
@@ -100,14 +100,14 @@ public sealed class RetryingWhenTests
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Project>(relaunch),
-            new Seed<Employee>(
+            new PlantableEntity<Project>(relaunch),
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingTeam(teamId, managerId)
             )
         ).Plant(memory);
         var leaving = new Lazy<Task>(() =>
-            new Seed<Team>(new Team(teamId, managerId, "Development", []))
+            new PlantableEntity<Team>(new Team(teamId, managerId, "Development", []))
                 .Plant(memory)
         );
 
@@ -157,7 +157,7 @@ public sealed class RetryingWhenTests
                             new CommitDelayingMemorizing(
                                 scopedMemory.Memorizing(),
                                 () =>
-                                    new Seed<Employee>(
+                                    new PlantableEntity<Employee>(
                                         ada,
                                         new BelongingAllocation(monday, friday, 10)
                                     ).Plant(memory)
@@ -180,13 +180,13 @@ public sealed class RetryingWhenTests
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingTeam(managerId),
             new BelongingAllocation(allocationId, monday, friday, 100)
         ).Plant(memory);
         var change = new Lazy<Task>(() =>
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingAllocation(allocationId, monday, friday, 50)
             ).Plant(memory)
@@ -217,7 +217,7 @@ public sealed class RetryingWhenTests
         var teamId = Guid.NewGuid();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(teamId, managerId),
             new BelongingAllocation(
@@ -228,7 +228,7 @@ public sealed class RetryingWhenTests
             )
         ).Plant(memory);
         var leaving = new Lazy<Task>(() =>
-            new Seed<Team>(new Team(teamId, managerId, "Development", []))
+            new PlantableEntity<Team>(new Team(teamId, managerId, "Development", []))
                 .Plant(memory)
         );
 

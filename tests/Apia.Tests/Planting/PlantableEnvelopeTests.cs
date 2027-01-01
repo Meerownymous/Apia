@@ -3,7 +3,7 @@ using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
 
-namespace Apia.Tests.Seeding;
+namespace Apia.Tests.Planting;
 
 public sealed class PlantableEnvelopeTests
 {

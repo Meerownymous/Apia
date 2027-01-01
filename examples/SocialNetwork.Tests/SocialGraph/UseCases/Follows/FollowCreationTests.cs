@@ -3,7 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.SocialGraph;
 using SocialNetwork.SocialGraph.UseCases.Follows;
@@ -25,7 +25,7 @@ public sealed class FollowCreationTests
         var socialGraph = memory.Scoped(new SocialGraphScopes());
         var ada = new Member(Guid.NewGuid(), "ada");
         var graceId = Guid.NewGuid();
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         await new FollowCreation(socialGraph.Memorizing())
             .Run(new(graceId, ada.MemberId));
@@ -45,7 +45,7 @@ public sealed class FollowCreationTests
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         var creation = new FollowCreation(
             new QuestionForbiddingMemorizing(
@@ -70,8 +70,8 @@ public sealed class FollowCreationTests
         var ada = new Member(Guid.NewGuid(), "ada");
         var grace = new Member(Guid.NewGuid(), "grace");
         await new Scenario(
-            new Seed<Member>(ada),
-            new Seed<Member>(grace)
+            new PlantableEntity<Member>(ada),
+            new PlantableEntity<Member>(grace)
         ).Plant(memory);
         var creation = new FollowCreation(
             memory.Scoped(new SocialGraphScopes())
@@ -119,7 +119,7 @@ public sealed class FollowCreationTests
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
 
         Assert.True(
@@ -138,7 +138,7 @@ public sealed class FollowCreationTests
         var memory = memories.Memory();
         var socialGraph = memory.Scoped(new SocialGraphScopes());
         var ada = new Member(Guid.NewGuid(), "ada");
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         await new FollowCreation(socialGraph.Memorizing())
             .Run(new(ada.MemberId, ada.MemberId));
@@ -157,7 +157,7 @@ public sealed class FollowCreationTests
         var memory = memories.Memory();
         var socialGraph = memory.Scoped(new SocialGraphScopes());
         var ada = new Member(Guid.NewGuid(), "ada");
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
         var creation = new FollowCreation(socialGraph.Memorizing());
         var wish = new FollowCreation.Wish(Guid.NewGuid(), ada.MemberId);
@@ -178,7 +178,7 @@ public sealed class FollowCreationTests
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
 
         Assert.Equal<object>(
@@ -202,7 +202,7 @@ public sealed class FollowCreationTests
         const int RACERS = 8;
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
 
         Assert.Equal(
@@ -229,7 +229,7 @@ public sealed class FollowCreationTests
         const int RACERS = 8;
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
-        await new Seed<Member>(ada)
+        await new PlantableEntity<Member>(ada)
             .Plant(memory);
 
         Assert.Equal(

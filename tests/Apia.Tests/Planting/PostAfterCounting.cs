@@ -1,8 +1,8 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
 
-namespace Apia.Tests.Seeding;
+namespace Apia.Tests.Planting;
 
 /// <summary>New post of an author that is saved after the branch has counted the author's posts.</summary>
 public sealed class PostAfterCounting(Guid authorId)
