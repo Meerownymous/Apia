@@ -1,5 +1,5 @@
-using Apia.Test.Shared.Seeding;
-using Apia.Tests.Seeding;
+using Apia.Test.Shared.Planting;
+using Apia.Tests.Planting;
 using System.Data;
 using Apia.Ram;
 using Apia.Tests.Entities;
@@ -31,7 +31,7 @@ public sealed class BranchSmartsTests
     {
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
         var memory = new RamMemory(new ExampleBlueprint());
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         var branch = memory.NewBranch();
         await new OutrunPost(memory, post)
@@ -48,7 +48,7 @@ public sealed class BranchSmartsTests
     {
         var memory = new RamMemory(new ExampleBlueprint());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
-        await new Seed<Post>(post)
+        await new PlantableEntity<Post>(post)
             .Plant(memory);
         var branch = memory.NewBranch();
         await new OutrunPost(memory, post)

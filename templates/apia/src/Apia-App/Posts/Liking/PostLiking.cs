@@ -4,17 +4,18 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia_App.Likes;
 using OneOf;
+using OneOf.Types;
 
 namespace Apia_App.Posts.Liking;
 
 /// <summary>Likes a post, only once for each reader.</summary>
 public sealed class PostLiking(IMemorizing memorizing)
-    : IUseCase<PostLiking.Wish, OneOf<Like, NoSuchPost, Stale>>
+    : IUseCase<PostLiking.Wish, OneOf<Success, NoSuchPost, Conflict>>
 {
     /// <summary>Wish to like a post.</summary>
     public sealed record Wish(Guid ReaderId, Guid PostId);
 
-    public async Task<OneOf<Like, NoSuchPost, Stale>> Run(Wish wish)
+    public async Task<OneOf<Success, NoSuchPost, Conflict>> Run(Wish wish)
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -26,17 +27,18 @@ public sealed class PostLiking(IMemorizing memorizing)
             : new NoSuchPost(wish.PostId);
     }
 
-    private static async Task<OneOf<Like, NoSuchPost, Stale>> SaveLike(IBranch branch, Wish wish)
+    private static async Task<OneOf<Success, NoSuchPost, Conflict>> SaveLike(IBranch branch, Wish wish)
     {
-        var like = new Like(
-            StableLikeId(wish),
-            wish.PostId,
-            wish.ReaderId
+        await branch.Save(
+            new Like(
+                StableLikeId(wish),
+                wish.PostId,
+                wish.ReaderId
+            )
         );
-        await branch.Save(like);
-        return await branch.Commit() is { Value: Stale stale }
-            ? stale
-            : like;
+        return await branch.Commit() is { Value: Stale }
+            ? new Conflict("The post or your like changed in the meantime. Try again.")
+            : new Success();
     }
 
     private static Guid StableLikeId(Wish wish) =>

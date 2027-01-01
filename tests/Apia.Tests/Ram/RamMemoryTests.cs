@@ -3,11 +3,11 @@ using Apia.Indexes;
 using Apia.Memory.Blueprint;
 using Apia.Memory.Store;
 using Apia.Query;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
-using Apia.Tests.Seeding;
+using Apia.Tests.Planting;
 using Apia.Tests.Storing;
 using Apia.Ram;
 using Xunit;
@@ -93,13 +93,13 @@ public sealed class RamMemoryTests
     {
         var memory = new RamMemory(new EntityBlueprint<User>(user => user.UserId));
         var user = new User(Guid.NewGuid(), "Ada");
-        await new Seed<User>(user)
+        await new PlantableEntity<User>(user)
             .Plant(memory);
         foreach (var _ in Enumerable.Range(0, 3))
             await memory.Entities<User>()
                 .All()
                 .CountAsync();
-        await new Seed<User>(user with { Username = "Grace" })
+        await new PlantableEntity<User>(user with { Username = "Grace" })
             .Plant(memory);
 
         Assert.Equal(

@@ -1,6 +1,6 @@
 using Apia;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
 using ResourcePlanning.UseCases;
@@ -22,7 +22,7 @@ public sealed class ScopedUseCaseTests
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(managerId)
         ).Plant(memory);
@@ -49,7 +49,7 @@ public sealed class ScopedUseCaseTests
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var monday = new DateOnly(2026, 3, 2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingTeam(Guid.NewGuid())
         ).Plant(memory);
@@ -75,7 +75,7 @@ public sealed class ScopedUseCaseTests
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(managerId)
         ).Plant(memory);
@@ -101,7 +101,7 @@ public sealed class ScopedUseCaseTests
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingTeam(Guid.NewGuid())
         ).Plant(memory);
@@ -130,12 +130,12 @@ public sealed class ScopedUseCaseTests
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Ada"),
                 new BelongingTeam(Guid.NewGuid()),
                 new BelongingAllocation(allocationId, monday, monday, 100)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 new Employee(Guid.NewGuid(), "Grace"),
                 new BelongingTeam(otherManagerId)
             )
@@ -163,7 +163,7 @@ public sealed class ScopedUseCaseTests
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
         var teamId = Guid.NewGuid();
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             new Employee(Guid.NewGuid(), "Ada"),
             new BelongingTeam(teamId, managerId)
         ).Plant(memory);
@@ -191,7 +191,7 @@ public sealed class ScopedUseCaseTests
         var ada = new Employee(Guid.NewGuid(), "Ada");
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             ada,
             new BelongingTeam(Guid.NewGuid()),
             new BelongingAllocation(allocationId, monday, monday, 100)
@@ -219,7 +219,7 @@ public sealed class ScopedUseCaseTests
         var memory = memories.Memory();
         var allocationId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             new Employee(Guid.NewGuid(), "Ada"),
             new BelongingAllocation(allocationId, monday, monday, 100)
         ).Plant(memory);
@@ -246,7 +246,7 @@ public sealed class ScopedUseCaseTests
         var managerId = Guid.NewGuid();
         var monday = new DateOnly(2026, 3, 2);
         var friday = monday.AddDays(4);
-        await new Seed<Employee>(
+        await new PlantableEntity<Employee>(
             new Employee(Guid.NewGuid(), "Grace"),
             new BelongingTeam(managerId),
             new BelongingAllocation(monday, friday, 30)
@@ -259,7 +259,7 @@ public sealed class ScopedUseCaseTests
                     wish => wish.ViewerId,
                     scopedMemory => new EmployeesByPeakLoad(scopedMemory.Recall())
                 ).Run(new(managerId, monday, friday))
-            ).Select(listed => listed.PeakLoad.CapacityPercent)
+            ).Select(listed => listed.PeakPercent)
         );
     }
 
@@ -272,11 +272,11 @@ public sealed class ScopedUseCaseTests
         var grace = new Employee(Guid.NewGuid(), "Grace");
         var monday = new DateOnly(2026, 3, 2);
         await new Scenario(
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 ada,
                 new BelongingAllocation(monday, monday, 30)
             ),
-            new Seed<Employee>(
+            new PlantableEntity<Employee>(
                 grace,
                 new BelongingAllocation(monday, monday, 30)
             )

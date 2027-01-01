@@ -3,7 +3,7 @@ using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using OneOf;
 using Timelines.Tests.Memory;
 using Timelines.UseCases;
@@ -29,19 +29,17 @@ public sealed class TimelineImagePostingTests
         var raw = Enumerable.Range(0, 200_000)
             .Select(index => (byte)(index % 251))
             .ToArray();
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
-        var postId = await new TimelineImagePosting(
+        await new TimelineImagePosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(new MemoryStream(raw))
-        ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"))
-            .Match(
-                post => post.PostId,
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted")
-            );
+        ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"));
+        var postId = await memory.Entities<Post>()
+            .All()
+            .Select(post => post.PostId)
+            .SingleAsync();
         var image = await new ImageByPost(memory.Recall())
             .Run(new(travel.OwnerId, postId))
             .Match(found => found, _ => throw new InvalidOperationException("NoSuchImage"));
@@ -58,19 +56,17 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
-        var postId = await new TimelineImagePosting(
+        await new TimelineImagePosting(
             memory.Memorizing(),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
             new GivenContent(new MemoryStream([1, 2, 3]))
-        ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/png"))
-            .Match(
-                post => post.PostId,
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted"),
-                _ => throw new InvalidOperationException("NotPosted")
-            );
+        ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/png"));
+        var postId = await memory.Entities<Post>()
+            .All()
+            .Select(post => post.PostId)
+            .SingleAsync();
 
         Assert.Equal(
             "image/png",
@@ -86,7 +82,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelineImagePosting(
             memory.Memorizing(),
@@ -109,7 +105,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -132,7 +128,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(
@@ -151,7 +147,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
         await new TimelineImagePosting(
             memory.Memorizing(),
@@ -177,7 +173,7 @@ public sealed class TimelineImagePostingTests
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
-        await new Seed<Timeline>(travel)
+        await new PlantableEntity<Timeline>(travel)
             .Plant(memory);
 
         Assert.True(

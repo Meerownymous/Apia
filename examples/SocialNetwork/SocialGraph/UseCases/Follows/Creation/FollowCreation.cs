@@ -1,7 +1,9 @@
 using Apia;
 using Apia.Identity;
 using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
 using OneOf;
+using OneOf.Types;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 using SocialNetwork.UseCases;
@@ -10,7 +12,7 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
 /// <summary>Lets a member follow another one, unless they already do.</summary>
 public sealed class FollowCreation(IMemorizing socialGraph)
-    : UseCaseEnvelope<FollowCreation.Wish, OneOf<Follow, NoSuchMember, Unacceptable, AlreadyFollowed>>(async (wish, answer) =>
+    : UseCaseEnvelope<FollowCreation.Wish, OneOf<Success, NoSuchMember, Unacceptable, AlreadyFollowed, Conflict>>(async (wish, answer) =>
     {
         var branch = socialGraph.NewBranch();
         var follow = NewFollow(wish);
@@ -28,10 +30,9 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             .Then(async () =>
             {
                 await branch.Save(follow);
-                return await branch.Commit()
-                    .Match(_ => false, stale => true)
-                        ? new AlreadyFollowed(wish.FollowedId)
-                        : follow;
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The member or your follow changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {
@@ -40,17 +41,12 @@ public sealed class FollowCreation(IMemorizing socialGraph)
 
     private static Follow NewFollow(Wish wish) =>
         new(
-            new FollowPairIdentity()
-                .Of(wish),
+            StableFollowId(wish),
             wish.FollowerId,
             wish.FollowedId
         );
 
-    /// <summary>Identity that gives the same follower and followed member the same id.</summary>
-    private sealed class FollowPairIdentity() : IdentityEnvelope<Wish>(
-        new AsIdentity<Wish>(wish =>
-            new BytesIdentity()
-                .Of([..wish.FollowerId.ToByteArray(), ..wish.FollowedId.ToByteArray()])
-        )
-    );
+    private static Guid StableFollowId(Wish wish) =>
+        new BytesIdentity()
+            .Of([..wish.FollowerId.ToByteArray(), ..wish.FollowedId.ToByteArray()]);
 }

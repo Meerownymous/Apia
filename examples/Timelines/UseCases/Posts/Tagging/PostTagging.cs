@@ -1,11 +1,11 @@
 using System.Security.Cryptography;
 using System.Text;
 using Apia;
-using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
+using OneOf.Types;
 using Timelines.UseCases.Tags;
 
 namespace Timelines.UseCases.Posts.Tagging;
@@ -13,7 +13,7 @@ namespace Timelines.UseCases.Posts.Tagging;
 /// <summary>Adds a label to a person's post.</summary>
 // Adding the same label again changes nothing.
 public sealed class PostTagging(IMemorizing memorizing)
-    : UseCaseEnvelope<PostTagging.Wish, OneOf<Tag, NoSuchPost, Unacceptable, Stale>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Success, NoSuchPost, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -28,7 +28,9 @@ public sealed class PostTagging(IMemorizing memorizing)
             ).Then(async () =>
             {
                 await branch.Save(tag);
-                return await branch.Commit() is { Value: Stale stale } ? stale : tag;
+                return await branch.Commit() is { Value: Stale }
+                    ? new Conflict("The post changed in the meantime. Try again.")
+                    : new Success();
             });
     })
 {
@@ -37,21 +39,16 @@ public sealed class PostTagging(IMemorizing memorizing)
 
     private static Tag NewTag(Wish wish) =>
         new(
-            new TagPairIdentity()
-                .Of(wish),
+            StableTagId(wish),
             wish.PostId,
             wish.OwnerId,
             wish.Label
         );
 
-    /// <summary>Identity that gives the same post and label the same id.</summary>
-    private sealed class TagPairIdentity() : IdentityEnvelope<Wish>(
-        new AsIdentity<Wish>(wish =>
-            new Guid(
-                MD5.HashData(
-                    Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}")
-                )
+    private static Guid StableTagId(Wish wish) =>
+        new(
+            MD5.HashData(
+                Encoding.UTF8.GetBytes($"{wish.PostId:N}/{wish.Label}")
             )
-        )
-    );
+        );
 }

@@ -65,7 +65,7 @@ When a commit rewrote the whole file, it took 413–434 ms to change one entity 
 
 Three alternating runs each, milliseconds. Posts of about 240 bytes, before and after:
 
-| Entities | One-entity commit | Seeding them in one commit | 200 point reads | `All()` |
+| Entities | One-entity commit | Saving them in one commit | 200 point reads | `All()` |
 | --- | --- | --- | --- | --- |
 | 5 000, before | 25–26 | 42–46 | 16–22 | 9–12 |
 | 5 000, after | 13–14 | 58–63 | 30–38 | 9–12 |

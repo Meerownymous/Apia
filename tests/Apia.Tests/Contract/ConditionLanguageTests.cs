@@ -1,7 +1,7 @@
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Memory.Scope;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -539,7 +539,7 @@ public sealed class ConditionLanguageTests
     public async Task Entities_Matching_StreamsTheEntitiesWithAnItem_WhenAnyAsksNothing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Seat>(
+        await new PlantableEntities<Seat>(
             new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
             new Seat(Guid.NewGuid(), "free", [])
         ).Plant(memory);
@@ -558,7 +558,7 @@ public sealed class ConditionLanguageTests
     public async Task Entities_Matching_StreamsTheEntitiesWithoutAnItem_WhenTheConditionNegatesAnAnyThatAsksNothing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Seat>(
+        await new PlantableEntities<Seat>(
             new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
             new Seat(Guid.NewGuid(), "free", [])
         ).Plant(memory);
@@ -577,7 +577,7 @@ public sealed class ConditionLanguageTests
     public async Task Scoped_Entities_All_StreamsTheEntitiesWithAnItem_WhenTheScopeAsksAny(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Seat>(
+        await new PlantableEntities<Seat>(
             new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
             new Seat(Guid.NewGuid(), "free", [])
         ).Plant(memory);
@@ -597,7 +597,7 @@ public sealed class ConditionLanguageTests
     public async Task Scoped_Entities_All_StreamsTheEntitiesWithoutAnItem_WhenTheScopeNegatesAny(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Seat>(
+        await new PlantableEntities<Seat>(
             new Seat(Guid.NewGuid(), "taken", [Guid.NewGuid()]),
             new Seat(Guid.NewGuid(), "free", [])
         ).Plant(memory);
@@ -617,7 +617,7 @@ public sealed class ConditionLanguageTests
     public async Task Entities_Matching_CombinesAnAnyThatAsksNothing_WithAComparison(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Album>(
+        await new PlantableEntities<Album>(
             new Album(Guid.NewGuid(), "Dawn", [], DayOfWeek.Friday),
             new Album(Guid.NewGuid(), "Dusk", [], DayOfWeek.Friday),
             new Album(
@@ -805,7 +805,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "short", 0, DateTime.UnixEpoch),
             new Post(Guid.NewGuid(), Guid.NewGuid(), "a longer one", 0, DateTime.UnixEpoch)
         ).Plant(memory);
@@ -824,7 +824,7 @@ public sealed class ConditionLanguageTests
     public async Task Entities_Matching_FiltersTheEntities_WhenTheConditionCountsOnAMember(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UnixEpoch),
             new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 1, DateTime.UnixEpoch)
         ).Plant(memory);
@@ -845,7 +845,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch),
             new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch)
         ).Plant(memory);
@@ -866,7 +866,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch),
             new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch)
         ).Plant(memory);
@@ -890,7 +890,7 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
         var authors = new[] { Guid.Empty, author };
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UnixEpoch),
             new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 0, DateTime.UnixEpoch)
         ).Plant(memory);
@@ -911,7 +911,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch),
             new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch)
         ).Plant(memory);
@@ -930,7 +930,7 @@ public sealed class ConditionLanguageTests
     public async Task Scoped_Entities_All_FiltersTheEntities_WhenTheScopeStatesSuchACondition(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch),
             new Post(Guid.NewGuid(), Guid.NewGuid(), "theirs", 0, DateTime.UnixEpoch)
         ).Plant(memory);
@@ -953,7 +953,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory();
-        await new Seeds<Album>(
+        await new PlantableEntities<Album>(
             new Album(
                 Guid.NewGuid(),
                 "holding",
@@ -988,7 +988,7 @@ public sealed class ConditionLanguageTests
     )
     {
         var memory = memories.Memory();
-        await new Seeds<Album>(
+        await new PlantableEntities<Album>(
             new Album(
                 Guid.NewGuid(),
                 "Dawn",
@@ -1032,7 +1032,7 @@ public sealed class ConditionLanguageTests
             .Select(index =>
                 new Post(Guid.NewGuid(), Guid.NewGuid(), $"post number {index}", index, DateTime.UnixEpoch)
             ).ToArray();
-        await new Seeds<Post>(posts)
+        await new PlantableEntities<Post>(posts)
             .Plant(memory);
 
         Assert.Equal(
@@ -1053,7 +1053,7 @@ public sealed class ConditionLanguageTests
         var memory = memories.Memory(new EmptyWarps());
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "a stored long one", 0, DateTime.UnixEpoch);
         var staged = new Post(Guid.NewGuid(), Guid.NewGuid(), "a staged long one", 0, DateTime.UnixEpoch);
-        await new Seeds<Post>(
+        await new PlantableEntities<Post>(
             stored,
             new Post(Guid.NewGuid(), Guid.NewGuid(), "short", 0, DateTime.UnixEpoch)
         ).Plant(memory);

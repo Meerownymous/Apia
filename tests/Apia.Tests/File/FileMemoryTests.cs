@@ -152,10 +152,10 @@ public sealed class FileMemoryTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var touchedUser = new User(Guid.NewGuid(), "touched");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(touchedUser);
-        await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(touchedUser);
+        await plantingBranch.Save(new User(Guid.NewGuid(), "untouched"));
+        await plantingBranch.CommitOrThrow();
         foreach (var stored in Directory.EnumerateFiles(directory))
         {
             var storedText = await System.IO.File.ReadAllTextAsync(stored);
@@ -185,10 +185,10 @@ public sealed class FileMemoryTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var touchedUser = new User(Guid.NewGuid(), "touched");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(touchedUser);
-        await seedingBranch.Save(new User(Guid.NewGuid(), "untouched"));
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(touchedUser);
+        await plantingBranch.Save(new User(Guid.NewGuid(), "untouched"));
+        await plantingBranch.CommitOrThrow();
         foreach (var stored in Directory.EnumerateFiles(directory))
         {
             var storedText = await System.IO.File.ReadAllTextAsync(stored);
@@ -226,11 +226,11 @@ public sealed class FileMemoryTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var deletedUser = new User(Guid.NewGuid(), "a name to forget");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(deletedUser);
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(deletedUser);
         foreach (var number in Enumerable.Range(0, 10))
-            await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
+        await plantingBranch.CommitOrThrow();
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<User>(deletedUser.UserId);
         await deletingBranch.CommitOrThrow();
@@ -252,11 +252,11 @@ public sealed class FileMemoryTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var changedUser = new User(Guid.NewGuid(), "a name to forget");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(changedUser);
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(changedUser);
         foreach (var number in Enumerable.Range(0, 10))
-            await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
+        await plantingBranch.CommitOrThrow();
         var changingBranch = memory.NewBranch();
         await changingBranch.Save(changedUser with { Username = "a name to keep" });
         await changingBranch.CommitOrThrow();
@@ -308,11 +308,11 @@ public sealed class FileMemoryTests
             )
         );
         var users = Enumerable.Range(0, 10_000)
-            .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"seeded {index}");
-        var seedingBranch = memory.NewBranch();
+            .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"stored {index}");
+        var plantingBranch = memory.NewBranch();
         foreach (var (id, name) in users)
-            await seedingBranch.Save(new User(id, name));
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(new User(id, name));
+        await plantingBranch.CommitOrThrow();
         var changingBranch = memory.NewBranch();
         foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
         {
@@ -366,11 +366,11 @@ public sealed class FileMemoryTests
             )
         );
         var users = Enumerable.Range(0, 10_000)
-            .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"seeded {index}");
-        var seedingBranch = memory.NewBranch();
+            .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"stored {index}");
+        var plantingBranch = memory.NewBranch();
         foreach (var (id, name) in users)
-            await seedingBranch.Save(new User(id, name));
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(new User(id, name));
+        await plantingBranch.CommitOrThrow();
         var changingBranch = memory.NewBranch();
         foreach (var index in new[] { 0, 4095, 4096, 8191, 9999 })
         {
@@ -437,7 +437,7 @@ public sealed class FileMemoryTests
         );
         var users = Enumerable.Range(0, 10_000)
             .ToDictionary(index => Guid.ParseExact($"{2 * index + 2:x32}", "N"), index => $"short {index}");
-        foreach (var round in new[] { "seeded with a name long enough to outweigh the short one", "" })
+        foreach (var round in new[] { "stored with a name long enough to outweigh the short one", "" })
         {
             var writingBranch = memory.NewBranch();
             foreach (var (id, name) in users)
@@ -504,15 +504,15 @@ public sealed class FileMemoryTests
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var (index, name) in new[] { (1, "first"), (2, "second"), (3, "third") })
-            await seedingBranch.Save(
+            await plantingBranch.Save(
                 new User(
                     Guid.ParseExact($"{index:x32}", "N"),
                     name
                 )
             );
-        await seedingBranch.CommitOrThrow();
+        await plantingBranch.CommitOrThrow();
         foreach (var stored in Directory.EnumerateFiles(directory))
         {
             var storedText = await System.IO.File.ReadAllTextAsync(stored);
@@ -546,15 +546,15 @@ public sealed class FileMemoryTests
                 new ExampleBlueprint()
             )
         );
-        var seedingBranch = memory.NewBranch();
+        var plantingBranch = memory.NewBranch();
         foreach (var index in Enumerable.Range(1, 10))
-            await seedingBranch.Save(
+            await plantingBranch.Save(
                 new User(
                     Guid.ParseExact($"{index:x32}", "N"),
-                    $"seeded {index}"
+                    $"stored {index}"
                 )
             );
-        await seedingBranch.CommitOrThrow();
+        await plantingBranch.CommitOrThrow();
         await using var reading = memory.Entities<User>()
             .All()
             .GetAsyncEnumerator();
@@ -586,17 +586,17 @@ public sealed class FileMemoryTests
                 new ExampleBlueprint()
             )
         );
-        var seededUsers = Enumerable.Range(1, 10)
+        var plantedUsers = Enumerable.Range(1, 10)
             .Select(index =>
                 new User(
                     Guid.ParseExact($"{index:x32}", "N"),
-                    $"seeded {index}"
+                    $"stored {index}"
                 )
             ).ToList();
-        var seedingBranch = memory.NewBranch();
-        foreach (var user in seededUsers)
-            await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        foreach (var user in plantedUsers)
+            await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var readUsers = new List<User>();
         await using (var reading = memory.Entities<User>()
             .All()
@@ -606,15 +606,15 @@ public sealed class FileMemoryTests
             await reading.MoveNextAsync();
             readUsers.Add(reading.Current);
             var changingBranch = memory.NewBranch();
-            await changingBranch.Save(seededUsers[4] with { Username = "changed" });
-            await changingBranch.Delete<User>(seededUsers[9].UserId);
+            await changingBranch.Save(plantedUsers[4] with { Username = "changed" });
+            await changingBranch.Delete<User>(plantedUsers[9].UserId);
             await changingBranch.CommitOrThrow();
             while (await reading.MoveNextAsync())
                 readUsers.Add(reading.Current);
         }
 
         Assert.Equal(
-            seededUsers,
+            plantedUsers,
             readUsers.OrderBy(user => user.UserId)
         );
     }
@@ -625,11 +625,11 @@ public sealed class FileMemoryTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var deletedUser = new User(Guid.NewGuid(), "a name to forget");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(deletedUser);
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(deletedUser);
         foreach (var number in Enumerable.Range(0, 10))
-            await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
+        await plantingBranch.CommitOrThrow();
         await using (var reading = memory.Entities<User>()
             .All()
             .GetAsyncEnumerator()
@@ -661,11 +661,11 @@ public sealed class FileMemoryTests
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
         var memory = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()));
         var deletedUser = new User(Guid.NewGuid(), "a name to forget");
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(deletedUser);
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(deletedUser);
         foreach (var number in Enumerable.Range(0, 10))
-            await seedingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
-        await seedingBranch.CommitOrThrow();
+            await plantingBranch.Save(new User(Guid.NewGuid(), $"a name that stays, number {number}"));
+        await plantingBranch.CommitOrThrow();
         await using (var reading = memory.Entities<User>()
             .All()
             .GetAsyncEnumerator()
@@ -727,11 +727,11 @@ public sealed class FileMemoryTests
     public async Task Commit_ReportsOneCommitted_WhenMemoriesOverOneDirectoryRaceToWriteOneEntity()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}");
-        var user = new User(Guid.NewGuid(), "seeded");
-        var seedingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
+        var user = new User(Guid.NewGuid(), "stored");
+        var plantingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
-        await seedingBranch.Save(user);
-        await seedingBranch.CommitOrThrow();
+        await plantingBranch.Save(user);
+        await plantingBranch.CommitOrThrow();
         var commitCounts = new List<int>();
         foreach (var round in Enumerable.Range(0, 10))
         {
