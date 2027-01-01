@@ -11,7 +11,9 @@ namespace ResourcePlanning.Tests.UseCases.Allocations.SharedQueries;
 // Every other employee gets zero.
 public sealed class GivenPeakLoadsWarp(int peakLoadPercent)
     : AggregateWarpEnvelope<PeakLoadsQuery.Terms, PeakLoad>(
+#pragma warning disable APIA6004 // stands for a warp on backends without SQL
         (terms, recall, scopes) =>
+#pragma warning restore APIA6004
             PeakLoads(
                 terms,
                 peakLoadPercent,

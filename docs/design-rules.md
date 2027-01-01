@@ -287,6 +287,7 @@ a page with its reason, an example and its severity:
 | APIA6001 | fails | A query is made of terms that are a record named `Terms`, nested in that query, or it names itself. |
 | APIA6002 | fails | A warp is made for the `Terms` of a query of its own kind and result, or for its `NoTerms`; only an abstract warp leaves them open as a type parameter. |
 | APIA6003 | fails | A query that declares `Terms` is made of a termed query of them. |
+| APIA6004 | warns | A warp leaves its recall unused and reads by a statement within the scopes, or says beside a suppression why it needs the recall. |
 
 `Apia.Modelling` ships with the Apia package. It runs on every project here except the analyzers and their tests
 ([ADR-0062](adr/0062-the-package-warns-of-a-hot-entity.md)).

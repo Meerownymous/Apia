@@ -28,7 +28,7 @@
     </ItemGroup>
 
     <!--
-      Apia.Rules adds APIA6001 to APIA6003, the rules for queries and warps. docs/design-rules.md, Analyzers, says
+      Apia.Rules adds APIA6001 to APIA6004, the rules for queries and warps. docs/design-rules.md, Analyzers, says
       what each of them asks.
 
       Apia.Rules itself builds without it, since a project cannot analyse itself with its own output. Apia.Rules.Tests
