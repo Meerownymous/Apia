@@ -311,7 +311,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStale_WhenAnotherTimelineShowsTheImageAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenAnotherTimelineShowsTheImageAtTheSameMoment(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -339,13 +339,13 @@ public sealed class TimelineDeletionTests
                         ).Run(new(person, reading.TimelineId, postId, "Again"))
                 )
             ).Run(new(person, travel.TimelineId))
-                .Match(_ => false, _ => false, stale => true)
+                .Match(_ => false, _ => false, conflict => true)
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStale_WhenTheOtherTimelineShowingTheImageIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheOtherTimelineShowingTheImageIsDeletedAtTheSameMoment(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -373,7 +373,7 @@ public sealed class TimelineDeletionTests
                             .Run(new(person, reading.TimelineId))
                 )
             ).Run(new(person, travel.TimelineId))
-                .Match(_ => false, _ => false, stale => true)
+                .Match(_ => false, _ => false, conflict => true)
         );
     }
 }

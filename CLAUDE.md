@@ -58,7 +58,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ### Decorate and compose
 
-- A smart returns a new object of the class that has the same name (SNIP1025_InstantiatingSmart). The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOrThrow` and `EntityOrThrow`. A smart of a feature returns the blueprint, so that you can chain the next one.
+- A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOrThrow` and `EntityOrThrow`. A smart of a feature returns the blueprint, so that you can chain the next one.
 - If a memory does more for an entity than store it, that is a feature of the entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. If a memory needs a new option, check whether it can be a feature before you add a constructor parameter.
 - A feature has a smart that adds it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The constructor keeps its array of features as well.
 - Blueprints and features only set up a memory: they decorate its stores and the memory itself, and answer nothing at run time. The decorated store does the work at run time: the store of a seldom written entity counts its own commits.
@@ -96,12 +96,18 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 `examples/Timelines/UseCases/Posts/Tagging/PostTagging.cs` shows one.
 
+- A use case packs internal data anew: no wish and no outcome contains an entity, a record inside one or its id type. An enum may pass.
+- The outcome is nested in its use case like the `Wish`, with only the values the caller needs: `TimelineCreation.Created`. A single value, such as a count, goes out as it is.
+- If the caller needs no value, the outcome is `Success` of OneOf, as in `PostTagging`.
+- A use case has at most these two nested types. A part of one sits inside it: `PostsByTimeline.LabelledPost.ShownPost`.
+- Every refusal has a file of its own beside the use cases, which may share it: `NoSuchPost`.
 - `UseCaseEnvelope` gives a use case the `IAnswer` that it states its requirements with.
 - Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`. APIA7001_AccumulatingMember warns about the second form (docs/adr/0062).
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
 - If several use cases share a step, each one has it as a private method.
-- If the commit of a use case is stale, the use case runs once more. It decides again on a new branch with new scopes, and returns the answer of that run. If the second commit is stale too, it returns the refusal. A decorator around the whole run does this: `memory.ScopedUseCase(…).RetryingWhen(outcome => outcome is { Value: StalePlan })`.
+- `Stale` stays inside a use case, because it names entities with their ids. The use case returns a refusal instead. Its text says what happened and contains nothing stored. An app with Eluvion takes the `Conflict` of Eluvion, and any other app declares its own beside its `IUseCase`.
+- If the commit of a use case is stale, its caller gets that refusal. A caller that wants a new decision wraps the whole use case in a decorator, which runs it once more on a new branch with new scopes: `RetryingWhen` in `examples/ResourcePlanning`. Never repeat a use case that reads a stream, such as an upload, because the second run finds it empty.
 
 ### Storage
 
@@ -138,7 +144,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - An iterator has a `yield return` at each place its elements come from. When we joined two streams in one `yield return`, each element got its own stream, and the read cost a tenth more (docs/adr/0041).
 - `OutcomeSmarts` chains calls on a result that is still on its way, so an expression only needs one await: `await recall.Entities<Post>().Entity(id).Match(…)`.
 - Write out a union once, where you declare it. If its case is an interface, write it out once more with `FromT0`, because C# doesn't convert an interface to a union by itself: `EntityScopes.Scope<T>`.
-- If Match can't infer its result, use a conditional instead: `await branch.Commit() is { Value: Stale stale } ? stale : tag`.
+- If Match can't infer its result, use a conditional instead: `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Success()`.
 - SNIP3002_SingleUseLocal warns about a local that is read only once. Its page lists where such a local is fine.
 
 ### Layout

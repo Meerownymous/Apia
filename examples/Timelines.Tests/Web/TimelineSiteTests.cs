@@ -1,4 +1,6 @@
+using Apia;
 using Apia.Memory;
+using Apia.Memory.Branch;
 using Apia.Ram;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Seeding;
@@ -10,7 +12,9 @@ using System.Text.Json;
 using Timelines.Memory;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
+using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
+using Timelines.UseCases.Timelines;
 using Timelines.Web;
 using Timelines.Web.Visitors;
 using Xunit;
@@ -103,6 +107,202 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_ListsOnlyTheIdAndTheTitleOfATimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var timelines = await client.GetStringAsync("/people/ada/timelines");
+        await site.Close();
+
+        Assert.Equal(
+            $$"""[{"timelineId":"{{timelineId}}","title":"Travel"}]""",
+            timelines
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_ListsPostsWithoutOwnerAndBlobIds(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingImagePost(
+                postId,
+                Guid.NewGuid(),
+                "Vienna",
+                new BelongingTags("coffee")
+            )
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posts = await client.GetStringAsync($"/people/ada/timelines/{timelineId}/posts");
+        await site.Close();
+
+        Assert.Equal(
+            $$"""[{"post":{"postId":"{{postId}}","timelineId":"{{timelineId}}","kind":"Image","text":"Vienna","postedAt":"2026-01-01T12:01:00Z"},"labels":["coffee"]}]""",
+            posts
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_FindsPostsWithoutOwnerAndBlobIds(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingImagePost(
+                postId,
+                Guid.NewGuid(),
+                "Vienna",
+                new BelongingTags("coffee")
+            )
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posts = await client.GetStringAsync("/people/ada/posts?label=coffee");
+        await site.Close();
+
+        Assert.Equal(
+            $$"""[{"post":{"postId":"{{postId}}","timelineId":"{{timelineId}}","kind":"Image","text":"Vienna","postedAt":"2026-01-01T12:01:00Z"},"labels":["coffee"]}]""",
+            posts
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_AnswersNoValue_WhenAPostIsTagged(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingImagePost(
+                postId,
+                Guid.NewGuid(),
+                "Vienna",
+                new BelongingTags("coffee")
+            )
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var tagging = await client.PostAsJsonAsync($"/people/ada/posts/{postId}/tags", new { label = "vienna" });
+        await site.Close();
+
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            tagging.StatusCode
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_AnswersNoValue_WhenATextIsPosted(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posting = await client.PostAsJsonAsync(
+            $"/people/ada/timelines/{timelineId}/posts",
+            new { kind = "Text", text = "Café Central" }
+        );
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NoContent, posting.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_AnswersNoValue_WhenAnImageIsPosted(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posting = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/images?caption=Vienna",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } }
+        );
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NoContent, posting.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_AnswersNoValue_WhenAVideoIsPosted(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var posting = await client.PostAsync(
+            $"/people/ada/timelines/{timelineId}/videos?caption=Vienna",
+            new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("video/mp4") } }
+        );
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NoContent, posting.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_AnswersNoValue_WhenAnImageIsPostedAgain(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        var postId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingImagePost(postId, Guid.NewGuid(), "Vienna")
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var reposting = await client.PostAsJsonAsync($"/people/ada/posts/{postId}/reposts", new { timelineId, caption = "Again" });
+        await site.Close();
+
+        Assert.Equal(HttpStatusCode.NoContent, reposting.StatusCode);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Open_SendsTheMomentOfAPostInUtc(IFreshMemories memories)
     {
         var memory = memories.Memory();
@@ -144,12 +344,48 @@ public sealed class TimelineSiteTests
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
         await client.PostAsJsonAsync($"/people/ada/posts/{postId}/tags", new { label = "coffee" });
-        var posts = await client.GetFromJsonAsync<JsonElement>("/people/ada/posts?label=coffee");
+        var tagged = await client.GetFromJsonAsync<JsonElement>("/people/ada/posts?label=coffee");
         await site.Close();
 
         Assert.Equal(
             ["Café Central"],
-            posts.EnumerateArray()
+            tagged.EnumerateArray()
+                .Select(p =>
+                    p.GetProperty("post")
+                        .GetProperty("text")
+                        .GetString()
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Open_TagsANewPost_ByTheIdInItsTimeline(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var timelineId = Guid.NewGuid();
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId
+        ).Plant(memory);
+        var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        await client.PostAsJsonAsync(
+            $"/people/ada/timelines/{timelineId}/posts",
+            new { kind = "Text", text = "Café Central" }
+        );
+        var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
+        await client.PostAsJsonAsync(
+            $"/people/ada/posts/{posts[0].GetProperty("post").GetProperty("postId").GetGuid()}/tags",
+            new { label = "coffee" }
+        );
+        var tagged = await client.GetFromJsonAsync<JsonElement>("/people/ada/posts?label=coffee");
+        await site.Close();
+
+        Assert.Equal(
+            ["Café Central"],
+            tagged.EnumerateArray()
                 .Select(p =>
                     p.GetProperty("post")
                         .GetProperty("text")
@@ -196,12 +432,12 @@ public sealed class TimelineSiteTests
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync(
+        await client.PostAsync(
             $"/people/ada/timelines/{timelineId}/images?caption=Vienna",
             new ByteArrayContent(raw) { Headers = { ContentType = new("image/png") } }
         );
-        var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var picture = await client.GetByteArrayAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/image");
+        var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
+        var picture = await client.GetByteArrayAsync($"/people/ada/posts/{posts[0].GetProperty("post").GetProperty("postId").GetGuid()}/image");
         await site.Close();
 
         Assert.Equal(raw, picture);
@@ -220,12 +456,12 @@ public sealed class TimelineSiteTests
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync(
+        await client.PostAsync(
             $"/people/ada/timelines/{timelineId}/images?caption=Vienna",
             new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("image/png") } }
         );
-        var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var response = await client.GetAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/image");
+        var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
+        var response = await client.GetAsync($"/people/ada/posts/{posts[0].GetProperty("post").GetProperty("postId").GetGuid()}/image");
         await site.Close();
 
         Assert.Equal("image/png", response.Content.Headers.ContentType?.MediaType);
@@ -301,12 +537,12 @@ public sealed class TimelineSiteTests
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync(
+        await client.PostAsync(
             $"/people/ada/timelines/{timelineId}/videos?caption=Vienna",
             new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } }
         );
-        var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var footage = await client.GetByteArrayAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video");
+        var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
+        var footage = await client.GetByteArrayAsync($"/people/ada/posts/{posts[0].GetProperty("post").GetProperty("postId").GetGuid()}/video");
         await site.Close();
 
         Assert.Equal(raw, footage);
@@ -328,15 +564,15 @@ public sealed class TimelineSiteTests
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync(
+        await client.PostAsync(
             $"/people/ada/timelines/{timelineId}/videos?caption=Vienna",
             new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } }
         );
-        var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
+        var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
         var response = await client.SendAsync(
             new HttpRequestMessage(
                 HttpMethod.Get,
-                $"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video"
+                $"/people/ada/posts/{posts[0].GetProperty("post").GetProperty("postId").GetGuid()}/video"
             )
             {
                 Headers = { Range = new(70_000, 79_999) }
@@ -361,12 +597,12 @@ public sealed class TimelineSiteTests
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var posting = await client.PostAsync(
+        await client.PostAsync(
             $"/people/ada/timelines/{timelineId}/videos?caption=Vienna",
             new ByteArrayContent([1, 2, 3]) { Headers = { ContentType = new("video/webm") } }
         );
-        var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var response = await client.GetAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video");
+        var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
+        var response = await client.GetAsync($"/people/ada/posts/{posts[0].GetProperty("post").GetProperty("postId").GetGuid()}/video");
         await site.Close();
 
         Assert.Equal("video/webm", response.Content.Headers.ContentType?.MediaType);
@@ -388,12 +624,12 @@ public sealed class TimelineSiteTests
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address(), Timeout = TimeSpan.FromMinutes(5) };
-        var posting = await client.PostAsync(
+        await client.PostAsync(
             $"/people/ada/timelines/{timelineId}/videos?caption=Long",
             new ByteArrayContent(raw) { Headers = { ContentType = new("video/mp4") } }
         );
-        var post = await posting.Content.ReadFromJsonAsync<JsonElement>();
-        var footage = await client.GetByteArrayAsync($"/people/ada/posts/{post.GetProperty("postId").GetGuid()}/video");
+        var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{timelineId}/posts");
+        var footage = await client.GetByteArrayAsync($"/people/ada/posts/{posts[0].GetProperty("post").GetProperty("postId").GetGuid()}/video");
         await site.Close();
 
         Assert.Equal(raw, footage);
@@ -482,10 +718,10 @@ public sealed class TimelineSiteTests
         var site = new TimelineSite(memory, () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
         using var client = new HttpClient { BaseAddress = site.Address() };
-        var reposting = await client.PostAsJsonAsync($"/people/ada/posts/{postId}/reposts", new { timelineId = readingId, caption = "Again" });
-        var repost = await reposting.Content.ReadFromJsonAsync<JsonElement>();
+        await client.PostAsJsonAsync($"/people/ada/posts/{postId}/reposts", new { timelineId = readingId, caption = "Again" });
+        var posts = await client.GetFromJsonAsync<JsonElement>($"/people/ada/timelines/{readingId}/posts");
         await client.DeleteAsync($"/people/ada/timelines/{travelId}");
-        var kept = await client.GetByteArrayAsync($"/people/ada/posts/{repost.GetProperty("postId").GetGuid()}/image");
+        var kept = await client.GetByteArrayAsync($"/people/ada/posts/{posts[0].GetProperty("post").GetProperty("postId").GetGuid()}/image");
         await site.Close();
 
         Assert.Equal(new byte[] { 1, 2, 3 }, kept);
@@ -764,5 +1000,60 @@ public sealed class TimelineSiteTests
         await site.Close();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+    [Theory]
+    [InlineData("POST", "posts/22222222-2222-2222-2222-222222222222/tags", "application/json", "{\"label\":\"vienna\"}", "The post changed in the meantime. Try again.")]
+    [InlineData("POST", "posts/22222222-2222-2222-2222-222222222222/reposts", "application/json", "{\"timelineId\":\"11111111-1111-1111-1111-111111111111\",\"caption\":\"Again\"}", "The post or the timeline changed in the meantime. Try again.")]
+    [InlineData("DELETE", "posts/22222222-2222-2222-2222-222222222222", "application/json", "", "The post or its images and videos changed in the meantime. Try again.")]
+    [InlineData("POST", "timelines/11111111-1111-1111-1111-111111111111/posts", "application/json", "{\"kind\":\"Text\",\"text\":\"Vienna\"}", "The timeline changed in the meantime. Try again.")]
+    [InlineData("POST", "timelines/11111111-1111-1111-1111-111111111111/images?caption=Vienna", "image/png", "raw", "The timeline changed in the meantime. Try again.")]
+    [InlineData("POST", "timelines/11111111-1111-1111-1111-111111111111/videos?caption=Vienna", "video/mp4", "raw", "The timeline changed in the meantime. Try again.")]
+    [InlineData("DELETE", "timelines/11111111-1111-1111-1111-111111111111", "application/json", "", "The timeline or its posts changed in the meantime. Try again.")]
+    public async Task Open_SaysWhatChangedMeanwhile(string method, string path, string mediaType, string body, string reason)
+    {
+        var memory = new DeterminismVerifyingMemory(new RamMemory(new TimelineBlueprint()));
+        var timelineId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        var postId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+        await new TravelTimeline(
+            new Visitor("ada"),
+            timelineId,
+            new BelongingImagePost(postId, Guid.NewGuid(), "Vienna")
+        ).Plant(memory);
+        var site = new TimelineSite(
+            new AsMemory(
+                memory.Recall(),
+                new CommitDelayingMemorizing(
+                    memory.Memorizing(),
+                    () =>
+                        memory.CommitOrThrow(async branch =>
+                        {
+                            await branch.Delete<Post>(postId);
+                            await branch.Delete<Timeline>(timelineId);
+                        })
+                )
+            ),
+            () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
+            "http://127.0.0.1:0"
+        );
+        await site.Open();
+        using var client = new HttpClient { BaseAddress = site.Address() };
+        var response = await client.SendAsync(
+            new HttpRequestMessage(new HttpMethod(method), $"/people/ada/{path}")
+            {
+                Content = new ByteArrayContent(
+                    Encoding.UTF8.GetBytes(body)
+                )
+                {
+                    Headers = { ContentType = new(mediaType) }
+                }
+            }
+        );
+        var answer = await response.Content.ReadAsStringAsync();
+        await site.Close();
+
+        Assert.Equal(
+            (HttpStatusCode.Conflict, $"{{\"reason\":\"{reason}\"}}"),
+            (response.StatusCode, answer)
+        );
     }
 }
