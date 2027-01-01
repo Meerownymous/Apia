@@ -1,6 +1,8 @@
 using Apia.Memory;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
+using Apia.Memory.Store;
 using OneOf;
 
 namespace Apia.Memory.Scope;
@@ -50,22 +52,51 @@ public sealed class ScopedBranch(IBranch inner, IScopes scopes) : IBranch
     }
 
     private Task<bool> ForbidsReplacing<T>(IScope<T> scope, T entity) =>
-        inner.Entities<T>()
-            .Entity(
-                inner.Id(entity)
-            ).Match(replaced => !scope.CanWrite(replaced), _ => false);
+        IsStoredAndForbidden<T>(
+            inner.Id(entity),
+            replaced => !scope.CanWrite(replaced)
+        );
 
     private async Task VerifyRemoval<T>(IScope<T> scope, Guid id)
     {
-        if (
-            !await inner.Entities<T>()
-                .Entity(id)
-                .Match(removed => scope.CanDelete(removed), notFound => true)
-        )
+        if (await IsStoredAndForbidden<T>(id, removed => !scope.CanDelete(removed)))
             throw new UnauthorizedAccessException(
                 $"Cannot delete {typeof(T).Name} {id}: the scope in force does not permit removing it."
             );
     }
+
+    private async Task<bool> IsStoredAndForbidden<T>(Guid id, Func<T, bool> isForbidden)
+    {
+        var stored = await inner.Entities<T>()
+            .Entity(id);
+        return stored is { Value: NotFound }
+            ? await IsIncompleteAndForbidden(id, isForbidden)
+            : stored.Match(isForbidden, _ => false);
+    }
+
+    private Task<bool> IsIncompleteAndForbidden<T>(Guid id, Func<T, bool> isForbidden) =>
+        IsBlob(typeof(T))
+            ? inner.Entities<IncompleteNewBlob<T>>()
+                .Entity(id)
+                .Match(
+                    incomplete =>
+                        incomplete(new JoinedScopes())
+                            .Any(isForbidden),
+                    _ => false
+                )
+            : inner.Entities<IncompleteNewBlob<IBlob<T>>>()
+                .Entity(id)
+                .Match(
+                    incomplete =>
+                        incomplete(new JoinedScopes())
+                            .Any(blob =>
+                                isForbidden(blob.Details())
+                            ),
+                    _ => false
+                );
+
+    private static bool IsBlob(Type entity) =>
+        entity.IsGenericType && entity.GetGenericTypeDefinition() == typeof(IBlob<>);
 
     private static UnauthorizedAccessException UncoveredEntityException<T>(string change) =>
         new(

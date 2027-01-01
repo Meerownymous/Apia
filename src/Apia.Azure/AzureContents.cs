@@ -56,11 +56,7 @@ public sealed class AzureContents(BlobContainerClient container)
         }
         catch (RequestFailedException exception) when (exception.Status == 404)
         {
-            throw new InvalidOperationException(
-                $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-                + "since that blob was read. Read the blob again.",
-                exception
-            );
+            throw new MissingRawDataException(location, exception);
         }
     }
 

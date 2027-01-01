@@ -1,9 +1,8 @@
 namespace Apia.Tests.Postgres;
 
 /// <summary>Bundle with its outcomes sorted by name.</summary>
-public sealed class SortedBundle(IBundle inner) : IBundle
-{
-    public async Task<(string Outcomes, string Writes)> Outcome()
+public sealed class SortedBundle(IBundle inner)
+    : BundleEnvelope(async () =>
     {
         var (outcomes, writes) = await inner.Outcome();
         return (
@@ -14,5 +13,4 @@ public sealed class SortedBundle(IBundle inner) : IBundle
             ),
             writes
         );
-    }
-}
+    });

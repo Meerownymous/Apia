@@ -52,7 +52,7 @@ public sealed class TimelineRepostingTests
         var image = await new ImageByPost(memory.Recall())
             .Run(new(person, repostId))
             .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
-        await using var raw = await image.Stream();
+        await using var raw = await image.RawData();
         using var copy = new MemoryStream();
         await raw.CopyToAsync(copy);
 
@@ -87,7 +87,7 @@ public sealed class TimelineRepostingTests
         var video = await new VideoByPost(memory.Recall())
             .Run(new(person, repostId))
             .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
-        await using var raw = await video.Stream();
+        await using var raw = await video.RawData();
         using var copy = new MemoryStream();
         await raw.CopyToAsync(copy);
 
@@ -118,9 +118,8 @@ public sealed class TimelineRepostingTests
 
         Assert.Equal(
             ["Again"],
-            await memory.Aggregate(
-                new PostsAndLabelsQuery(new PostsByTimelineQuery(reading.TimelineId))
-            ).Select(listed => listed.Post.Text)
+            await memory.Aggregate(new PostsAndLabelsQuery(new PostsByTimelineQuery(reading.TimelineId)))
+                .Select(listed => listed.Post.Text)
                 .ToListAsync()
         );
     }

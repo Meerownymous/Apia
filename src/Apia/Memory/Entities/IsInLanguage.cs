@@ -9,8 +9,7 @@ public sealed class IsInLanguage<T>(Expression<Func<T, bool>> condition)
             new LanguageHeldCondition<T>(
                 condition,
                 _ =>
-                    new AlwaysTrue<T>()
-                        .Statement()
+                    new AlwaysTrue<T>().Statement()
             ).Statement(),
             condition
         )

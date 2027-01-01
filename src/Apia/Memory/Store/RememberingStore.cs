@@ -13,9 +13,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
             inner,
             reads,
             counts,
-            new VolatileValue<RememberedEntities>(
-                UnreadEntities(NO_COUNT)
-            )
+            new VolatileValue<RememberedEntities>(UnreadEntities(NO_COUNT))
         )
     {
     }
@@ -76,9 +74,7 @@ public sealed class RememberingStore<T> : StoreEnvelope<T>
         lock (rememberedEntities)
         {
             if (count > rememberedEntities.Value().Count)
-                rememberedEntities.Replace(
-                    UnreadEntities(count)
-                );
+                rememberedEntities.Replace(UnreadEntities(count));
             remembered = count == rememberedEntities.Value().Count ? rememberedEntities.Value() : UnreadEntities(count);
         }
         return remembered;

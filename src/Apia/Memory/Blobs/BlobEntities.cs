@@ -6,28 +6,16 @@ using OneOf;
 
 namespace Apia.Memory.Blobs;
 
-/// <summary>Blobs with details from the given entities and raw data from the contents.</summary>
+/// <summary>Whole blobs with details from the given entities and raw data from the contents.</summary>
 /// <remarks>A read by condition throws InvalidOperationException.</remarks>
-// It looks for the pieces of an unfinished blob among the stored ones, so that a branch doesn't go stale when others arrive.
 public sealed class BlobEntities<TDetails>(
     IIdentity<TDetails> identity,
     IEntities<TDetails> details,
     IEntities<BlobLocation<TDetails>> locations,
-    IEntities<BlobPiece<TDetails>> pieces,
-    IEntities<BlobPiece<TDetails>> storedPieces,
     IContents contents
 )
     : EntitiesEnvelope<IBlob<TDetails>>(
-        async id =>
-        {
-            var finished = await FinishedBlob(id, details, locations, contents);
-            var known = finished is { Value: NotFound }
-                ? await UnfinishedBlob(id, pieces, storedPieces)
-                : finished;
-            return known is { Value: NotFound }
-                ? await FinishedBlob(id, details, locations, contents)
-                : known;
-        },
+        id => WholeBlob(id, details, locations, contents),
         () =>
             details.All()
                 .Select(found =>
@@ -35,9 +23,7 @@ public sealed class BlobEntities<TDetails>(
                         identity.Of(found),
                         found,
                         () =>
-                            locations.Entity(
-                                identity.Of(found)
-                            ),
+                            locations.Entity(identity.Of(found)),
                         locations,
                         contents
                     )
@@ -45,7 +31,7 @@ public sealed class BlobEntities<TDetails>(
         _ => throw ForbiddenConditionException()
     )
 {
-    private static async Task<OneOf<IBlob<TDetails>, NotFound>> FinishedBlob(
+    private static async Task<OneOf<IBlob<TDetails>, NotFound>> WholeBlob(
         Guid id, IEntities<TDetails> details, IEntities<BlobLocation<TDetails>> locations, IContents contents
     )
     {
@@ -53,32 +39,7 @@ public sealed class BlobEntities<TDetails>(
         var detailed = details.Entity(id);
         await Task.WhenAll(located, detailed);
         return await detailed is { Value: TDetails found }
-            ? OneOf<IBlob<TDetails>, NotFound>.FromT0(
-                BlobAtLocation(id, found, () => located, locations, contents)
-            )
-            : new NotFound(id);
-    }
-
-    private static async Task<OneOf<IBlob<TDetails>, NotFound>> UnfinishedBlob(
-        Guid id, IEntities<BlobPiece<TDetails>> pieces, IEntities<BlobPiece<TDetails>> storedPieces
-    )
-    {
-        var arrived = await storedPieces.Matching(piece => piece.BlobId == id)
-            .OrderByDescending(piece => piece.ArrivedAt)
-            .Select(piece => piece.Id)
-            .ToListAsync();
-        return arrived.Count > 0
-            ? await pieces.Entity(arrived[0])
-                .Match(
-                    piece =>
-                        OneOf<IBlob<TDetails>, NotFound>.FromT0(
-                            new AsBlob<TDetails>(
-                                piece.Details,
-                                new MissingContent(id)
-                            )
-                        ),
-                    _ => new NotFound(id)
-                )
+            ? OneOf<IBlob<TDetails>, NotFound>.FromT0(BlobAtLocation(id, found, () => located, locations, contents))
             : new NotFound(id);
     }
 

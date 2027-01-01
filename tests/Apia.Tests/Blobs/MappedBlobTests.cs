@@ -22,18 +22,17 @@ public sealed class MappedBlobTests
     [Fact]
     public async Task Stream_IsTheRawDataOfTheBlob()
     {
-        var raw = new MemoryStream([1, 2, 3]);
+        await using var raw = await new MappedBlob<Poster, string>(
+            new AsBlob<Poster>(
+                new Poster(Guid.NewGuid(), "Night"),
+                new GivenContent(new MemoryStream([1, 2, 3]))
+            ),
+            poster => poster.Title
+        ).RawData();
+        var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Same(
-            raw,
-            await new MappedBlob<Poster, string>(
-                new AsBlob<Poster>(
-                    new Poster(Guid.NewGuid(), "Night"),
-                    new GivenContent(raw)
-                ),
-                poster => poster.Title
-            ).Stream()
-        );
+        Assert.Equal([1, 2, 3], copy.ToArray());
     }
 
     [Fact]

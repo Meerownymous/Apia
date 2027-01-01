@@ -115,9 +115,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         {
             await using (var log = new FileStream(pendingPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                await log.WriteAsync(
-                    Encoding.ASCII.GetBytes($"{sequence:D19}\n")
-                );
+                await log.WriteAsync(Encoding.ASCII.GetBytes($"{sequence:D19}\n"));
                 log.Flush(flushToDisk: true);
             }
             return new PendingMove(
@@ -209,9 +207,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     }
 
     private static bool StillExists(string directory, long generation) =>
-        System.IO.File.Exists(
-            LogPath(directory, generation)
-        );
+        System.IO.File.Exists(LogPath(directory, generation));
 
     private static LogState Empty(string directory, long generation) =>
         new(
@@ -239,26 +235,24 @@ public sealed class FileCommitLog : CommitLogEnvelope
 
     private static LogState ReadFromStart(LogState knownState, byte[] bytes) =>
         bytes.Length >= HEAD_BYTES
-            ? NumberOrNone(
-                bytes.AsSpan(0, LONG_DIGITS)
-            ).Match(
-                sequence =>
-                    ExtendedByUndamagedFrames(
-                        knownState with { Sequence = sequence, Length = HEAD_BYTES },
-                        bytes.AsSpan(HEAD_BYTES)
-                            .ToArray(),
-                        HEAD_BYTES
-                    ),
-                _ => knownState
-            )
+            ? NumberOrNone(bytes.AsSpan(0, LONG_DIGITS))
+                .Match(
+                    sequence =>
+                        ExtendedByUndamagedFrames(
+                            knownState with { Sequence = sequence, Length = HEAD_BYTES },
+                            bytes.AsSpan(HEAD_BYTES)
+                                .ToArray(),
+                            HEAD_BYTES
+                        ),
+                    _ => knownState
+                )
             : knownState;
 
     private static LogState ExtendedByUndamagedFrames(LogState knownState, byte[] bytes, long offset)
     {
         return FramesBeforeDamage(
-            CompleteFrames(
-                CurrentFormatOrThrow(knownState.Log, bytes)
-            ).TakeWhile(frame => ChecksumHolds(bytes, frame))
+            CompleteFrames(CurrentFormatOrThrow(knownState.Log, bytes))
+                .TakeWhile(frame => ChecksumHolds(bytes, frame))
                 .Select(frame => FrameContents(bytes, frame, knownState.Log, offset))
                 .ToList(),
             bytes,
@@ -300,9 +294,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
     private static bool IsUndamaged(LoggedChange change, byte[] bytes, long offset) =>
         change.Entry.Match(
             place =>
-                change.Checksum == Checksum(
-                    bytes.AsSpan((int)(place.Offset - offset), place.Length)
-                ),
+                change.Checksum == Checksum(bytes.AsSpan((int)(place.Offset - offset), place.Length)),
             _ => true
         );
 
@@ -341,12 +333,8 @@ public sealed class FileCommitLog : CommitLogEnvelope
     private static OneOf<FrameSpan, None> FrameOrNone(ReadOnlySpan<byte> head, long at) =>
         head[0] == FRAME_LETTER && head[1] == (byte)' ' && head[FRAME_LENGTH_START - 1] == (byte)' ' && head[^1] == (byte)'\n'
             ? FrameOrNone(
-                NumberOrNone(
-                    head.Slice(FRAME_SEQUENCE_START, LONG_DIGITS)
-                ),
-                NumberOrNone(
-                    head.Slice(FRAME_LENGTH_START, LONG_DIGITS)
-                ),
+                NumberOrNone(head.Slice(FRAME_SEQUENCE_START, LONG_DIGITS)),
+                NumberOrNone(head.Slice(FRAME_LENGTH_START, LONG_DIGITS)),
                 at
             )
             : new None(typeof(FrameSpan));
@@ -367,14 +355,10 @@ public sealed class FileCommitLog : CommitLogEnvelope
     private static bool ChecksumHolds(byte[] bytes, FrameSpan frame) =>
         Encoding.ASCII.GetBytes(
             Checksum(
-                WithBlankBodies(
-                    bytes.AsSpan((int)frame.Start, FRAME_HEAD_BYTES + frame.BodyLength)
-                )
+                WithBlankBodies(bytes.AsSpan((int)frame.Start, FRAME_HEAD_BYTES + frame.BodyLength))
             )
         ).AsSpan()
-            .SequenceEqual(
-                bytes.AsSpan((int)frame.Start + FRAME_HEAD_BYTES + frame.BodyLength, CHECKSUM_DIGITS)
-            );
+            .SequenceEqual(bytes.AsSpan((int)frame.Start + FRAME_HEAD_BYTES + frame.BodyLength, CHECKSUM_DIGITS));
 
     private static string Checksum(ReadOnlySpan<byte> bytes) =>
         Convert.ToHexString(
@@ -390,9 +374,7 @@ public sealed class FileCommitLog : CommitLogEnvelope
         {
             var newline = Array.IndexOf(blankBytes, (byte)'\n', at);
             var lineEnd = newline < 0 ? blankBytes.Length : newline;
-            var bodyLength = BodyLengthOrZero(
-                blankBytes.AsSpan(at, lineEnd - at)
-            );
+            var bodyLength = BodyLengthOrZero(blankBytes.AsSpan(at, lineEnd - at));
             var bodyEnd = (int)Math.Min(lineEnd + 1L + bodyLength, blankBytes.Length);
             at = lineEnd + 1;
             if (bodyLength > 0)
@@ -556,19 +538,13 @@ public sealed class FileCommitLog : CommitLogEnvelope
                 },
                 removed =>
                     body.Write(
-                        WithLineBreak(
-                            format.Line(["R", removed.Directory, removed.Name, $"{removed.Id:N}"])
-                        )
+                        WithLineBreak(format.Line(["R", removed.Directory, removed.Name, $"{removed.Id:N}"]))
                     )
             );
         foreach (var line in waitingSteps)
-            body.Write(
-                WithLineBreak(line)
-            );
+            body.Write(WithLineBreak(line));
         using var frame = new MemoryStream();
-        frame.Write(
-            Encoding.ASCII.GetBytes($"{FRAME_LETTER} {sequence:D19} {body.Length:D19}\n")
-        );
+        frame.Write(Encoding.ASCII.GetBytes($"{FRAME_LETTER} {sequence:D19} {body.Length:D19}\n"));
         body.WriteTo(frame);
         frame.Write(
             Encoding.ASCII.GetBytes(

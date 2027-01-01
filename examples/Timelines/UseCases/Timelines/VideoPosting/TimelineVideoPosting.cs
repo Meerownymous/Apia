@@ -19,8 +19,8 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
             .Entities<Timeline>()
             .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
-        var video = NewVideo(wish, footage);
-        var post = NewPost(wish, video.Details().VideoId, now);
+        var video = new Video(Guid.NewGuid(), wish.OwnerId, wish.MediaType);
+        var post = NewPost(wish, video.VideoId, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Require(
                 IsSafeVideo(wish),
@@ -28,7 +28,7 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
             ).Then(async () =>
             {
                 await branch.Save(post);
-                await branch.Save(video);
+                await branch.SaveBlob(video, footage);
                 return await branch.Commit() is { Value: Stale }
                     ? new Conflict("The timeline changed in the meantime. Try again.")
                     : new Success();
@@ -50,12 +50,6 @@ public sealed class TimelineVideoPosting(IMemorizing memorizing, Func<DateTime> 
             wish.Caption,
             now(),
             new PostContent(ContentKind.Video, videoId)
-        );
-
-    private static IBlob<Video> NewVideo(Wish wish, IContent footage) =>
-        new AsBlob<Video>(
-            new Video(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
-            footage
         );
 
     private static bool IsSafeVideo(Wish wish) =>

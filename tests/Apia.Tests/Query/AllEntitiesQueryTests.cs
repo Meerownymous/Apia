@@ -11,8 +11,7 @@ public sealed class AllEntitiesQueryTests
     {
         Assert.Equal(
             "AllEntitiesQuery { Entity = Apia.Tests.Entities.Post }",
-            new AllEntitiesQuery<Post>()
-                .ToString()
+            new AllEntitiesQuery<Post>().ToString()
         );
     }
 }

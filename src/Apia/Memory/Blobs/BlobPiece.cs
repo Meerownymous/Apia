@@ -1,6 +1,6 @@
 namespace Apia.Memory.Blobs;
 
-/// <summary>Piece of a blob's raw data that waits for the other pieces.</summary>
+/// <summary>Stored piece of a blob's raw data, with the details and the size of the blob.</summary>
 // Its raw data lies under its id.
 public sealed record BlobPiece<TDetails>(
     Guid Id,
@@ -8,7 +8,7 @@ public sealed record BlobPiece<TDetails>(
     TDetails Details,
     Guid DetailsFingerprint,
     long From,
-    long Bytes,
-    long SizeBytes,
+    long LengthBytes,
+    long BlobSizeBytes,
     DateTime ArrivedAt
 );

@@ -21,9 +21,8 @@ public sealed class StaleAnswersTests
         Assert.Contains(
             new ChangedAnswer($"{new AllPostsQuery()}"),
             await new OutrunReading(memory)
-                .Plant(
-                    memory.Scoped(new UsernameScopes("Ada"))
-                ).Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
+                .Plant(memory.Scoped(new UsernameScopes("Ada")))
+                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
         );
     }
 
@@ -35,9 +34,8 @@ public sealed class StaleAnswersTests
         Assert.DoesNotContain(
             new ChangedAnswer($"{new AllEntitiesQuery<User>()}"),
             await new OutrunReading(memory)
-                .Plant(
-                    memory.Scoped(new UsernameScopes("Ada"))
-                ).Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
+                .Plant(memory.Scoped(new UsernameScopes("Ada")))
+                .Match(_ => throw new InvalidOperationException("Committed"), stale => stale.Answers)
         );
     }
 }

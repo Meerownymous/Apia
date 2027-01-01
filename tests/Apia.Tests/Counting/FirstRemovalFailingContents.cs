@@ -12,7 +12,7 @@ public sealed class FirstRemovalFailingContents : ContentsEnvelope
     private FirstRemovalFailingContents(IContents inner, StrongBox<int> removals)
         : base(
             inner.Write,
-            inner.Stream,
+            inner.RawData,
             locations =>
                 Interlocked.Increment(ref removals.Value) == 1
                     ? throw new IOException("The contents are out of reach.")

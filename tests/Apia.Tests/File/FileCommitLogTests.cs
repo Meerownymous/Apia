@@ -1,3 +1,4 @@
+using Apia.Test.Shared;
 using System.Text;
 using Apia.Memory;
 using Apia.File;
@@ -21,19 +22,17 @@ public sealed class FileCommitLogTests
         var plantingBranch = memory.NewBranch();
         foreach (var user in users)
             await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var indexedBytes = await System.IO.File.ReadAllBytesAsync(
             Path.Combine(directory, "Apia.Tests.Entities.User.ids")
         );
         var changingBranch = memory.NewBranch();
         await changingBranch.Save(users[500] with { Username = "changed" });
-        await changingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => changingBranch.Commit());
 
         Assert.Equal(
             indexedBytes,
-            await System.IO.File.ReadAllBytesAsync(
-                Path.Combine(directory, "Apia.Tests.Entities.User.ids")
-            )
+            await System.IO.File.ReadAllBytesAsync(Path.Combine(directory, "Apia.Tests.Entities.User.ids"))
         );
     }
 
@@ -45,14 +44,14 @@ public sealed class FileCommitLogTests
         var committingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await committingBranch.Save(user);
-        await committingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => committingBranch.Commit());
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var cut = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await cut.Save(user with { Username = "cut short" });
-        await cut.CommitOrThrow();
+        await AssertBranch.Commits(() => cut.Commit());
         var writtenBytes = await System.IO.File.ReadAllBytesAsync(log);
         await System.IO.File.WriteAllBytesAsync(log, [.. wholeBytes, .. writtenBytes[wholeBytes.Length..(wholeBytes.Length + (writtenBytes.Length - wholeBytes.Length) / 2)]]);
 
@@ -73,14 +72,14 @@ public sealed class FileCommitLogTests
         var committingBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await committingBranch.Save(user);
-        await committingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => committingBranch.Commit());
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var spoiledBranch = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await spoiledBranch.Save(user with { Username = "spoiled" });
-        await spoiledBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => spoiledBranch.Commit());
         var writtenBytes = await System.IO.File.ReadAllBytesAsync(log);
         await System.IO.File.WriteAllBytesAsync(
             log,
@@ -109,20 +108,20 @@ public sealed class FileCommitLogTests
         var before = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await before.Save(new User(Guid.NewGuid(), "before"));
-        await before.CommitOrThrow();
+        await AssertBranch.Commits(() => before.Commit());
         var log = Directory.EnumerateFiles(directory, ".apia.*.log")
             .Single();
         var wholeBytes = await System.IO.File.ReadAllBytesAsync(log);
         var cut = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await cut.Save(new User(Guid.NewGuid(), "cut short"));
-        await cut.CommitOrThrow();
+        await AssertBranch.Commits(() => cut.Commit());
         var writtenBytes = await System.IO.File.ReadAllBytesAsync(log);
         await System.IO.File.WriteAllBytesAsync(log, [.. wholeBytes, .. writtenBytes[wholeBytes.Length..(wholeBytes.Length + (writtenBytes.Length - wholeBytes.Length) / 2)]]);
         var after = new DeterminismVerifyingMemory(new FileMemory(directory, new ExampleBlueprint()))
             .NewBranch();
         await after.Save(new User(Guid.NewGuid(), "after"));
-        await after.CommitOrThrow();
+        await AssertBranch.Commits(() => after.Commit());
 
         Assert.Equal(
             new[] { "after", "before" },
@@ -145,17 +144,17 @@ public sealed class FileCommitLogTests
         var user = new User(Guid.NewGuid(), "first");
         var plantingBranch = writingMemory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         await readingMemory.Entities<User>()
             .Entity(user.UserId);
         var mergingBranch = writingMemory.NewBranch();
         await mergingBranch.Save(user with { Username = "merged" });
         foreach (var index in Enumerable.Range(0, 1100))
             await mergingBranch.Save(new User(Guid.NewGuid(), $"beside {index}"));
-        await mergingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => mergingBranch.Commit());
         var laterBranch = writingMemory.NewBranch();
         await laterBranch.Save(user with { Username = "latest" });
-        await laterBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => laterBranch.Commit());
 
         Assert.Equal(
             user with { Username = "latest" },
@@ -253,7 +252,7 @@ public sealed class FileCommitLogTests
         {
             var branch = memory.NewBranch();
             await branch.Save(user with { Username = username });
-            await branch.CommitOrThrow();
+            await AssertBranch.Commits(() => branch.Commit());
         }
 
         Assert.Equal(

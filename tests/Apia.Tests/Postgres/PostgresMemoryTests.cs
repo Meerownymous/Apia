@@ -7,6 +7,7 @@ using Apia.Memory.Store;
 using Apia.Memory;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
@@ -26,17 +27,18 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task All_HoldsThePostAnotherMemoryRewrote_WherePostsAreSeldomWritten()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var reading = new SeldomWrittenPostgresMemory(connection, schema);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
-        await reading.CommitOrThrow(branch => branch.Save(post));
+        await AssertMemory.Commits(() => reading.Commit(branch => branch.Save(post)));
         await reading.Entities<Post>()
             .All()
             .ToListAsync();
-        await new SeldomWrittenPostgresMemory(connection, schema)
-            .CommitOrThrow(branch => branch.Save(post with { Content = "second" }));
+        await AssertMemory.Commits(() =>
+            new SeldomWrittenPostgresMemory(connection, schema)
+                .Commit(branch => branch.Save(post with { Content = "second" }))
+        );
 
         Assert.Equal(
             "second",
@@ -50,11 +52,9 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Fails_ForAnIdentityNamingNoMember()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{new PostgresServer().ConnectionString()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Post>(new AsIdentity<Post>(post => post.PostId))
             )
@@ -66,7 +66,7 @@ public sealed class PostgresMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                 {
                     await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow));
-                    await branch.CommitOrThrow();
+                    await AssertBranch.Commits(() => branch.Commit());
                 })
             ).Message
         );
@@ -75,11 +75,9 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Fails_ForABlobWhoseDetailsAnIdentityNamingNoMemberIdentifies()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{new PostgresServer().ConnectionString()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Poster>(
                     new AsIdentity<Poster>(poster => poster.PosterId),
@@ -93,13 +91,11 @@ public sealed class PostgresMemoryTests
             (
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                 {
-                    await branch.Save<IBlob<Poster>>(
-                        new AsBlob<Poster>(
-                            new Poster(Guid.NewGuid(), "Night"),
-                            new GivenContent(new MemoryStream([1]))
-                        )
+                    await branch.SaveBlob(
+                        new Poster(Guid.NewGuid(), "Night"),
+                        new MemoryStream([1])
                     );
-                    await branch.CommitOrThrow();
+                    await AssertBranch.Commits(() => branch.Commit());
                 })
             ).Message
         );
@@ -108,8 +104,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Fails_ForAnIdentityNamingNoMember()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () =>
@@ -127,11 +122,9 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Delete_Fails_ForAnIdentityNamingNoMember()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{new PostgresServer().ConnectionString()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<Post>(new AsIdentity<Post>(post => post.PostId))
             )
@@ -143,17 +136,15 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Finds_AnEntityWhoseIdentityClassNamesAMember()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
         var memory = new PostgresMemory(
-            $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
+            $"{new PostgresServer().ConnectionString()};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",
             new EntityBlueprint<Post>(new PostIdentity())
         );
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.True(
             (
@@ -166,8 +157,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Recall_Projection_AnswersThroughAWarpOfItsDocumentStore_AsTheFirstThingAskedAndAfter()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var authors = new List<Guid>();
         var author = Guid.NewGuid();
         var memory = new PostgresMemory(
@@ -185,7 +175,7 @@ public sealed class PostgresMemoryTests
             .Projection(new PostCountQuery(author));
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "hello", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             (0, 1, 2),
@@ -201,8 +191,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_Answers_ThroughTheAddedStore_OfAMemoryOfAConnectionString()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -219,7 +208,7 @@ public sealed class PostgresMemoryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             ("hello", true),
@@ -235,8 +224,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesNoIdMember()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var branch = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -254,7 +242,7 @@ public sealed class PostgresMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                     {
                         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow));
-                        await branch.CommitOrThrow();
+                        await AssertBranch.Commits(() => branch.Commit());
                     }
                 )
             ).Message
@@ -264,8 +252,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_Throws_WhereTheDocumentStoreNamesAnotherIdMember()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var branch = new PostgresMemory(
             DocumentStore.For(options =>
             {
@@ -285,7 +272,7 @@ public sealed class PostgresMemoryTests
                 await Assert.ThrowsAsync<InvalidOperationException>(async () =>
                     {
                         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow));
-                        await branch.CommitOrThrow();
+                        await AssertBranch.Commits(() => branch.Commit());
                     }
                 )
             ).Message
@@ -295,8 +282,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_IndexesTheMembers_WhereTheBlueprintNamesThem()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -312,7 +298,7 @@ public sealed class PostgresMemoryTests
         ).NewBranch();
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         await using var database = NpgsqlDataSource.Create(connection);
         await using var command = database.CreateCommand(
             $"select count(*) from pg_indexes where schemaname = '{schema}' and indexdef like '%member_author_id%'"
@@ -324,13 +310,12 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Matching_ReadsTheIndex_ForAConditionOnAnIndexedMember()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new IndexedPostMemory(connection, schema)
             .NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Contains(
             new AuthorPostsPlan(
@@ -345,15 +330,14 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_LetsPostgresCountByTheIndexAlone_ForAnIndexedMember()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
         var branch = new IndexedPostMemory(connection, schema)
             .NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(new Post(Guid.NewGuid(), author, $"post-{index}", index, DateTime.UnixEpoch));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Contains(
             new StatementPlan(
@@ -369,8 +353,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Matching_FindsThePostsOfATable_WhoseIndexReadTheDocument()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var author = Guid.NewGuid();
         using (var documents = DocumentStore.For(options =>
@@ -409,8 +392,10 @@ public sealed class PostgresMemoryTests
             )
         );
         foreach (var memory in new[] { blueprint.In(backend), blueprint.In(backend) })
-            await memory.CommitOrThrow(branch =>
-                branch.Save(new InternationalTelecommunicationInfrastructureQuestionnaire(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()))
+            await AssertMemory.Commits(() =>
+                memory.Commit(branch =>
+                    branch.Save(new InternationalTelecommunicationInfrastructureQuestionnaire(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()))
+                )
             );
 
         Assert.Equal(
@@ -425,8 +410,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_WritesToMartensDefaultSchema()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -436,7 +420,7 @@ public sealed class PostgresMemoryTests
             )
         ).NewBranch();
         await branch.Save(ada);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         await using var database = NpgsqlDataSource.Create(connection);
         await using var command = database.CreateCommand(
             $"select count(*) from public.mt_doc_user_8e03d6be where id = '{ada.UserId}'"
@@ -454,7 +438,7 @@ public sealed class PostgresMemoryTests
             .In(backend)
             .NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         Assert.True(
             (
@@ -469,8 +453,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Matching_ReadsThePrimaryKey_ForAConditionOnTheIdMember()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -482,7 +465,7 @@ public sealed class PostgresMemoryTests
         var id = Guid.NewGuid();
         var branch = memory.NewBranch();
         await branch.Save(new Post(id, Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         await using var database = NpgsqlDataSource.Create(connection);
         await using var command = database.CreateCommand(
             $"update {schema}.mt_doc_post_ab04df70 set data = jsonb_set(data, '{{PostId}}', "
@@ -506,12 +489,12 @@ public sealed class PostgresMemoryTests
             .In(backend)
             .NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var memory = new EntityBlueprint<Post>(each => each.PostId)
             .In(backend);
         var removingBranch = memory.NewBranch();
         await removingBranch.Delete<Post>(post.PostId);
-        await removingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => removingBranch.Commit());
 
         Assert.True(
             (
@@ -530,7 +513,7 @@ public sealed class PostgresMemoryTests
             .In(backend)
             .NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var count = 0;
         foreach (var round in Enumerable.Range(0, 10))
         {
@@ -557,8 +540,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_WaitsForItsTurn_WhereThePoolIsTaken()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -569,7 +551,7 @@ public sealed class PostgresMemoryTests
         );
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(new User(Guid.NewGuid(), "user"));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         await using var database = NpgsqlDataSource.Create(connection);
         await new InsertionDelayingTrigger(database, schema, "mt_doc_user_8e03d6be", delayMs: 800)
             .Create();
@@ -597,8 +579,7 @@ public sealed class PostgresMemoryTests
         string setting, bool prepared
     )
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -609,7 +590,7 @@ public sealed class PostgresMemoryTests
         );
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(new User(Guid.NewGuid(), "user"));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         await using var database = NpgsqlDataSource.Create(connection);
         await using var command = database.CreateCommand(
             $"create table {schema}.prepared (statements bigint); "
@@ -623,7 +604,7 @@ public sealed class PostgresMemoryTests
         {
             var branch = memory.NewBranch();
             await branch.Save(new User(Guid.NewGuid(), $"user-{index}"));
-            await branch.CommitOrThrow();
+            await AssertBranch.Commits(() => branch.Commit());
         }
         await using var countCommand = database.CreateCommand($"select max(statements) from {schema}.prepared");
 
@@ -636,18 +617,16 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_All_HoldsNoMoreConnectionsThanTheBoundedPool()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
-                $"{connection};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
+                $"{new PostgresServer().ConnectionString()};Timeout=2;Connection Idle Lifetime=1;Connection Pruning Interval=1",
                 $"apia_{Guid.NewGuid():N}",
                 new EntityBlueprint<User>(user => user.UserId)
             )
         );
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(new User(Guid.NewGuid(), "user"));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var streams = Enumerable.Range(0, 20)
             .Select(_ =>
                 memory.Entities<User>()
@@ -669,8 +648,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_RunsThroughTheTurnItWasGiven()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var notedCounts = new List<int>();
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -691,7 +669,7 @@ public sealed class PostgresMemoryTests
             )
         ).NewBranch();
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(notedCounts);
     }
@@ -699,8 +677,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_OpensNoMoreTransactionsAtOnce_ThanTheTurnAdmits()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var notedCounts = new List<int>();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -726,7 +703,7 @@ public sealed class PostgresMemoryTests
                 {
                     var branch = memorizing.NewBranch();
                     await branch.Save(new User(Guid.NewGuid(), $"user-{index}"));
-                    await branch.CommitOrThrow();
+                    await AssertBranch.Commits(() => branch.Commit());
                 })
         );
 
@@ -736,8 +713,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_CreatesTheTablesItNeeds_WhenTheTurnIsAsWideAsThePool()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var memorizing = new DeterminismVerifyingMemory(
             new PostgresMemory(
                 DocumentStore.For(options =>
@@ -775,8 +751,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Recall_Projection_AsksTheQueryOnce()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var askings = new List<int>();
 
         await new PostgresMemory(
@@ -805,13 +780,13 @@ public sealed class PostgresMemoryTests
         ).Memorizing();
         var firstBranch = memorizing.NewBranch();
         await firstBranch.Save(new Post(Guid.NewGuid(), author, "the first", 0, DateTime.UtcNow));
-        await firstBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => firstBranch.Commit());
         var countingBranch = memorizing.NewBranch();
         await countingBranch.Recall()
             .Projection(new PostCountQuery(author));
         var postingBranch = memorizing.NewBranch();
         await postingBranch.Save(new Post(Guid.NewGuid(), author, "the second", 0, DateTime.UtcNow));
-        await postingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => postingBranch.Commit());
         await countingBranch.Save(new Post(Guid.NewGuid(), author, "the third", 0, DateTime.UtcNow));
 
         Assert.Equal(
@@ -827,8 +802,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_IsCommitted_AfterARefusalBetweenTwoRows()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var store = DocumentStore.For(options =>
         {
@@ -849,10 +823,10 @@ public sealed class PostgresMemoryTests
         var plantingBranch = memorizing.NewBranch();
         foreach (var user in new[] { formerUser, leavingUser, refusedUser })
             await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var warmingBranch = memorizing.NewBranch();
         await warmingBranch.Delete<User>(formerUser.UserId);
-        await warmingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => warmingBranch.Commit());
         var branch = memorizing.NewBranch();
         await branch.Entities<User>()
             .Entity(leavingUser.UserId);
@@ -896,8 +870,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_AnswersFromTheRecallDocuments()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var recallDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         await new PlantableEntity<Post>(post)
@@ -916,8 +889,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Commit_ReachesTheMemorizingDocumentsAlone()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var recallDocuments = new ExampleDocumentStore(connection);
         var memorizingDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
@@ -943,8 +915,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Entities_ReadTheMemorizingDocuments()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var memorizingDocuments = new ExampleDocumentStore(connection);
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         await new PlantableEntity<Post>(post)
@@ -964,8 +935,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Entities_Entity_FindsNothing_ThroughRecallDocumentsThatOnlyRead_BeforeAnyTableStands()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
 
         Assert.True(
@@ -987,8 +957,7 @@ public sealed class PostgresMemoryTests
     [SkippableFact]
     public async Task Branch_Entities_FindWhatTheBranchStaged_WhereTheRecallHasDocumentsOfItsOwn()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "hello", 0, DateTime.UnixEpoch);
         var branch = new ExamplePostgresMemory(
             new ExampleDocumentStore(connection),

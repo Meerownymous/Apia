@@ -91,8 +91,7 @@ public sealed class WarpTermsRuleTests
         Assert.Empty(
             new ReportedIds(
                 new WarpTermsRule(),
-                new WarpSnippet()
-                    .Code()
+                new WarpSnippet().Code()
             )
         );
 

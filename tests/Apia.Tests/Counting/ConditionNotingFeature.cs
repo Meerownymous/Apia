@@ -30,9 +30,7 @@ public sealed class ConditionNotingFeature(List<string> askedConditions) : IFeat
             conditions =>
             {
                 lock (askedConditions)
-                    askedConditions.Add(
-                        Text(conditions)
-                    );
+                    askedConditions.Add(Text(conditions));
                 return inner.Matching(conditions);
             },
             inner.Write

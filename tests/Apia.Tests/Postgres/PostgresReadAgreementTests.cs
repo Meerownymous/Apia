@@ -1,6 +1,7 @@
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Postgres;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
@@ -27,7 +28,7 @@ public sealed class PostgresReadAgreementTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new PlantableEntity<Post>(post)
             .Plant(memory);
-        await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Delete<Post>(post.PostId)));
 
         Assert.IsType<NotFound>(
             (
@@ -51,7 +52,7 @@ public sealed class PostgresReadAgreementTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new PlantableEntity<Post>(post)
             .Plant(memory);
-        await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Delete<Post>(post.PostId)));
         await using var session = documents.LightweightSession();
 
         Assert.Empty(
@@ -77,7 +78,7 @@ public sealed class PostgresReadAgreementTests
         await branch.Entities<Post>()
             .Entity(post.PostId);
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "answer", 0, DateTime.UnixEpoch));
-        await memory.CommitOrThrow(deleting => deleting.Delete<Post>(post.PostId));
+        await AssertMemory.Commits(() => memory.Commit(deleting => deleting.Delete<Post>(post.PostId)));
 
         Assert.Equal(
             [new Changed(typeof(Post), post.PostId)],
@@ -112,7 +113,7 @@ public sealed class PostgresReadAgreementTests
         var branch = memory.NewBranch();
         foreach (var post in posts)
             await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             savedCount,
@@ -136,7 +137,7 @@ public sealed class PostgresReadAgreementTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new PlantableEntity<Post>(post)
             .Plant(memory);
-        await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Delete<Post>(post.PostId)));
         await new PlantableEntity<Post>(post)
             .Plant(memory);
         await using var session = documents.LightweightSession();
@@ -162,18 +163,20 @@ public sealed class PostgresReadAgreementTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch);
         await new PlantableEntity<Post>(post)
             .Plant(memory);
-        await memory.CommitOrThrow(branch => branch.Delete<Post>(post.PostId));
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Delete<Post>(post.PostId)));
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             post,
-            await memory.Recall()
-                .Entities<Post>()
-                .EntityOrThrow(post.PostId)
+            await AssertRecall.Finds(() =>
+                memory.Recall()
+                    .Entities<Post>()
+                    .Entity(post.PostId)
+            )
         );
     }
 
@@ -244,9 +247,11 @@ public sealed class PostgresReadAgreementTests
 
         Assert.Equal<Medium>(
             clip,
-            await memory.Recall()
-                .Entities<Medium>()
-                .EntityOrThrow(clip.MediumId)
+            await AssertRecall.Finds(() =>
+                memory.Recall()
+                    .Entities<Medium>()
+                    .Entity(clip.MediumId)
+            )
         );
     }
 
@@ -301,17 +306,19 @@ public sealed class PostgresReadAgreementTests
         var memory = new ExamplePostgresMemory(documents);
         var user = new User(Guid.NewGuid(), "ada");
         var post = new Post(Guid.NewGuid(), user.UserId, "post", 0, DateTime.UnixEpoch);
-        await memory.CommitOrThrow(async planting =>
-        {
-            await planting.Save(user);
-            await planting.Save(post);
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async planting =>
+            {
+                await planting.Save(user);
+                await planting.Save(post);
+            })
+        );
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
         await branch.Save(user);
         await branch.Save(post);
-        await memory.CommitOrThrow(deleting => deleting.Delete<Post>(post.PostId));
+        await AssertMemory.Commits(() => memory.Commit(deleting => deleting.Delete<Post>(post.PostId)));
 
         Assert.Equal(
             [new Changed(typeof(Post), post.PostId)],
@@ -333,11 +340,13 @@ public sealed class PostgresReadAgreementTests
         var memory = new ExamplePostgresMemory(documents);
         var user = new User(Guid.NewGuid(), "ada");
         var post = new Post(Guid.NewGuid(), user.UserId, "post", 0, DateTime.UnixEpoch);
-        await memory.CommitOrThrow(async planting =>
-        {
-            await planting.Save(user);
-            await planting.Save(post);
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async planting =>
+            {
+                await planting.Save(user);
+                await planting.Save(post);
+            })
+        );
         var branch = memory.NewBranch();
         await branch.Entities<Post>()
             .Entity(post.PostId);
@@ -371,9 +380,7 @@ public sealed class PostgresReadAgreementTests
             await duplicating.SaveChangesAsync();
         }
         await new PlantableEntity<Post>(post with { Content = "rewritten" })
-            .Plant(
-                new ExamplePostgresMemory(documents)
-            );
+            .Plant(new ExamplePostgresMemory(documents));
         await using var session = documents.LightweightSession();
 
         Assert.Equal(

@@ -1,4 +1,5 @@
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
@@ -18,10 +19,8 @@ public sealed class CommitsBesideReadersTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read all the time", 0, DateTime.UnixEpoch);
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
-        using var readingTime = new CancellationTokenSource(
-            TimeSpan.FromSeconds(SECONDS)
-        );
+        await AssertBranch.Commits(() => plantingBranch.Commit());
+        using var readingTime = new CancellationTokenSource(TimeSpan.FromSeconds(SECONDS));
         var readers = Enumerable.Range(0, READERS)
             .Select(_ => Task.Run(async () =>
             {
@@ -34,7 +33,7 @@ public sealed class CommitsBesideReadersTests
         {
             var branch = memory.NewBranch();
             await branch.Save(new Post(Guid.NewGuid(), post.AuthorId, "written beside the readers", 0, DateTime.UnixEpoch));
-            await branch.CommitOrThrow();
+            await AssertBranch.Commits(() => branch.Commit());
             commits++;
         }
         await Task.WhenAll(readers);

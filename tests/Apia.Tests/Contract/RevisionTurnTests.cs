@@ -1,5 +1,6 @@
 using Apia.Memory.Branch.Revisions;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
@@ -18,7 +19,7 @@ public sealed class RevisionTurnTests
         {
             var branch = memory.NewBranch();
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
-            await branch.CommitOrThrow();
+            await AssertBranch.Commits(() => branch.Commit());
         }
 
         Assert.Equal(

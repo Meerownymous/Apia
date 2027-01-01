@@ -3,6 +3,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Databases;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Counting;
@@ -28,10 +29,12 @@ public sealed class PostgresStoreTests
             options =>
                 options.Logger(new StatementNotingLogger(statements))
         );
-        await new ExamplePostgresMemory(documents)
-            .CommitOrThrow(branch =>
-                branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
-            );
+        await AssertMemory.Commits(() =>
+            new ExamplePostgresMemory(documents)
+                .Commit(branch =>
+                    branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "post", 0, DateTime.UnixEpoch))
+                )
+        );
 
         Assert.DoesNotContain(statements, statement => statement.StartsWith("select") && statement.Contains("mt_upsert_post("));
     }
@@ -68,8 +71,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -89,12 +91,12 @@ public sealed class PostgresStoreTests
         );
         var warmingBranch = memory.NewBranch();
         await warmingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
-        await warmingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => warmingBranch.Commit());
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 1000))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         statements.Clear();
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(statements, statement => statement.Contains("mt_doc_post (") && statement.Contains("insert into"));
     }
@@ -102,8 +104,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfAThousandPosts_UpsertsThemInOneStatement_WhereAMemberHasAColumn()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -124,12 +125,12 @@ public sealed class PostgresStoreTests
         );
         var warmingBranch = memory.NewBranch();
         await warmingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
-        await warmingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => warmingBranch.Commit());
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 1000))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         statements.Clear();
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(statements, statement => statement.Contains("mt_doc_post (") && statement.Contains("insert into"));
     }
@@ -137,8 +138,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItWasAnalysedSmall()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -162,9 +162,7 @@ public sealed class PostgresStoreTests
         await using (var command = new NpgsqlCommand($"analyze {schema}.mt_doc_post", database))
             await command.ExecuteNonQueryAsync();
         await using var transaction = await database.BeginTransactionAsync();
-        await using var session = documents.LightweightSession(
-            SessionOptions.ForTransaction(transaction)
-        );
+        await using var session = documents.LightweightSession(SessionOptions.ForTransaction(transaction));
         await using var scans = new NpgsqlCommand(
             $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
             database
@@ -186,8 +184,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenItsConnectionHasScannedItBefore()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -211,9 +208,7 @@ public sealed class PostgresStoreTests
         await using (var command = new NpgsqlCommand($"analyze {schema}.mt_doc_post", database))
             await command.ExecuteNonQueryAsync();
         await using var transaction = await database.BeginTransactionAsync();
-        await using var session = documents.LightweightSession(
-            SessionOptions.ForTransaction(transaction)
-        );
+        await using var session = documents.LightweightSession(SessionOptions.ForTransaction(transaction));
         await new PostgresStore<Post>(session, new PostIdentity())
             .Write(
                 Enumerable.Range(0, 10)
@@ -244,8 +239,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_OfAThousandPosts_ScansTheTableForNone_WhenTheSessionStoresThemOneByOne()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         using var documents = DocumentStore.For(options =>
         {
@@ -270,9 +264,7 @@ public sealed class PostgresStoreTests
         await using (var command = new NpgsqlCommand($"analyze {schema}.mt_doc_post", database))
             await command.ExecuteNonQueryAsync();
         await using var transaction = await database.BeginTransactionAsync();
-        await using var session = documents.LightweightSession(
-            SessionOptions.ForTransaction(transaction)
-        );
+        await using var session = documents.LightweightSession(SessionOptions.ForTransaction(transaction));
         await using var scans = new NpgsqlCommand(
             $"select seq_scan from pg_stat_xact_user_tables where schemaname = '{schema}' and relname = 'mt_doc_post'",
             database
@@ -294,8 +286,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfFifteenHundredPosts_Throws_WhenTheDatabaseRefusesOneOfTheSecondThousand()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -314,7 +305,7 @@ public sealed class PostgresStoreTests
         );
         var warmingBranch = memory.NewBranch();
         await warmingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "warming", 0, DateTime.UnixEpoch));
-        await warmingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => warmingBranch.Commit());
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
         await using (var command = new NpgsqlCommand(
@@ -333,8 +324,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfManyPosts_NamesTheirClassAsMartenDoes()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var branch = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -353,7 +343,7 @@ public sealed class PostgresStoreTests
         ).NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         await using var database = new NpgsqlConnection(connection);
         await database.OpenAsync();
         await using var query = new NpgsqlCommand(
@@ -362,9 +352,7 @@ public sealed class PostgresStoreTests
         var names = new List<string>();
         await using var rows = await query.ExecuteReaderAsync();
         while (await rows.ReadAsync())
-            names.Add(
-                rows.GetString(0)
-            );
+            names.Add(rows.GetString(0));
 
         Assert.Equal(new[] { typeof(Post).FullName }, names);
     }
@@ -372,8 +360,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task All_HandsOutItsFirstEntity_BeforeReadingTheLast()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var readEntities = new List<Type>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -394,7 +381,7 @@ public sealed class PostgresStoreTests
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 200))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         readEntities.Clear();
         await using var posts = memory.Entities<Post>()
             .All()
@@ -407,8 +394,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Matching_HandsOutItsFirstEntity_BeforeReadingTheLast()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var readEntities = new List<Type>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -429,7 +415,7 @@ public sealed class PostgresStoreTests
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 200))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         readEntities.Clear();
         await using var posts = memory.Entities<Post>()
             .Matching(post => post.LikeCount >= 0)
@@ -442,8 +428,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Commit_OfAThousandRemovals_DeletesThemInOneStatement()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var statements = new List<string>();
         var memory = new DeterminismVerifyingMemory(
             new PostgresMemory(
@@ -467,12 +452,12 @@ public sealed class PostgresStoreTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var removingBranch = memory.NewBranch();
         foreach (var post in posts)
             await removingBranch.Delete<Post>(post.PostId);
         statements.Clear();
-        await removingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => removingBranch.Commit());
 
         Assert.Single(statements, statement => statement.StartsWith("delete from"));
     }
@@ -480,8 +465,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_KeepsTheDocumentOfASiblingSubclass_WhenARemovalNamesItsId()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -517,8 +501,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_RemovesTheDocumentsOfItsTenantAlone_WhenItRemovesMany()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);
@@ -561,8 +544,7 @@ public sealed class PostgresStoreTests
     [SkippableFact]
     public async Task Write_MarksTheRowsDeleted_WhenItRemovesManySoftDeletedEntities()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         using var documents = DocumentStore.For(options =>
         {
             options.Connection(connection);

@@ -13,9 +13,7 @@ public sealed class TermedProjectionQuery<TTerms, T>(TTerms terms, Func<TTerms, 
     public OneOf<Task<T>, None> Result<TWarpTerms>(IProjectionWarp<TWarpTerms, T> warp, IRecall recall, IScopes scopes) =>
 #pragma warning disable SNIP1022_ClassQuestion
         terms is TWarpTerms fittingTerms
-            ? OneOf<Task<T>, None>.FromT0(
-                warp.Result(fittingTerms, recall, scopes)
-            )
+            ? OneOf<Task<T>, None>.FromT0(warp.Result(fittingTerms, recall, scopes))
             : new None(typeof(TWarpTerms));
 #pragma warning restore SNIP1022_ClassQuestion
 }

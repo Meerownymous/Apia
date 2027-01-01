@@ -6,7 +6,7 @@ namespace Apia.File;
 public sealed class FileContents(string directory)
     : ContentsEnvelope(
         (location, raw) => Write(directory, location, raw),
-        location => Stream(directory, location),
+        location => RawData(directory, location),
         locations => Remove(directory, locations)
     )
 {
@@ -28,9 +28,7 @@ public sealed class FileContents(string directory)
         );
         while (filledBytes > 0)
         {
-            await file.WriteAsync(
-                chunk.AsMemory(0, filledBytes)
-            );
+            await file.WriteAsync(chunk.AsMemory(0, filledBytes));
             filledBytes = filledBytes == CHUNK_BYTES ? await FilledLength(raw, chunk) : 0;
         }
         if (!skipsDriveCache)
@@ -39,7 +37,7 @@ public sealed class FileContents(string directory)
 
     private static bool FitsInOneChunk(int filledBytes) => filledBytes is > 0 and < CHUNK_BYTES;
 
-    private static Task<Stream> Stream(string directory, Guid location)
+    private static Task<Stream> RawData(string directory, Guid location)
     {
         try
         {
@@ -56,27 +54,18 @@ public sealed class FileContents(string directory)
         }
         catch (FileNotFoundException exception)
         {
-            throw MissingRawDataException(location, exception);
+            throw new MissingRawDataException(location, exception);
         }
         catch (DirectoryNotFoundException exception)
         {
-            throw MissingRawDataException(location, exception);
+            throw new MissingRawDataException(location, exception);
         }
     }
-
-    private static InvalidOperationException MissingRawDataException(Guid location, Exception exception) =>
-        new(
-            $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-            + "since that blob was read. Read the blob again.",
-            exception
-        );
 
     private static Task Remove(string directory, IReadOnlyCollection<Guid> locations)
     {
         foreach (var location in locations)
-            Delete(
-                Placed(directory, location)
-            );
+            Delete(Placed(directory, location));
         return Task.CompletedTask;
     }
 

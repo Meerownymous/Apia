@@ -1,3 +1,4 @@
+using Apia.Test.Shared;
 using System.Collections.Concurrent;
 using Apia.Memory;
 using Apia.Memory.Branch.Commit;
@@ -31,7 +32,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.Equal(
@@ -58,7 +59,7 @@ public sealed class WarpedAnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.Equal(
@@ -75,17 +76,14 @@ public sealed class WarpedAnswerComparisonTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheQuery_WhenTheAnswerOfAWarpThatReadsItsRecallChanged(IFreshMemories memories)
     {
-        var memory = memories.Memory(
-            new ConditionedPostCountWarp()
-                .AsWarps()
-        );
+        var memory = memories.Memory(new ConditionedPostCountWarp().AsWarps());
         var author = Guid.NewGuid();
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.Equal(
@@ -117,7 +115,7 @@ public sealed class WarpedAnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.IsType<Stale>(
@@ -145,7 +143,7 @@ public sealed class WarpedAnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.IsType<Committed>(
@@ -169,7 +167,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.IsType<Committed>(
@@ -193,7 +191,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
         await askingBranch.Save(new Post(Guid.NewGuid(), author, "counted from now on", 0, DateTime.UtcNow));
 
         Assert.IsType<Committed>(
@@ -207,10 +205,8 @@ public sealed class WarpedAnswerComparisonTests
     public async Task Commit_ReportsCommitted_WhenAWarpAnsweredWithResultsThatAreNoEntities(IFreshMemories memories)
     {
         var user = new User(Guid.NewGuid(), "Ada");
-        var askingBranch = memories.Memory(
-            new BlankUserFeedWarp()
-                .AsWarps()
-        ).NewBranch();
+        var askingBranch = memories.Memory(new BlankUserFeedWarp().AsWarps())
+            .NewBranch();
         await askingBranch
             .Aggregate(new UserFeedQuery(user.UserId, 3))
             .ToListAsync();
@@ -237,7 +233,7 @@ public sealed class WarpedAnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.IsType<Stale>(

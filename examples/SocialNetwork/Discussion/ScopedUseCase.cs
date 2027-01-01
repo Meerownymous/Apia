@@ -18,9 +18,8 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
             memory.Recall(),
             wishAsMemberId(wish)
         );
-        return await memoryAsUseCase(
-            memory.Scoped(scopes)
-        ).Run(wish);
+        return await memoryAsUseCase(memory.Scoped(scopes))
+            .Run(wish);
     })
 {
     private static async Task<IScopes> MemberScopes(IRecall recall, Guid memberId) =>
@@ -31,4 +30,18 @@ public sealed class ScopedUseCase<TWish, TOutcome>(
                 .Select(follow => follow.FollowedId)
                 .ToListAsync()
         );
+}
+
+/// <summary>
+/// Method that wraps a use case: <c>memory.ScopedUseCase(…)</c>.
+/// </summary>
+public static partial class UseCaseSmarts
+{
+    /// <summary>Use case that runs in this memory with the scopes of the member who makes the wish.</summary>
+    public static IUseCase<TWish, TOutcome> ScopedUseCase<TWish, TOutcome>(
+        this IMemory memory,
+        Func<TWish, Guid> wishAsMemberId,
+        Func<IMemory, IUseCase<TWish, TOutcome>> memoryAsUseCase
+    ) =>
+        new ScopedUseCase<TWish, TOutcome>(memory, wishAsMemberId, memoryAsUseCase);
 }

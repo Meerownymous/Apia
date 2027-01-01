@@ -1,6 +1,7 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
@@ -22,7 +23,7 @@ public sealed class ScopeBoundaryTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         var warplessContents = await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))
             .Aggregate(new AllPostsQuery())
@@ -68,7 +69,7 @@ public sealed class ScopeBoundaryTests
         var branch = memory.NewBranch();
         await branch.Save(stranger);
         await branch.Save(new Post(Guid.NewGuid(), stranger.UserId, "someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         var warplessCount = await memory.Scoped(new AuthorScopes(reader))
             .Aggregate(new UserFeedQuery(stranger.UserId, 20))
@@ -77,8 +78,7 @@ public sealed class ScopeBoundaryTests
             warplessCount,
             await new ScopedMemory(
                 memory,
-                new BlankUserFeedWarp()
-                    .AsWarps(),
+                new BlankUserFeedWarp().AsWarps(),
                 new AuthorScopes(reader)
             ).Aggregate(new UserFeedQuery(stranger.UserId, 20))
                 .CountAsync()
@@ -97,7 +97,7 @@ public sealed class ScopeBoundaryTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         var warplessCount = await memory.Scoped(new AuthorScopes(reader))
             .Recall()
@@ -212,7 +212,7 @@ public sealed class ScopeBoundaryTests
                 DateTime.UnixEpoch.AddDays(5)
             )
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         var warplessContents = await memory.Scoped(new AuthorScopes(reader))
             .Aggregate(new LatestPostsQuery(2))
@@ -285,7 +285,7 @@ public sealed class ScopeBoundaryTests
                 DateTime.UnixEpoch.AddDays(5)
             )
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         var warplessContents = await memory.Scoped(new OwnerScopes<Post>(post => post.AuthorId, reader))
             .Aggregate(new LatestPostsQuery(2))
@@ -313,7 +313,7 @@ public sealed class ScopeBoundaryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new AuthorScopes(author))
@@ -331,14 +331,14 @@ public sealed class ScopeBoundaryTests
         var post = new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow);
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch =
             memory.Scoped(new AuthorScopes(author))
                 .NewBranch();
         await branch.Save(post with { Content = "mine, rewritten" });
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(post with { AuthorId = Guid.NewGuid() });
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
 
         Assert.False(
             await branch.Commit()
@@ -354,22 +354,18 @@ public sealed class ScopeBoundaryTests
         var owner = Guid.NewGuid();
         var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
         var plantingBranch = memory.NewBranch();
-        await plantingBranch.Save<IBlob<Scan>>(
-            new AsBlob<Scan>(
-                scan,
-                new GivenContent(new MemoryStream([1, 2]))
-            )
+        await plantingBranch.SaveBlob(
+            scan,
+            new MemoryStream([1, 2])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, owner))
                 .NewBranch()
-                .Save<IBlob<Scan>>(
-                    new AsBlob<Scan>(
-                        scan with { OwnerId = owner },
-                        new GivenContent(new MemoryStream([3, 4]))
-                    )
+                .SaveBlob(
+                    scan with { OwnerId = owner },
+                    new MemoryStream([3, 4])
                 )
         );
     }
@@ -392,7 +388,7 @@ public sealed class ScopeBoundaryTests
         var user = new User(Guid.NewGuid(), "uncovered");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memory.Scoped(new EmptyScopes())
@@ -409,7 +405,7 @@ public sealed class ScopeBoundaryTests
         var user = new User(Guid.NewGuid(), "uncovered");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         Assert.Equal(
             user,
@@ -429,7 +425,7 @@ public sealed class ScopeBoundaryTests
         var branch = memory.Scoped(new EntityScopes<User>(new UnrestrictedScope<User>()))
             .NewBranch();
         await branch.Save(user);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             user,
@@ -446,11 +442,9 @@ public sealed class ScopeBoundaryTests
             await memories.Memory(new EmptyWarps())
                 .Scoped(new EmptyScopes())
                 .NewBranch()
-                .Save<IBlob<Scan>>(
-                    new AsBlob<Scan>(
-                        new Scan(Guid.NewGuid(), Guid.NewGuid()),
-                        new GivenContent(new MemoryStream([1, 2]))
-                    )
+                .SaveBlob(
+                    new Scan(Guid.NewGuid(), Guid.NewGuid()),
+                    new MemoryStream([1, 2])
                 )
         );
 
@@ -510,7 +504,7 @@ public sealed class ScopeBoundaryTests
         await branch.Save(chosen);
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         var warplessContents = await memory.Scoped(new OwnerScopes<Post>(post => post.PostId, chosen.PostId))
             .Scoped(new OwnerScopes<Post>(post => post.AuthorId, author))

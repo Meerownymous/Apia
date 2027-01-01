@@ -1,6 +1,7 @@
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -20,13 +21,13 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var lateBranch = memory.NewBranch();
         await lateBranch.Entities<User>()
             .Entity(user.UserId);
         var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
         await lateBranch.Entities<User>()
             .Entity(user.UserId);
         await lateBranch.Save(user with { Username = "Grace" });
@@ -45,7 +46,7 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(user);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             user,
@@ -94,7 +95,7 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var savingBranch = memory.NewBranch();
         await savingBranch.Save(user);
-        await savingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => savingBranch.Commit());
         var post = new Post(Guid.NewGuid(), user.UserId, "Hello", 0, DateTime.UtcNow);
         var changingBranch = memory.NewBranch();
         await changingBranch.Delete<User>(user.UserId);
@@ -118,10 +119,10 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var savingBranch = memory.NewBranch();
         await savingBranch.Save(user);
-        await savingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => savingBranch.Commit());
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<User>(user.UserId);
-        await deletingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => deletingBranch.Commit());
 
         Assert.True(
             await memory.Entities<User>()
@@ -138,10 +139,10 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var firstBranch = memory.NewBranch();
         await firstBranch.Save(user);
-        await firstBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => firstBranch.Commit());
         var secondBranch = memory.NewBranch();
         await secondBranch.Save(user with { Username = "Ralph" });
-        await secondBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => secondBranch.Commit());
 
         Assert.Equal(
             "Ralph",
@@ -159,7 +160,7 @@ public sealed class MemoryTests
         var branch = memory.NewBranch();
         await branch.Save(new User(Guid.NewGuid(), "Ada"));
         await branch.Save(new User(Guid.NewGuid(), "Ralph"));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             2,
@@ -179,7 +180,7 @@ public sealed class MemoryTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 7, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             "liked",
@@ -200,7 +201,7 @@ public sealed class MemoryTests
         var branch = memory.NewBranch();
         foreach (var id in Enumerable.Reverse(ids))
             await branch.Save(new User(id, $"user-{id:N}"));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             ids,
@@ -224,13 +225,11 @@ public sealed class MemoryTests
             var branch = memory.NewBranch();
             foreach (var id in Enumerable.Reverse(ids))
                 await branch.Save(new User(id, $"user-{id:N}"));
-            await branch.CommitOrThrow();
+            await AssertBranch.Commits(() => branch.Commit());
         }
 
         Assert.Equal(
-            new AscendingIds(
-                earlierIds.Concat(laterIds)
-            ),
+            new AscendingIds(earlierIds.Concat(laterIds)),
             await memory.Entities<User>()
                 .All()
                 .Select(user => user.UserId)
@@ -257,7 +256,7 @@ public sealed class MemoryTests
                     DateTime.UtcNow
                 )
             );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             likedIds,
@@ -279,7 +278,7 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         foreach (var id in Enumerable.Reverse(storedIds))
             await plantingBranch.Save(new User(id, $"user-{id:N}"));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var stagingBranch = memory.NewBranch();
         foreach (var id in
             ids.Except(storedIds)
@@ -307,7 +306,7 @@ public sealed class MemoryTests
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(new Comment(Guid.NewGuid(), post.PostId, Guid.NewGuid(), "Mine smells like cat food", DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             new UserPostSummary(post.PostId, "Ada", post.Content, 1, 1, post.CreatedAt),
@@ -327,7 +326,7 @@ public sealed class MemoryTests
         var branch = memory.NewBranch();
         await branch.Save(author);
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Empty(
             await memory.Aggregate(new UserFeedQuery(author.UserId, 20))
@@ -343,7 +342,7 @@ public sealed class MemoryTests
         var unstoredAuthor = Guid.NewGuid();
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), unstoredAuthor, "written by nobody the memory holds", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Empty(
             await memory.Aggregate(new UserFeedQuery(unstoredAuthor, 20))
@@ -361,7 +360,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             2,
@@ -375,14 +374,11 @@ public sealed class MemoryTests
     public async Task Aggregate_Results_ComeFromTheWarp_WhenOneWasGiven(IFreshMemories memories)
     {
         var author = new User(Guid.NewGuid(), "Ada");
-        var memory = memories.Memory(
-            new BlankUserFeedWarp()
-                .AsWarps()
-        );
+        var memory = memories.Memory(new BlankUserFeedWarp().AsWarps());
         var branch = memory.NewBranch();
         await branch.Save(author);
         await branch.Save(new Post(Guid.NewGuid(), author.UserId, "from the store", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             3,
@@ -433,7 +429,7 @@ public sealed class MemoryTests
         );
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "from the store", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             41,
@@ -456,10 +452,7 @@ public sealed class MemoryTests
             DateTime.UtcNow.AddMinutes(-1)
         );
         var warplessMemory = memories.Memory(new EmptyWarps());
-        var warpedMemory = memories.Memory(
-            new ConditionedUserFeedWarp()
-                .AsWarps()
-        );
+        var warpedMemory = memories.Memory(new ConditionedUserFeedWarp().AsWarps());
         foreach (var memory in new[] { warplessMemory, warpedMemory })
         {
             var branch = memory.NewBranch();
@@ -468,7 +461,7 @@ public sealed class MemoryTests
             await branch.Save(earlierPost);
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
             await branch.Save(new Comment(Guid.NewGuid(), latestPost.PostId, Guid.NewGuid(), "Mine smells like cat food", DateTime.UtcNow));
-            await branch.CommitOrThrow();
+            await AssertBranch.Commits(() => branch.Commit());
         }
 
         var warplessFeed = await warplessMemory.Aggregate(new UserFeedQuery(author.UserId, 1))
@@ -488,17 +481,14 @@ public sealed class MemoryTests
     {
         var author = Guid.NewGuid();
         var warplessMemory = memories.Memory(new EmptyWarps());
-        var warpedMemory = memories.Memory(
-            new ConditionedPostCountWarp()
-                .AsWarps()
-        );
+        var warpedMemory = memories.Memory(new ConditionedPostCountWarp().AsWarps());
         foreach (var memory in new[] { warplessMemory, warpedMemory })
         {
             var branch = memory.NewBranch();
             await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
             await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-            await branch.CommitOrThrow();
+            await AssertBranch.Commits(() => branch.Commit());
         }
 
         var warplessCount = await warplessMemory.Recall()
@@ -515,14 +505,11 @@ public sealed class MemoryTests
     public async Task Projection_Result_ComesFromTheQuery_WhenTheWarpGivenIsForAnotherQuery(IFreshMemories memories)
     {
         var author = Guid.NewGuid();
-        var memory = memories.Memory(
-            new ConditionedUserFeedWarp()
-                .AsWarps()
-        );
+        var memory = memories.Memory(new ConditionedUserFeedWarp().AsWarps());
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "one", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "two", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             2,
@@ -556,7 +543,7 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var savingBranch = memory.NewBranch();
         await savingBranch.Save(user);
-        await savingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => savingBranch.Commit());
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<User>(user.UserId);
 
@@ -630,7 +617,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "counted", 0, DateTime.UtcNow));
         await branch.Save(new Measurement(Guid.NewGuid(), 21.5));
         await branch.Save(new Measurement(Guid.NewGuid(), 23.0));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             3,
@@ -647,7 +634,7 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(user.UserId);
@@ -667,13 +654,13 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(user.UserId);
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(user with { Username = "Ralph" });
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await readingBranch.Save(user with { Username = "Bart" });
 
         Assert.Equal(
@@ -696,7 +683,7 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(movedUser);
         await plantingBranch.Save(rewrittenUser);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(movedUser.UserId);
@@ -704,7 +691,7 @@ public sealed class MemoryTests
             .Entity(rewrittenUser.UserId);
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(movedUser with { Username = "Ralph" });
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await readingBranch.Save(rewrittenUser with { Username = "Bart" });
 
         Assert.Equal(
@@ -727,7 +714,7 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(user.UserId);
@@ -736,7 +723,7 @@ public sealed class MemoryTests
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(user with { Username = "Ralph" });
         await meddlingBranch.Save(post with { LikeCount = 1 });
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
 
         Assert.Equal(
             new HashSet<Changed>
@@ -763,7 +750,7 @@ public sealed class MemoryTests
             .Entity(user.UserId);
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(user);
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await readingBranch.Save(user with { Username = "Bart" });
 
         Assert.Equal(
@@ -789,7 +776,7 @@ public sealed class MemoryTests
             .Entity(user.UserId);
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(user);
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await readingBranch.Entities<User>()
             .Entity(user.UserId);
         await readingBranch.Save(user with { Username = "Bart" });
@@ -829,7 +816,7 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<User>(user.UserId);
         await deletingBranch.Entities<User>()
@@ -849,15 +836,15 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<User>()
             .Entity(user.UserId);
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(user with { Username = "Ralph" });
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await readingBranch.Save(user with { Username = "Bart" });
-        await Record.ExceptionAsync(readingBranch.CommitOrThrow);
+        await Record.ExceptionAsync(readingBranch.Commit);
 
         Assert.Equal(
             "Ralph",
@@ -875,7 +862,7 @@ public sealed class MemoryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.True(
             await memory.Scoped(new AuthorScopes(Guid.NewGuid()))
@@ -895,7 +882,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "also mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             2,
@@ -917,7 +904,7 @@ public sealed class MemoryTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             "mine",
@@ -940,7 +927,7 @@ public sealed class MemoryTests
         await branch.Save(stranger);
         await branch.Save(new Post(Guid.NewGuid(), stranger.UserId, "someone else's", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), reader, "mine", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Empty(
             await memory.Scoped(new AuthorScopes(reader))
@@ -958,7 +945,7 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(new Post(Guid.NewGuid(), author, "mine, committed", 0, DateTime.UtcNow));
         await plantingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch =
             memory.Scoped(new AuthorScopes(author))
                 .NewBranch();
@@ -983,7 +970,7 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
         await plantingBranch.Save(new Post(Guid.NewGuid(), stranger, "also someone else's", 0, DateTime.UtcNow));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         Assert.Equal(
             0,
@@ -1005,7 +992,7 @@ public sealed class MemoryTests
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), stranger, "someone else's", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), stranger, "also someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             0,
@@ -1024,7 +1011,7 @@ public sealed class MemoryTests
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             "mine",
@@ -1046,7 +1033,7 @@ public sealed class MemoryTests
         var branch = memory.NewBranch();
         await branch.Save(user);
         await branch.Delete<User>(user.UserId);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.True(
             await memory.Entities<User>()
@@ -1063,11 +1050,11 @@ public sealed class MemoryTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = memory.NewBranch();
         await branch.Delete<User>(user.UserId);
         await branch.Save(user with { Username = "Ralph" });
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             "Ralph",
@@ -1116,7 +1103,7 @@ public sealed class MemoryTests
                 cutoff.AddMinutes(-1)
             )
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             "after",
@@ -1138,7 +1125,7 @@ public sealed class MemoryTests
         var branch = memory.NewBranch();
         foreach (var post in posts)
             await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             posts.OrderBy(post => post.PostId),
@@ -1161,11 +1148,11 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var rewritingBranch = memory.NewBranch();
         foreach (var post in posts)
             await rewritingBranch.Save(post with { Content = "rewritten" });
-        await rewritingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => rewritingBranch.Commit());
 
         Assert.Equal(
             "rewritten",
@@ -1186,14 +1173,14 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<Post>()
             .Entity(posts[42].PostId);
         var rewritingBranch = memory.NewBranch();
         foreach (var post in posts)
             await rewritingBranch.Save(post with { Content = "rewritten" });
-        await rewritingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => rewritingBranch.Commit());
         await readingBranch.Save(posts[42] with { Content = "read before" });
 
         Assert.Equal(
@@ -1216,14 +1203,14 @@ public sealed class MemoryTests
         var comment = new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "read", DateTime.UnixEpoch);
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(comment);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
         await branch.Entities<Comment>()
             .Entity(comment.CommentId);
         await branch.Save(comment with { Text = "rewritten" });
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         var postCount = await memory.Entities<Post>()
             .All()
@@ -1250,7 +1237,7 @@ public sealed class MemoryTests
         var comment = new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "read", DateTime.UnixEpoch);
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(comment);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = memory.NewBranch();
         foreach (var index in Enumerable.Range(0, 100))
             await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"post-{index}", index, DateTime.UnixEpoch));
@@ -1258,7 +1245,7 @@ public sealed class MemoryTests
             .Entity(comment.CommentId);
         var rewritingBranch = memory.NewBranch();
         await rewritingBranch.Save(comment with { Text = "rewritten" });
-        await rewritingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => rewritingBranch.Commit());
         await branch.Save(comment with { Text = "read before" });
 
         Assert.Equal(
@@ -1284,13 +1271,13 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var readingBranch = memory.NewBranch();
         await readingBranch.Entities<Post>()
             .Entity(posts[42].PostId);
         var rewritingBranch = memory.NewBranch();
         await rewritingBranch.Save(posts[42] with { Content = "rewritten" });
-        await rewritingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => rewritingBranch.Commit());
         foreach (var post in posts)
             await readingBranch.Save(post with { Content = "read before" });
 
@@ -1315,11 +1302,11 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var removingBranch = memory.NewBranch();
         foreach (var post in posts.Where(post => post.LikeCount % 7 != 0))
             await removingBranch.Delete<Post>(post.PostId);
-        await removingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => removingBranch.Commit());
 
         Assert.Equal(
             posts.Where(post => post.LikeCount % 7 == 0)
@@ -1343,7 +1330,7 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var removingBranch = memory.NewBranch();
         foreach (var post in posts)
         {
@@ -1369,13 +1356,13 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var removingBranch = memory.NewBranch();
         await removingBranch.Entities<Post>()
             .Entity(posts[42].PostId);
         var rewritingBranch = memory.NewBranch();
         await rewritingBranch.Save(posts[42] with { Content = "rewritten" });
-        await rewritingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => rewritingBranch.Commit());
         foreach (var post in posts)
             await removingBranch.Delete<Post>(post.PostId);
 
@@ -1400,16 +1387,16 @@ public sealed class MemoryTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var removingBranch = memory.NewBranch();
         await removingBranch.Entities<Post>()
             .Entity(posts[42].PostId);
         var rewritingBranch = memory.NewBranch();
         await rewritingBranch.Save(posts[42] with { Content = "rewritten" });
-        await rewritingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => rewritingBranch.Commit());
         foreach (var post in posts)
             await removingBranch.Delete<Post>(post.PostId);
-        await Record.ExceptionAsync(removingBranch.CommitOrThrow);
+        await Record.ExceptionAsync(removingBranch.Commit);
 
         Assert.Equal(
             100,

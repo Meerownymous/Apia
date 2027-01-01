@@ -38,9 +38,7 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
             builder.Append($" and d.{mapping.Metadata.TenantId.Name} = ");
             builder.AppendParameter(session.TenantId);
         }
-        builder.Append(
-            string.Concat(new MartenFilterClauses(mapping, entity))
-        );
+        builder.Append(string.Concat(new MartenFilterClauses(mapping, entity)));
         builder.Append(ALWAYS_ONE_ROW);
         builder.AppendParameter(
             reads.Found.Keys.Concat(reads.Absent)
@@ -48,9 +46,8 @@ public sealed class ReadVerifyingOperation(IDocumentType mapping, Type entity, R
         );
         builder.Append(", ");
         builder.AppendParameter(
-            reads.Found.Values.Concat(
-                reads.Absent.Select(_ => Guid.Empty)
-            ).ToArray()
+            reads.Found.Values.Concat(reads.Absent.Select(_ => Guid.Empty))
+                .ToArray()
         );
         builder.Append(
             ") as r(id, version) left join stored on stored.id = r.id "

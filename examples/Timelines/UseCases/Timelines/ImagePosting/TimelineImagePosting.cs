@@ -19,8 +19,8 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
             .Entities<Timeline>()
             .Entity(wish.TimelineId)
             .Match(timeline => true, _ => false);
-        var image = NewImage(wish, picture);
-        var post = NewPost(wish, image.Details().ImageId, now);
+        var image = new Image(Guid.NewGuid(), wish.OwnerId, wish.MediaType);
+        var post = NewPost(wish, image.ImageId, now);
         return await answer.Require(known, () => new NoSuchTimeline(wish.TimelineId))
             .Require(
                 IsSafeImage(wish),
@@ -28,7 +28,7 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
             ).Then(async () =>
             {
                 await branch.Save(post);
-                await branch.Save(image);
+                await branch.SaveBlob(image, picture);
                 return await branch.Commit() is { Value: Stale }
                     ? new Conflict("The timeline changed in the meantime. Try again.")
                     : new Success();
@@ -50,12 +50,6 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
             wish.Caption,
             now(),
             new PostContent(ContentKind.Image, imageId)
-        );
-
-    private static IBlob<Image> NewImage(Wish wish, IContent picture) =>
-        new AsBlob<Image>(
-            new Image(Guid.NewGuid(), wish.OwnerId, wish.MediaType),
-            picture
         );
 
     private static bool IsSafeImage(Wish wish) =>

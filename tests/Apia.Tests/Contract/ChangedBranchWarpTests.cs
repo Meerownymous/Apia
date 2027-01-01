@@ -2,8 +2,10 @@ using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
+using Apia.Tests.Planting;
 using Apia.Tests.Query;
 using Xunit;
 
@@ -18,8 +20,10 @@ public sealed class ChangedBranchWarpTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        await memory.CommitOrThrow(branch =>
-            branch.Save(new Post(Guid.NewGuid(), author, "stored", 0, DateTime.UnixEpoch))
+        await AssertMemory.Commits(() =>
+            memory.Commit(branch =>
+                branch.Save(new Post(Guid.NewGuid(), author, "stored", 0, DateTime.UnixEpoch))
+            )
         );
         var branch = new WarpedMemory(
             new MemoryWideCountWarp(memory)
@@ -41,7 +45,7 @@ public sealed class ChangedBranchWarpTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "stored", 0, DateTime.UnixEpoch);
-        await memory.CommitOrThrow(branch => branch.Save(stored));
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Save(stored)));
         var branch = new WarpedMemory(
             new MemoryWideCountWarp(memory)
                 .AsWarps(),
@@ -64,11 +68,13 @@ public sealed class ChangedBranchWarpTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var deleted = new Post(Guid.NewGuid(), Guid.NewGuid(), "deleted", 0, DateTime.UnixEpoch);
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(deleted);
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "kept", 0, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(deleted);
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "kept", 0, DateTime.UnixEpoch));
+            })
+        );
         var branch = new WarpedMemory(
             new MemoryWidePostsWarp(memory)
                 .AsWarps(),
@@ -115,11 +121,9 @@ public sealed class ChangedBranchWarpTests
             .NewBranch();
         await branch.Recall()
             .Projection(new CountQuery<Poster>());
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(new MemoryStream([1, 2]))
-            )
+        await branch.SaveBlob(
+            new Poster(Guid.NewGuid(), "Night"),
+            new MemoryStream([1, 2])
         );
 
         Assert.Equal(
@@ -160,8 +164,10 @@ public sealed class ChangedBranchWarpTests
         await branch.Recall()
             .Projection(new PostCountQuery(author));
         await branch.Save(new Post(Guid.NewGuid(), author, "staged", 0, DateTime.UnixEpoch));
-        await memory.CommitOrThrow(meddlingBranch =>
-            meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "another author's", 0, DateTime.UnixEpoch))
+        await AssertMemory.Commits(() =>
+            memory.Commit(meddlingBranch =>
+                meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "another author's", 0, DateTime.UnixEpoch))
+            )
         );
 
         Assert.True(
@@ -189,6 +195,24 @@ public sealed class ChangedBranchWarpTests
             1,
             await branch.Recall()
                 .Projection(new CountQuery<Poster>())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_CountsThePieceOfABlobTheBranchSaved(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .NewBranch();
+        await branch.Recall()
+            .Projection(new CountQuery<BlobPiece<Poster>>());
+        await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [1, 2], 0, 3)
+            .Stage(branch);
+
+        Assert.Equal(
+            1,
+            await branch.Recall()
+                .Projection(new CountQuery<BlobPiece<Poster>>())
         );
     }
 }

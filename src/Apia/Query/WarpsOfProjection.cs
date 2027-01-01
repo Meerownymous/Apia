@@ -19,3 +19,10 @@ public sealed class WarpsOfProjection<TTerms, TResult>(IProjectionWarp<TTerms, T
             ? query.Result(fittingWarp, recall, scopes)
             : noWarps.Result(query, recall, scopes);
 }
+
+public static partial class WarpSmarts
+{
+    /// <summary>Warps that contain only this projection warp.</summary>
+    public static IWarps AsWarps<TTerms, T>(this IProjectionWarp<TTerms, T> warp) =>
+        new WarpsOfProjection<TTerms, T>(warp);
+}

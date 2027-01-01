@@ -8,8 +8,6 @@ public sealed class JsonIdentity<TEntity>()
     : IdentityEnvelope<TEntity>(
         new AsIdentity<TEntity>(entity =>
             new BytesIdentity()
-                .Of(
-                    JsonSerializer.SerializeToUtf8Bytes(entity)
-                )
+                .Of(JsonSerializer.SerializeToUtf8Bytes(entity))
         )
     );

@@ -6,9 +6,7 @@ namespace Apia.Tests.Postgres;
 /// <summary>Steps that Postgres would take to run a statement, one per line.</summary>
 // Postgres avoids reading a whole table if there is any other way.
 public sealed class StatementPlan(string connection, NpgsqlCommand statement)
-    : EnumerableEnvelope<string>(
-        Steps(connection, statement)
-    )
+    : EnumerableEnvelope<string>(Steps(connection, statement))
 {
     private static IEnumerable<string> Steps(string connection, NpgsqlCommand statement)
     {

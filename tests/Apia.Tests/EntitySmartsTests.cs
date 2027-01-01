@@ -1,6 +1,7 @@
 using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Xunit;
@@ -92,7 +93,7 @@ public sealed class EntitySmartsTests
         var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             "committed",
@@ -110,7 +111,7 @@ public sealed class EntitySmartsTests
         var branch = memory.NewBranch();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             [post],
@@ -129,7 +130,7 @@ public sealed class EntitySmartsTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 3, DateTime.UnixEpoch);
         await branch.Save(post);
         await branch.Save(post with { PostId = Guid.NewGuid(), LikeCount = 0 });
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             [post],
@@ -141,15 +142,27 @@ public sealed class EntitySmartsTests
     }
 
     [Fact]
-    public async Task EntityOrThrow_NamesTheIdThatHoldsNothing()
+    public async Task EntityOr_GivesTheEntity()
     {
-        var id = Guid.NewGuid();
-        var posts = new RamMemory(new ExampleBlueprint())
-            .Entities<Post>();
+        var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "committed", 0, DateTime.UnixEpoch);
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.Save(post)));
 
         Assert.Equal(
-            $"There is no Post with the id {id}.",
-            (await Assert.ThrowsAsync<KeyNotFoundException>(() => posts.EntityOrThrow(id))).Message
+            post,
+            await memory.Entities<Post>()
+                .EntityOr(post.PostId, "No such post")
+                .Match(found => found, _ => post with { Content = "missed" })
         );
     }
+
+    [Fact]
+    public async Task EntityOr_GivesTheAnswer_WhenThereIsNoEntity() =>
+        Assert.Equal(
+            "No such post",
+            await new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
+                .Entities<Post>()
+                .EntityOr(Guid.NewGuid(), "No such post")
+                .Match(found => found.Content, answer => answer)
+        );
 }

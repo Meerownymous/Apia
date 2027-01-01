@@ -4,6 +4,7 @@ using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -44,19 +45,15 @@ public sealed class EntityBlueprintTests
             )
         ).In(backend)
             .NewBranch();
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(new MemoryStream([1]))
-            )
+        await branch.SaveBlob(
+            new Poster(Guid.NewGuid(), "Night"),
+            new MemoryStream([1])
         );
-        await branch.Save<IBlob<Scan>>(
-            new AsBlob<Scan>(
-                new Scan(Guid.NewGuid(), Guid.NewGuid()),
-                new GivenContent(new MemoryStream([2]))
-            )
+        await branch.SaveBlob(
+            new Scan(Guid.NewGuid(), Guid.NewGuid()),
+            new MemoryStream([2])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(posters);
     }
@@ -70,13 +67,11 @@ public sealed class EntityBlueprintTests
             .WithBlobs(new RWChangeNotingContents(new RamContents(), posters, []))
             .In(backend)
             .NewBranch();
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(Guid.NewGuid(), "Night"),
-                new GivenContent(new MemoryStream([1]))
-            )
+        await branch.SaveBlob(
+            new Poster(Guid.NewGuid(), "Night"),
+            new MemoryStream([1])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(posters);
     }
@@ -91,9 +86,11 @@ public sealed class EntityBlueprintTests
             new AllReadNotingFeature(allReads)
         ).SeldomWritten()
             .In(backend);
-        await memory.CommitOrThrow(
-            branch =>
-                branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch))
+        await AssertMemory.Commits(() =>
+            memory.Commit(
+                branch =>
+                    branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch))
+            )
         );
         allReads.Clear();
         foreach (var _ in Enumerable.Range(0, 3))
@@ -171,13 +168,11 @@ public sealed class EntityBlueprintTests
         ).In(backend);
         var night = new Poster(Guid.NewGuid(), "Night");
         var branch = memory.NewBranch();
-        await branch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                night,
-                new GivenContent(new MemoryStream([1]))
-            )
+        await branch.SaveBlob(
+            night,
+            new MemoryStream([1])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             night,
@@ -200,7 +195,7 @@ public sealed class EntityBlueprintTests
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(night.PosterId)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
 
         Assert.Equal(1, stream.ReadByte());
     }
@@ -215,14 +210,12 @@ public sealed class EntityBlueprintTests
         );
         var night = new Poster(Guid.NewGuid(), "Night");
         await new PlantableBlob<Poster>(night, [1])
-            .Plant(
-                blueprint.In(backend)
-            );
+            .Plant(blueprint.In(backend));
         var blob = await blueprint.In(backend)
             .Entities<IBlob<Poster>>()
             .Entity(night.PosterId)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
-        await using var stream = await blob.Stream();
+        await using var stream = await blob.RawData();
 
         Assert.Equal(1, stream.ReadByte());
     }

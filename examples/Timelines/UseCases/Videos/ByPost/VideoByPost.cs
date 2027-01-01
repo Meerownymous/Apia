@@ -21,7 +21,7 @@ public sealed class VideoByPost(IRecall recall)
                 _ => []
             );
         return videoIds is [var videoId, ..]
-            ? await recall.Entities<IBlob<Video>>()
+            ? await recall.Blobs<Video>()
                 .Entity(videoId)
                 .Match<IBlob<Video>, NotFound, OneOf<IBlob<VideoFormat>, NoSuchVideo>>(
                     video => video.Mapped(details => new VideoFormat(details.MediaType)),

@@ -22,8 +22,7 @@ public sealed class PostgresWarpsTests
     {
         var answeredQueryNames = new List<string>();
         var memory = new PostgresMemory(
-            new PostgresServer()
-                .ConnectionString(),
+            new PostgresServer().ConnectionString(),
             $"apia_{Guid.NewGuid():N}",
             documents =>
                 new AnsweredQueryNotingWarps(
@@ -54,8 +53,7 @@ public sealed class PostgresWarpsTests
         var alanId = Guid.NewGuid();
         var visiblePostId = Guid.NewGuid();
         var memory = new PostgresMemory(
-            new PostgresServer()
-                .ConnectionString(),
+            new PostgresServer().ConnectionString(),
             $"apia_{Guid.NewGuid():N}",
             documents => new PostgresWarps(documents),
             new SocialNetworkBlueprint()
@@ -85,8 +83,7 @@ public sealed class PostgresWarpsTests
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         var memory = new PostgresMemory(
-            new PostgresServer()
-                .ConnectionString(),
+            new PostgresServer().ConnectionString(),
             $"apia_{Guid.NewGuid():N}",
             documents => new PostgresWarps(documents),
             new SocialNetworkBlueprint()

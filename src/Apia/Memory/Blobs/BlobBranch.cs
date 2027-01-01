@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -14,8 +13,9 @@ namespace Apia.Memory.Blobs;
 public sealed class BlobBranch<TDetails>(
     Func<IRecall, IRecall> recallAsBlobRecall,
     IContents contents,
+    ICollection<Guid> writtenLocations,
     IIdentity<TDetails> identity,
-    ConcurrentDictionary<Guid, BlobPiece<TDetails>> savedPieces,
+    Dictionary<Guid, BlobPiece<TDetails>> savedPieces,
     IBranch inner
 )
     : IBranch
@@ -51,9 +51,7 @@ public sealed class BlobBranch<TDetails>(
         inner.Commit()
             .Match<Committed, Stale, OneOf<Committed, Stale>>(
                 done =>
-                    new Committed(
-                        NamedAsBlobs(done.Changes)
-                    ),
+                    new Committed(NamedAsBlobs(done.Changes)),
                 stale =>
                     new Stale(
                         NamedAsBlobs(stale.Changes),
@@ -63,16 +61,23 @@ public sealed class BlobBranch<TDetails>(
 
     private async Task SaveBlob(IBlob<TDetails> blob, Guid location)
     {
-        await using var raw = await blob.Stream();
+        lock (writtenLocations)
+            writtenLocations.Add(location);
         try
         {
-#pragma warning disable SNIP1022_ClassQuestion
-            await (
-                raw is PartialStream partial
-                    ? SavePiece(blob.Details(), location, partial)
-                    : SaveWithRawData(blob.Details(), location, raw)
+            var details = blob.Details();
+            var pieces = new List<BlobPiece<TDetails>>();
+            var reading = new Lazy<Task<IReadOnlyCollection<Guid>>>(() =>
+                RawDataLocations(identity.Of(details))
             );
-#pragma warning restore SNIP1022_ClassQuestion
+            await blob.WriteTo(
+                new WriteDelegatingContents(contents, (place, raw) => Write(details, place, raw, pieces, reading)),
+                location
+            );
+            if (pieces.Count > 0)
+                await SavePiece(pieces[0]);
+            else
+                await SaveLocation(details, location, reading.Value);
         }
         catch
         {
@@ -81,43 +86,67 @@ public sealed class BlobBranch<TDetails>(
         }
     }
 
-    private async Task SaveWithRawData(TDetails details, Guid location, Stream raw)
+    private Task Write(
+        TDetails details,
+        Guid location,
+        Stream raw,
+        ICollection<BlobPiece<TDetails>> pieces,
+        Lazy<Task<IReadOnlyCollection<Guid>>> reading
+    ) =>
+#pragma warning disable SNIP1022_ClassQuestion
+        raw is PartialStream partial
+            ? WritePiece(details, location, partial, pieces)
+            : WriteWhileReading(location, raw, reading.Value);
+#pragma warning restore SNIP1022_ClassQuestion
+
+    private async Task WritePiece(
+        TDetails details, Guid location, PartialStream raw, ICollection<BlobPiece<TDetails>> pieces
+    )
     {
-        var id = identity.Of(details);
-        var reading = RawDataLocations(id);
+        var from = raw.Position;
+        await contents.Write(location, raw);
+        pieces.Add(
+            new BlobPiece<TDetails>(
+                location,
+                identity.Of(details),
+                details,
+                Fingerprint(details),
+                from,
+                raw.Position - from,
+                raw.Length,
+                DateTime.UtcNow
+            )
+        );
+    }
+
+    private async Task WriteWhileReading(Guid location, Stream raw, Task reading)
+    {
         await WaitForCreatedSchema(reading);
         await Task.WhenAll(
             contents.Write(location, raw),
             reading
         );
+    }
+
+    private async Task SaveLocation(TDetails details, Guid location, Task<IReadOnlyCollection<Guid>> reading)
+    {
+        var replacedLocations = await reading;
         await inner.Save(
             new BlobLocation<TDetails>(
-                id,
+                identity.Of(details),
                 [new LocatedPiece(location, 0)],
                 Fingerprint(details)
             )
         );
         await inner.Save(details);
-        var replacedLocations = await reading;
         await contents.Remove(replacedLocations);
     }
 
-    private async Task SavePiece(TDetails details, Guid location, PartialStream raw)
+    private Task SavePiece(BlobPiece<TDetails> piece)
     {
-        var from = raw.Position;
-        await contents.Write(location, raw);
-        var piece = new BlobPiece<TDetails>(
-            location,
-            identity.Of(details),
-            details,
-            Fingerprint(details),
-            from,
-            raw.Position - from,
-            raw.Length,
-            DateTime.UtcNow
-        );
-        savedPieces[location] = piece;
-        await inner.Save(piece);
+        lock (savedPieces)
+            savedPieces[piece.Id] = piece;
+        return inner.Save(piece);
     }
 
     private async Task WaitForCreatedSchema(Task firstRead)
@@ -145,14 +174,13 @@ public sealed class BlobBranch<TDetails>(
     private async Task SaveKeepingRawData(TDetails details)
     {
         var restamped = await inner.Entities<BlobLocation<TDetails>>()
-            .Entity(
-                identity.Of(details)
-            ).Match(
+            .Entity(identity.Of(details))
+            .Match(
                 stored => stored with
                 {
                     DetailsFingerprint = Fingerprint(details)
                 },
-                _ => throw MissingRawDataException(details)
+                _ => throw UnsavedBlobException(details)
             );
         await inner.Save(restamped);
         await inner.Save(details);
@@ -173,7 +201,7 @@ public sealed class BlobBranch<TDetails>(
         new JsonIdentity<TDetails>()
             .Of(details);
 
-    private static InvalidOperationException MissingRawDataException(TDetails details) =>
+    private static InvalidOperationException UnsavedBlobException(TDetails details) =>
         new(
             $"{typeof(TDetails).Name} {details} was saved without raw data. Save it with its raw data as "
             + $"IBlob<{typeof(TDetails).Name}> first."

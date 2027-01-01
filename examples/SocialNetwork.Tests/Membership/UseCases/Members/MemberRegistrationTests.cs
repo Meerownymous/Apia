@@ -288,9 +288,7 @@ public sealed class MemberRegistrationTests
         Assert.Equal(
             outcomes
                 .SelectMany((answers, round) =>
-                    answers.Zip(
-                        roundAsWishes(round)
-                    )
+                    answers.Zip(roundAsWishes(round))
                 ).SelectMany(raced =>
                     raced.First.Match<Member[]>(
                         registered => [new Member(registered.MemberId, raced.Second.Username.Trim())],

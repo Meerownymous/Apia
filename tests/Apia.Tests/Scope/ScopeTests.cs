@@ -2,6 +2,7 @@ using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Scoping;
@@ -17,9 +18,8 @@ public sealed class ScopeTests
         var author = Guid.NewGuid();
         var branch =
             new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()))
-                .Scoped(
-                    new ChangeForbiddingScopes(new AuthorScopes(author))
-                ).NewBranch();
+                .Scoped(new ChangeForbiddingScopes(new AuthorScopes(author)))
+                .NewBranch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () =>
@@ -36,7 +36,7 @@ public sealed class ScopeTests
                 .Scoped(new AuthorScopes(author))
                 .NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(
             await branch.Entities<Post>()
@@ -53,11 +53,10 @@ public sealed class ScopeTests
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch =
-            memory.Scoped(
-                new ChangeForbiddingScopes(new AuthorScopes(author))
-            ).NewBranch();
+            memory.Scoped(new ChangeForbiddingScopes(new AuthorScopes(author)))
+                .NewBranch();
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(async () => await branch.Delete<Post>(post.PostId));
     }
@@ -69,7 +68,7 @@ public sealed class ScopeTests
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch =
             memory.Scoped(new AuthorScopes(Guid.NewGuid()))
                 .NewBranch();
@@ -86,7 +85,7 @@ public sealed class ScopeTests
                 .Scoped(new DeletionForbiddingAuthorScopes(author))
                 .NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "mine", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(
             await branch.Entities<Post>()
@@ -105,7 +104,7 @@ public sealed class ScopeTests
         await plantingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
         await plantingBranch.Save(new User(Guid.NewGuid(), "Ralph"));
         await plantingBranch.Save(new User(Guid.NewGuid(), "Ada"));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var recall =
             memory.Scoped(
                 new JoinedScopes(
@@ -135,7 +134,7 @@ public sealed class ScopeTests
         var memory = new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint()));
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch =
             memory.Scoped(new DeletionForbiddingAuthorScopes(author))
                 .NewBranch();

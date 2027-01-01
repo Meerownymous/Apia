@@ -10,6 +10,8 @@ public sealed class UnreadCommitRuleTests
     [InlineData("await Commit();")]
     [InlineData("await Commit().ConfigureAwait(false);")]
     [InlineData("await Save().Then(Commit);")]
+    [InlineData("await CommitOr(new Post());")]
+    [InlineData("await Save().Then(() => CommitOr(new Post())).ConfigureAwait(false);")]
     [InlineData("Func<Task> work = async () => await Commit(); await work();")]
     public void Rule_ReportsACommitThatNothingReads(string statements) =>
         Assert.Equal(
@@ -24,6 +26,8 @@ public sealed class UnreadCommitRuleTests
     [Theory]
     [InlineData("var outcome = await Commit();")]
     [InlineData("_ = await Commit();")]
+    [InlineData("var outcome = await CommitOr(new Post());")]
+    [InlineData("(await CommitOr(new Post())).Switch(committed => { }, post => { });")]
     [InlineData("if (await Commit() is { Value: Stale }) throw new Exception();")]
     [InlineData("(await Commit()).Switch(committed => { }, stale => { });")]
     [InlineData("await Run();")]

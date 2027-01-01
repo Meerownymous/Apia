@@ -1,16 +1,14 @@
 using Apia;
 using Apia.Memory;
-using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 using OneOf.Types;
-using Timelines.UseCases.Images;
 using Timelines.UseCases.Posts;
+using Timelines.UseCases.Posts.Deletion;
 using Timelines.UseCases.Posts.SharedQueries;
 using Timelines.UseCases.Tags;
 using Timelines.UseCases.Tags.SharedQueries;
-using Timelines.UseCases.Videos;
 
 namespace Timelines.UseCases.Timelines.Deletion;
 
@@ -44,7 +42,8 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
         foreach (var post in posts)
             await branch.Delete<Post>(post.PostId);
         await DeleteTags(branch, posts);
-        await DeleteUnshownBlobs(branch, posts);
+        await new UnshownBlobDeletion(branch)
+            .Run(posts);
     }
 
     private static async Task<IReadOnlyCollection<Post>> Posts(IRecall recall, Guid timelineId) => await
@@ -62,17 +61,5 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             )
         )
             await branch.Delete<Tag>(tag.TagId);
-    }
-
-    private static async Task DeleteUnshownBlobs(IBranch branch, IReadOnlyCollection<Post> posts)
-    {
-        await foreach (var content in
-            branch.Aggregate(new UnshownContentsQuery(posts))
-        )
-            await (
-                content.Kind == ContentKind.Image
-                    ? branch.Delete<IBlob<Image>>(content.BlobId)
-                    : branch.Delete<IBlob<Video>>(content.BlobId)
-            );
     }
 }

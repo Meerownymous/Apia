@@ -1,6 +1,7 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Scoping;
@@ -17,12 +18,14 @@ public sealed class EntityCountTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), author, "first", 0, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), author, "second", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "third", 5, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), author, "first", 0, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), author, "second", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "third", 5, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             1,
@@ -36,11 +39,13 @@ public sealed class EntityCountTests
     public async Task Result_IsTheNumberOfAll_WithoutACondition(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             2,
@@ -80,12 +85,14 @@ public sealed class EntityCountTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), author, "liked", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), author, "unliked", 0, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 5, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), author, "liked", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), author, "unliked", 0, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 5, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             1,
@@ -101,11 +108,13 @@ public sealed class EntityCountTests
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), author, "hers", 0, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "his", 0, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), author, "hers", 0, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "his", 0, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             1,
@@ -127,12 +136,14 @@ public sealed class EntityCountTests
             new EmptyWarps(),
             [new ValueHidingFeature("Content", "archived")]
         );
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             2,
@@ -149,12 +160,14 @@ public sealed class EntityCountTests
             new EmptyWarps(),
             [new ValueHidingFeature("Content", "archived")]
         );
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             1,
@@ -171,12 +184,14 @@ public sealed class EntityCountTests
             new EmptyWarps(),
             [new ReadValueHidingFeature("Content", "archived")]
         );
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             2,
@@ -193,12 +208,14 @@ public sealed class EntityCountTests
             new EmptyWarps(),
             [new ReadValueHidingFeature("Content", "archived")]
         );
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "archived", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "shown", 5, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "unliked", 0, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             1,
@@ -212,11 +229,11 @@ public sealed class EntityCountTests
     public async Task Result_CountsBlobs(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await memory.CommitOrThrow(branch =>
-            branch.Save<IBlob<Poster>>(
-                new AsBlob<Poster>(
+        await AssertMemory.Commits(() =>
+            memory.Commit(branch =>
+                branch.SaveBlob(
                     new Poster(Guid.NewGuid(), "Night"),
-                    new GivenContent(new MemoryStream([1, 2]))
+                    new MemoryStream([1, 2])
                 )
             )
         );
@@ -233,11 +250,13 @@ public sealed class EntityCountTests
     public async Task Result_CountsByAConditionOutsideTheLanguage_WhereTheEntityAllowsIt(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             1,
@@ -260,11 +279,13 @@ public sealed class EntityCountTests
     public async Task Result_CountsWithinAScopeOutsideTheLanguage_WhereTheEntityAllowsIt(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch));
-            await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch));
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch));
+                await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "other", 0, DateTime.UnixEpoch));
+            })
+        );
 
         Assert.Equal(
             1,

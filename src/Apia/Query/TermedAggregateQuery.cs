@@ -19,9 +19,7 @@ public sealed class TermedAggregateQuery<TTerms, T>(
     ) =>
 #pragma warning disable SNIP1022_ClassQuestion
         terms is TWarpTerms fittingTerms
-            ? OneOf<IAsyncEnumerable<T>, None>.FromT0(
-                warp.Results(fittingTerms, recall, scopes)
-            )
+            ? OneOf<IAsyncEnumerable<T>, None>.FromT0(warp.Results(fittingTerms, recall, scopes))
             : new None(typeof(TWarpTerms));
 #pragma warning restore SNIP1022_ClassQuestion
 }

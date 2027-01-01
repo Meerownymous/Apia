@@ -3,6 +3,7 @@ using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -21,17 +22,12 @@ public sealed class AnswerVerifyingWarpsTests
         var createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
         var post = new Post(Guid.NewGuid(), author.UserId, "verified", 3, createdAt);
-        var memory = memories.Memory(
-            new AnswerVerifyingWarps(
-                new ConditionedUserFeedWarp()
-                    .AsWarps()
-            )
-        );
+        var memory = memories.Memory(new AnswerVerifyingWarps(new ConditionedUserFeedWarp().AsWarps()));
         var branch = memory.NewBranch();
         await branch.Save(author);
         await branch.Save(post);
         await branch.Save(new Comment(Guid.NewGuid(), post.PostId, author.UserId, "and commented", createdAt));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             new UserPostSummary(post.PostId, author.Username, post.Content, post.LikeCount, 1, createdAt),
@@ -47,17 +43,12 @@ public sealed class AnswerVerifyingWarpsTests
     public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
     {
         var author = Guid.NewGuid();
-        var memory = memories.Memory(
-            new AnswerVerifyingWarps(
-                new ConditionedPostCountWarp()
-                    .AsWarps()
-            )
-        );
+        var memory = memories.Memory(new AnswerVerifyingWarps(new ConditionedPostCountWarp().AsWarps()));
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "counted", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), author, "counted too", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             2,
@@ -71,17 +62,14 @@ public sealed class AnswerVerifyingWarpsTests
     {
         var memory = new DeterminismVerifyingMemory(
             new RamMemory(
-                new AnswerVerifyingWarps(
-                    new ReversedAllPostsWarp()
-                        .AsWarps()
-                ),
+                new AnswerVerifyingWarps(new ReversedAllPostsWarp().AsWarps()),
                 new ExampleBlueprint()
             )
         );
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UtcNow));
         await branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "second", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             2,
@@ -98,10 +86,7 @@ public sealed class AnswerVerifyingWarpsTests
             async () =>
                 await new DeterminismVerifyingMemory(
                     new RamMemory(
-                        new AnswerVerifyingWarps(
-                            new BlankUserFeedWarp()
-                                .AsWarps()
-                        ),
+                        new AnswerVerifyingWarps(new BlankUserFeedWarp().AsWarps()),
                         new ExampleBlueprint()
                     )
                 ).Aggregate(new UserFeedQuery(Guid.NewGuid(), 3))
@@ -157,10 +142,7 @@ public sealed class AnswerVerifyingWarpsTests
                     async () =>
                         await new DeterminismVerifyingMemory(
                             new RamMemory(
-                                new AnswerVerifyingWarps(
-                                    new LeakingPostCountWarp()
-                                        .AsWarps()
-                                ),
+                                new AnswerVerifyingWarps(new LeakingPostCountWarp().AsWarps()),
                                 new ExampleBlueprint()
                             )
                         ).Recall()
@@ -180,10 +162,7 @@ public sealed class AnswerVerifyingWarpsTests
                     async () =>
                         await new DeterminismVerifyingMemory(
                             new RamMemory(
-                                new AnswerVerifyingWarps(
-                                    new LeakingTotalCountWarp()
-                                        .AsWarps()
-                                ),
+                                new AnswerVerifyingWarps(new LeakingTotalCountWarp().AsWarps()),
                                 new ExampleBlueprint()
                             )
                         ).Recall()
@@ -222,10 +201,7 @@ public sealed class AnswerVerifyingWarpsTests
             async () =>
                 await new ScopedMemory(
                     new DeterminismVerifyingMemory(new RamMemory(new ExampleBlueprint())),
-                    new AnswerVerifyingWarps(
-                        new BlankUserFeedWarp()
-                            .AsWarps()
-                    ),
+                    new AnswerVerifyingWarps(new BlankUserFeedWarp().AsWarps()),
                     new EmptyScopes()
                 ).Aggregate(new UserFeedQuery(Guid.NewGuid(), 3))
                     .ToListAsync()
@@ -272,7 +248,7 @@ public sealed class AnswerVerifyingWarpsTests
                 DateTime.UnixEpoch.AddDays(2)
             )
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             new[] { "mine" },
@@ -314,7 +290,7 @@ public sealed class AnswerVerifyingWarpsTests
                 DateTime.UnixEpoch.AddDays(2)
             )
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await new ScopedMemory(

@@ -2,6 +2,7 @@ using Apia;
 using Apia.Memory.Branch;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Planting;
 using SocialNetwork.Membership.UseCases.Members;
@@ -188,7 +189,7 @@ public sealed class FollowCreationTests
                     new CommitDelayingMemorizing(
                         memory.Scoped(new SocialGraphScopes())
                             .Memorizing(),
-                        () => memory.CommitOrThrow(branch => branch.Delete<Member>(ada.MemberId))
+                        () => AssertMemory.Commits(() => memory.Commit(branch => branch.Delete<Member>(ada.MemberId)))
                     )
                 ).Run(new(Guid.NewGuid(), ada.MemberId))
             ).Value

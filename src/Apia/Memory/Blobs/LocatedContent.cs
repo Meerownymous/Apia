@@ -42,11 +42,11 @@ public sealed class LocatedContent<TDetails>(
 
     private static Task<Stream> Opened(IContents contents, IReadOnlyList<LocatedPiece> pieces) =>
         pieces.Count == 1
-            ? contents.Stream(
+            ? contents.RawData(
                 pieces[0].Location
             )
             : new JoinedContent(contents, pieces)
-                .Stream();
+                .RawData();
 
     private static Guid Fingerprint(TDetails details) =>
         new JsonIdentity<TDetails>()

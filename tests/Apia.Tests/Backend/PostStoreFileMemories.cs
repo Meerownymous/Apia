@@ -45,9 +45,7 @@ public sealed class PostStoreFileMemories : IFreshMemories
             new FileMemory(
                 directory,
                 warps,
-                postStoreAsStores(
-                    PostStore(directory)
-                ),
+                postStoreAsStores(PostStore(directory)),
                 new ExampleBlueprint(blobs, postFeatures)
             )
         );

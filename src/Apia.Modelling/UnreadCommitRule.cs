@@ -13,8 +13,7 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
     private readonly DiagnosticDescriptor descriptor = new(
         "APIA7002_UnreadCommit",
         "The outcome of a commit is read",
-        "This commit may be Stale, and then nothing was written. Answer it with Match, or leave it to an exception "
-        + "with CommitOrThrow.",
+        "This commit may be Stale, and then nothing was written. Answer both outcomes with Match.",
         "Modelling",
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
@@ -43,15 +42,21 @@ public sealed class UnreadCommitRule : DiagnosticAnalyzer
     {
         if (context.Operation is IExpressionStatementOperation { Operation: IAwaitOperation { Type: INamedTypeSymbol outcome } unread } &&
             outcome is { Name: "OneOf", ContainingNamespace.Name: "OneOf" } &&
-            outcome.TypeArguments.Contains(stale, SymbolEqualityComparer.Default) &&
-            CallsOrPassesCommit(unread)
+            (
+                outcome.TypeArguments.Contains(stale, SymbolEqualityComparer.Default) && CallsOrPasses(unread, outcome, "Commit") ||
+                CallsOrPasses(unread, outcome, "CommitOr")
+            )
         )
-            context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, unread.Syntax.GetLocation())
-            );
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, unread.Syntax.GetLocation()));
     }
 
-    private static bool CallsOrPassesCommit(IOperation operation) =>
-        operation is IInvocationOperation { TargetMethod.Name: "Commit" } or IMethodReferenceOperation { Method.Name: "Commit" } ||
-        operation is not IAnonymousFunctionOperation && operation.ChildOperations.Any(CallsOrPassesCommit);
+    private static bool CallsOrPasses(IOperation operation, INamedTypeSymbol outcome, string name) =>
+        operation is IInvocationOperation call && call.TargetMethod.Name == name ||
+        operation is IMethodReferenceOperation reference && reference.Method.Name == name ||
+        (operation is not IAnonymousFunctionOperation work || Gives(work, outcome)) &&
+        operation.ChildOperations.Any(child => CallsOrPasses(child, outcome, name));
+
+    private static bool Gives(IAnonymousFunctionOperation work, INamedTypeSymbol outcome) =>
+        work.Symbol.ReturnType is INamedTypeSymbol task &&
+        task.TypeArguments.Contains(outcome, SymbolEqualityComparer.Default);
 }

@@ -1,4 +1,5 @@
 using Apia.Memory.Store;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Databases;
 using Apia.Identity;
 using Apia.Memory.Blueprint;
@@ -20,8 +21,7 @@ public sealed class PostgresCommitTests
     [SkippableFact]
     public async Task Commit_LocksNoWholeTable_WhenItSavesANewPostIntoSmallTables()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -46,8 +46,7 @@ public sealed class PostgresCommitTests
     [SkippableFact]
     public async Task Commit_LocksNoWholeTable_WhenItChangesAPostItReadFromSmallTables()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var schema = $"apia_{Guid.NewGuid():N}";
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
@@ -69,7 +68,7 @@ public sealed class PostgresCommitTests
                     await branch.Entities<Post>()
                         .Entity(post.PostId);
                     await branch.Save(post with { LikeCount = 1 });
-                    await branch.CommitOrThrow();
+                    await AssertBranch.Commits(() => branch.Commit());
                 }
             ).Number()
         );
@@ -78,8 +77,7 @@ public sealed class PostgresCommitTests
     [SkippableFact]
     public async Task Commit_HandsTheNextCommitNoSettingThatAnAddedStoreLeftBehind()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         const int TURNS = 4;
         var timeouts = new List<string>();
         var memory = new PostgresMemory(
@@ -111,8 +109,7 @@ public sealed class PostgresCommitTests
     [SkippableFact]
     public async Task Projection_HandsTheNextWarpNoSettingThatAWarpLeftBehind()
     {
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         const int TURNS = 4;
         var timeouts = new List<string>();
         var memory = new PostgresMemory(
@@ -137,8 +134,7 @@ public sealed class PostgresCommitTests
     public async Task Commit_LeavesNoLockOfAnAddedStoreBehind_WhenItFails()
     {
         const int LOCK_KEY = 4242;
-        var connection = new PostgresServer()
-            .ConnectionString();
+        var connection = new PostgresServer().ConnectionString();
         var memory = new PostgresMemory(
             $"{connection};Connection Idle Lifetime=1;Connection Pruning Interval=1",
             $"apia_{Guid.NewGuid():N}",

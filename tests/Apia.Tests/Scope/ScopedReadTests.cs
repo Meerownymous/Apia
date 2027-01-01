@@ -2,6 +2,7 @@ using Apia.Memory;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Memory.Scope;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Scoping;
@@ -23,7 +24,7 @@ public sealed class ScopedReadTests
         await plantingBranch.Save(new Post(Guid.NewGuid(), author, "mine, liked", 7, DateTime.UnixEpoch));
         await plantingBranch.Save(new Post(Guid.NewGuid(), author, "mine, unliked", 1, DateTime.UnixEpoch));
         await plantingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's, liked", 9, DateTime.UnixEpoch));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         Assert.Equal(
             new[] { "mine, liked" },

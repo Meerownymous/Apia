@@ -10,9 +10,8 @@ public sealed class StaleIds(Reads reads, IReadOnlyDictionary<Guid, Guid> stored
         reads.Found
             .Where(read => !stored.TryGetValue(read.Key, out var version) || version != read.Value)
             .Select(read => read.Key)
-            .Concat(
-                reads.Absent.Where(stored.ContainsKey)
-            ).Distinct()
+            .Concat(reads.Absent.Where(stored.ContainsKey))
+            .Distinct()
             .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

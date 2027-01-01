@@ -136,9 +136,7 @@ public sealed class FileStore<T>(
         conditions.Aggregate(
             entities,
             (narrowed, condition) =>
-                narrowed.Where(
-                    conditionAsDelegate(condition)
-                )
+                narrowed.Where(conditionAsDelegate(condition))
         );
 
     private static void ThrowIfStale(Reads reads, IReadOnlyDictionary<Guid, Guid> stored)

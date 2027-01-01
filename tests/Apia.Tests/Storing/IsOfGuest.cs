@@ -7,6 +7,7 @@ namespace Apia.Tests.Storing;
 public sealed class IsOfGuest(params Guid[] guests) : ConditionEnvelope<Booking>(
     new ValueResolvingCondition<Booking>(booking =>
         booking.GuestId == guests.Cast<Guid?>()
-            .FirstOrDefault()
+            .DefaultIfEmpty()
+            .First()
     )
 );

@@ -1,6 +1,7 @@
 using Apia.Memory;
 using Apia.Ram;
 using Apia.Memory.Scope;
+using Apia.Test.Shared;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -17,7 +18,7 @@ public sealed class ScopedBranchTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var memorizing = new IdNotingStoreMemorizing(askedIds);
-        await memorizing.CommitOrThrow(branch => branch.Save(post));
+        await AssertMemory.Commits(() => memorizing.Commit(branch => branch.Save(post)));
         var branch = new ScopedMemorizing(
             memorizing,
             new AuthorScopes(post.AuthorId)
@@ -36,7 +37,7 @@ public sealed class ScopedBranchTests
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "mine", 0, DateTime.UnixEpoch);
         var memorizing = new IdNotingStoreMemorizing(askedIds);
-        await memorizing.CommitOrThrow(branch => branch.Save(post));
+        await AssertMemory.Commits(() => memorizing.Commit(branch => branch.Save(post)));
         var branch = new ScopedMemorizing(
             memorizing,
             new AuthorScopes(post.AuthorId)
@@ -56,7 +57,7 @@ public sealed class ScopedBranchTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch);
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch =
             memory.Scoped(new AuthorScopes(Guid.NewGuid()))
                 .NewBranch();

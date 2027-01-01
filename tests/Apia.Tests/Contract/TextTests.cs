@@ -1,5 +1,6 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Xunit;
@@ -80,11 +81,9 @@ public sealed class TextTests
         ).NewBranch();
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await
-            branch.Save<IBlob<Note>>(
-                new AsBlob<Note>(
-                    new Note(Guid.NewGuid(), "a\0b"),
-                    new GivenContent(new MemoryStream())
-                )
+            branch.SaveBlob(
+                new Note(Guid.NewGuid(), "a\0b"),
+                new MemoryStream()
             )
         );
     }
@@ -114,7 +113,7 @@ public sealed class TextTests
         var smile = new Note(Guid.NewGuid(), "a\U0001F600b");
         var branch = memory.NewBranch();
         await branch.Save(smile);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             smile,

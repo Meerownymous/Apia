@@ -26,36 +26,16 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         {
             ParameterExpression => new Piece(node, true),
             ConstantExpression => new Piece(node, false),
-            UnaryExpression unary => EvaluatedUnlessEntity(
-                Rebuilt(unary)
-            ),
-            BinaryExpression binary => EvaluatedUnlessEntity(
-                Rebuilt(binary)
-            ),
-            MemberExpression member => EvaluatedUnlessEntity(
-                Rebuilt(member)
-            ),
-            MethodCallExpression call when SearchesASpan(call) => Resolved(
-                SearchInArray(call)
-            ),
-            MethodCallExpression call => EvaluatedUnlessEntity(
-                Rebuilt(call)
-            ),
-            ConditionalExpression choice => EvaluatedUnlessEntity(
-                Rebuilt(choice)
-            ),
-            InvocationExpression invocation => EvaluatedUnlessEntity(
-                Rebuilt(invocation)
-            ),
-            NewExpression construction => EvaluatedUnlessEntity(
-                Rebuilt(construction)
-            ),
-            NewArrayExpression array => EvaluatedUnlessEntity(
-                Rebuilt(array)
-            ),
-            TypeBinaryExpression test => EvaluatedUnlessEntity(
-                Rebuilt(test)
-            ),
+            UnaryExpression unary => EvaluatedUnlessEntity(Rebuilt(unary)),
+            BinaryExpression binary => EvaluatedUnlessEntity(Rebuilt(binary)),
+            MemberExpression member => EvaluatedUnlessEntity(Rebuilt(member)),
+            MethodCallExpression call when SearchesASpan(call) => Resolved(SearchInArray(call)),
+            MethodCallExpression call => EvaluatedUnlessEntity(Rebuilt(call)),
+            ConditionalExpression choice => EvaluatedUnlessEntity(Rebuilt(choice)),
+            InvocationExpression invocation => EvaluatedUnlessEntity(Rebuilt(invocation)),
+            NewExpression construction => EvaluatedUnlessEntity(Rebuilt(construction)),
+            NewArrayExpression array => EvaluatedUnlessEntity(Rebuilt(array)),
+            TypeBinaryExpression test => EvaluatedUnlessEntity(Rebuilt(test)),
             LambdaExpression lambda => Rebuilt(lambda),
             _ => new Piece(node, true),
         };
@@ -73,7 +53,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             && call.Method.Name == "Contains"
             && call.Arguments.Count == 2
             && ArrayBehindSpan(call.Arguments[0])
-                .Match(_ => true, _ => false);
+                .Match(array => true, _ => false);
 
     private static Expression SearchInArray(MethodCallExpression call) =>
         ArrayBehindSpan(call.Arguments[0])
@@ -109,9 +89,8 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
             WithoutTimeZones(
                 Expression.Constant(
                     Expression
-                        .Lambda<Func<object?>>(
-                            Expression.Convert(piece.Expression, typeof(object))
-                        ).Compile(preferInterpretation: true)(),
+                        .Lambda<Func<object?>>(Expression.Convert(piece.Expression, typeof(object)))
+                        .Compile(preferInterpretation: true)(),
                     piece.Expression.Type
                 )
             ),
@@ -239,9 +218,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         var arguments = construction.Arguments.Select(Resolved)
             .ToList();
         return new Piece(
-            construction.Update(
-                Expressions(arguments)
-            ),
+            construction.Update(Expressions(arguments)),
             arguments.Any(argument => argument.NamesEntity)
         );
     }
@@ -251,9 +228,7 @@ public sealed class ValueResolvingCondition<T>(Expression<Func<T, bool>> conditi
         var items = array.Expressions.Select(Resolved)
             .ToList();
         return new Piece(
-            array.Update(
-                Expressions(items)
-            ),
+            array.Update(Expressions(items)),
             items.Any(item => item.NamesEntity)
         );
     }

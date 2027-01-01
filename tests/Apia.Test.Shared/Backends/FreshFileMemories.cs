@@ -7,8 +7,6 @@ namespace Apia.Test.Shared.Backends;
 public sealed class FreshFileMemories(Func<string, IMemory> directoryAsMemory)
     : FreshMemoriesEnvelope(() =>
         new DeterminismVerifyingMemory(
-            directoryAsMemory(
-                Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}")
-            )
+            directoryAsMemory(Path.Combine(Path.GetTempPath(), $"apia-{Guid.NewGuid():N}"))
         )
     );

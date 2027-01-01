@@ -8,25 +8,13 @@ namespace Apia.Tests.Query;
 public sealed class UserFeedQuery(Guid userId, int limit) : AggregateQueryEnvelope<UserPostSummary>(
     new TermedAggregateQuery<UserFeedQuery.Terms, UserPostSummary>(
         new Terms(userId, limit),
-        Feed
+        (terms, recall) =>
+            new SummariesOfUser(recall, terms.UserId, author => Summaries(author, terms.Limit, recall))
     )
 )
 {
     /// <summary>User of the feed, and the highest number of posts in it.</summary>
     public sealed record Terms(Guid UserId, int Limit);
-
-    private static async IAsyncEnumerable<UserPostSummary> Feed(Terms terms, IRecall recall)
-    {
-        await foreach (var summary in
-            await recall.Entities<User>()
-                .Entity(terms.UserId)
-                .Match(
-                    author => Summaries(author, terms.Limit, recall),
-                    _ => AsyncEnumerable.Empty<UserPostSummary>()
-                )
-        )
-            yield return summary;
-    }
 
     private static async IAsyncEnumerable<UserPostSummary> Summaries(User author, int limit, IRecall recall)
     {

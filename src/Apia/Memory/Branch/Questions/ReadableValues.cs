@@ -184,9 +184,7 @@ public sealed class ReadableValues : IShownValues
         NamedWriter(
             given,
             (target, value) =>
-                target.Writer.WriteStringValue(
-                    target.SharedId(given, value)
-                )
+                target.Writer.WriteStringValue(target.SharedId(given, value))
         );
 
     private static Action<ResultJson, object> FreshWriter() =>

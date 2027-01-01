@@ -105,35 +105,40 @@ The blueprint names the entity and its id. That's all we have to set up.
 > **Ada:** As a user, I want to post.\
 > **Dev:** As a developer, I want the post stored, whole or never.
 
-Here Ada wants to change something, so we give the use case an `IMemorizing`. `CommitOrThrow` gives us a branch. We save
-to it, and when the block ends, Apia writes all our changes at once:
+Here Ada wants to change something, so we give the use case an `IMemorizing`. `CommitOr` gives us a branch. We save to it,
+and when the block ends, Apia writes all our changes at once:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
-    : IUseCase<PostCreation.Wish, Success>
+    : IUseCase<PostCreation.Wish, OneOf<Success, Conflict>>
 {
     // What Ada asks for: her text, posted under her name.
     public sealed record Wish(Guid AuthorId, string Content);
 
     // We save a new post, and commit when the block ends. Ada needs
-    // no value back, so she gets the Success of OneOf.
-    public Task<Success> Run(Wish wish) =>
-        memorizing.CommitOrThrow(async branch =>
-        {
-            var post = new Post(
-                Guid.NewGuid(),
-                wish.AuthorId,
-                wish.Content,
-                0,
-                DateTime.UtcNow
-            );
-            await branch.Save(post);
-            return new Success();
-        });
+    // no value back, so she gets the Success of OneOf. If somebody
+    // else was faster, nothing is written and she gets a Conflict.
+    public Task<OneOf<Success, Conflict>> Run(Wish wish) =>
+        memorizing.CommitOr(
+            async branch =>
+            {
+                var post = new Post(
+                    Guid.NewGuid(),
+                    wish.AuthorId,
+                    wish.Content,
+                    0,
+                    DateTime.UtcNow
+                );
+                await branch.Save(post);
+                return new Success();
+            },
+            new Conflict("Another change came first. Try again.")
+        );
 }
 ```
 
-If something fails halfway and our block throws, Apia writes nothing. So we never end up with half a change in our
+`Conflict` is a record with a text that we write ourselves, as in
+[`examples/Timelines`](examples/Timelines/UseCases/Conflict.cs). If something fails halfway and our block throws, Apia writes nothing. So we never end up with half a change in our
 storage.
 
 ## Test both
@@ -258,6 +263,25 @@ var count = await memory.Recall()
 
 A count in a branch includes what we saved there, so it loads the posts once we have saved one. Details:
 [ADR-0089](docs/adr/0089-a-branch-answers-a-query-it-has-changed-itself.md).
+
+Apia also has a query for the newest entity of each key, such as the last post of each author:
+
+```csharp
+// PostedAt is a DateTimeOffset. A fourth value is a start:
+// then we also get every post after it.
+var newest = await memory
+    .Aggregate(
+        new NewestByKeyQuery<Post, Guid>(
+            post => post.AuthorId,
+            authorIds,
+            post => post.PostedAt
+        )
+    ).ToListAsync();
+```
+
+Give the entity an index on key **and** moment, `post => new { post.AuthorId, post.PostedAt }`: without one that begins
+with the key, Postgres reads every post of these authors. In a branch, ask before you save a post, because afterwards it
+reads them all too ([ADR-0093](docs/adr/0093-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
 
 A query is plain C#. So we can run it on every backend, and test it in RAM.
 
@@ -425,11 +449,15 @@ app.MapGet("/posts", async (User user) =>
 // We create a post: the use case gets the side for changes.
 app.MapPost("/posts", async (User user, string text) =>
 {
-    await new PostCreation(
+    // We answer both outcomes here, at the edge of our app.
+    return await new PostCreation(
         new SignedInMemory(memory, user)
             .Memorizing()
-    ).Run(new(user.UserId, text));
-    return Results.NoContent();
+    ).Run(new(user.UserId, text))
+        .Match(
+            _ => Results.NoContent(),
+            conflict => Results.Conflict(conflict.Reason)
+        );
 });
 ```
 
@@ -481,14 +509,24 @@ We list the warps once, where we build the memory. `Scoped` takes them along
 > **Dev:** As a developer, I don't want to lose either like.
 
 If Ada and Bob save at the same moment, one change could get lost. So if Bob was faster, Apia writes nothing for Ada,
-and her commit is `Stale`. Then we run the use case again. We choose how we find out about it:
+and her commit is `Stale`. Then we run the use case again. We choose what we get in its place:
 
 | We write | If the commit is `Stale` |
 |---|---|
-| `await memory.CommitOrThrow(async branch => …)` | It throws `DBConcurrencyException`, which names what changed. |
-| `await memory.Commit(async branch => …)` | It returns `Stale` as a value, and APIA7002_UnreadCommit warns us if nothing reads it. |
+| `await memory.CommitOr(async branch => …, new Conflict(…))` | It returns the answer that we name. |
+| `await memory.Commit(async branch => …)` | It returns `Stale`, which names what changed. |
 
-If we open a branch ourselves, we call `branch.CommitOrThrow()` or `branch.Commit()`. Details:
+Both return a value, and APIA7002_UnreadCommit warns us if nothing reads it. If we open a branch ourselves, we call
+`branch.CommitOr(…)` or `branch.Commit()`. We read an entity the same way:
+
+```csharp
+// We get the post, or the answer that we name.
+OneOf<Post, NoSuchPost> answer = await recall.Entities<Post>()
+    .EntityOr(postId, new NoSuchPost(postId));
+```
+
+We pass such an answer on up to the edge of our app, for example an endpoint. There we make a status of it. Details:
+[ADR-0097](docs/adr/0097-an-expected-outcome-is-a-value.md),
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
 ## Does this cost me performance?
@@ -740,16 +778,15 @@ We save and read the picture together with its details:
 
 ```csharp
 // We save a picture together with its details.
-await branch.Save<IBlob<Poster>>(
-    new AsBlob<Poster>(
-        poster,
-        new GivenContent(picture)
-    )
-);
+await branch.SaveBlob(poster, picture);
 
 // We read the blob: the details and the picture.
-var found = await recall.Entities<IBlob<Poster>>()
-    .Entity(poster.PosterId);
+var found = await recall.Blobs<Poster>()
+    .Entity(posterId);
+
+// We say what the caller gets if there is no such blob.
+var answer = await recall.Blobs<Poster>()
+    .EntityOr(posterId, new NoSuchPoster(posterId));
 
 // We only search the details.
 var nightly = recall.Entities<Poster>()
@@ -776,17 +813,54 @@ Big raw data often comes in pieces, for example from a browser. We save the same
 
 ```csharp
 // The piece begins at this byte. The size is that of all pieces.
-await branch.Save<IBlob<Poster>>(
-    new AsBlob<Poster>(
-        poster,
-        new PartialContent(piece, from, sizeBytes)
-    )
+await branch.SaveBlob(
+    poster,
+    new PartialContent(piece, from, blobSizeBytes)
 );
 ```
 
 The pieces may come in any order, at the same time and more than once, so we just send a missing one again. As soon as
 every byte is there, we read the new picture, and until then the old one. Each piece needs the same details and the same
 size.
+
+A new poster is only found once its picture is whole. If we want to tell a missing piece from a missing poster, we name
+two answers:
+
+```csharp
+// We say what the caller gets if the picture is not whole yet.
+var answer = await recall.Blobs<Poster>()
+    .EntityOr(
+        posterId,
+        new NoSuchPoster(posterId),
+        new IncompletePoster(posterId)
+    );
+```
+
+If the connection breaks, we ask which bytes are still missing:
+
+```csharp
+// We pass the details and the size that we save each piece with.
+var missing = await memory.Recall()
+    .Projection(
+        new MissingBytesQuery<Poster>(id, poster, blobSizeBytes)
+    );
+
+// We save these bytes again. No range means the blob is whole.
+foreach (var range in missing)
+    Console.WriteLine($"{range.LengthBytes} bytes from {range.From}");
+```
+
+If somebody changes the details while we commit the last piece, their change stays, and no piece is lost. We can ask for
+the missing bytes and save them again. The blob then gets the details that we saved with its pieces.
+
+Two different files for one poster can have the same size. Apia only tells them apart by the details, so we add
+something that marks the file:
+
+```csharp
+public sealed record Poster(
+    Guid PosterId, string Title, string FileHash
+);
+```
 
 If we want the raw data somewhere else, we choose the contents ourselves. On Postgres we do this if many people stream
 large files at once, because each stream keeps a connection of the memory busy:
@@ -812,7 +886,75 @@ new EntityBlueprint<Poster>(poster => poster.PosterId)
     .WithBlobs(new AzureContents(container));
 ```
 
-Details: [ADR-0092](docs/adr/0092-raw-data-lies-in-s3-or-azure.md),
+If many people send large files at once, we let the browser send them straight to S3. First we give it a URL. The
+transfer names the bucket, and says how long a URL stays valid:
+
+```csharp
+// The URLs of this transfer stay valid for ten minutes.
+var direct = new S3Transfer(
+    s3, "posters", TimeSpan.FromMinutes(10)
+);
+
+// The browser sends the file to place.Url with PUT.
+var place = direct.SendingPlace();
+```
+
+Then the browser tells us that it is done, and we save the blob as always. S3 copies the file itself:
+
+```csharp
+// Only now the file belongs to the poster. If the browser sent
+// nothing, or too long ago, we get a NoSuchFile.
+var content = await direct.SentContent(place.Id);
+return await content.Match<Task<IResult>>(
+    async sent =>
+    {
+        await branch.SaveBlob(poster, sent);
+        return await branch.Commit()
+            .Match(
+                committed => Results.Ok(),
+                stale => Results.Conflict()
+            );
+    },
+    missing => Task.FromResult(Results.NotFound())
+);
+```
+
+The browser can also load the picture straight from S3. Only who may read the blob learns its location:
+
+```csharp
+// Where the picture of this poster lies.
+var location = await memory.Recall()
+    .Projection(new RawDataLocationQuery<Poster>(id));
+
+// The browser loads the picture from a URL with GET. Without a
+// single location, it loads the picture through our app.
+return location.Match(
+    found => Results.Redirect($"{direct.RawDataUrl(found).Url}"),
+    missing => Results.NotFound(),
+    incomplete => Results.NotFound(),
+    pieces => Results.Redirect($"/posters/{id}/picture")
+);
+```
+
+On Azure it is an `AzureTransfer(container, lifetime)`, and the browser adds the header `x-ms-blob-type: BlockBlob` to
+its PUT. A few things to know:
+
+| Topic | What holds |
+|---|---|
+| CORS | The bucket or the storage account must allow PUT and GET from the address of the web page |
+| Permission | On S3 the app needs `s3:ListBucket`, because S3 answers 403 for a missing file without it |
+| Size | A file has at most about 5 GB, and if the connection breaks, the browser starts over |
+| URL | Anyone who has the URL can use it until it expires |
+| Leftovers | Saving a sent file also looks at the 100 oldest ones, and removes those whose URL expired more than a day ago |
+| Another storage | If the blueprint names another contents, the bytes pass through the app, and `RawDataUrl` finds nothing |
+| Pieces | A blob saved in pieces has no single location, and the query answers `NoSingleLocation` |
+| Tests | We test this with MinIO and Azurite, and not yet with S3 and Azure themselves |
+
+An app reads raw data with `RawData()`. `WriteTo` is for Apia, which calls it when we save a blob. We only implement it
+if we write our own content and it can reach the contents without a stream.
+
+Details: [ADR-0096](docs/adr/0096-a-browser-sends-raw-data-to-the-storage.md),
+[ADR-0092](docs/adr/0092-raw-data-lies-in-s3-or-azure.md),
 [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
 [ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md),
 [ADR-0091](docs/adr/0091-an-app-only-saves-a-blob.md).
@@ -977,6 +1119,50 @@ five, `new SemaphoreSlim(5, 5)`, as a fourth argument
 Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-from-a-connection-string.md),
 [ADR-0017](docs/adr/0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
 
+## Use cases as chains with Eluvion
+
+If a use case has many steps, we can write it as a chain with [Eluvion](https://github.com/Meerownymous/Eluvion). The
+package `Apia.Eluvion` has the steps that write through a branch:
+
+```csharp
+public sealed class PostTagging(IMemorizing memorizing)
+    : UseCaseEnvelope<
+        PostTagging.Wish,
+        OneOf<Success, NoSuch<Guid>, Conflict>
+    >(wish =>
+    {
+        // Each run opens its own branch, so we can run it again.
+        var branch = memorizing.NewBranch();
+        return wish
+            // If there is no such post, the chain ends here.
+            .VerifiedAgainst(new UnknownPost(branch))
+            .Craft(new WishAsTag())
+            // We stage the tag.
+            .Effect(new InBranch<Tag>(branch))
+            .Craft(new TagAsSuccess())
+            // We commit. If we are too late, we say why.
+            .CraftOrElse(
+                new CommittedBranch<Success>(
+                    branch, "The post changed in the meantime."
+                ),
+                (_, conflict) => conflict
+            );
+    })
+{
+    public sealed record Wish(Guid PostId, string Label);
+}
+```
+
+| Step | What it does |
+|---|---|
+| `new InBranch<Tag>(branch)` | Stages an entity to be saved. |
+| `new DeletionsInBranch<Tag>(branch)` | Stages entities to be deleted. |
+| `new CommittedBranch<Success>(branch, reason)` | Commits, and returns the value or a `Conflict` with the reason. |
+
+If our use case has no other refusal, we write `.Craft(new CommittedBranch<Success>(branch, reason))`. `Conflict` comes
+from Eluvion, and we write its reason ourselves, so nothing stored gets out. Apia itself doesn't need Eluvion. Details:
+[ADR-0098](docs/adr/0098-steps-of-eluvion-over-a-branch.md).
+
 ## Start a project
 
 We start with one of two templates in `templates`:
@@ -989,8 +1175,9 @@ We start with one of two templates in `templates`:
 We pack the templates and the packages from this repository:
 
 ```bash
-# We pack Apia and its templates.
-for project in Apia Apia.Ram Apia.Snippers; do
+# We pack Apia, its storages, its rules and its templates.
+for project in Apia Apia.Ram Apia.File Apia.Postgres \
+    Apia.S3 Apia.Azure Apia.Eluvion Apia.Snippers; do
     dotnet pack src/$project -o packages
 done
 dotnet pack templates/Apia.Templates.csproj -o packages
@@ -1017,10 +1204,17 @@ var memory = new DeterminismVerifyingMemory(
 );
 
 // We save a user to it.
-await memory.CommitOrThrow(branch =>
-    branch.Save(new User(userId, "alice"))
+await AssertMemory.Commits(() =>
+    memory.Commit(branch => branch.Save(new User(userId, "alice")))
 );
 ```
+
+These classes check what a memory answers. The template `apia` brings them along:
+
+| We write | It fails |
+|---|---|
+| [`AssertBranch.Commits`](tests/Apia.Test.Shared/AssertBranch.cs), `AssertMemory.Commits` | If the commit is `Stale`, with the names of what changed |
+| [`AssertRecall.Finds`](tests/Apia.Test.Shared/AssertRecall.cs), `AssertMemory.Finds`, `AssertBranch.Finds` | If there is no entity with the id. Else we get the entity |
 
 For a test, we first plant entities into the memory. A `PlantableEntity` is one, a `Scenario` is several.
 

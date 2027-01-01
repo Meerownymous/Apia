@@ -20,7 +20,5 @@ public sealed class RotatedRevisionIds(IReadOnlyCollection<Guid> ids) : IEnumera
 
     private static IEnumerable<Guid> RotatedFrom(IReadOnlyCollection<Guid> ids, int position) =>
         ids.Skip(position)
-            .Concat(
-                ids.Take(position)
-            );
+            .Concat(ids.Take(position));
 }

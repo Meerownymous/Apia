@@ -19,8 +19,7 @@ public sealed class IdNotingStoreMemorizing : MemorizingEnvelope
 
     private static IMemorizing Memorizing(List<IReadOnlyCollection<Guid>> askedIds)
     {
-        var identities = new ExampleBlueprint()
-            .Identities();
+        var identities = new ExampleBlueprint().Identities();
         var changeSet = new RamWritingChangeSet();
         var stores = new IdNotingStores(
             new RamStores(identities, changeSet),

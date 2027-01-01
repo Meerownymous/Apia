@@ -2,6 +2,7 @@ using Apia;
 using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Planting;
 using System.Net;
@@ -1025,11 +1026,13 @@ public sealed class TimelineSiteTests
                 new CommitDelayingMemorizing(
                     memory.Memorizing(),
                     () =>
-                        memory.CommitOrThrow(async branch =>
-                        {
-                            await branch.Delete<Post>(postId);
-                            await branch.Delete<Timeline>(timelineId);
-                        })
+                        AssertMemory.Commits(() =>
+                            memory.Commit(async branch =>
+                            {
+                                await branch.Delete<Post>(postId);
+                                await branch.Delete<Timeline>(timelineId);
+                            })
+                        )
                 )
             ),
             () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc),
@@ -1040,9 +1043,7 @@ public sealed class TimelineSiteTests
         var response = await client.SendAsync(
             new HttpRequestMessage(new HttpMethod(method), $"/people/ada/{path}")
             {
-                Content = new ByteArrayContent(
-                    Encoding.UTF8.GetBytes(body)
-                )
+                Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body))
                 {
                     Headers = { ContentType = new(mediaType) }
                 }

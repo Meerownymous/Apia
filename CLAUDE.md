@@ -39,14 +39,19 @@ Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the 
 - Pass what a third-party API returns through `NullFallback`, which uses the value or the fallback, or through `NoNull`, which uses the value or throws. Only `NullFallback` compares with null, and only these two take a `?` (SNIP1016_NullLiteral, SNIP1026_NullableSignature).
 - For something that may be missing, use an array that may be empty, `Func<T, object[]>`, or a `OneOf` if the caller has to handle it. A signature never has a `?` (SNIP1026_NullableSignature).
 - An entity of an app may still have a `?`, and Apia stores it. `Booking` and `MeasuredPicture` in the tests check this.
-- If an exception should report the refusal, use `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
-- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it. APIA7002_UnreadCommit warns if nothing reads the outcome of a commit.
+
+### Outcomes
+
+- An expected outcome that the code can't settle itself is a value in the return type, up to the edge of the app. The edge answers it, as an endpoint makes a status of it (docs/adr/0097).
+- An exception only reports what the caller can't expect, such as a lost connection or a broken promise of the code.
+- Name the answer where you ask: `branch.CommitOr(new Conflict(…))`, `entities.EntityOr(id, new NoSuchPost(id))`.
+- `memory.Commit(async branch => …)` and `memory.CommitOr(async branch => …, answer)` run a block on a new branch and commit it. APIA7002_UnreadCommit warns if nothing reads the outcome of a commit.
 
 ## Names
 
 - The pillars of the library are pictures that tell its story: Memory, Recall, Blueprint, Branch, Warp. The names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
 - SNIP4001 to SNIP4010 check the naming rules of the Home repo in the build.
-- Name a condition and a fact after what they state, and a use case after what it does. `.editorconfig` lists `ICondition`, `IFact` and `IUseCase` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
+- Name a condition and a fact after what they state, a use case after what it does, and a step of Eluvion after its result. `.editorconfig` lists `ICondition`, `IFact`, `IUseCase`, `ICraft` and `IEffect` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
 
 ### Words
 
@@ -58,7 +63,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ### Decorate and compose
 
-- A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOrThrow` and `EntityOrThrow`. A smart of a feature returns the blueprint, so that you can chain the next one.
+- A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`, `CommitOr`, `EntityOr`, `SaveBlob` and `SentContent`. A smart of a feature returns the blueprint, so that you can chain the next one.
 - If a memory does more for an entity than store it, that is a feature of the entity's blueprint (`IFeature`): `BlobFeature`, `SeldomWrittenFeature`. If a memory needs a new option, check whether it can be a feature before you add a constructor parameter.
 - A feature has a smart that adds it to the blueprint of its entity: `.SeldomWritten()`, `.WithBlobs()`. The constructor keeps its array of features as well.
 - Blueprints and features only set up a memory: they decorate its stores and the memory itself, and answer nothing at run time. The decorated store does the work at run time: the store of a seldom written entity counts its own commits.
@@ -88,7 +93,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - A warp's name ends in `Warp`: GivenPostCountWarp.
 - A query keeps the values it asks with private. If a warp answers the query, the values are a record named `Terms`, nested in the query. The query passes them to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
 - If a warp answers a query that asks with no values, the query names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0088). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`, and only an abstract warp leaves them open as a type parameter. If it reads an entity without its recall, it always narrows it by the scopes it gets: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). A warp that needs its recall suppresses APIA7003_WarpRecall and says why beside it. APIA6001_ForeignTerms to APIA6003_UnhandedTerms and APIA7003_WarpRecall check this in the build.
-- A count is a `CountQuery`, and an app writes no warp for it. Only its terms are declared outside the query (docs/adr/0082).
+- A count is a `CountQuery`, and the newest entity of each key is a `NewestByKeyQuery`. An app writes no warp for them, and only their terms are declared outside the query (docs/adr/0082, docs/adr/0093).
 
 ## Application
 
@@ -105,7 +110,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - Save a like as a `Like` instead of `post with { Likes = post.Likes + 1 }`. APIA7001_AccumulatingMember warns about the second form (docs/adr/0062).
 - `examples/SocialNetwork/UseCases/ContextScopes.cs` shows the scopes of a bounded context.
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
-- If several use cases share a step, each one has it as a private method.
+- If several use cases share a step, it is a use case of its own, such as `UnshownBlobDeletion` (SNIP1040_CopiedBody).
 - `Stale` stays inside a use case, because it names entities with their ids. The use case returns a refusal instead. Its text says what happened and contains nothing stored. An app with Eluvion takes the `Conflict` of Eluvion, and any other app declares its own beside its `IUseCase`.
 - If the commit of a use case is stale, its caller gets that refusal. A caller that wants a new decision wraps the whole use case in a decorator, which runs it once more on a new branch with new scopes: `RetryingWhen` in `examples/ResourcePlanning`. Never repeat a use case that reads a stream, such as an upload, because the second run finds it empty.
 
@@ -118,6 +123,11 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - `EntitySmarts` gives you the entities of a branch and of a memory in the same way: `branch.Entities<Post>()` is an `EntitiesOfBranch<Post>`.
 - Ask a branch or a memory for an aggregate query: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an `AggregateOfBranch`. Ask a recall for a projection: `branch.Recall().Projection(…)`.
 
+### Eluvion
+
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that project references Eluvion (docs/adr/0098).
+- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case writes the reason: `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals, `CraftOrElse` puts the `Conflict` beside them: `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
+
 ### Folders
 
 - The examples keep their entity folders under `UseCases`.
@@ -128,6 +138,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ## Tests
 
+- A test commits with `AssertBranch.Commits` or `AssertMemory.Commits`, and reads one entity with `Finds` of `AssertMemory`, `AssertRecall` or `AssertBranch`. They fail with the names of what changed or is missing.
 - The whole suite runs against a real Postgres, and no test is skipped.
 - If a suite checks that a surface keeps its promises, name it after what it checks.
 - An entity made for tests goes into `Entities`.

@@ -97,9 +97,7 @@ public sealed class TermsRule : DiagnosticAnalyzer
                                 .Holds()
                         )
                 )
-                    ended.ReportDiagnostic(
-                        Diagnostic.Create(unhandedTerms, declared.Locations[0], declared.Name)
-                    );
+                    ended.ReportDiagnostic(Diagnostic.Create(unhandedTerms, declared.Locations[0], declared.Name));
             }
         );
     }
