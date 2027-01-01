@@ -41,28 +41,22 @@ public sealed class TimelineRepostingTests
             ),
             new Seed<Timeline>(reading)
         ).Plant(memory);
-        var repostId = (
-            await new TimelineReposting(
-                memory.Memorizing(),
-                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            ).Run(new(person, reading.TimelineId, postId, "Again"))
-        ).Match(
-            post => post.PostId,
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted")
-        );
+        await new TimelineReposting(
+            memory.Memorizing(),
+            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
+        var repostId = await memory.Entities<Post>()
+            .Matching(post => post.TimelineId == reading.TimelineId)
+            .Select(post => post.PostId)
+            .SingleAsync();
+        var image = await new ImageByPost(memory.Recall())
+            .Run(new(person, repostId))
+            .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
+        await using var raw = await image.Stream();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Equal(
-            imageId,
-            await new ImageByPost(memory.Recall())
-                .Run(new(person, repostId))
-                .Match(
-                    found => found.Details().ImageId,
-                    _ => throw new InvalidOperationException("NotShown")
-                )
-        );
+        Assert.Equal(new byte[] { 1, 2, 3 }, copy.ToArray());
     }
 
     [SkippableTheory]
@@ -82,28 +76,22 @@ public sealed class TimelineRepostingTests
             ),
             new Seed<Timeline>(reading)
         ).Plant(memory);
-        var repostId = (
-            await new TimelineReposting(
-                memory.Memorizing(),
-                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            ).Run(new(person, reading.TimelineId, postId, "Again"))
-        ).Match(
-            post => post.PostId,
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted")
-        );
+        await new TimelineReposting(
+            memory.Memorizing(),
+            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
+        var repostId = await memory.Entities<Post>()
+            .Matching(post => post.TimelineId == reading.TimelineId)
+            .Select(post => post.PostId)
+            .SingleAsync();
+        var video = await new VideoByPost(memory.Recall())
+            .Run(new(person, repostId))
+            .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
+        await using var raw = await video.Stream();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Equal(
-            videoId,
-            await new VideoByPost(memory.Recall())
-                .Run(new(person, repostId))
-                .Match(
-                    found => found.Details().VideoId,
-                    _ => throw new InvalidOperationException("NotShown")
-                )
-        );
+        Assert.Equal(new byte[] { 1, 2, 3 }, copy.ToArray());
     }
 
     [SkippableTheory]
@@ -231,7 +219,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStale_WhenThePostIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenThePostIsDeletedAtTheSameMoment(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -257,7 +245,7 @@ public sealed class TimelineRepostingTests
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
-                .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
+                .Match(_ => false, _ => false, _ => false, _ => false, conflict => true)
         );
     }
 
@@ -297,7 +285,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersStale_WhenTheTimelineIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheTimelineIsDeletedAtTheSameMoment(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -323,7 +311,7 @@ public sealed class TimelineRepostingTests
                 ),
                 () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
             ).Run(new(person, reading.TimelineId, postId, "Again"))
-                .Match(_ => false, _ => false, _ => false, _ => false, stale => true)
+                .Match(_ => false, _ => false, _ => false, _ => false, conflict => true)
         );
     }
 
@@ -346,18 +334,14 @@ public sealed class TimelineRepostingTests
             ),
             new Seed<Timeline>(reading)
         ).Plant(memory);
-        var repostId = (
-            await new TimelineReposting(
-                memory.Memorizing(),
-                () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
-            ).Run(new(person, reading.TimelineId, postId, "Again"))
-        ).Match(
-            post => post.PostId,
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted"),
-            _ => throw new InvalidOperationException("NotPosted")
-        );
+        await new TimelineReposting(
+            memory.Memorizing(),
+            () => new DateTime(2026, 1, 2, 12, 1, 0, DateTimeKind.Utc)
+        ).Run(new(person, reading.TimelineId, postId, "Again"));
+        var repostId = await memory.Entities<Post>()
+            .Matching(post => post.TimelineId == reading.TimelineId)
+            .Select(post => post.PostId)
+            .SingleAsync();
 
         Assert.Equal(
             [image, video],
