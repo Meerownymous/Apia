@@ -23,7 +23,7 @@ newest first. Among equal moments, the highest id is the newest.
 On Postgres, `NewestByKeyWarps` answers for every entity, also in a branch. The SQL repeats the index expression of
 Marten, so an index on key and moment finds the rows.
 
-- Postgres rounds to a microsecond, so SQL returns every candidate and C# picks.
+- Postgres rounds to a microsecond, so SQL returns every candidate. C# sorts them once and picks.
 - If a branch has changed such an entity, the query answers
   ([ADR-0089](0089-a-branch-answers-a-query-it-has-changed-itself.md)).
 
@@ -32,7 +32,7 @@ It also answers if a feature adds a condition, such as one that hides entities.
 
 ## Why
 
-An app that records each change needs the current state often, and had to write this SQL itself.
+An app that records each change needs the current state often, and wrote this SQL itself.
 
 ## Consequences
 
@@ -42,8 +42,9 @@ An app that records each change needs the current state often, and had to write 
 
 ## Rejected
 
-- Adding what the branch has staged to the rows of SQL: more code, and we know no use case that asks after it saves.
+- Adding what the branch has staged to the rows of SQL: no use case we know asks after it saves.
 - SQL without an index: it sorts all rows of a key.
+- A sort in SQL: 18,000 rows need 4 MB on disk, and ticks stay unsorted.
 
 ## Measured
 
