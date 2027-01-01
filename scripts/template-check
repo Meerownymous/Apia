@@ -7,7 +7,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 version="0.0.0-check"
 
-for project in src/Apia src/Apia.Ram templates/Apia.Templates.csproj; do
+for project in src/Apia src/Apia.Ram src/Apia.Snippers templates/Apia.Templates.csproj; do
     dotnet pack "$repo/$project" --configuration Release --output "$work/packages" -p:Version="$version"
 done
 
@@ -36,3 +36,7 @@ for name in Shop My.Shop my-shop; do
     dotnet new apia --name "$name" --apiaVersion "$version" --debug:custom-hive "$work/hive"
     dotnet test "$name" -warnaserror
 done
+
+# The use cases of the template keep the rules of Apia.
+dotnet add Shop/src/Shop package Apia.Snippers.Harsh --version "$version"
+dotnet build Shop -warnaserror

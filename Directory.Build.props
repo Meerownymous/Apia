@@ -29,6 +29,7 @@
 
     <!--
       Apia.Snippers adds APIA6001_ForeignTerms to APIA6003_UnhandedTerms, the rules for the terms of queries and warps.
+      Here it is built from source, at the severity of Apia.Snippers.Harsh.
       docs/design-rules.md, Analyzers, says what each of them asks.
 
       Apia.Snippers itself builds without it, since a project cannot analyse itself with its own output. Apia.Snippers.Tests

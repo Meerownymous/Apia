@@ -57,4 +57,5 @@ jobs:
           curl --retry 60 --retry-delay 1 --retry-all-errors -sS -o /dev/null http://localhost:10000/
 
       - run: dotnet test --configuration Release
+      - run: scripts/package-check
       - run: scripts/template-check

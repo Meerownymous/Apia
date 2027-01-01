@@ -6,13 +6,53 @@
         <Nullable>enable</Nullable>
         <IsRoslynComponent>true</IsRoslynComponent>
         <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
-        <!-- Apia.Snippers serves this repository alone, so it tracks no releases. -->
-        <NoWarn>$(NoWarn);RS2008</NoWarn>
+        <DebugType>embedded</DebugType>
+    </PropertyGroup>
+
+    <!-- One pack makes both packages: the target PackTolerant packs the project a second time. -->
+    <PropertyGroup>
+        <Strictness Condition="'$(Strictness)' == ''">Harsh</Strictness>
+        <PackageId>Apia.Snippers.$(Strictness)</PackageId>
+        <Description Condition="'$(Strictness)' == 'Harsh'">The rules of Apia for queries and warps. Breaking one fails the build. Apia.Snippers.Tolerant has the same rules and warns.</Description>
+        <Description Condition="'$(Strictness)' == 'Tolerant'">The rules of Apia for queries and warps. Breaking one is a warning. Apia.Snippers.Harsh has the same rules and fails the build.</Description>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageProjectUrl>https://github.com/Meerownymous/Apia</PackageProjectUrl>
+    </PropertyGroup>
+
+    <!-- The packages hold an analyzer and no library, so they bring no dependency and are passed on to nobody. -->
+    <PropertyGroup>
+        <DevelopmentDependency>true</DevelopmentDependency>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackRules</TargetsForTfmSpecificContentInPackage>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" PrivateAssets="all" />
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all" />
     </ItemGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+
+    <!--
+      Harsh is the severity each rule has by itself, and Apia.Snippers.globalconfig makes Tolerant of it.
+
+      The assembly lies in build/, where Apia.Snippers.targets names it. NuGet hands the content of analyzers/ on to every
+      project that references the one with the package, and there the rules would run without their severities.
+    -->
+    <Target Name="PackRules">
+        <ItemGroup>
+            <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="build" />
+            <TfmSpecificPackageFile Include="Apia.Snippers.targets" PackagePath="build/$(PackageId).targets" />
+            <TfmSpecificPackageFile Condition="'$(Strictness)' == 'Tolerant'" Include="Apia.Snippers.globalconfig" PackagePath="build" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="PackTolerant" AfterTargets="Pack" Condition="'$(Strictness)' == 'Harsh'">
+        <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Pack" Properties="Strictness=Tolerant;NoBuild=true" />
+    </Target>
 
 </Project>
