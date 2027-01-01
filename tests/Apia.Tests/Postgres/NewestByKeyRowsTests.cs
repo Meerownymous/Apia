@@ -1,7 +1,7 @@
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Test.Shared.Databases;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
@@ -29,7 +29,7 @@ public sealed class NewestByKeyRowsTests
             },
             new ReadingBlueprint()
         );
-        await new Seeds<Reading>(new Reading(Guid.NewGuid(), Guid.NewGuid(), DateTimeOffset.UnixEpoch))
+        await new PlantableEntities<Reading>(new Reading(Guid.NewGuid(), Guid.NewGuid(), DateTimeOffset.UnixEpoch))
             .Plant(memory);
         await memory.Aggregate(new NewestReadingsQuery(Guid.NewGuid()))
             .ToListAsync();

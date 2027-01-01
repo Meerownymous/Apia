@@ -7,7 +7,7 @@ using Apia.Memory.Store;
 using Apia.Postgres;
 using Apia.Query;
 using Apia.Test.Shared.Databases;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Query;
@@ -29,7 +29,7 @@ public sealed class NewestByKeyWarpTests
         var roof = Guid.NewGuid();
         var later = DateTimeOffset.UnixEpoch.AddHours(1);
         var newest = new Reading(Guid.NewGuid(), roof, later);
-        await new Seeds<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
+        await new PlantableEntities<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
             .Plant(memory);
         await new ReadingDamage(connection, schema, DateTimeOffset.UnixEpoch)
             .Happen();
@@ -51,7 +51,7 @@ public sealed class NewestByKeyWarpTests
         var roof = Guid.NewGuid();
         var later = DateTimeOffset.UnixEpoch.AddHours(1);
         var newest = new Reading(Guid.NewGuid(), roof, later);
-        await new Seeds<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
+        await new PlantableEntities<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
             .Plant(memory);
         await new ReadingDamage(connection, schema, DateTimeOffset.UnixEpoch)
             .Happen();
@@ -82,7 +82,7 @@ public sealed class NewestByKeyWarpTests
         var roof = Guid.NewGuid();
         var later = DateTimeOffset.UnixEpoch.AddHours(1);
         var newest = new Reading(Guid.NewGuid(), roof, later);
-        await new Seeds<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
+        await new PlantableEntities<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
             .Plant(memory);
         await new ReadingDamage(connection, schema, DateTimeOffset.UnixEpoch)
             .Happen();
@@ -107,7 +107,7 @@ public sealed class NewestByKeyWarpTests
         );
         var roof = Guid.NewGuid();
         var later = DateTimeOffset.UnixEpoch.AddHours(1);
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             new Reading(Guid.NewGuid(), roof, later),
             new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch)
         ).Plant(memory);
@@ -140,7 +140,7 @@ public sealed class NewestByKeyWarpTests
         );
         var roof = Guid.NewGuid();
         var later = DateTimeOffset.UnixEpoch.AddHours(1);
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             new Reading(Guid.NewGuid(), roof, later),
             new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch)
         ).Plant(memory);
@@ -163,7 +163,7 @@ public sealed class NewestByKeyWarpTests
         var roof = Guid.NewGuid();
         var later = DateTimeOffset.UnixEpoch.AddHours(1);
         var newest = new Reading(Guid.NewGuid(), roof, later);
-        await new Seeds<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
+        await new PlantableEntities<Reading>(newest, new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch))
             .Plant(memory);
         await new ReadingDamage(connection, schema, DateTimeOffset.UnixEpoch)
             .Happen();
@@ -228,7 +228,7 @@ public sealed class NewestByKeyWarpTests
         );
         var roof = Guid.NewGuid();
         var newest = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
-        await new Seeds<Reading>(newest)
+        await new PlantableEntities<Reading>(newest)
             .Plant(memory);
 
         Assert.Equal(

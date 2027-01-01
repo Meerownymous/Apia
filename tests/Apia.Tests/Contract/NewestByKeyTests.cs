@@ -6,7 +6,7 @@ using Apia.Memory.Scope;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -32,7 +32,7 @@ public sealed class NewestByKeyTests
         var (roof, cellar) = (Guid.NewGuid(), Guid.NewGuid());
         var newestOfRoof = new Reading(Guid.NewGuid(), roof, evenLater);
         var newestOfCellar = new Reading(Guid.NewGuid(), cellar, later);
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             newestOfRoof,
             newestOfCellar,
             new Reading(Guid.NewGuid(), roof, start),
@@ -62,7 +62,7 @@ public sealed class NewestByKeyTests
                     start.AddHours(hour)
                 )
             ).ToArray();
-        await new Seeds<Reading>(readings)
+        await new PlantableEntities<Reading>(readings)
             .Plant(memory);
 
         Assert.Equal(
@@ -88,7 +88,7 @@ public sealed class NewestByKeyTests
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
         var atStart = new Reading(Guid.NewGuid(), roof, limaStart);
-        await new Seeds<Reading>(atStart, new Reading(Guid.NewGuid(), roof, earlier))
+        await new PlantableEntities<Reading>(atStart, new Reading(Guid.NewGuid(), roof, earlier))
             .Plant(memory);
 
         Assert.Equal(
@@ -114,7 +114,7 @@ public sealed class NewestByKeyTests
                     start.AddTicks(tick)
                 )
             ).ToArray();
-        await new Seeds<Reading>(readings)
+        await new PlantableEntities<Reading>(readings)
             .Plant(memory);
 
         Assert.Equal(
@@ -135,7 +135,7 @@ public sealed class NewestByKeyTests
         var readings = Enumerable.Range(0, 20)
             .Select(_ => new Reading(Guid.NewGuid(), roof, start))
             .ToArray();
-        await new Seeds<Reading>(readings)
+        await new PlantableEntities<Reading>(readings)
             .Plant(memory);
 
         Assert.Equal(
@@ -153,7 +153,7 @@ public sealed class NewestByKeyTests
         var later = start.AddHours(1);
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             new Reading(Guid.NewGuid(), roof, start),
             new Reading(Guid.NewGuid(), roof, later)
         ).Plant(memory);
@@ -171,7 +171,7 @@ public sealed class NewestByKeyTests
     {
         var start = DateTimeOffset.UnixEpoch;
         var memory = memories.Memory(new ReadingBlueprint());
-        await new Seeds<Reading>(new Reading(Guid.NewGuid(), Guid.NewGuid(), start))
+        await new PlantableEntities<Reading>(new Reading(Guid.NewGuid(), Guid.NewGuid(), start))
             .Plant(memory);
 
         Assert.Empty(
@@ -195,7 +195,7 @@ public sealed class NewestByKeyTests
     {
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             new Reading(Guid.NewGuid(), roof, DateTimeOffset.MinValue),
             new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch)
         ).Plant(memory);
@@ -214,7 +214,7 @@ public sealed class NewestByKeyTests
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
         var latest = new Reading(Guid.NewGuid(), roof, DateTimeOffset.MaxValue);
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             latest,
             new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch)
         ).Plant(memory);
@@ -235,7 +235,7 @@ public sealed class NewestByKeyTests
         var evenLater = start.AddHours(2);
         var memory = memories.Memory(new EntityBlueprint<Delivery>(delivery => delivery.DeliveryId));
         var newest = new Delivery(Guid.NewGuid(), "north", later);
-        await new Seeds<Delivery>(
+        await new PlantableEntities<Delivery>(
             newest,
             new Delivery(Guid.NewGuid(), "north", start),
             new Delivery(Guid.NewGuid(), "south", evenLater)
@@ -262,7 +262,7 @@ public sealed class NewestByKeyTests
         var evenLater = start.AddHours(2);
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
-        await new Seeds<Reading>(new Reading(Guid.NewGuid(), roof, start))
+        await new PlantableEntities<Reading>(new Reading(Guid.NewGuid(), roof, start))
             .Plant(memory);
         var branch = memory.NewBranch();
         var staged = new Reading(Guid.NewGuid(), roof, later);
@@ -286,7 +286,7 @@ public sealed class NewestByKeyTests
         var roof = Guid.NewGuid();
         var older = new Reading(Guid.NewGuid(), roof, start);
         var newer = new Reading(Guid.NewGuid(), roof, later);
-        await new Seeds<Reading>(older, newer)
+        await new PlantableEntities<Reading>(older, newer)
             .Plant(memory);
         var branch = memory.NewBranch();
         await branch.Delete<Reading>(newer.ReadingId);
@@ -305,7 +305,7 @@ public sealed class NewestByKeyTests
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
         var moved = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
-        await new Seeds<Reading>(moved)
+        await new PlantableEntities<Reading>(moved)
             .Plant(memory);
         var branch = memory.NewBranch();
         await branch.Save(moved with { SensorId = Guid.NewGuid() });
@@ -326,7 +326,7 @@ public sealed class NewestByKeyTests
         var readings = Enumerable.Range(0, 20)
             .Select(_ => new Reading(Guid.NewGuid(), roof, start))
             .ToArray();
-        await new Seeds<Reading>(readings[..10])
+        await new PlantableEntities<Reading>(readings[..10])
             .Plant(memory);
         var branch = memory.NewBranch();
         foreach (var reading in readings[10..])
@@ -348,13 +348,13 @@ public sealed class NewestByKeyTests
         var later = start.AddHours(1);
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
-        await new Seeds<Reading>(new Reading(Guid.NewGuid(), roof, start))
+        await new PlantableEntities<Reading>(new Reading(Guid.NewGuid(), roof, start))
             .Plant(memory);
         var branch = memory.NewBranch();
         await branch.Aggregate(new NewestReadingsQuery(roof))
             .ToListAsync();
         await branch.Save(new Reading(Guid.NewGuid(), roof, evenLater));
-        await new Seeds<Reading>(new Reading(Guid.NewGuid(), roof, later))
+        await new PlantableEntities<Reading>(new Reading(Guid.NewGuid(), roof, later))
             .Plant(memory);
 
         Assert.True(await branch.Commit() is { Value: Stale });
@@ -369,13 +369,13 @@ public sealed class NewestByKeyTests
         var later = start.AddHours(1);
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
-        await new Seeds<Reading>(new Reading(Guid.NewGuid(), roof, start))
+        await new PlantableEntities<Reading>(new Reading(Guid.NewGuid(), roof, start))
             .Plant(memory);
         var branch = memory.NewBranch();
         await branch.Aggregate(new NewestReadingsQuery(roof))
             .ToListAsync();
         await branch.Save(new Reading(Guid.NewGuid(), roof, evenLater));
-        await new Seeds<Reading>(new Reading(Guid.NewGuid(), Guid.NewGuid(), later))
+        await new PlantableEntities<Reading>(new Reading(Guid.NewGuid(), Guid.NewGuid(), later))
             .Plant(memory);
 
         Assert.False(await branch.Commit() is { Value: Stale });
@@ -408,7 +408,7 @@ public sealed class NewestByKeyTests
         var roof = Guid.NewGuid();
         var visible = new Reading(Guid.NewGuid(), roof, start);
         var hidden = new Reading(Guid.NewGuid(), roof, later);
-        await new Seeds<Reading>(visible, hidden)
+        await new PlantableEntities<Reading>(visible, hidden)
             .Plant(memory);
 
         Assert.Equal(
@@ -428,7 +428,7 @@ public sealed class NewestByKeyTests
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
         var visible = new Reading(Guid.NewGuid(), roof, start);
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             visible,
             new Reading(Guid.NewGuid(), roof, later)
         ).Plant(memory);
@@ -457,7 +457,7 @@ public sealed class NewestByKeyTests
         );
         var tickLater = DateTimeOffset.UnixEpoch.AddTicks(1);
         var newest = new Delivery(Guid.NewGuid(), "north", tickLater);
-        await new Seeds<Delivery>(newest, new Delivery(Guid.NewGuid(), "north", DateTimeOffset.UnixEpoch))
+        await new PlantableEntities<Delivery>(newest, new Delivery(Guid.NewGuid(), "north", DateTimeOffset.UnixEpoch))
             .Plant(memory);
 
         Assert.Equal(
@@ -482,7 +482,7 @@ public sealed class NewestByKeyTests
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
         var stored = new Reading(Guid.NewGuid(), roof, later);
-        await new Seeds<Reading>(stored)
+        await new PlantableEntities<Reading>(stored)
             .Plant(memory);
         var branch = memory.Scoped(
             new JoinedScopes(new EntityScopes<Reading>(_ => true), new ForbiddingScopes())
@@ -507,7 +507,7 @@ public sealed class NewestByKeyTests
         var ticksEarlier = start.AddTicks(-11);
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             new Reading(Guid.NewGuid(), roof, tickLater),
             new Reading(Guid.NewGuid(), roof, ticksEarlier)
         ).Plant(memory);
@@ -526,7 +526,7 @@ public sealed class NewestByKeyTests
     {
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             [
                 .. new[] { 1, 4, 2 }
                     .Select(tick => DateTimeOffset.UnixEpoch.AddTicks(tick))
@@ -551,7 +551,7 @@ public sealed class NewestByKeyTests
         var after = start.AddTicks(2);
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
-        await new Seeds<Reading>(
+        await new PlantableEntities<Reading>(
             new Reading(Guid.NewGuid(), roof, before),
             new Reading(Guid.NewGuid(), roof, after)
         ).Plant(memory);
@@ -573,7 +573,7 @@ public sealed class NewestByKeyTests
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
         var stored = new Reading(Guid.NewGuid(), roof, later);
-        await new Seeds<Reading>(stored)
+        await new PlantableEntities<Reading>(stored)
             .Plant(memory);
         var branch = memory.NewBranch();
         var moved = stored with { MeasuredAt = start };
@@ -593,7 +593,7 @@ public sealed class NewestByKeyTests
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
         var newest = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
-        await new Seeds<Reading>(newest)
+        await new PlantableEntities<Reading>(newest)
             .Plant(memory);
 
         Assert.Equal(
@@ -615,7 +615,7 @@ public sealed class NewestByKeyTests
         var memory = memories.Memory(new ReadingBlueprint());
         var roof = Guid.NewGuid();
         var newest = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
-        await new Seeds<Reading>(newest)
+        await new PlantableEntities<Reading>(newest)
             .Plant(memory);
 
         Assert.Equal(
@@ -641,7 +641,7 @@ public sealed class NewestByKeyTests
             )
         );
         var newest = new Alarm(Guid.NewGuid(), AlarmLevel.High, DateTimeOffset.UnixEpoch);
-        await new Seeds<Alarm>(newest)
+        await new PlantableEntities<Alarm>(newest)
             .Plant(memory);
 
         Assert.Equal(
@@ -668,7 +668,7 @@ public sealed class NewestByKeyTests
         );
         var worker = Guid.NewGuid();
         var newest = new Shift(Guid.NewGuid(), worker, DateTimeOffset.UnixEpoch);
-        await new Seeds<Shift>(newest)
+        await new PlantableEntities<Shift>(newest)
             .Plant(memory);
 
         Assert.Equal(
@@ -714,7 +714,7 @@ public sealed class NewestByKeyTests
         );
         var roof = Guid.NewGuid();
         var visible = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
-        await new Seeds<Reading>(visible, new Reading(Guid.NewGuid(), roof, nextYear))
+        await new PlantableEntities<Reading>(visible, new Reading(Guid.NewGuid(), roof, nextYear))
             .Plant(memory);
 
         Assert.Equal(
@@ -736,7 +736,7 @@ public sealed class NewestByKeyTests
             ).AllowingUnwarpedFiltering()
         );
         var newest = new Delivery(Guid.NewGuid(), "north", DateTimeOffset.UnixEpoch);
-        await new Seeds<Delivery>(newest)
+        await new PlantableEntities<Delivery>(newest)
             .Plant(memory);
 
         Assert.Equal(
@@ -765,7 +765,7 @@ public sealed class NewestByKeyTests
         );
         var roof = Guid.NewGuid();
         var shown = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
-        await new Seeds<Reading>(shown, new Reading(Guid.NewGuid(), roof, later))
+        await new PlantableEntities<Reading>(shown, new Reading(Guid.NewGuid(), roof, later))
             .Plant(memory);
 
         Assert.Equal(
@@ -789,7 +789,7 @@ public sealed class NewestByKeyTests
         );
         var roof = Guid.NewGuid();
         var shown = new Reading(Guid.NewGuid(), roof, DateTimeOffset.UnixEpoch);
-        await new Seeds<Reading>(shown, new Reading(Guid.NewGuid(), roof, later))
+        await new PlantableEntities<Reading>(shown, new Reading(Guid.NewGuid(), roof, later))
             .Plant(memory);
 
         Assert.Equal(
