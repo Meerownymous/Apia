@@ -22,7 +22,7 @@ try
 {
     await using var database = NpgsqlDataSource.Create(own);
     var apia = new ApiaPosts(own);
-    await Seed(database, apia);
+    await Store(database, apia);
     await Clean();
     var ways = new (string Name, IPosts Posts)[]
     {
@@ -85,7 +85,7 @@ async Task Run(string connection, string statement)
 }
 
 // Each way gets the same posts, with an index by author.
-async Task Seed(NpgsqlDataSource database, ApiaPosts apia)
+async Task Store(NpgsqlDataSource database, ApiaPosts apia)
 {
     foreach (var chunk in Enumerable.Range(0, posts).Chunk(POSTS_PER_COMMIT))
         await apia.SaveAll(chunk.Select(number => NewPost(Id(number), number)));
@@ -115,7 +115,7 @@ async Task Seed(NpgsqlDataSource database, ApiaPosts apia)
     }
 }
 
-// Removes the posts that a round saved. Their ids are random, while the ids of the seed begin with zeros.
+// Removes the posts that a round saved. Their ids are random, while those of the first posts begin with zeros.
 async Task Clean()
 {
     foreach (var posted in new[] { "apia.mt_doc_post_7f3f0552 where id", "ef_posts where post_id", "dapper_posts where post_id" })

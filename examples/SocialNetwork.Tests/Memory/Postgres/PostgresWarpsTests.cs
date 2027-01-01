@@ -3,7 +3,7 @@ using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Postgres;
 using Apia.Test.Shared.Databases;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using SocialNetwork.Discussion;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Discussion.UseCases.Posts.Feed;
@@ -35,7 +35,7 @@ public sealed class PostgresWarpsTests
         var adaId = Guid.NewGuid();
         var graceId = Guid.NewGuid();
         await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, graceId)),
             new GreetingPost(Guid.NewGuid(), graceId, Audience.Followers)
         ).Plant(memory);
         await memory.ScopedUseCase(
@@ -61,8 +61,8 @@ public sealed class PostgresWarpsTests
             new SocialNetworkBlueprint()
         );
         await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, alanId)),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, alanId)),
             new GreetingPost(visiblePostId, graceId, Audience.Everyone),
             new GreetingPost(Guid.NewGuid(), graceId, Audience.Followers),
             new GreetingPost(Guid.NewGuid(), alanId, Audience.Everyone)
@@ -92,8 +92,8 @@ public sealed class PostgresWarpsTests
             new SocialNetworkBlueprint()
         );
         await new Scenario(
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
-            new Seed<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, graceId)),
+            new PlantableEntity<Follow>(new(Guid.NewGuid(), adaId, graceId)),
             new GreetingPost(Guid.NewGuid(), graceId, Audience.Everyone)
         ).Plant(memory);
 

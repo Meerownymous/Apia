@@ -1,4 +1,4 @@
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Timelines.UseCases.Posts;
 using Timelines.UseCases.Tags;
 
@@ -10,7 +10,7 @@ public sealed class BelongingTags(params string[] labels)
         new Scenario(
             labels
                 .Select(label =>
-                    new Seed<Tag>(new Tag(Guid.NewGuid(), post.PostId, post.OwnerId, label))
+                    new PlantableEntity<Tag>(new Tag(Guid.NewGuid(), post.PostId, post.OwnerId, label))
                 ).ToArray<IPlantable>()
         )
     );
