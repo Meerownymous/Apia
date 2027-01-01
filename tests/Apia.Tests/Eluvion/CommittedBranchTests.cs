@@ -2,6 +2,7 @@ using Apia.Eluvion;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
@@ -30,8 +31,10 @@ public sealed class CommittedBranchTests
 
         Assert.Equal(
             user,
-            await memory.Entities<User>()
-                .EntityOrThrow(user.UserId)
+            await AssertMemory.Finds(() =>
+                memory.Entities<User>()
+                    .Entity(user.UserId)
+            )
         );
     }
 

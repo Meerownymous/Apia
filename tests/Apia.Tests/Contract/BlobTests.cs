@@ -5,6 +5,7 @@ using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
@@ -33,7 +34,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream(raw)
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -58,7 +59,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream(raw)
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -81,7 +82,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream(raw)
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -107,7 +108,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream(raw)
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -131,7 +132,7 @@ public sealed class BlobTests
             new Poster(id, "Blank"),
             new MemoryStream()
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -153,7 +154,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1, 2, 3])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             new Poster(id, "Night"),
@@ -174,13 +175,13 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1, 2, 3])
         );
-        await firstBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => firstBranch.Commit());
         var secondBranch = memory.NewBranch();
         await secondBranch.SaveBlob(
             new Poster(id, "Night"),
             new MemoryStream([4, 5])
         );
-        await secondBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => secondBranch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -206,7 +207,7 @@ public sealed class BlobTests
             new Scan(id, Guid.NewGuid()),
             new MemoryStream([3])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -252,7 +253,7 @@ public sealed class BlobTests
             new Poster(Guid.NewGuid(), "Day"),
             new MemoryStream([2])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             2,
@@ -277,7 +278,7 @@ public sealed class BlobTests
                     Encoding.UTF8.GetBytes($"poster-{index}")
                 )
             );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var matchCount = 0;
         await foreach (var blob in
             memory.Entities<IBlob<Poster>>()
@@ -318,19 +319,19 @@ public sealed class BlobTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var stale = memory.NewBranch();
         await stale.Entities<User>()
             .Entity(user.UserId);
         var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
         var id = Guid.NewGuid();
         await stale.SaveBlob(
             new Poster(id, "Night"),
             new MemoryStream([1, 2, 3])
         );
-        await Record.ExceptionAsync(stale.CommitOrThrow);
+        _ = await stale.Commit();
 
         Assert.True(
             await memory.Entities<IBlob<Poster>>()
@@ -371,7 +372,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var stale = memory.NewBranch();
         await stale.Entities<IBlob<Poster>>()
             .Entity(id);
@@ -380,7 +381,7 @@ public sealed class BlobTests
             new Poster(id, "Day"),
             new MemoryStream([2])
         );
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
         await stale.Save(new Concert(Guid.NewGuid(), "Gig", id));
 
         Assert.True(
@@ -401,7 +402,7 @@ public sealed class BlobTests
             new Poster(concert.PosterId, "Gig"),
             new MemoryStream([1, 2])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var poster = await memory.Entities<Concert>()
             .Entity(concert.ConcertId)
             .Match(found => found.PosterId, _ => throw new InvalidOperationException("NotFound"));
@@ -421,20 +422,20 @@ public sealed class BlobTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var stale = memory.NewBranch();
         await stale.Entities<User>()
             .Entity(user.UserId);
         var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
         var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
         await stale.Save(concert);
         await stale.SaveBlob(
             new Poster(concert.PosterId, "Gig"),
             new MemoryStream([1, 2])
         );
-        await Record.ExceptionAsync(stale.CommitOrThrow);
+        _ = await stale.Commit();
         var entity = await memory.Entities<Concert>()
             .Entity(concert.ConcertId)
             .Match(concert => true, _ => false);
@@ -502,10 +503,10 @@ public sealed class BlobTests
             new Poster(concert.PosterId, "Gig"),
             new MemoryStream([1, 2])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<Concert>(concert.ConcertId);
-        await deletingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => deletingBranch.Commit());
 
         Assert.True(
             await memory.Entities<IBlob<Poster>>()
@@ -525,10 +526,10 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1, 2])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<IBlob<Poster>>(id);
-        await deletingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => deletingBranch.Commit());
 
         Assert.True(
             await memory.Entities<IBlob<Poster>>()
@@ -548,7 +549,7 @@ public sealed class BlobTests
             new Scan(id, Guid.NewGuid()),
             new MemoryStream([1, 2])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         Assert.True(
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
@@ -569,7 +570,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1, 2])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         Assert.True(
             await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
@@ -593,7 +594,7 @@ public sealed class BlobTests
             new Poster(Guid.NewGuid(), "Night"),
             new MemoryStream([4, 5, 6])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         await using var kept = await given.RawData(writtenLocations.Single());
         using var copy = new MemoryStream();
         await kept.CopyToAsync(copy);
@@ -620,14 +621,14 @@ public sealed class BlobTests
                 new Poster(id, "Night"),
                 new MemoryStream([1])
             );
-        await savingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => savingBranch.Commit());
         var replacingBranch = memory.NewBranch();
         foreach (var id in ids)
             await replacingBranch.SaveBlob(
                 new Poster(id, "Night"),
                 new MemoryStream([2])
             );
-        await replacingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => replacingBranch.Commit());
 
         Assert.Equal(
             writtenLocations.Take(20)
@@ -652,7 +653,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var replacingMemorizing = new List<IBranch>();
         for (var number = 0; number < 16; number++)
         {
@@ -688,7 +689,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([2])
         );
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
 
         Assert.True(
             await lateBranch.Commit()
@@ -707,7 +708,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var lateBranch = memory.NewBranch();
         await lateBranch.Delete<IBlob<Poster>>(id);
         var overtakingBranch = memory.NewBranch();
@@ -715,7 +716,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([2])
         );
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
 
         Assert.True(
             await lateBranch.Commit()
@@ -734,7 +735,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1, 2, 3])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = memory.NewBranch();
         await Record.ExceptionAsync(() =>
             branch.SaveBlob(
@@ -742,7 +743,7 @@ public sealed class BlobTests
                 new StoredContent(new RamContents(), Guid.NewGuid())
             )
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -794,18 +795,18 @@ public sealed class BlobTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var stale = memory.NewBranch();
         await stale.Entities<User>()
             .Entity(user.UserId);
         var overtakingBranch = memory.NewBranch();
         await overtakingBranch.Save(user with { Username = "Ralph" });
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
         await stale.SaveBlob(
             new Poster(Guid.NewGuid(), "Night"),
             new MemoryStream([1, 2, 3])
         );
-        await Record.ExceptionAsync(stale.CommitOrThrow);
+        _ = await stale.Commit();
 
         Assert.Equal(writtenLocations, removed);
     }
@@ -847,13 +848,13 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var replacingBranch = memory.NewBranch();
         await replacingBranch.SaveBlob(
             new Poster(id, "Day"),
             new MemoryStream([2])
         );
-        await replacingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => replacingBranch.Commit());
 
         Assert.Equal([writtenLocations[0]], removed);
     }
@@ -874,10 +875,10 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var deletingBranch = memory.NewBranch();
         await deletingBranch.Delete<IBlob<Poster>>(id);
-        await deletingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => deletingBranch.Commit());
 
         Assert.Equal(writtenLocations, removed);
     }
@@ -901,7 +902,7 @@ public sealed class BlobTests
             new Poster(id, "Day"),
             new MemoryStream([2])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal([writtenLocations[0]], removed);
     }
@@ -922,7 +923,7 @@ public sealed class BlobTests
             new MemoryStream([1])
         );
         await branch.Delete<IBlob<Poster>>(id);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(writtenLocations, removed);
     }
@@ -943,7 +944,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var stale = memory.NewBranch();
         await stale.Entities<IBlob<Poster>>()
             .Entity(id);
@@ -953,8 +954,8 @@ public sealed class BlobTests
             new Poster(id, "Day"),
             new MemoryStream([2])
         );
-        await overtakingBranch.CommitOrThrow();
-        await Record.ExceptionAsync(stale.CommitOrThrow);
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
+        _ = await stale.Commit();
 
         Assert.Equal([writtenLocations[0]], removed);
     }
@@ -991,7 +992,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream([1])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var stale = memory.NewBranch();
         await stale.Entities<IBlob<Poster>>()
             .Entity(id);
@@ -1001,7 +1002,7 @@ public sealed class BlobTests
             new Poster(id, "Day"),
             new MemoryStream([2])
         );
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
 
         Assert.Equal(
             [
@@ -1027,7 +1028,7 @@ public sealed class BlobTests
             new Scan(id, Guid.NewGuid()),
             new MemoryStream([2])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.True(
             await memory.Recall()
@@ -1145,7 +1146,7 @@ public sealed class BlobTests
             new Poster(id, "Night"),
             new MemoryStream(new byte[1_000_000])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -1183,7 +1184,7 @@ public sealed class BlobTests
             new Scan(id, Guid.NewGuid()),
             new MemoryStream([1, 2])
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch =
             memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
                 .NewBranch();
@@ -1256,7 +1257,7 @@ public sealed class BlobTests
                     new GivenContent(new MemoryStream([1]))
                 )
             );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             [owned],
@@ -1333,7 +1334,7 @@ public sealed class BlobTests
         ).Plant(memory);
         var branch = memory.NewBranch();
         await branch.Save(new Poster(id, "Day"));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NotFound"));
@@ -1373,7 +1374,7 @@ public sealed class BlobTests
         ).Plant(memory);
         var branch = memory.NewBranch();
         await branch.Delete<Poster>(id);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(writtenLocations, removed);
     }
@@ -1403,8 +1404,10 @@ public sealed class BlobTests
             new MemoryStream([7, 8, 9])
         );
         await Record.ExceptionAsync(branch.Commit);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var stream = await blob.RawData();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);

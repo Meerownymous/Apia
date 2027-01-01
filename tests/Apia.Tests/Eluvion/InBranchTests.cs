@@ -1,6 +1,7 @@
 using Apia.Eluvion;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Xunit;
@@ -20,8 +21,10 @@ public sealed class InBranchTests
 
         Assert.Equal(
             user,
-            await branch.Entities<User>()
-                .EntityOrThrow(user.UserId)
+            await AssertBranch.Finds(() =>
+                branch.Entities<User>()
+                    .Entity(user.UserId)
+            )
         );
     }
 

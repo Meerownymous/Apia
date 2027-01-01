@@ -1,6 +1,7 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Commit;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Xunit;
@@ -20,7 +21,7 @@ public sealed class ConcurrentBranchTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = memory.NewBranch();
 
         Assert.Equal(
@@ -48,7 +49,7 @@ public sealed class ConcurrentBranchTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts.Take(300))
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var lateBranch = memory.NewBranch();
         await Task.WhenAll(
             posts.Select(post => Task.Run(() =>
@@ -59,7 +60,7 @@ public sealed class ConcurrentBranchTests
         var overtakingBranch = memory.NewBranch();
         foreach (var post in posts)
             await overtakingBranch.Save(post with { Content = "overtaken" });
-        await overtakingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => overtakingBranch.Commit());
         await lateBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "late", 0, DateTime.UnixEpoch));
 
         Assert.Equal(
@@ -96,7 +97,7 @@ public sealed class ConcurrentBranchTests
                 })
             )
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             posts.Count,
@@ -140,12 +141,12 @@ public sealed class ConcurrentBranchTests
         var plantingBranch = memory.NewBranch();
         foreach (var post in posts)
             await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var branch = memory.NewBranch();
         await Task.WhenAll(
             posts.Select(post => Task.Run(() => branch.Delete<Post>(post.PostId)))
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Empty(
             await memory.Entities<Post>()
@@ -171,7 +172,7 @@ public sealed class ConcurrentBranchTests
                     )
                 )
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             100,

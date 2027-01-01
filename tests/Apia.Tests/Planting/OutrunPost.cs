@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Entities;
 
@@ -8,8 +9,10 @@ namespace Apia.Tests.Planting;
 public sealed class OutrunPost(IMemory memory, Post post)
     : PlantableEnvelope(async branch =>
     {
-        var storedPost = await branch.Entities<Post>()
-            .EntityOrThrow(post.PostId);
+        var storedPost = await AssertBranch.Finds(() =>
+            branch.Entities<Post>()
+                .Entity(post.PostId)
+        );
         await branch.Save(storedPost with { Content = "slower" });
         await new PlantableEntity<Post>(post with { Content = "faster" })
             .Plant(memory);

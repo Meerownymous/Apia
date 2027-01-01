@@ -35,6 +35,7 @@ public sealed class CommitSnippet(string statements) : ISnippet
         {
             public async Task Answer() { {{statements}} }
             private static Task<OneOf<Committed, Stale>> Commit() => throw new Exception();
+            private static Task<OneOf<Committed, Post>> CommitOr(Post answer) => throw new Exception();
             private static Task<OneOf<Post, Stale>> Run(Func<Task>? work = null) => throw new Exception();
             private static Task Save() => throw new Exception();
         }

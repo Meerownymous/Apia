@@ -1,5 +1,6 @@
 using Apia.Memory;
 using Apia.Memory.Branch;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 
 namespace Apia.Tests.Query;
@@ -19,7 +20,7 @@ public sealed class RandomNewestReadings(int seed, IMemory memory) : IAsyncEnume
         var readings = Enumerable.Range(0, 24)
             .Select(_ => RandomReading(random, sensors))
             .ToArray();
-        await memory.CommitOrThrow(branch => SaveAll(branch, readings));
+        await AssertMemory.Commits(() => memory.Commit(branch => SaveAll(branch, readings)));
         foreach (var _ in Enumerable.Range(0, 2))
         {
             var branch = memory.NewBranch();
@@ -43,7 +44,7 @@ public sealed class RandomNewestReadings(int seed, IMemory memory) : IAsyncEnume
             )
                 await foreach (var reading in branch.Aggregate(new NewestReadingsQuery(start, sensors)))
                     yield return reading;
-            await branch.CommitOrThrow();
+            await AssertBranch.Commits(() => branch.Commit());
         }
     }
 

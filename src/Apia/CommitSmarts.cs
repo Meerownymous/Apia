@@ -20,15 +20,19 @@ public static class CommitSmarts
         memory.Memorizing()
             .Commit(branchAsResult);
 
-    /// <summary>Commits all changes of the work, or throws DBConcurrencyException if the commit is <see cref="Stale"/>.</summary>
-    public static Task<Committed> CommitOrThrow(this IMemory memory, Func<IBranch, Task> work) =>
+    /// <summary>Commits all changes of the work, or gives the answer if the commit is <see cref="Stale"/>.</summary>
+    public static Task<OneOf<Committed, TAnswer>> CommitOr<TAnswer>(
+        this IMemory memory, Func<IBranch, Task> work, TAnswer answer
+    ) =>
         memory.Memorizing()
-            .CommitOrThrow(work);
+            .CommitOr(work, answer);
 
-    /// <summary>Result of the committed work, or a DBConcurrencyException if the commit is <see cref="Stale"/>.</summary>
-    public static Task<TResult> CommitOrThrow<TResult>(this IMemory memory, Func<IBranch, Task<TResult>> branchAsResult) =>
+    /// <summary>Commits the work's changes and returns its result, or the answer if the commit is <see cref="Stale"/>.</summary>
+    public static Task<OneOf<TResult, TAnswer>> CommitOr<TResult, TAnswer>(
+        this IMemory memory, Func<IBranch, Task<TResult>> branchAsResult, TAnswer answer
+    ) =>
         memory.Memorizing()
-            .CommitOrThrow(branchAsResult);
+            .CommitOr(branchAsResult, answer);
 
     /// <summary>Commits all changes of the work, or none if the work throws.</summary>
     public static Task<OneOf<Committed, Stale>> Commit(this IMemorizing memorizing, Func<IBranch, Task> work) =>
@@ -46,21 +50,19 @@ public static class CommitSmarts
             branchAsResult
         );
 
-    /// <summary>Commits all changes of the work, or throws DBConcurrencyException if the commit is <see cref="Stale"/>.</summary>
-    public static Task<Committed> CommitOrThrow(this IMemorizing memorizing, Func<IBranch, Task> work) =>
-        CommittedChangesOrThrow(
-            memorizing.NewBranch(),
-            work
-        );
-
-    /// <summary>Result of the committed work, or a DBConcurrencyException if the commit is <see cref="Stale"/>.</summary>
-    public static Task<TResult> CommitOrThrow<TResult>(
-        this IMemorizing memorizing, Func<IBranch, Task<TResult>> branchAsResult
+    /// <summary>Commits all changes of the work, or gives the answer if the commit is <see cref="Stale"/>.</summary>
+    public static Task<OneOf<Committed, TAnswer>> CommitOr<TAnswer>(
+        this IMemorizing memorizing, Func<IBranch, Task> work, TAnswer answer
     ) =>
-        CommitResultOrThrow(
-            memorizing.NewBranch(),
-            branchAsResult
-        );
+        memorizing.Commit(work)
+            .Match(OneOf<Committed, TAnswer>.FromT0, _ => answer);
+
+    /// <summary>Commits the work's changes and returns its result, or the answer if the commit is <see cref="Stale"/>.</summary>
+    public static Task<OneOf<TResult, TAnswer>> CommitOr<TResult, TAnswer>(
+        this IMemorizing memorizing, Func<IBranch, Task<TResult>> branchAsResult, TAnswer answer
+    ) =>
+        memorizing.Commit(branchAsResult)
+            .Match(OneOf<TResult, TAnswer>.FromT0, _ => answer);
 
 #pragma warning restore SNIP1025_InstantiatingSmart
 
@@ -68,24 +70,11 @@ public static class CommitSmarts
         work(branch)
             .Then(branch.Commit);
 
-    private static Task<Committed> CommittedChangesOrThrow(IBranch branch, Func<IBranch, Task> work) =>
-        work(branch)
-            .Then(branch.CommitOrThrow);
-
     private static async Task<OneOf<TResult, Stale>> CommitResult<TResult>(
         IBranch branch, Func<IBranch, Task<TResult>> branchAsResult
     )
     {
         var result = await branchAsResult(branch);
         return await branch.Commit() is { Value: Stale stale } ? stale : result;
-    }
-
-    private static async Task<TResult> CommitResultOrThrow<TResult>(
-        IBranch branch, Func<IBranch, Task<TResult>> branchAsResult
-    )
-    {
-        var result = await branchAsResult(branch);
-        await branch.CommitOrThrow();
-        return result;
     }
 }

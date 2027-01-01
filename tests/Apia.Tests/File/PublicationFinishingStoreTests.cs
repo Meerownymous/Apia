@@ -3,6 +3,7 @@ using Apia.File;
 using Apia.Identity;
 using Apia.Memory.Store;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Apia.Tests.Storing;
@@ -50,7 +51,7 @@ public sealed class PublicationFinishingStoreTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read beside a publication", 0, DateTime.UnixEpoch);
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(post);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var reading = memory.Entities<Post>()
             .Entity(post.PostId);
         var mergingBranch = memory.NewBranch();
@@ -101,7 +102,7 @@ public sealed class PublicationFinishingStoreTests
         var plantingBranch = memory.NewBranch();
         foreach (var number in Enumerable.Range(0, 2))
             await plantingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"stored {number}", 0, DateTime.UnixEpoch));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var reading = memory.Entities<Post>()
             .All()
             .ToListAsync()

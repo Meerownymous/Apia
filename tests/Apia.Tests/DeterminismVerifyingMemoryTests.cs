@@ -3,6 +3,7 @@ using Apia.Memory;
 using Apia.Memory.Scope;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Foreign;
@@ -216,7 +217,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var memory = new VerifiedRamMemory();
         var branch = memory.NewBranch();
         await branch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             1,
@@ -232,7 +233,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             [post],
@@ -248,7 +249,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow);
         var branch = memory.NewBranch();
         await branch.Save(post);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             [post],
@@ -305,7 +306,7 @@ public sealed class DeterminismVerifyingMemoryTests
             new Poster(Guid.NewGuid(), "Night"),
             new MemoryStream([1])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(
             await memory.Aggregate(
@@ -382,7 +383,7 @@ public sealed class DeterminismVerifyingMemoryTests
             .Projection(new PostCountQuery(author));
         var overtaking = memory.NewBranch();
         await overtaking.Save(new Post(Guid.NewGuid(), author, "overtaking", 0, DateTime.UtcNow));
-        await overtaking.CommitOrThrow();
+        await AssertBranch.Commits(() => overtaking.Commit());
 
         Assert.Single(
             await branch.Commit()
@@ -409,7 +410,7 @@ public sealed class DeterminismVerifyingMemoryTests
                             {
                                 var meddlingBranch = memory.NewBranch();
                                 await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "meddling", 0, DateTime.UtcNow));
-                                await meddlingBranch.CommitOrThrow();
+                                await AssertBranch.Commits(() => meddlingBranch.Commit());
                             }
                         }
                     )
@@ -448,7 +449,7 @@ public sealed class DeterminismVerifyingMemoryTests
         var memory = new VerifiedRamMemory();
         var planting = memory.NewBranch();
         await planting.Save(post);
-        await planting.CommitOrThrow();
+        await AssertBranch.Commits(() => planting.Commit());
         var branch = memory.NewBranch();
 
         Assert.Equal(
@@ -482,8 +483,10 @@ public sealed class DeterminismVerifyingMemoryTests
                     {
                         if (++askings == 2)
                             throw new InvalidOperationException("gone");
-                        await memory.NewBranch()
-                            .CommitOrThrow();
+                        await AssertBranch.Commits(() =>
+                            memory.NewBranch()
+                                .Commit()
+                        );
                         return askings;
                     })
                 )
@@ -494,8 +497,10 @@ public sealed class DeterminismVerifyingMemoryTests
     public async Task Recall_Projection_Throws_WhenNothingIsWrittenSinceAnEarlierCommit()
     {
         var memory = new VerifiedRamMemory();
-        await memory.NewBranch()
-            .CommitOrThrow();
+        await AssertBranch.Commits(() =>
+            memory.NewBranch()
+                .Commit()
+        );
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             memory.Recall()

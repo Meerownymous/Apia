@@ -1,0 +1,7 @@
+# The maintainer alone approves a line: rule, file, reason.
+SNIP1001_StaticClass  tests/Apia-App.Tests/AssertBranch.cs  an assertion is called on its class, as in xUnit
+SNIP1001_StaticClass  tests/Apia-App.Tests/AssertMemory.cs  an assertion is called on its class, as in xUnit
+SNIP1001_StaticClass  tests/Apia-App.Tests/AssertRecall.cs  an assertion is called on its class, as in xUnit
+SNIP1010_PublicMember  tests/Apia-App.Tests/AssertBranch.cs  an assertion is called on its class, as in xUnit
+SNIP1010_PublicMember  tests/Apia-App.Tests/AssertMemory.cs  an assertion is called on its class, as in xUnit
+SNIP1010_PublicMember  tests/Apia-App.Tests/AssertRecall.cs  an assertion is called on its class, as in xUnit

@@ -1,3 +1,4 @@
+using Apia.Test.Shared;
 using System.Net;
 using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
@@ -27,7 +28,8 @@ public sealed class TransferTests
         await new PlantableSentFile<Poster>(new Poster(id, "Night"), raw, storage, browser)
             .Plant(memory);
         var location = await memory.Recall()
-            .Projection(new RawDataLocationQuery<Poster>(id));
+            .Projection(new RawDataLocationQuery<Poster>(id))
+            .Match(found => found, _ => Guid.Empty, _ => Guid.Empty);
 
         Assert.Equal(
             raw,
@@ -77,8 +79,10 @@ public sealed class TransferTests
             new Poster(id, "Night"),
             storage.Sent(sentId)
         ).Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var raw = await blob.RawData();
 
         Assert.Equal(3, raw.Length);
@@ -134,8 +138,10 @@ public sealed class TransferTests
         await branch.Commit()
             .Switch(_ => { }, _ => { });
         await sent.Plant(memory);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var raw = await blob.RawData();
 
         Assert.Equal(3, raw.Length);
@@ -151,7 +157,8 @@ public sealed class TransferTests
         await new PlantableBlob<Poster>(new Poster(id, "Day"), [7])
             .Plant(memory);
         var replaced = await memory.Recall()
-            .Projection(new RawDataLocationQuery<Poster>(id));
+            .Projection(new RawDataLocationQuery<Poster>(id))
+            .Match(found => found, _ => Guid.Empty, _ => Guid.Empty);
         var sentId = Guid.CreateVersion7();
         await storage.Send(sentId, [1, 2, 3]);
         await new PlantableContent<Poster>(
@@ -184,8 +191,10 @@ public sealed class TransferTests
         ).Plant(memory);
         using var secondBody = new FileBody([7, 8]);
         using var second = await browser.PutAsync(sending.Url, secondBody);
-        var blob = await memory.Entities<IBlob<Poster>>()
-            .EntityOrThrow(id);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
         await using var raw = await blob.RawData();
 
         Assert.Equal(3, raw.Length);

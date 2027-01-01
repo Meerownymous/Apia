@@ -2,6 +2,7 @@ using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Xunit;
@@ -15,7 +16,7 @@ public sealed class BlobsAsEntitiesTests
     {
         var memory = new RamMemory(new ExampleBlueprint());
         var poster = new Poster(Guid.NewGuid(), "Night");
-        await memory.CommitOrThrow(branch => branch.SaveBlob(poster, new MemoryStream([1])));
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.SaveBlob(poster, new MemoryStream([1]))));
 
         Assert.Equal(
             "Night",
@@ -31,7 +32,7 @@ public sealed class BlobsAsEntitiesTests
     {
         var memory = new RamMemory(new ExampleBlueprint());
         var poster = new Poster(Guid.NewGuid(), "Night");
-        await memory.CommitOrThrow(branch => branch.SaveBlob(poster, new MemoryStream([1])));
+        await AssertMemory.Commits(() => memory.Commit(branch => branch.SaveBlob(poster, new MemoryStream([1]))));
 
         Assert.Equal(
             "Night",

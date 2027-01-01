@@ -1,4 +1,5 @@
 using Apia.Memory;
+using Apia.Test.Shared;
 using System.Text;
 using Apia.File;
 using Apia.Identity;
@@ -21,7 +22,7 @@ public sealed class PointReadTests
         var branch = memory.NewBranch();
         await branch.Save(sought);
         await branch.Save(new User(Guid.NewGuid(), "spoiled"));
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
         foreach (var stored in Directory.EnumerateFiles(directory))
         {
             var storedBytes = await System.IO.File.ReadAllBytesAsync(stored);
@@ -58,7 +59,7 @@ public sealed class PointReadTests
                     $"user-{index}"
                 )
             );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         await new FileStore<User>(
             new IdVerifyingIdentity<User>(new ExampleIdentities()),
             new DirectoryFileChangeSet(

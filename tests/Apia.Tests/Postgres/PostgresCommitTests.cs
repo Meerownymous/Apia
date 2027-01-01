@@ -1,4 +1,5 @@
 using Apia.Memory.Store;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Databases;
 using Apia.Identity;
 using Apia.Memory.Blueprint;
@@ -69,7 +70,7 @@ public sealed class PostgresCommitTests
                     await branch.Entities<Post>()
                         .Entity(post.PostId);
                     await branch.Save(post with { LikeCount = 1 });
-                    await branch.CommitOrThrow();
+                    await AssertBranch.Commits(() => branch.Commit());
                 }
             ).Number()
         );

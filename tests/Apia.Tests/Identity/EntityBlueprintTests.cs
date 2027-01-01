@@ -4,6 +4,7 @@ using Apia.Memory.Blueprint;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
@@ -52,7 +53,7 @@ public sealed class EntityBlueprintTests
             new Scan(Guid.NewGuid(), Guid.NewGuid()),
             new MemoryStream([2])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(posters);
     }
@@ -70,7 +71,7 @@ public sealed class EntityBlueprintTests
             new Poster(Guid.NewGuid(), "Night"),
             new MemoryStream([1])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Single(posters);
     }
@@ -85,9 +86,11 @@ public sealed class EntityBlueprintTests
             new AllReadNotingFeature(allReads)
         ).SeldomWritten()
             .In(backend);
-        await memory.CommitOrThrow(
-            branch =>
-                branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch))
+        await AssertMemory.Commits(() =>
+            memory.Commit(
+                branch =>
+                    branch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a post", 0, DateTime.UnixEpoch))
+            )
         );
         allReads.Clear();
         foreach (var _ in Enumerable.Range(0, 3))
@@ -169,7 +172,7 @@ public sealed class EntityBlueprintTests
             night,
             new MemoryStream([1])
         );
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             night,

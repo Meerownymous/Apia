@@ -5,6 +5,7 @@ using Apia.Memory.Scope;
 using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
@@ -31,7 +32,7 @@ public sealed class AnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.Equal(
@@ -54,14 +55,14 @@ public sealed class AnswerComparisonTests
         var author = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(author);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var askingBranch = memory.NewBranch();
         await askingBranch
             .Aggregate(new UserFeedQuery(author.UserId, 10))
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author.UserId, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
 
         Assert.Equal(
@@ -84,14 +85,14 @@ public sealed class AnswerComparisonTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var streamingBranch = memory.NewBranch();
         await streamingBranch.Entities<User>()
             .All()
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(user with { Username = "Ralph" });
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await streamingBranch.Save(new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow));
 
         Assert.Equal(
@@ -117,7 +118,7 @@ public sealed class AnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new User(Guid.NewGuid(), "Ralph"));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await streamingBranch.Save(new User(Guid.NewGuid(), "Bart"));
 
         Assert.True(
@@ -140,7 +141,7 @@ public sealed class AnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.StartsWith(
@@ -184,7 +185,7 @@ public sealed class AnswerComparisonTests
         await booking.Save(new Post(Guid.NewGuid(), author, "booked", 0, DateTime.UtcNow));
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
 
         Assert.True(
             await booking.Commit()
@@ -203,7 +204,7 @@ public sealed class AnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.True(
@@ -224,10 +225,10 @@ public sealed class AnswerComparisonTests
             .Projection(new PostCountQuery(author));
         var addingBranch = memory.NewBranch();
         await addingBranch.Save(post);
-        await addingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => addingBranch.Commit());
         var removingBranch = memory.NewBranch();
         await removingBranch.Delete<Post>(post.PostId);
-        await removingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => removingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.True(
@@ -245,13 +246,13 @@ public sealed class AnswerComparisonTests
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(new Post(Guid.NewGuid(), author, "first", 0, DateTime.UtcNow));
         await plantingBranch.Save(new Post(Guid.NewGuid(), author, "second", 0, DateTime.UtcNow));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(new AuthoredPostIdsQuery(author));
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.True(
@@ -267,14 +268,14 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(new User(Guid.NewGuid(), "Ada"));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var streamingBranch = memory.NewBranch();
         await streamingBranch.Entities<User>()
             .All()
             .ToListAsync();
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
         await streamingBranch.Save(new User(Guid.NewGuid(), "Bart"));
 
         Assert.True(
@@ -294,7 +295,7 @@ public sealed class AnswerComparisonTests
             new Poster(id, "Night"),
             new MemoryStream()
         );
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var askingBranch = memory.NewBranch();
         await askingBranch
             .Entities<IBlob<Poster>>()
@@ -305,7 +306,7 @@ public sealed class AnswerComparisonTests
             new Poster(id, "Day"),
             new MemoryStream()
         );
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.IsType<Stale>(
@@ -330,7 +331,7 @@ public sealed class AnswerComparisonTests
             );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UnixEpoch));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.IsType<Committed>(
@@ -355,7 +356,7 @@ public sealed class AnswerComparisonTests
             );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(sought, Guid.NewGuid(), "arrived", 0, DateTime.UnixEpoch));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.IsType<Stale>(
@@ -383,7 +384,7 @@ public sealed class AnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.IsType<Committed>(
@@ -411,7 +412,7 @@ public sealed class AnswerComparisonTests
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.Equal(
@@ -444,7 +445,7 @@ public sealed class AnswerComparisonTests
         var meddlingBranch = memory.NewBranch();
         foreach (var author in authors)
             await meddlingBranch.Save(new Post(Guid.NewGuid(), author, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.Equal(
@@ -468,7 +469,7 @@ public sealed class AnswerComparisonTests
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(user);
         await meddlingBranch.Save(new Post(Guid.NewGuid(), user.UserId, "a thought", 0, DateTime.UtcNow));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
 
         Assert.Equal(
@@ -488,7 +489,7 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(new User(Guid.NewGuid(), "Ada"));
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(
@@ -500,7 +501,7 @@ public sealed class AnswerComparisonTests
             );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Save(new User(Guid.NewGuid(), "Ada"));
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
 
         Assert.IsType<Stale>(
@@ -519,7 +520,7 @@ public sealed class AnswerComparisonTests
         var saved = new Post(Guid.NewGuid(), author, "saved", 0, DateTime.UnixEpoch);
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(countedPost);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(
@@ -534,7 +535,7 @@ public sealed class AnswerComparisonTests
             );
         var meddlingBranch = memory.NewBranch();
         await meddlingBranch.Delete<Post>(countedPost.PostId);
-        await meddlingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => meddlingBranch.Commit());
 
         Assert.IsType<Stale>(
             (await askingBranch.Commit())
@@ -550,7 +551,7 @@ public sealed class AnswerComparisonTests
         var user = new User(Guid.NewGuid(), "Ada");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         var askingBranch = memory.NewBranch();
         await askingBranch.Recall()
             .Projection(
@@ -561,10 +562,10 @@ public sealed class AnswerComparisonTests
             );
         var renamingBranch = memory.NewBranch();
         await renamingBranch.Save(user with { Username = "Ralph" });
-        await renamingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => renamingBranch.Commit());
         var restoringBranch = memory.NewBranch();
         await restoringBranch.Save(user);
-        await restoringBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => restoringBranch.Commit());
         await askingBranch.Save(new Measurement(Guid.NewGuid(), 1));
 
         Assert.IsType<Committed>(
@@ -587,7 +588,7 @@ public sealed class AnswerComparisonTests
                 .Projection(new PostCountQuery(author));
             var meddlingBranch = memory.NewBranch();
             await meddlingBranch.Save(new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow));
-            await meddlingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => meddlingBranch.Commit());
             outcomes.Add(
                 (await askingBranch.Commit())
                     .Value
@@ -617,14 +618,14 @@ public sealed class AnswerComparisonTests
                         var overtakingBranch = memory.NewBranch();
                         if (++answerCount == 2)
                             await overtakingBranch.Save(new Post(Guid.NewGuid(), author, $"round-{round}", 0, DateTime.UtcNow));
-                        await overtakingBranch.CommitOrThrow();
+                        await AssertBranch.Commits(() => overtakingBranch.Commit());
                         return postCount;
                     })
                 );
             await askingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"round-{round}", 0, DateTime.UtcNow));
             var meddlingBranch = memory.NewBranch();
             await meddlingBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), $"round-{round}", 0, DateTime.UtcNow));
-            await meddlingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => meddlingBranch.Commit());
             outcomes.Add(
                 (await askingBranch.Commit())
                     .Value
@@ -758,7 +759,7 @@ public sealed class AnswerComparisonTests
             .Projection(new AuthorPopularityQuery(author));
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), author, "a liked thought", 3, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.True(
@@ -778,7 +779,7 @@ public sealed class AnswerComparisonTests
             .Projection(new AuthorPopularityQuery(author));
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a liked thought", 3, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
         await askingBranch.Save(new User(author, "Ada"));
 
         Assert.True(
@@ -797,7 +798,7 @@ public sealed class AnswerComparisonTests
             .Projection(new LikeLevelQuery());
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a liked thought", 3, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.True(
@@ -816,7 +817,7 @@ public sealed class AnswerComparisonTests
             .Projection(new LikeLevelQuery());
         var otherBranch = memory.NewBranch();
         await otherBranch.Save(new Post(Guid.NewGuid(), Guid.NewGuid(), "a liked thought", 30, DateTime.UtcNow));
-        await otherBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => otherBranch.Commit());
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));
 
         Assert.True(

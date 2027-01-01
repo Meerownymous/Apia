@@ -1,6 +1,7 @@
 using Apia.Memory;
 using Apia.File;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Xunit;
@@ -17,7 +18,7 @@ public sealed class FileReadTests
         var user = new User(Guid.NewGuid(), "stored");
         var plantingBranch = memory.NewBranch();
         await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
         await using var held = new FileStream(
             Path.Combine(directory, ".apia.turn"),
             FileMode.OpenOrCreate,

@@ -1,5 +1,6 @@
 using Apia.Memory.Blobs;
 using Apia.Memory.Scope;
+using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Test.Shared.Planting;
@@ -22,7 +23,8 @@ public sealed class RawDataLocationQueryTests
         await new PlantableBlob<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
         var location = await memory.Recall()
-            .Projection(new RawDataLocationQuery<Poster>(id));
+            .Projection(new RawDataLocationQuery<Poster>(id))
+            .Match(found => found, _ => Guid.Empty, _ => Guid.Empty);
         await using var raw = await contents.RawData(location);
 
         Assert.Equal(3, raw.Length);
@@ -30,7 +32,7 @@ public sealed class RawDataLocationQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_Throws_WhenTheRawDataLiesInPieces(IFreshMemories memories)
+    public async Task Result_IsNoSingleLocation_WhenTheRawDataLiesInPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -39,34 +41,40 @@ public sealed class RawDataLocationQueryTests
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            memory.Recall()
-                .Projection(new RawDataLocationQuery<Poster>(id))
+        Assert.IsType<NoSingleLocation>(
+            (
+                await memory.Recall()
+                    .Projection(new RawDataLocationQuery<Poster>(id))
+            ).Value
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_Throws_WhenAPieceIsMissing(IFreshMemories memories)
+    public async Task Result_IsNoSingleLocation_WhenAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            memory.Recall()
-                .Projection(new RawDataLocationQuery<Poster>(id))
+        Assert.IsType<NoSingleLocation>(
+            (
+                await memory.Recall()
+                    .Projection(new RawDataLocationQuery<Poster>(id))
+            ).Value
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_Throws_WhenThereIsNoBlob(IFreshMemories memories) => await
-        Assert.ThrowsAsync<KeyNotFoundException>(() =>
-            memories.Memory(new EmptyWarps())
-                .Recall()
-                .Projection(new RawDataLocationQuery<Poster>(Guid.NewGuid()))
+    public async Task Result_IsNotFound_WhenThereIsNoBlob(IFreshMemories memories) =>
+        Assert.IsType<NotFound>(
+            (
+                await memories.Memory(new EmptyWarps())
+                    .Recall()
+                    .Projection(new RawDataLocationQuery<Poster>(Guid.NewGuid()))
+            ).Value
         );
 
     [SkippableTheory]
@@ -90,17 +98,19 @@ public sealed class RawDataLocationQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_Throws_WhenTheScopeForbidsTheBlob(IFreshMemories memories)
+    public async Task Result_IsNotFound_WhenTheScopeForbidsTheBlob(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
         await new PlantableBlob<Scan>(scan, [1, 2, 3])
             .Plant(memory);
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() =>
-            memory.Scoped(new OwnerScopes<Scan>(stored => stored.OwnerId, Guid.NewGuid()))
-                .Recall()
-                .Projection(new RawDataLocationQuery<Scan>(scan.ScanId))
+        Assert.IsType<NotFound>(
+            (
+                await memory.Scoped(new OwnerScopes<Scan>(stored => stored.OwnerId, Guid.NewGuid()))
+                    .Recall()
+                    .Projection(new RawDataLocationQuery<Scan>(scan.ScanId))
+            ).Value
         );
     }
 }

@@ -1,4 +1,5 @@
 using Apia.Memory.Blueprint;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
@@ -17,20 +18,26 @@ public sealed class SharedNameTests
         var id = Guid.NewGuid();
         var buyer = new Entities.Sales.Customer(id, "Ada");
         var recipient = new Entities.Shipping.Customer(id, "1 Main Street");
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(buyer);
-            await branch.Save(recipient);
-        });
-        var foundBuyer = await memory.Entities<Entities.Sales.Customer>()
-            .EntityOrThrow(id);
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(buyer);
+                await branch.Save(recipient);
+            })
+        );
+        var foundBuyer = await AssertMemory.Finds(() =>
+            memory.Entities<Entities.Sales.Customer>()
+                .Entity(id)
+        );
 
         Assert.Equal(
             (buyer, recipient),
             (
                 foundBuyer,
-                await memory.Entities<Entities.Shipping.Customer>()
-                    .EntityOrThrow(id)
+                await AssertMemory.Finds(() =>
+                    memory.Entities<Entities.Shipping.Customer>()
+                        .Entity(id)
+                )
             )
         );
     }
@@ -50,20 +57,26 @@ public sealed class SharedNameTests
             id,
             new Entities.Shipping.Customer(Guid.NewGuid(), "1 Main Street")
         );
-        await memory.CommitOrThrow(async branch =>
-        {
-            await branch.Save(buyer);
-            await branch.Save(recipient);
-        });
-        var foundBuyer = await memory.Entities<Draft<Entities.Sales.Customer>>()
-            .EntityOrThrow(id);
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                await branch.Save(buyer);
+                await branch.Save(recipient);
+            })
+        );
+        var foundBuyer = await AssertMemory.Finds(() =>
+            memory.Entities<Draft<Entities.Sales.Customer>>()
+                .Entity(id)
+        );
 
         Assert.Equal(
             (buyer, recipient),
             (
                 foundBuyer,
-                await memory.Entities<Draft<Entities.Shipping.Customer>>()
-                    .EntityOrThrow(id)
+                await AssertMemory.Finds(() =>
+                    memory.Entities<Draft<Entities.Shipping.Customer>>()
+                        .Entity(id)
+                )
             )
         );
     }
@@ -78,8 +91,10 @@ public sealed class SharedNameTests
         await branch.Entities<Entities.Sales.Customer>()
             .All()
             .CountAsync();
-        await memory.CommitOrThrow(overtakingBranch =>
-            overtakingBranch.Save(new Entities.Shipping.Customer(Guid.NewGuid(), "1 Main Street"))
+        await AssertMemory.Commits(() =>
+            memory.Commit(overtakingBranch =>
+                overtakingBranch.Save(new Entities.Shipping.Customer(Guid.NewGuid(), "1 Main Street"))
+            )
         );
         await branch.Save(new Entities.Sales.Customer(Guid.NewGuid(), "Ada"));
 

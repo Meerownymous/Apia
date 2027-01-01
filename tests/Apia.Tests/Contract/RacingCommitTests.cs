@@ -1,5 +1,6 @@
 using Apia.Memory;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Query;
@@ -20,7 +21,7 @@ public sealed class RacingCommitTests
             var user = new User(Guid.NewGuid(), $"round-{round}");
             var plantingBranch = memory.NewBranch();
             await plantingBranch.Save(user);
-            await plantingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => plantingBranch.Commit());
             var racingMemorizing = Enumerable.Range(0, 8)
                 .Select(_ =>
                     memory.NewBranch()
@@ -168,7 +169,7 @@ public sealed class RacingCommitTests
             var plantingBranch = memory.NewBranch();
             foreach (var user in users)
                 await plantingBranch.Save(user);
-            await plantingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => plantingBranch.Commit());
             var racingMemorizing = users.Select(user => (Branch: memory.NewBranch(), User: user
             )).ToList();
             foreach (var (branch, user) in racingMemorizing)
@@ -207,7 +208,7 @@ public sealed class RacingCommitTests
             var plantingBranch = memory.NewBranch();
             await plantingBranch.Save(firstUser);
             await plantingBranch.Save(secondUser);
-            await plantingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => plantingBranch.Commit());
             var readingFirst = memory.NewBranch();
             await readingFirst.Entities<User>()
                 .Entity(firstUser.UserId);
@@ -244,7 +245,7 @@ public sealed class RacingCommitTests
             var contestedUser = new User(Guid.NewGuid(), $"round-{round}");
             var plantingBranch = memory.NewBranch();
             await plantingBranch.Save(contestedUser);
-            await plantingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => plantingBranch.Commit());
             var racingMemorizing = Enumerable.Range(0, 8)
                 .Select(index => (
                     Branch: memory.NewBranch(),
@@ -294,7 +295,7 @@ public sealed class RacingCommitTests
             var plantingBranch = memory.NewBranch();
             await plantingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
             await plantingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
-            await plantingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => plantingBranch.Commit());
             var racingMemorizing = Enumerable
                 .Range(0, 8)
                 .Select(_ =>
@@ -341,7 +342,7 @@ public sealed class RacingCommitTests
             var plantingBranch = memory.NewBranch();
             await plantingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 1", 0, DateTime.UtcNow));
             await plantingBranch.Save(new Post(Guid.NewGuid(), venue, $"round-{round} seat 2", 0, DateTime.UtcNow));
-            await plantingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => plantingBranch.Commit());
             var racingMemorizing = Enumerable
                 .Range(0, 8)
                 .Select(_ =>
@@ -387,7 +388,7 @@ public sealed class RacingCommitTests
             var plantingBranch = memory.NewBranch();
             foreach (var user in users)
                 await plantingBranch.Save(user);
-            await plantingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => plantingBranch.Commit());
             var racingMemorizing = Enumerable.Range(0, 2)
                 .Select(_ =>
                     memory.NewBranch()
@@ -432,7 +433,7 @@ public sealed class RacingCommitTests
             var plantingBranch = memory.NewBranch();
             foreach (var user in firstUsers.Concat(secondUsers))
                 await plantingBranch.Save(user);
-            await plantingBranch.CommitOrThrow();
+            await AssertBranch.Commits(() => plantingBranch.Commit());
             var racingMemorizing = Enumerable.Range(0, 2)
                 .Select(_ =>
                     memory.NewBranch()

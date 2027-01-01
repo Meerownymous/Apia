@@ -63,7 +63,11 @@ If a commit is `Stale`, it has written nothing. APIA7002_UnreadCommit warns you 
 | You want | Write |
 | --- | --- |
 | A refusal, `Conflict` of this app, whose text says what happened and contains nothing stored. `Stale` stays inside the use case, because it names entities with their ids | `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Success()` |
-| An exception | `memory.CommitOrThrow(async branch => …)` |
+| Another answer | `await branch.CommitOr(answer)` or `await memory.CommitOr(async branch => …, answer)` |
+| A test that fails if the commit is `Stale` | `await AssertBranch.Commits(() => branch.Commit())` |
+
+An outcome you expect and can't settle is a value in the return type, up to the edge of the app, where you answer it. An
+exception only reports what the caller can't expect, such as a lost connection.
 
 ## Match on an answer still on its way
 
@@ -89,7 +93,7 @@ using NotFound = Apia.Memory.Store.NotFound;
 
 | Namespace | Contains |
 | --- | --- |
-| `Apia` | `memory.CommitOrThrow(…)`, `memory.NewBranch()`, and `Match` on an answer still on its way |
+| `Apia` | `memory.CommitOr(…)`, `entities.EntityOr(…)`, `memory.NewBranch()`, and `Match` on an answer still on its way |
 | `Apia.Memory` | `IMemory`, `IRecall` |
 | `Apia.Memory.Branch` | `IMemorizing`, `IBranch`, `CommitDelayingMemorizing` |
 | `Apia.Memory.Branch.Commit` | `Committed`, `Stale` |

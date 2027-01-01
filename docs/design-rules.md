@@ -41,9 +41,15 @@ the page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds and
 - For something that may be missing, use an array that may be empty, `Func<T, object[]>`, or a `OneOf` if the caller has
   to handle it. A signature never has a `?` (SNIP1026_NullableSignature).
 - An entity of an app may still have a `?`, and Apia stores it. `Booking` and `MeasuredPicture` in the tests check this.
-- If an exception should report the refusal, use `branch.CommitOrThrow()` or `entities.EntityOrThrow(id)`.
-- `memory.Commit(async branch => …)` and `memory.CommitOrThrow(…)` run a block on a new branch and commit it.
-  APIA7002_UnreadCommit warns if nothing reads the outcome of a commit.
+
+### Outcomes
+
+- An expected outcome that the code can't settle itself is a value in the return type, up to the edge of the app. The
+  edge answers it, as an endpoint makes a status of it ([ADR-0097](adr/0097-an-expected-outcome-is-a-value.md)).
+- An exception only reports what the caller can't expect, such as a lost connection or a broken promise of the code.
+- Name the answer where you ask: `branch.CommitOr(new Conflict(…))`, `entities.EntityOr(id, new NoSuchPost(id))`.
+- `memory.Commit(async branch => …)` and `memory.CommitOr(async branch => …, answer)` run a block on a new branch and
+  commit it. APIA7002_UnreadCommit warns if nothing reads the outcome of a commit.
 
 ## Names
 
@@ -81,7 +87,7 @@ these words for what objects do. The first four are fixed adjectives:
 - A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its
   object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in
   a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`,
-  `CommitOrThrow`, `EntityOrThrow`, `EntityOr` and `SaveBlob`. A smart of a feature returns the blueprint, so that you can chain the next one.
+  `CommitOr`, `EntityOr` and `SaveBlob`. A smart of a feature returns the blueprint, so that you can chain the next one.
 - If a memory does more for an entity than store it, that is a feature of the entity's blueprint (`IFeature`):
   `BlobFeature`, `SeldomWrittenFeature`. If a memory needs a new option, check whether it can be a feature before you
   add a constructor parameter.
@@ -227,6 +233,8 @@ new AsMemory(
 ## Tests
 
 - The whole suite runs against a real Postgres, and no test is skipped.
+- A test commits with `AssertBranch.Commits` or `AssertMemory.Commits`, and reads one entity with `Finds` of
+  `AssertMemory`, `AssertRecall` or `AssertBranch`. They fail with the names of what changed or is missing.
 - If a suite checks that a surface keeps its promises, name it after what it checks.
 - An entity made for tests goes into `Entities`.
 
@@ -331,6 +339,7 @@ An exception for a single place needs a pragma, and this table gives the reason:
 | --- | --- | --- |
 | [SNIP1008_EmptyObject](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1008_EmptyObject.md) | `NoTerms` | The query it names sets its terms apart from those of every other query. |
 | [SNIP1002_InterfaceCount](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1002_InterfaceCount.md) | an operation of Marten that translates failures too | Marten asks the operation itself and offers no other way. The class stays at that border and does nothing else. |
+| [SNIP1001_StaticClass](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1001_StaticClass.md), [SNIP1010_PublicMember](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1010_PublicMember.md) | `AssertBranch`, `AssertMemory` and `AssertRecall` in `tests/Apia.Test.Shared` | An assertion is called on its class, as in xUnit. |
 | [SNIP1003_InterfaceRequired](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1003_InterfaceRequired.md), [SNIP1009_RecordBehaviour](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1009_RecordBehaviour.md), [SNIP1010_PublicMember](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1010_PublicMember.md) | the results in `tests/Apia.Tests/Foreign` | Each one stands for a result of an app without Snippers. It is not a model for our code. |
 | [SNIP1016_NullLiteral](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1016_NullLiteral.md) | `NullFallback` | A third-party API returns null, and only this class takes it: [Null](#null). |
 | [SNIP1026_NullableSignature](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1026_NullableSignature.md) | `NullFallback` and `NoNull` | A third-party API returns null, and only these two take it: [Null](#null). |
@@ -343,7 +352,7 @@ An exception for a single place needs a pragma, and this table gives the reason:
 | [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` returns both as an `IScope<T>`, which doesn't say where it comes from. Only its class shows whether it is the scope of the details or a given one. |
 | [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the class of a document, in `DirectUpsertOperation` | Marten stores it with each document, and a store is open to any entity. |
 | [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | the extension methods of `OutcomeSmarts` and `CommitSmarts` | They return a `Task`, and none of our classes is one. |
-| [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | `CommitOrThrow` and `SaveBlob` in `BranchSmarts`, `EntityOrThrow` and `EntityOr` in `EntitySmarts` | They return a `Task`, and none of our classes is one. |
+| [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | `CommitOr` and `SaveBlob` in `BranchSmarts`, `EntityOr` in `EntitySmarts` | They return a `Task`, and none of our classes is one. |
 | [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | the extension methods that add a feature to a blueprint, such as `.SeldomWritten()` | They return an `EntityBlueprint`, so that you can chain the next one. |
 | [SNIP1030_MutableState](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1030_MutableState.md) | the refusals in `BatchCommittingTransformOperation` | Marten reports its refusals after the operation is built. |
 | [SNIP1030_MutableState](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1030_MutableState.md) | `BlobBranch`, `RememberingBranch` and `RotatedRevisionIds` | Each keeps what a later call depends on: whether a read has ended, what is remembered since the last write, and whose turn it is. |

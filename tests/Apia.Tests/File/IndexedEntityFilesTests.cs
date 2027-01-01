@@ -2,6 +2,7 @@ using Apia.Memory;
 using Apia.File;
 using Apia.Memory.Store;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Tests.Entities;
 using Apia.Tests.Identity;
 using Xunit;
@@ -21,7 +22,7 @@ public sealed class IndexedEntityFilesTests
             .NewBranch();
         foreach (var user in users)
             await plantingBranch.Save(user);
-        await plantingBranch.CommitOrThrow();
+        await AssertBranch.Commits(() => plantingBranch.Commit());
 
         var logState = await new FileCommitLog(directory)
             .State();

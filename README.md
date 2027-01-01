@@ -105,35 +105,40 @@ The blueprint names the entity and its id. That's all we have to set up.
 > **Ada:** As a user, I want to post.\
 > **Dev:** As a developer, I want the post stored, whole or never.
 
-Here Ada wants to change something, so we give the use case an `IMemorizing`. `CommitOrThrow` gives us a branch. We save
-to it, and when the block ends, Apia writes all our changes at once:
+Here Ada wants to change something, so we give the use case an `IMemorizing`. `CommitOr` gives us a branch. We save to it,
+and when the block ends, Apia writes all our changes at once:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
-    : IUseCase<PostCreation.Wish, Success>
+    : IUseCase<PostCreation.Wish, OneOf<Success, Conflict>>
 {
     // What Ada asks for: her text, posted under her name.
     public sealed record Wish(Guid AuthorId, string Content);
 
     // We save a new post, and commit when the block ends. Ada needs
-    // no value back, so she gets the Success of OneOf.
-    public Task<Success> Run(Wish wish) =>
-        memorizing.CommitOrThrow(async branch =>
-        {
-            var post = new Post(
-                Guid.NewGuid(),
-                wish.AuthorId,
-                wish.Content,
-                0,
-                DateTime.UtcNow
-            );
-            await branch.Save(post);
-            return new Success();
-        });
+    // no value back, so she gets the Success of OneOf. If somebody
+    // else was faster, nothing is written and she gets a Conflict.
+    public Task<OneOf<Success, Conflict>> Run(Wish wish) =>
+        memorizing.CommitOr(
+            async branch =>
+            {
+                var post = new Post(
+                    Guid.NewGuid(),
+                    wish.AuthorId,
+                    wish.Content,
+                    0,
+                    DateTime.UtcNow
+                );
+                await branch.Save(post);
+                return new Success();
+            },
+            new Conflict("Another change came first. Try again.")
+        );
 }
 ```
 
-If something fails halfway and our block throws, Apia writes nothing. So we never end up with half a change in our
+`Conflict` is a record with a text that we write ourselves, as in
+[`examples/Timelines`](examples/Timelines/UseCases/Conflict.cs). If something fails halfway and our block throws, Apia writes nothing. So we never end up with half a change in our
 storage.
 
 ## Test both
@@ -444,11 +449,15 @@ app.MapGet("/posts", async (User user) =>
 // We create a post: the use case gets the side for changes.
 app.MapPost("/posts", async (User user, string text) =>
 {
-    await new PostCreation(
+    // We answer both outcomes here, at the edge of our app.
+    return await new PostCreation(
         new SignedInMemory(memory, user)
             .Memorizing()
-    ).Run(new(user.UserId, text));
-    return Results.NoContent();
+    ).Run(new(user.UserId, text))
+        .Match(
+            _ => Results.NoContent(),
+            conflict => Results.Conflict(conflict.Reason)
+        );
 });
 ```
 
@@ -500,14 +509,24 @@ We list the warps once, where we build the memory. `Scoped` takes them along
 > **Dev:** As a developer, I don't want to lose either like.
 
 If Ada and Bob save at the same moment, one change could get lost. So if Bob was faster, Apia writes nothing for Ada,
-and her commit is `Stale`. Then we run the use case again. We choose how we find out about it:
+and her commit is `Stale`. Then we run the use case again. We choose what we get in its place:
 
 | We write | If the commit is `Stale` |
 |---|---|
-| `await memory.CommitOrThrow(async branch => …)` | It throws `DBConcurrencyException`, which names what changed. |
-| `await memory.Commit(async branch => …)` | It returns `Stale` as a value, and APIA7002_UnreadCommit warns us if nothing reads it. |
+| `await memory.CommitOr(async branch => …, new Conflict(…))` | It returns the answer that we name. |
+| `await memory.Commit(async branch => …)` | It returns `Stale`, which names what changed. |
 
-If we open a branch ourselves, we call `branch.CommitOrThrow()` or `branch.Commit()`. Details:
+Both return a value, and APIA7002_UnreadCommit warns us if nothing reads it. If we open a branch ourselves, we call
+`branch.CommitOr(…)` or `branch.Commit()`. We read an entity the same way:
+
+```csharp
+// We get the post, or the answer that we name.
+OneOf<Post, NoSuchPost> answer = await recall.Entities<Post>()
+    .EntityOr(postId, new NoSuchPost(postId));
+```
+
+We pass such an answer on up to the edge of our app, for example an endpoint. There we make a status of it. Details:
+[ADR-0097](docs/adr/0097-an-expected-outcome-is-a-value.md),
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
 ## Does this cost me performance?
@@ -878,8 +897,13 @@ The browser can also load the picture straight from S3. Only who may read the bl
 var location = await memory.Recall()
     .Projection(new RawDataLocationQuery<Poster>(id));
 
-// The browser loads the picture from this URL with GET.
-var url = direct.Loading(location).Url;
+// The browser loads the picture from a URL with GET. Without a
+// single location, it loads the picture through our app.
+return location.Match(
+    found => Results.Redirect($"{direct.Loading(found).Url}"),
+    missing => Results.NotFound(),
+    pieces => Results.Redirect($"/posters/{id}/picture")
+);
 ```
 
 On Azure it is an `AzureTransfer(container, lifetime)`, and the browser adds the header `x-ms-blob-type: BlockBlob` to
@@ -892,7 +916,7 @@ its PUT. A few things to know:
 | URL | Anyone who has the URL can use it until it expires |
 | Leftovers | Saving a sent file also removes files whose URL expired more than a day ago |
 | Another storage | If the blueprint names another contents, the bytes pass through the app, and `Loading` finds nothing |
-| Pieces | A blob saved in pieces has no single location, so the query throws |
+| Pieces | A blob saved in pieces has no single location, and the query answers `NoSingleLocation` |
 | Tests | We test this with MinIO and Azurite, and not yet with S3 and Azure themselves |
 
 An app reads raw data with `RawData()`. `WriteTo` is for Apia, which calls it when we save a blob. We only implement it
@@ -1148,10 +1172,17 @@ var memory = new DeterminismVerifyingMemory(
 );
 
 // We save a user to it.
-await memory.CommitOrThrow(branch =>
-    branch.Save(new User(userId, "alice"))
+await AssertMemory.Commits(() =>
+    memory.Commit(branch => branch.Save(new User(userId, "alice")))
 );
 ```
+
+These classes check what a memory answers. The template brings them along:
+
+| We write | It fails |
+|---|---|
+| [`AssertBranch.Commits`](tests/Apia.Test.Shared/AssertBranch.cs), `AssertMemory.Commits` | If the commit is `Stale`, with the names of what changed |
+| [`AssertRecall.Finds`](tests/Apia.Test.Shared/AssertRecall.cs), `AssertMemory.Finds`, `AssertBranch.Finds` | If there is no entity with the id. Else we get the entity |
 
 For a test, we first plant entities into the memory. A `PlantableEntity` is one, a `Scenario` is several.
 

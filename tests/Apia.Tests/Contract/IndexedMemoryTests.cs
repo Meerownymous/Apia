@@ -1,3 +1,4 @@
+using Apia.Test.Shared;
 using Apia.Test.Shared.Planting;
 using System.Linq.Expressions;
 using Apia.Indexes;
@@ -49,14 +50,16 @@ public sealed class IndexedMemoryTests
                     .Select(post => post with { AuthorId = authors[AUTHORS - 1], Content = "moved" })
             ]
         ).Plant(memory);
-        await memory.CommitOrThrow(async branch =>
-        {
-            foreach (var post in
-                posts.Skip(10)
-                    .Take(30)
-            )
-                await branch.Delete<Post>(post.PostId);
-        });
+        await AssertMemory.Commits(() =>
+            memory.Commit(async branch =>
+            {
+                foreach (var post in
+                    posts.Skip(10)
+                        .Take(30)
+                )
+                    await branch.Delete<Post>(post.PostId);
+            })
+        );
         var scannedIds = new List<IReadOnlyList<Guid>>();
         var foundIds = new List<IReadOnlyList<Guid>>();
         foreach (var condition in

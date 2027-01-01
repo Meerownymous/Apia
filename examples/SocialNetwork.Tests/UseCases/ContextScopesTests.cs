@@ -1,6 +1,7 @@
 using Apia;
 using Apia.Memory.Scope;
 using Apia.Query;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Planting;
 using SocialNetwork.Membership.UseCases.Members;
@@ -37,7 +38,7 @@ public sealed class ContextScopesTests
             var branch = memory.Scoped(new ContextScopes(typeof(Follow)))
                 .NewBranch();
             await branch.Delete<Member>(ada.MemberId);
-            await branch.CommitOrThrow();
+            await AssertBranch.Commits(() => branch.Commit());
         });
     }
 
@@ -67,7 +68,7 @@ public sealed class ContextScopesTests
         var branch = memory.Scoped(new ContextScopes(typeof(Follow)))
             .NewBranch();
         await branch.Save(follow);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.True(
             await memory.Entities<Follow>()

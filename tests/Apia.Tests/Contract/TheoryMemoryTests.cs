@@ -1,4 +1,5 @@
 using Apia.Memory.Blueprint;
+using Apia.Test.Shared;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
@@ -18,7 +19,7 @@ public sealed class TheoryMemoryTests
         var ada = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(ada);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             ada,
@@ -37,7 +38,7 @@ public sealed class TheoryMemoryTests
         var branch = blueprint.In(backend)
             .NewBranch();
         await branch.Save(ada);
-        await branch.CommitOrThrow();
+        await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             ada,
