@@ -164,11 +164,9 @@ public sealed class ConcurrentBranchTests
             Enumerable.Range(1, 100)
                 .Select(index =>
                     Task.Run(() =>
-                        branch.Save<IBlob<Poster>>(
-                            new AsBlob<Poster>(
-                                new Poster(Guid.NewGuid(), $"poster-{index}"),
-                                new GivenContent(new MemoryStream([1, 2, 3]))
-                            )
+                        branch.SaveBlob(
+                            new Poster(Guid.NewGuid(), $"poster-{index}"),
+                            new MemoryStream([1, 2, 3])
                         )
                     )
                 )

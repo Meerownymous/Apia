@@ -21,7 +21,7 @@ public sealed class ReadOnlyStreamTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var raw = await blob.Stream();
+        await using var raw = await blob.RawData();
 
         Assert.False(raw.CanWrite);
     }
@@ -38,7 +38,7 @@ public sealed class ReadOnlyStreamTests
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .EntityOrThrow(id);
-        await using var raw = await blob.Stream();
+        await using var raw = await blob.RawData();
 
         Assert.False(raw.CanWrite);
     }
@@ -47,7 +47,7 @@ public sealed class ReadOnlyStreamTests
     public async Task GivenContent_Stream_CannotBeWrittenTo()
     {
         await using var raw = await new GivenContent(new MemoryStream([1, 2, 3]))
-            .Stream();
+            .RawData();
 
         Assert.False(raw.CanWrite);
     }
@@ -56,7 +56,7 @@ public sealed class ReadOnlyStreamTests
     public async Task PartialContent_Stream_CannotBeWrittenTo()
     {
         await using var raw = await new PartialContent(new MemoryStream([1, 2]), 0, 3)
-            .Stream();
+            .RawData();
 
         Assert.False(raw.CanWrite);
     }
@@ -68,7 +68,7 @@ public sealed class ReadOnlyStreamTests
         var location = Guid.NewGuid();
         await contents.Write(location, new MemoryStream([1, 2, 3]));
         await using var raw = await new StoredContent(contents, location)
-            .Stream();
+            .RawData();
 
         Assert.False(raw.CanWrite);
     }

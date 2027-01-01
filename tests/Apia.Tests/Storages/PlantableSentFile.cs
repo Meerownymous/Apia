@@ -13,11 +13,9 @@ public sealed class PlantableSentFile<TDetails>(TDetails details, byte[] rawData
             using var body = new FileBody(rawData);
             using var answer = await browser.PutAsync(sending.Url, body);
             answer.EnsureSuccessStatusCode();
-            await branch.Save<IBlob<TDetails>>(
-                new AsBlob<TDetails>(
-                    details,
-                    storage.Sent(sending.Id)
-                )
+            await branch.SaveBlob(
+                details,
+                storage.Sent(sending.Id)
             );
         }
     );

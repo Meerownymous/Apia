@@ -6,7 +6,7 @@ namespace Apia.File;
 public sealed class FileContents(string directory)
     : ContentsEnvelope(
         (location, raw) => Write(directory, location, raw),
-        location => Stream(directory, location),
+        location => RawData(directory, location),
         locations => Remove(directory, locations)
     )
 {
@@ -39,7 +39,7 @@ public sealed class FileContents(string directory)
 
     private static bool FitsInOneChunk(int filledBytes) => filledBytes is > 0 and < CHUNK_BYTES;
 
-    private static Task<Stream> Stream(string directory, Guid location)
+    private static Task<Stream> RawData(string directory, Guid location)
     {
         try
         {

@@ -38,6 +38,6 @@ public sealed class RawDataLocationQuery<TDetails>(Guid id)
             ? located.Pieces[0].Location
             : throw new InvalidOperationException(
                 $"The raw data of the blob {located.Id} lies in {located.Pieces.Length} pieces, so it has no single "
-                + "location. Read it with Stream()."
+                + "location. Read it with RawData()."
             );
 }

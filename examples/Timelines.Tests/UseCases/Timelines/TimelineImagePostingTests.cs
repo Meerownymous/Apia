@@ -43,7 +43,7 @@ public sealed class TimelineImagePostingTests
         var image = await new ImageByPost(memory.Recall())
             .Run(new(travel.OwnerId, postId))
             .Match(found => found, _ => throw new InvalidOperationException("NoSuchImage"));
-        await using var picture = await image.Stream();
+        await using var picture = await image.RawData();
         using var copy = new MemoryStream();
         await picture.CopyToAsync(copy);
 
@@ -161,7 +161,7 @@ public sealed class TimelineImagePostingTests
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night", "image/jpeg"));
 
         Assert.Empty(
-            await memory.Entities<IBlob<Image>>()
+            await memory.Blobs<Image>()
                 .All()
                 .ToListAsync()
         );

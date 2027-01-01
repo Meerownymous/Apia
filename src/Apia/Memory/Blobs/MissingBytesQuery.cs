@@ -37,7 +37,7 @@ public sealed class MissingBytesQuery<TDetails>(Guid id, TDetails details, long 
 
     private static async Task<long> LengthBytes(IBlob<TDetails> blob)
     {
-        await using var raw = await blob.Stream();
+        await using var raw = await blob.RawData();
         return raw.Length;
     }
 

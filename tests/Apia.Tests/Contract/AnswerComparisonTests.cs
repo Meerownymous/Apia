@@ -290,11 +290,9 @@ public sealed class AnswerComparisonTests
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         var plantingBranch = memory.NewBranch();
-        await plantingBranch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(id, "Night"),
-                new GivenContent(new MemoryStream())
-            )
+        await plantingBranch.SaveBlob(
+            new Poster(id, "Night"),
+            new MemoryStream()
         );
         await plantingBranch.CommitOrThrow();
         var askingBranch = memory.NewBranch();
@@ -303,11 +301,9 @@ public sealed class AnswerComparisonTests
             .All()
             .ToListAsync();
         var meddlingBranch = memory.NewBranch();
-        await meddlingBranch.Save<IBlob<Poster>>(
-            new AsBlob<Poster>(
-                new Poster(id, "Day"),
-                new GivenContent(new MemoryStream())
-            )
+        await meddlingBranch.SaveBlob(
+            new Poster(id, "Day"),
+            new MemoryStream()
         );
         await meddlingBranch.CommitOrThrow();
         await askingBranch.Save(new User(Guid.NewGuid(), "Ada"));

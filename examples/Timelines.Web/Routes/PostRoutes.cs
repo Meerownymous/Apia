@@ -134,7 +134,7 @@ public sealed class PostRoutes(IMemory memory, Func<DateTime> now)
 
     private static async Task<IResult> StreamWithRanges<TDetails>(IBlob<TDetails> blob, string mediaType) =>
         Results.Stream(
-            await blob.Stream(),
+            await blob.RawData(),
             mediaType,
             enableRangeProcessing: true
         );

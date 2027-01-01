@@ -17,7 +17,7 @@ public sealed class StorageContentsTests
             .Write(location, new MemoryStream(raw));
 
         await using var stored = await storage.Contents()
-            .Stream(location);
+            .RawData(location);
         var copy = new MemoryStream();
         await stored.CopyToAsync(copy);
         Assert.Equal(raw, copy.ToArray());
@@ -31,7 +31,7 @@ public sealed class StorageContentsTests
         var location = Guid.NewGuid();
         await contents.Write(location, new MemoryStream(new byte[5 * 1024 * 1024]));
 
-        await using var stored = await contents.Stream(location);
+        await using var stored = await contents.RawData(location);
         Assert.Equal(5 * 1024 * 1024, stored.Length);
     }
 
@@ -48,7 +48,7 @@ public sealed class StorageContentsTests
             )
         );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => contents.Stream(location));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => contents.RawData(location));
     }
 
     [SkippableTheory]
@@ -79,6 +79,6 @@ public sealed class StorageContentsTests
                 .ToArray()
         );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => contents.Stream(location));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => contents.RawData(location));
     }
 }

@@ -33,7 +33,7 @@ public sealed class VideoByPostTests
         var video = await new VideoByPost(memory.Recall())
             .Run(new(travel.OwnerId, postId))
             .Match(found => found, _ => throw new InvalidOperationException("NotShown"));
-        await using var raw = await video.Stream();
+        await using var raw = await video.RawData();
         using var copy = new MemoryStream();
         await raw.CopyToAsync(copy);
 

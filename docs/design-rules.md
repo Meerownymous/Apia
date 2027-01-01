@@ -81,7 +81,7 @@ these words for what objects do. The first four are fixed adjectives:
 - A smart returns a new object of the class that it is named after (SNIP1025_InstantiatingSmart). It leaves out what its
   object already says: `blob.Mapped(…)` makes a `MappedBlob`. A new smart goes below its class, in the same file and in
   a `partial` extension class. The smarts that return a `Task` run what they extend: `OutcomeSmarts`, `CommitSmarts`,
-  `CommitOrThrow` and `EntityOrThrow`. A smart of a feature returns the blueprint, so that you can chain the next one.
+  `CommitOrThrow`, `EntityOrThrow`, `EntityOr` and `SaveBlob`. A smart of a feature returns the blueprint, so that you can chain the next one.
 - If a memory does more for an entity than store it, that is a feature of the entity's blueprint (`IFeature`):
   `BlobFeature`, `SeldomWrittenFeature`. If a memory needs a new option, check whether it can be a feature before you
   add a constructor parameter.
@@ -197,7 +197,7 @@ new AsMemory(
 
 - An app only saves, reads and deletes. How data gets to the storage, such as an upload, stays behind Apia
   ([ADR-0091](adr/0091-an-app-only-saves-a-blob.md)). A piece of raw data is saved like a whole blob:
-  `new AsBlob<Video>(video, new PartialContent(raw, from, sizeBytes))`.
+  `branch.SaveBlob(video, new PartialContent(raw, from, sizeBytes))`.
 
 ### Reading
 
@@ -334,7 +334,7 @@ An exception for a single place needs a pragma, and this table gives the reason:
 | [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` returns both as an `IScope<T>`, which doesn't say where it comes from. Only its class shows whether it is the scope of the details or a given one. |
 | [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the class of a document, in `DirectUpsertOperation` | Marten stores it with each document, and a store is open to any entity. |
 | [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | the extension methods of `OutcomeSmarts` and `CommitSmarts` | They return a `Task`, and none of our classes is one. |
-| [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | `CommitOrThrow` in `BranchSmarts`, `EntityOrThrow` in `EntitySmarts` | They return a `Task`, and none of our classes is one. |
+| [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | `CommitOrThrow` and `SaveBlob` in `BranchSmarts`, `EntityOrThrow` and `EntityOr` in `EntitySmarts` | They return a `Task`, and none of our classes is one. |
 | [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | the extension methods that add a feature to a blueprint, such as `.SeldomWritten()` | They return an `EntityBlueprint`, so that you can chain the next one. |
 | [SNIP1030_MutableState](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1030_MutableState.md) | the refusals in `BatchCommittingTransformOperation` | Marten reports its refusals after the operation is built. |
 | [SNIP1030_MutableState](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1030_MutableState.md) | `BlobBranch`, `RememberingBranch` and `RotatedRevisionIds` | Each keeps what a later call depends on: whether a read has ended, what is remembered since the last write, and whose turn it is. |

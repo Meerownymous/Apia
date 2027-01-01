@@ -11,9 +11,9 @@ Anything that a **Memory** stores, identified by a Guid.
 _Avoid_: Record, document, item, content
 
 **Blob**:
-An **Entity** of opaque raw data of any size. An app reads it as a stream (`Stream`), and a **Memory** writes it to its **Contents**
-(`WriteTo`) when the app saves it. It is a separate entity, and others refer to
-it by its id.
+An **Entity** of opaque raw data of any size. An app saves it with `SaveBlob` and reads it as a stream
+(`RawData`), and a **Memory** writes it to its **Contents** (`WriteTo`). It is a separate entity, and others refer to it
+by its id.
 _Avoid_: Attachment, streamable, asset, file, binary
 
 **Contents**:

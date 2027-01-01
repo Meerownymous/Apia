@@ -16,7 +16,7 @@ public sealed class LocationNotingContents(IContents inner, ICollection<Guid> re
                 throw;
             }
         },
-        inner.Stream,
+        inner.RawData,
         locations =>
         {
             lock (removedLocations)

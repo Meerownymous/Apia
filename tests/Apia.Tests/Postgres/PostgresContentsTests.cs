@@ -21,9 +21,9 @@ public sealed class PostgresContentsTests
         );
         var streams = await Task.WhenAll(
             Enumerable.Range(0, 20)
-                .Select(_ => contents.Stream(location))
+                .Select(_ => contents.RawData(location))
         );
-        var refusal = await Record.ExceptionAsync(() => contents.Stream(location));
+        var refusal = await Record.ExceptionAsync(() => contents.RawData(location));
         foreach (var stream in streams)
             await stream.DisposeAsync();
 
@@ -48,9 +48,9 @@ public sealed class PostgresContentsTests
         );
         var streams = await Task.WhenAll(
             Enumerable.Range(0, 2)
-                .Select(_ => contents.Stream(location))
+                .Select(_ => contents.RawData(location))
         );
-        var refusal = await Record.ExceptionAsync(() => contents.Stream(location));
+        var refusal = await Record.ExceptionAsync(() => contents.RawData(location));
         foreach (var stream in streams)
             await stream.DisposeAsync();
 

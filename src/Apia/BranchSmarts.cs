@@ -1,5 +1,6 @@
 using System.Data;
 using Apia.Memory;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 
@@ -24,6 +25,14 @@ public static class BranchSmarts
                     $"Nothing was written, for this changed since the branch read it: {CommaSeparatedChanges(stale)}."
                 )
             );
+
+    /// <summary>Saves raw data with its details.</summary>
+    public static Task SaveBlob<TDetails>(this IBranch branch, TDetails details, IContent content) =>
+        branch.Save<IBlob<TDetails>>(new AsBlob<TDetails>(details, content));
+
+    /// <summary>Saves the raw data of a stream with its details.</summary>
+    public static Task SaveBlob<TDetails>(this IBranch branch, TDetails details, Stream raw) =>
+        branch.SaveBlob(details, new GivenContent(raw));
 #pragma warning restore SNIP1025_InstantiatingSmart
 
     private static string CommaSeparatedChanges(Stale stale) =>

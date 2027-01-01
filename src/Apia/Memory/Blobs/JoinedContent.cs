@@ -12,14 +12,14 @@ public sealed class JoinedContent(IContents contents, IReadOnlyList<LocatedPiece
 {
     private static async Task<long> SizeOfWhole(IContents contents, LocatedPiece last)
     {
-        await using var raw = await contents.Stream(last.Location);
+        await using var raw = await contents.RawData(last.Location);
         return last.From + raw.Length;
     }
 
     private static async Task<Stream> StreamFromPosition(IContents contents, IReadOnlyList<LocatedPiece> pieces, long position)
     {
         var located = pieces.Last(piece => piece.From <= position);
-        var raw = await contents.Stream(located.Location);
+        var raw = await contents.RawData(located.Location);
         raw.Position = position - located.From;
         return raw;
     }

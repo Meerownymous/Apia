@@ -68,7 +68,7 @@ public sealed class SentContent(AzureTransfer transfer, Guid id)
         var isIn = true;
         try
         {
-            await using var raw = await contents.Stream(location);
+            await using var raw = await contents.RawData(location);
         }
         catch (InvalidOperationException)
         {

@@ -43,7 +43,7 @@ public sealed class TimelineVideoPostingTests
         var video = await new VideoByPost(memory.Recall())
             .Run(new(travel.OwnerId, postId))
             .Match(found => found, _ => throw new InvalidOperationException("NoSuchVideo"));
-        await using var footage = await video.Stream();
+        await using var footage = await video.RawData();
         using var copy = new MemoryStream();
         await footage.CopyToAsync(copy);
 
@@ -161,7 +161,7 @@ public sealed class TimelineVideoPostingTests
         ).Run(new(travel.OwnerId, travel.TimelineId, "Vienna at night, filmed", "video/mp4"));
 
         Assert.Empty(
-            await memory.Entities<IBlob<Video>>()
+            await memory.Blobs<Video>()
                 .All()
                 .ToListAsync()
         );
