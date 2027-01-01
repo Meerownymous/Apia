@@ -100,11 +100,24 @@ public sealed class PostgresContents : ContentsEnvelope
     private static async Task<Stream> SeekableStream(ContentsTable table, Guid location)
     {
         var first = await StreamedFromPart(table, location, 0);
-        return new SeekableRawDataStream(
+        return new ReopeningStream(
             first.Length,
             first.Data,
-            async part => (await StreamedFromPart(table, location, part)).Data
+            position => StreamedFromPosition(table, location, position)
         );
+    }
+
+    private static async Task<Stream> StreamedFromPosition(ContentsTable table, Guid location, long position)
+    {
+        var found = await StreamedFromPart(
+            table,
+            location,
+            (int)(position / PART_BYTES)
+        );
+        await found.Data.ReadExactlyAsync(
+            new byte[position % PART_BYTES]
+        );
+        return found.Data;
     }
 
     private static async Task RemoveIgnoringFailure(ContentsTable table, IReadOnlyCollection<Guid> locations)
@@ -293,88 +306,4 @@ public sealed class PostgresContents : ContentsEnvelope
 
     /// <summary>Length of the raw data, and its bytes starting at one part.</summary>
     private sealed record RawDataPart(long Length, Stream Data);
-
-    /// <summary>Raw data as a stream you can seek in.</summary>
-    // The first read after a seek opens the part at that place and skips the bytes before it.
-    private sealed class SeekableRawDataStream(long length, Stream first, Func<int, Task<Stream>> partAsStream) : Stream
-    {
-#pragma warning disable SNIP1030_MutableState
-        private long position;
-        private long readerPosition;
-        private Stream reader = first;
-#pragma warning restore SNIP1030_MutableState
-
-        public override bool CanRead => true;
-
-        public override bool CanSeek => true;
-
-        public override bool CanWrite => false;
-
-        public override long Length => length;
-
-        public override long Position
-        {
-            get => position;
-            set => position = value;
-        }
-
-        public override void Flush()
-        {
-        }
-
-        public override long Seek(long offset, SeekOrigin origin)
-        {
-            position = origin switch
-            {
-                SeekOrigin.Begin => offset,
-                SeekOrigin.Current => position + offset,
-                _ => length + offset
-            };
-            return position;
-        }
-
-        public override int Read(byte[] buffer, int offset, int count) =>
-            ReadAsync(
-                buffer.AsMemory(offset, count)
-            ).AsTask()
-                .GetAwaiter()
-                .GetResult();
-
-        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellation = default)
-        {
-            var readBytes = 0;
-            if (position < length)
-            {
-                await MoveReaderToPosition(cancellation);
-                readBytes = await reader.ReadAsync(buffer, cancellation);
-                position += readBytes;
-                readerPosition += readBytes;
-            }
-            return readBytes;
-        }
-
-        public override void SetLength(long value) => throw new NotSupportedException();
-
-        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-                reader.Dispose();
-            base.Dispose(disposing);
-        }
-
-        private async Task MoveReaderToPosition(CancellationToken cancellation)
-        {
-            if (readerPosition != position)
-            {
-                await reader.DisposeAsync();
-                var part = (int)(position / PART_BYTES);
-                reader = await partAsStream(part);
-                readerPosition = (long)part * PART_BYTES;
-                await reader.ReadExactlyAsync(new byte[position - readerPosition], cancellation);
-                readerPosition = position;
-            }
-        }
-    }
 }

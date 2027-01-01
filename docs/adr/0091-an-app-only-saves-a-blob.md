@@ -1,0 +1,45 @@
+---
+status: accepted
+---
+
+# An app only saves a blob, also in pieces
+
+Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) and [ADR-0048](0048-a-blobs-details-are-an-entity.md).
+
+## Decision
+
+An app only saves, reads and deletes. How raw data gets to the storage, such as an upload, stays behind Apia. If it comes
+in pieces, the app saves the blob once for each:
+
+```csharp
+new AsBlob<Video>(video, new PartialContent(raw, from, sizeBytes))
+```
+
+As soon as every byte is there, the blob is readable.
+
+## Why
+
+If the connection breaks after 3 GB, a user only sends the missing piece again.
+
+## Consequences
+
+- Pieces belong together if they have the same blob id, details and size.
+- Pieces come in any order, at the same time and to different servers. If two have the same byte, the later one counts.
+- Until the last piece is there, a replaced blob stays as it was. A new one is only found by its id, once a piece is
+  committed, and its `Stream` throws.
+- A scope checks each piece like every other save.
+- If a repeated piece comes after the last one, it waits as the first piece of a next blob.
+- A piece older than seven days is removed when another blob is whole.
+
+## Rejected
+
+- An upload that the app begins, writes to and completes: `IBlob<T>` got three more members, and the app had to know the
+  state of the upload.
+- Pieces noted in the location of the blob: pieces at the same time would make each other stale.
+- Copying the pieces together: a blob of 3 GB would be written twice.
+
+## Format
+
+Each piece is raw data at its own location and an entity `BlobPiece<T>`, with an index on `BlobId` and one on
+`ArrivedAt`. The branch that finds all bytes after its commit writes the `BlobLocation<T>` with every piece, and deletes
+the entities.

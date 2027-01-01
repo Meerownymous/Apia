@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Indexes;
 using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
@@ -12,6 +13,8 @@ namespace Apia.Tests.Storing;
 public sealed class ValueHidingFeature(string member, object value) : IFeature
 {
     public IIdentities Identities<T>() => new EmptyIdentities();
+
+    public IIndexes Indexes<T>() => new EmptyIndexes();
 
     public IMemory Imprinted<T>(IIdentities identities, IMemory memory, IContents contents) => memory;
 

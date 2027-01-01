@@ -193,6 +193,12 @@ new AsMemory(
   `examples/ResourcePlanning`. Never repeat a use case that reads a stream, such as an upload, because the second run
   finds it empty.
 
+### Storage
+
+- An app only saves, reads and deletes. How data gets to the storage, such as an upload, stays behind Apia
+  ([ADR-0091](adr/0091-an-app-only-saves-a-blob.md)). A piece of raw data is saved like a whole blob:
+  `new AsBlob<Video>(video, new PartialContent(raw, from, sizeBytes))`.
+
 ### Reading
 
 - `EntitySmarts` gives you the entities of a branch and of a memory in the same way: `branch.Entities<Post>()` is an
@@ -337,5 +343,5 @@ An exception for a single place needs a pragma, and this table gives the reason:
 | [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | the extension methods of `OutcomeSmarts` and `CommitSmarts` | They return a `Task`, and none of our classes is one. |
 | [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | `CommitOrThrow` in `BranchSmarts`, `EntityOrThrow` in `EntitySmarts` | They return a `Task`, and none of our classes is one. |
 | [SNIP1025_InstantiatingSmart](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1025_InstantiatingSmart.md) | the extension methods that add a feature to a blueprint, such as `.SeldomWritten()` | They return an `EntityBlueprint`, so that you can chain the next one. |
-| [SNIP1030_MutableState](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1030_MutableState.md) | the refusals in `BatchCommittingTransformOperation`, and the position in the raw data stream of `PostgresContents` | Marten reports its refusals after the operation is built, and a `Stream` of .NET keeps its position. |
+| [SNIP1030_MutableState](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1030_MutableState.md) | the refusals in `BatchCommittingTransformOperation` | Marten reports its refusals after the operation is built. |
 | [SNIP1030_MutableState](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1030_MutableState.md) | `BlobBranch`, `RememberingBranch` and `RotatedRevisionIds` | Each keeps what a later call depends on: whether a read has ended, what is remembered since the last write, and whose turn it is. |

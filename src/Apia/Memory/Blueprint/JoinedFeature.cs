@@ -1,4 +1,5 @@
 using Apia.Identity;
+using Apia.Indexes;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch.Counts;
 using Apia.Memory.Store;
@@ -11,6 +12,12 @@ public sealed class JoinedFeature(params IFeature[] given) : IFeature
     public IIdentities Identities<T>() =>
         new JoinedIdentities(
             given.Select(each => each.Identities<T>())
+                .ToArray()
+        );
+
+    public IIndexes Indexes<T>() =>
+        new JoinedIndexes(
+            given.Select(each => each.Indexes<T>())
                 .ToArray()
         );
 
