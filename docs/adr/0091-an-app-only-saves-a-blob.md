@@ -9,27 +9,28 @@ Amends [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) and [ADR-0048](0048-a
 
 ## Decision
 
-An app only saves, reads and deletes. How raw data gets to the storage, such as an upload, stays behind Apia. If it comes
-in pieces, the app saves the blob once for each:
+An app only saves, reads and deletes. Uploads stay behind Apia. If raw data comes in pieces, the
+app saves the blob once for each:
 
 ```csharp
-new AsBlob<Video>(video, new PartialContent(raw, from, sizeBytes))
+await branch.SaveBlob(video, new PartialContent(raw, from, sizeBytes));
 ```
 
-As soon as every byte is there, the blob is readable.
+Once every byte is there, the blob is readable.
 
 ## Why
 
-If the connection breaks after 3 GB, a user only sends the missing piece again.
+If the connection breaks after 3 GB, a user only resends the missing piece.
 
 ## Consequences
 
-- Pieces belong together if they have the same blob id, details and size. An app that replaces files adds a
-  mark of the file to the details, such as a hash.
-- Pieces come in any order, at the same time and to different servers. If two have the same byte, the later one counts.
-- Until the last piece is there, a replaced blob stays as it was. A new one is only found by its id, once a piece is
-  committed, and its `Stream` throws.
-- A scope checks each piece like every other save.
+- Pieces belong together if they have the same blob id, details and size. Where they overlap, their bytes must be equal.
+  An app that replaces files adds a mark of the file to the details, such as a hash.
+- Pieces come in any order, at the same time and to different servers. If one comes twice, the later one counts.
+- Until the last piece is there, a replaced blob stays as it was. A new one is only found by its id, and its
+  `RawData` throws.
+- Reading a blob in pieces fails if it is replaced meanwhile.
+- A scope checks each piece like any save.
 - If a repeated piece comes after the last one, it waits as the first piece of a next blob.
 - A piece older than seven days is removed when another blob is whole.
 

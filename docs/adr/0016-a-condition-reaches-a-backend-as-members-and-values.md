@@ -26,7 +26,7 @@ for a backend in two steps. A scope's condition goes the same way.
 
 ## Why
 
-We chose the set by trying it on a real Postgres. Marten refused `post.Content.Length`. It could only parse
+We tried the set on a real Postgres. Marten refused `post.Content.Length`. It could only parse
 `new[] {…}.Contains(post.AuthorId)` if the array was already evaluated. Ram and File answered both.
 
 `Any` came with #63. Postgres gave a different answer for `==` on the time of an item, so it only compares keys.
@@ -36,13 +36,14 @@ stores it as text.
 
 ## Consequences
 
-- Times in a collection lose their zones, as a single time does
+- Times in a collection lose their zones, as single times do
   ([ADR-0015](0015-a-conditions-times-reach-a-backend-without-a-zone.md)).
 - Npgsql refuses an array of an enum. So a Postgres store compares an enum member with each value of a collection.
-- Values are evaluated once a read.
+- Each read evaluates values once.
 - A value that contains a lambda, like `ids.First(id => id != Guid.Empty)`, is refused.
 - If the rule of a scope is outside the language, `IScope.Condition` returns `None`, and `CanRead` applies the rule.
 
 ## Rejected
 
-- Let the backend filter what it can translate, and filter the rest in process: it reads every entity of the kind.
+- Let the backend filter what it can translate, and filter the rest in process: it reads every entity of the kind. Entities
+  can allow it ([ADR-0074](0074-an-entity-allows-unwarped-filtering-in-its-blueprint.md)).

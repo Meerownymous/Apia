@@ -914,7 +914,7 @@ its PUT. A few things to know:
 | CORS | The bucket or the storage account must allow PUT and GET from the address of the web page |
 | Size | A file has at most about 5 GB, and if the connection breaks, the browser starts over |
 | URL | Anyone who has the URL can use it until it expires |
-| Leftovers | Saving a sent file also removes files whose URL expired more than a day ago |
+| Leftovers | Saving a sent file also looks at the 100 oldest ones, and removes those whose URL expired more than a day ago |
 | Another storage | If the blueprint names another contents, the bytes pass through the app, and `Loading` finds nothing |
 | Pieces | A blob saved in pieces has no single location, and the query answers `NoSingleLocation` |
 | Tests | We test this with MinIO and Azurite, and not yet with S3 and Azure themselves |
@@ -1100,8 +1100,9 @@ We start with one of two templates in `templates`:
 We pack the templates and the packages from this repository:
 
 ```bash
-# We pack Apia and its templates.
-for project in Apia Apia.Ram Apia.Snippers; do
+# We pack Apia, its storages, its rules and its templates.
+for project in Apia Apia.Ram Apia.File Apia.Postgres \
+    Apia.S3 Apia.Azure Apia.Snippers; do
     dotnet pack src/$project -o packages
 done
 dotnet pack templates/Apia.Templates.csproj -o packages
@@ -1133,7 +1134,7 @@ await AssertMemory.Commits(() =>
 );
 ```
 
-These classes check what a memory answers. The template brings them along:
+These classes check what a memory answers. The template `apia` brings them along:
 
 | We write | It fails |
 |---|---|

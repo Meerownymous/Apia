@@ -23,15 +23,15 @@ If a warp answered a query in a branch, the query is asked again through that wa
 
 ## Why
 
-Guardrail 6 put the warp into the commit's transaction. The revisions already make answer and write one step.
+Guardrail 6 of ADR-0004 put the warp into the commit's transaction. The revisions already make both one step.
 
 Inside the transaction, every commit pays for the statement again. If the statement scans the posts there, it conflicts
 with every commit that writes one.
 
 ## Consequences
 
-- A commit only notices what is written through a memory.
-- A warp must be deterministic. One that reads a clock gives `Stale` whenever it is asked again.
+- A commit only notices what is written through a memory. Rows written past it move no revision.
+- A warp must be deterministic. One that reads a clock always gives `Stale`.
 - A warp can't reach a session of the branch.
 - Amends guardrail 6 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md).
 
