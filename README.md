@@ -1122,7 +1122,7 @@ Pool sizes and settings: [ADR-0027](docs/adr/0027-a-postgres-memory-is-composed-
 ## Use cases as chains with Eluvion
 
 If a use case has many steps, we can write it as a chain with [Eluvion](https://github.com/Meerownymous/Eluvion). The
-package `Apia.Eluvion` has the steps that write through a branch:
+package `Apia.Eluvion` has the steps that write through a branch. [Two of our examples](#examples) use them:
 
 ```csharp
 public sealed class PostTagging(IMemorizing memorizing)
@@ -1287,6 +1287,8 @@ If we plant an entity with an id that is already stored, it replaces what was th
 | [`examples/Timelines`](examples/Timelines) | Timelines with posts and tags, and a web page over every use case. |
 | [`examples/ResourcePlanning`](examples/ResourcePlanning) | Managers plan employees, with scopes that read the memory. |
 | [`examples/SocialNetwork`](examples/SocialNetwork) | Three bounded contexts in one memory. |
+| [`examples/Timelines.Eluvion`](examples/Timelines.Eluvion) | Use cases of Timelines as chains, over the same entities. |
+| [`examples/SocialNetwork.Eluvion`](examples/SocialNetwork.Eluvion) | Use cases of SocialNetwork as chains, over the same entities. |
 
 Each example has a test project that runs every use case on RAM, File and Postgres.
 

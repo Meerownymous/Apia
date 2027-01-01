@@ -19,6 +19,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\SocialNetwork\SocialNetwork.csproj" />
+        <ProjectReference Include="..\SocialNetwork.Eluvion\SocialNetwork.Eluvion.csproj" />
         <ProjectReference Include="..\..\tests\Apia.Test.Shared\Apia.Test.Shared.csproj" />
     </ItemGroup>
 

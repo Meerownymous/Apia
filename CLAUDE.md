@@ -125,7 +125,8 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ### Eluvion
 
-- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that project references Eluvion (docs/adr/0098).
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Of the projects in `src`, only that one references Eluvion (docs/adr/0098).
+- `examples/Timelines.Eluvion` and `examples/SocialNetwork.Eluvion` contain only use cases and their steps. They take the entities, queries and blueprint from the example without Eluvion, and their tests are in the folder `Eluvion` of its test project.
 - `CommittedBranch` turns `Stale` into the `Conflict` of Replycate. The use case writes the reason: `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals, `CraftOrElse` puts the `Conflict` beside them: `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
 
 ### Folders

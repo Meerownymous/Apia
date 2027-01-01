@@ -34,6 +34,64 @@ public sealed class ChangesByPost(IRecall recall)
 }
 ```
 
+## Write a use case with Eluvion
+
+If a use case has many steps, write it as a chain with [Eluvion](https://github.com/Meerownymous/Eluvion). Add the
+package `Apia.Eluvion`, which brings Eluvion along:
+
+```csharp
+public sealed class PostTagging(IMemorizing memorizing)
+    : UseCaseEnvelope<
+        PostTagging.Wish,
+        OneOf<Success, NoSuch<Guid>, Conflict>
+    >(seed =>
+    {
+        var branch = memorizing.NewBranch();
+        return seed
+            .VerifiedAgainst(new UnknownPost(branch))
+            .Craft(new WishAsTag())
+            .Effect(new InBranch<Tag>(branch))
+            .Craft(new Succeeded<Tag>())
+            .CraftOrElse(
+                new CommittedBranch<Success>(
+                    branch, "The post changed in the meantime."
+                ),
+                (_, conflict) => conflict
+            );
+    })
+{
+    public sealed record Wish(Guid PostId, string Label);
+}
+```
+
+| You need | Write |
+| --- | --- |
+| A branch | Open it inside the chain, so that each run has its own |
+| A refusal | One of `Replycate`: `NoSuch`, `Incomplete`, `Unacceptable`, `Forbidden` or `Conflict`, without a record of your own |
+| A check before the chain | `.VerifiedAgainst(…)` with a step for each refusal |
+| To save or delete | `new InBranch<Tag>(branch)` or `new DeletionsInBranch<Tag>(branch)` |
+| `Success` at the end | A step of your own: `Succeeded<T>() : CraftEnvelope<T, Success>(_ => new Success())` |
+| To commit | `new CommittedBranch<Success>(branch, reason)` as the last step. The reason contains nothing stored |
+| To run it | `.Yield(wish)` |
+
+`IUseCase` and `UseCaseEnvelope` come from Eluvion, so delete your own once every use case is a chain.
+
+The wish and the outcome follow the rules above. The package `Eluvion.Snippers.Harsh` checks them in the build if
+`.editorconfig` names your entities:
+
+```ini
+[*.cs]
+eluvion.stored_namespaces = Shop.UseCases
+eluvion.stored_types = Stale
+```
+
+Two examples show whole use cases:
+
+| Example | Shows |
+| --- | --- |
+| [Timelines.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/Timelines.Eluvion) | Writing, deleting, reading and images, each in one person's memory |
+| [SocialNetwork.Eluvion](https://github.com/Meerownymous/Apia/tree/main/examples/SocialNetwork.Eluvion) | Members, follows and likes, with a `Conflict` for what is there already |
+
 ## Before you add a member to an entity
 
 Ask: may many people change it at once? If so, all but one of the overlapping commits are `Stale`, and

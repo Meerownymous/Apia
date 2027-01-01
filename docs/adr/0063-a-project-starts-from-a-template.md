@@ -20,7 +20,7 @@ likes overlap.
 
 - All advice for agents is in one file. `docs/writing.md` says what earns an entry.
 - A project keeps the copy from the day it was created. Whatever an analyzer can find goes into `Apia.Modelling`.
-- `scripts/template-check` packs the library, creates a project from the template and runs its tests. CI runs it.
+- `scripts/template-check` packs the library, creates a project from the template and runs its tests. It also builds the project with Snippers.Harsh. CI runs it.
 
 ## Rejected
 
