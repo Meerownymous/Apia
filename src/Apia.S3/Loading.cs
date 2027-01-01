@@ -1,4 +1,5 @@
 using Amazon.S3;
+using Apia.Memory.Blobs;
 
 namespace Apia.S3;
 
@@ -9,4 +10,12 @@ public sealed record Loading(Uri Url)
     public Loading(S3Transfer transfer, Guid location) : this(new SignedUrl(transfer, $"{location:N}", HttpVerb.GET)) { }
 
     private Loading(SignedUrl signed) : this(signed.Url) { }
+}
+
+/// <summary>Extensions for a transfer between a browser and a bucket.</summary>
+public static partial class S3TransferSmarts
+{
+    /// <summary>URL that a browser loads the raw data at this location from.</summary>
+    /// <remarks>A <see cref="RawDataLocationQuery{TDetails}"/> gives the location of a blob.</remarks>
+    public static Loading Loading(this S3Transfer transfer, Guid location) => new Loading(transfer, location);
 }

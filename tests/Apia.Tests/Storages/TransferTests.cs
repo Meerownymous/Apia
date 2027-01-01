@@ -10,6 +10,7 @@ using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Planting;
 using Xunit;
+using Xunit.Sdk;
 
 namespace Apia.Tests.Storages;
 
@@ -29,7 +30,11 @@ public sealed class TransferTests
             .Plant(memory);
         var location = await memory.Recall()
             .Projection(new RawDataLocationQuery<Poster>(id))
-            .Match(found => found, _ => Guid.Empty, _ => Guid.Empty);
+            .Match(
+                found => found,
+                notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
+                noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
+            );
 
         Assert.Equal(
             raw,
@@ -113,7 +118,7 @@ public sealed class TransferTests
         await new PlantableBlob<Poster>(new Poster(id, "Day"), [7])
             .Plant(memory);
         await branch.Commit()
-            .Switch(_ => { }, _ => { });
+            .Switch(committed => throw new XunitException("The first commit was not stale."), stale => { });
 
         Assert.Single(removed);
     }
@@ -136,7 +141,7 @@ public sealed class TransferTests
         await new PlantableBlob<Poster>(new Poster(id, "Day"), [7])
             .Plant(memory);
         await branch.Commit()
-            .Switch(_ => { }, _ => { });
+            .Switch(committed => throw new XunitException("The first commit was not stale."), stale => { });
         await sent.Plant(memory);
         var blob = await AssertMemory.Finds(() =>
             memory.Entities<IBlob<Poster>>()
@@ -145,6 +150,27 @@ public sealed class TransferTests
         await using var raw = await blob.RawData();
 
         Assert.Equal(3, raw.Length);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(StorageBundle))]
+    public async Task Save_RemovesTheCopy_WhenReadingItBackFails(IStorage storage)
+    {
+        var sentId = Guid.CreateVersion7();
+        var location = Guid.NewGuid();
+        await storage.Send(sentId, [1, 2, 3]);
+        await Record.ExceptionAsync(() =>
+            storage.Sent(sentId)
+                .WriteTo(
+                    new ReadFailingContents(storage.Contents()),
+                    location
+                )
+        );
+
+        await Assert.ThrowsAsync<MissingRawDataException>(() =>
+            storage.Contents()
+                .RawData(location)
+        );
     }
 
     [SkippableTheory]
@@ -158,7 +184,11 @@ public sealed class TransferTests
             .Plant(memory);
         var replaced = await memory.Recall()
             .Projection(new RawDataLocationQuery<Poster>(id))
-            .Match(found => found, _ => Guid.Empty, _ => Guid.Empty);
+            .Match(
+                found => found,
+                notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
+                noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
+            );
         var sentId = Guid.CreateVersion7();
         await storage.Send(sentId, [1, 2, 3]);
         await new PlantableContent<Poster>(
@@ -166,7 +196,7 @@ public sealed class TransferTests
             storage.Sent(sentId)
         ).Plant(memory);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<MissingRawDataException>(() =>
             storage.Contents()
                 .RawData(replaced)
         );
@@ -207,7 +237,7 @@ public sealed class TransferTests
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<MissingSentFileException>(() =>
             new PlantableContent<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
                 storage.Sent(Guid.CreateVersion7())
@@ -232,7 +262,7 @@ public sealed class TransferTests
             storage.Sent(newId)
         ).Plant(memory);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<MissingSentFileException>(() =>
             storage.Sent(oldId)
                 .RawData()
         );

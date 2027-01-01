@@ -13,3 +13,10 @@ public sealed record Sending(Guid Id, Uri Url)
 
     private Sending(Guid id, SignedUrl signed) : this(id, signed.Url) { }
 }
+
+/// <summary>Extensions for a transfer between a browser and a bucket.</summary>
+public static partial class S3TransferSmarts
+{
+    /// <summary>New place that a browser can send a file to.</summary>
+    public static Sending Sending(this S3Transfer transfer) => new Sending(transfer);
+}

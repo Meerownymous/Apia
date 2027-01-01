@@ -1,3 +1,4 @@
+using Apia.Memory.Blobs;
 using Azure.Storage.Sas;
 
 namespace Apia.Azure;
@@ -14,4 +15,12 @@ public sealed record Loading(Uri Url)
         )
     {
     }
+}
+
+/// <summary>Extensions for a transfer between a browser and a container.</summary>
+public static partial class AzureTransferSmarts
+{
+    /// <summary>URL that a browser loads the raw data at this location from.</summary>
+    /// <remarks>A <see cref="RawDataLocationQuery{TDetails}"/> gives the location of a blob.</remarks>
+    public static Loading Loading(this AzureTransfer transfer, Guid location) => new Loading(transfer, location);
 }

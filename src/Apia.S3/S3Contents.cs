@@ -42,7 +42,7 @@ public sealed class S3Contents(IAmazonS3 client, string bucket)
         var begun = await client.InitiateMultipartUploadAsync(bucket, $"{location:N}");
         try
         {
-            var sent = await SentParts(client, begun, raw, part);
+            var sent = await SendParts(client, begun, raw, part);
             await client.CompleteMultipartUploadAsync(
                 new CompleteMultipartUploadRequest
                 {
@@ -71,7 +71,7 @@ public sealed class S3Contents(IAmazonS3 client, string bucket)
         }
     }
 
-    private static async Task<List<PartETag>> SentParts(
+    private static async Task<List<PartETag>> SendParts(
         IAmazonS3 client, InitiateMultipartUploadResponse begun, Stream raw, MemoryStream part
     )
     {
@@ -144,11 +144,7 @@ public sealed class S3Contents(IAmazonS3 client, string bucket)
         }
         catch (AmazonS3Exception exception) when (exception.StatusCode == HttpStatusCode.NotFound)
         {
-            throw new InvalidOperationException(
-                $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-                + "since that blob was read. Read the blob again.",
-                exception
-            );
+            throw new MissingRawDataException(location, exception);
         }
     }
 

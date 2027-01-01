@@ -8,6 +8,7 @@ using Apia.Tests.Backend;
 using Apia.Tests.Entities;
 using Apia.Tests.Planting;
 using Xunit;
+using Xunit.Sdk;
 
 namespace Apia.Tests.Contract;
 
@@ -24,7 +25,11 @@ public sealed class RawDataLocationQueryTests
             .Plant(memory);
         var location = await memory.Recall()
             .Projection(new RawDataLocationQuery<Poster>(id))
-            .Match(found => found, _ => Guid.Empty, _ => Guid.Empty);
+            .Match(
+                found => found,
+                notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
+                noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
+            );
         await using var raw = await contents.RawData(location);
 
         Assert.Equal(3, raw.Length);

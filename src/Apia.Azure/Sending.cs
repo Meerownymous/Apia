@@ -22,3 +22,10 @@ public sealed record Sending(Guid Id, Uri Url)
     {
     }
 }
+
+/// <summary>Extensions for a transfer between a browser and a container.</summary>
+public static partial class AzureTransferSmarts
+{
+    /// <summary>New place that a browser can send a file to.</summary>
+    public static Sending Sending(this AzureTransfer transfer) => new Sending(transfer);
+}

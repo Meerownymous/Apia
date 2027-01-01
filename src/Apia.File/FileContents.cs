@@ -56,20 +56,13 @@ public sealed class FileContents(string directory)
         }
         catch (FileNotFoundException exception)
         {
-            throw MissingRawDataException(location, exception);
+            throw new MissingRawDataException(location, exception);
         }
         catch (DirectoryNotFoundException exception)
         {
-            throw MissingRawDataException(location, exception);
+            throw new MissingRawDataException(location, exception);
         }
     }
-
-    private static InvalidOperationException MissingRawDataException(Guid location, Exception exception) =>
-        new(
-            $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-            + "since that blob was read. Read the blob again.",
-            exception
-        );
 
     private static Task Remove(string directory, IReadOnlyCollection<Guid> locations)
     {
