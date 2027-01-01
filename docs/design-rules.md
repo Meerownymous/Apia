@@ -51,8 +51,8 @@ the page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds and
   names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
 - A participle in a name tells you who did it, because each verb belongs to only one pillar: blueprints imprint, warps
   warp, scopes scope. So there are `ImprintedMemory`, `WarpedMemory` and `ScopedMemory`.
-- SNIP4001 to SNIP4010 check the names in the build. The classes of `ICondition`, `IFact` and `IUseCase` have no noun in
-  their names, as [Exceptions to Snippers](#exceptions-to-snippers) says.
+- SNIP4001 to SNIP4010 check the names in the build. The classes of `ICondition`, `IFact`, `IUseCase`, `ICraft` and
+  `IEffect` have no noun in their names, as [Exceptions to Snippers](#exceptions-to-snippers) says.
 
 ### Words
 
@@ -146,8 +146,9 @@ new AsMemory(
 ## Query
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`, and its name ends in `Query`.
-- A count is a `CountQuery`, and an app writes no warp for it. Only its terms are declared outside the query
-  ([ADR-0082](adr/0082-a-count-needs-no-warp-of-its-own.md)).
+- A count is a `CountQuery`, and the newest entity of each key is a `NewestByKeyQuery`. An app writes no warp for them,
+  and only their terms are declared outside the query ([ADR-0082](adr/0082-a-count-needs-no-warp-of-its-own.md),
+  [ADR-0093](adr/0093-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
 - A warp's name ends in `Warp`: `GivenPostCountWarp`.
 - A query keeps the values it asks with private. If a warp answers the query, the values are a record named `Terms`,
   nested in the query. The query passes them to the `TermedAggregateQuery` or `TermedProjectionQuery` it is made of:
@@ -204,6 +205,15 @@ new AsMemory(
   `EntitiesOfBranch<Post>`.
 - Ask a branch or a memory for an aggregate query: `branch.Aggregate(new TagsByPostsQuery(postIds))` is an
   `AggregateOfBranch`. Ask a recall for a projection: `branch.Recall().Projection(…)`.
+
+### Eluvion
+
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Only that
+  project references Eluvion ([ADR-0098](adr/0098-steps-of-eluvion-over-a-branch.md)).
+- `CommittedBranch` turns `Stale` into the `Conflict` of Eluvion. The use case writes the reason:
+  `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals,
+  `CraftOrElse` puts the `Conflict` beside them:
+  `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
 
 ### Folders
 
@@ -313,7 +323,7 @@ itself. An app installs it as `Apia.Snippers.Harsh`, which fails the build, or a
 
 | Rule | What is allowed | Why |
 | --- | --- | --- |
-| [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) | the classes of `ICondition`, `IFact` and `IUseCase` | A condition and a fact are named after what they state, and a use case after what it does. |
+| [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) | the classes of `ICondition`, `IFact`, `IUseCase`, `ICraft` and `IEffect` | A condition and a fact are named after what they state, a use case after what it does, and a step of Eluvion after its result. |
 
 An exception for a single place needs a pragma, and this table gives the reason:
 
