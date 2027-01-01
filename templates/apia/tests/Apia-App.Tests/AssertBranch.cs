@@ -25,8 +25,6 @@ public static class AssertBranch
         string.Join(
             ", ",
             stale.Changes.Select(change => $"{change.Entity.Name} {change.Id}")
-                .Concat(
-                    stale.Answers.Select(answer => answer.Query)
-                )
+                .Concat(stale.Answers.Select(answer => answer.Query))
         );
 }
