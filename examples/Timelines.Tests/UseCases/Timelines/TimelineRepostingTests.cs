@@ -4,7 +4,7 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Test.Shared.Backends;
-using Apia.Test.Shared.Seeding;
+using Apia.Test.Shared.Planting;
 using Timelines.Tests.Memory;
 using Timelines.Tests.Scenarios;
 using Timelines.UseCases;
@@ -35,11 +35,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
         await new TimelineReposting(
             memory.Memorizing(),
@@ -70,11 +70,11 @@ public sealed class TimelineRepostingTests
         var videoId = Guid.NewGuid();
         await new Scenario(
             new Mp4Video(videoId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingVideoPost(postId, videoId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
         await new TimelineReposting(
             memory.Memorizing(),
@@ -105,11 +105,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
         await new TimelineReposting(
             memory.Memorizing(),
@@ -136,11 +136,11 @@ public sealed class TimelineRepostingTests
         var stranger = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(new Timeline(Guid.NewGuid(), stranger, "Reading"))
+            new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), stranger, "Reading"))
         ).Plant(memory);
         var strangerTimeline = await memory.Entities<Timeline>()
             .All()
@@ -171,11 +171,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(strangers)
+            new PlantableEntity<Timeline>(strangers)
         ).Plant(memory);
 
         Assert.True(
@@ -201,11 +201,11 @@ public sealed class TimelineRepostingTests
         var reading = new Timeline(Guid.NewGuid(), person, "Reading");
         var postId = Guid.NewGuid();
         await new Scenario(
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingPost(postId, "just words")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
 
         Assert.True(
@@ -228,11 +228,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
 
         Assert.True(
@@ -260,11 +260,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
         await new TimelineReposting(
             new CommitDelayingMemorizing(
@@ -294,11 +294,11 @@ public sealed class TimelineRepostingTests
         var imageId = Guid.NewGuid();
         await new Scenario(
             new JpegImage(imageId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingImagePost(postId, imageId, "Vienna at night")
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
 
         Assert.True(
@@ -328,11 +328,11 @@ public sealed class TimelineRepostingTests
         await new Scenario(
             new JpegImage(image.BlobId, person, 1, 2, 3),
             new Mp4Video(video.BlobId, person, 1, 2, 3),
-            new Seed<Timeline>(
+            new PlantableEntity<Timeline>(
                 new Timeline(Guid.NewGuid(), person, "Travel"),
                 new BelongingShowingPost(postId, "Vienna at night", image, video)
             ),
-            new Seed<Timeline>(reading)
+            new PlantableEntity<Timeline>(reading)
         ).Plant(memory);
         await new TimelineReposting(
             memory.Memorizing(),

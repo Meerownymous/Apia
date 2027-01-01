@@ -3,7 +3,7 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
 
-namespace Apia.Test.Shared.Seeding;
+namespace Apia.Test.Shared.Planting;
 
 /// <summary>Entities to put into a memory in one commit.</summary>
 public interface IPlantable

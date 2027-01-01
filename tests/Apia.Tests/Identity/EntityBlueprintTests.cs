@@ -7,7 +7,7 @@ using Apia.Ram;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
-using Apia.Tests.Seeding;
+using Apia.Tests.Planting;
 using Xunit;
 
 namespace Apia.Tests.Identity;
@@ -195,7 +195,7 @@ public sealed class EntityBlueprintTests
             .WithBlobs()
             .In(backend);
         var night = new Poster(Guid.NewGuid(), "Night");
-        await new BlobSeed<Poster>(night, [1])
+        await new PlantableBlob<Poster>(night, [1])
             .Plant(memory);
         var blob = await memory.Entities<IBlob<Poster>>()
             .Entity(night.PosterId)
@@ -214,7 +214,7 @@ public sealed class EntityBlueprintTests
             new BlobFeature()
         );
         var night = new Poster(Guid.NewGuid(), "Night");
-        await new BlobSeed<Poster>(night, [1])
+        await new PlantableBlob<Poster>(night, [1])
             .Plant(
                 blueprint.In(backend)
             );

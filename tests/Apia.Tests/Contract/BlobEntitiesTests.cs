@@ -5,7 +5,7 @@ using Apia.Ram;
 using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
-using Apia.Tests.Seeding;
+using Apia.Tests.Planting;
 using Apia.Tests.Storing;
 using Xunit;
 
@@ -19,7 +19,7 @@ public sealed class BlobEntitiesTests
         var memory = new FreshRamMemories()
             .Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        await new BlobSeed<Poster>(new Poster(id, "Night"), [1, 2, 3])
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), [1, 2, 3])
             .Plant(memory);
         var gate = new TaskCompletionSource();
         var blob = new BlobEntities<Poster>(

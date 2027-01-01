@@ -16,9 +16,9 @@ public sealed class CommitsBesideReadersTests
         const double SECONDS = 1.5;
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "read all the time", 0, DateTime.UnixEpoch);
-        var seedingBranch = memory.NewBranch();
-        await seedingBranch.Save(post);
-        await seedingBranch.CommitOrThrow();
+        var plantingBranch = memory.NewBranch();
+        await plantingBranch.Save(post);
+        await plantingBranch.CommitOrThrow();
         using var readingTime = new CancellationTokenSource(
             TimeSpan.FromSeconds(SECONDS)
         );
