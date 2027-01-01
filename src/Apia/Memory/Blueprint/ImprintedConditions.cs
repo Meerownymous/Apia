@@ -19,7 +19,7 @@ public sealed class ImprintedConditions<T>(IBlueprint blueprint, Expression<Func
         var entities = blueprint
             .Imprinted(
                 new ConditionNotingStore<T>(reads),
-                new StoreCountedReads(new UnreadStores(), counts),
+                new StoreCountedReads(new EmptyStores(), counts),
                 counts
             ).Matching(conditions);
         return reads.Where(read => ReferenceEquals(read.Entities, entities))
@@ -30,7 +30,7 @@ public sealed class ImprintedConditions<T>(IBlueprint blueprint, Expression<Func
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>Stores without entities.</summary>
-    private sealed class UnreadStores : IStores
+    private sealed class EmptyStores : IStores
     {
         public IStore<TEntity> Store<TEntity>() => new ConditionNotingStore<TEntity>([]);
     }
@@ -52,14 +52,14 @@ public sealed class ImprintedConditions<T>(IBlueprint blueprint, Expression<Func
             Expression<Func<TEntity, bool>>[] conditions
         )
         {
-            var entities = new NoEntities<TEntity>();
+            var entities = new EmptyEntities<TEntity>();
             reads.Add((entities, conditions));
             return entities;
         }
     }
 
     /// <summary>Empty stream that is an object of its own.</summary>
-    private sealed class NoEntities<TEntity> : IAsyncEnumerable<TEntity>
+    private sealed class EmptyEntities<TEntity> : IAsyncEnumerable<TEntity>
     {
         public IAsyncEnumerator<TEntity> GetAsyncEnumerator(CancellationToken cancellationToken) =>
             AsyncEnumerable.Empty<TEntity>()

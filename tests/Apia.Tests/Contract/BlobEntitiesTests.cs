@@ -29,8 +29,6 @@ public sealed class BlobEntitiesTests
                 gate.Task,
                 memory.Entities<BlobLocation<Poster>>()
             ),
-            memory.Entities<BlobPiece<Poster>>(),
-            memory.Entities<BlobPiece<Poster>>(),
             new RamContents()
         ).Entity(id);
         var firstDone = await Task.WhenAny(

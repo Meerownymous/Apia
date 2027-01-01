@@ -1,8 +1,11 @@
+using System.Collections.Concurrent;
 using Apia.Identity;
 using Apia.Memory.Blobs;
 using Apia.Memory.Blueprint;
+using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
+using Apia.Memory.Store;
 using Apia.Query;
 using Apia.Ram;
 using Apia.Test.Shared;
@@ -11,8 +14,8 @@ using Apia.Test.Shared.Theories;
 using Apia.Tests.Backend;
 using Apia.Tests.Counting;
 using Apia.Tests.Entities;
-using Apia.Tests.Scoping;
 using Apia.Tests.Planting;
+using Apia.Tests.Scoping;
 using Apia.Tests.Storing;
 using Xunit;
 
@@ -22,7 +25,7 @@ public sealed class BlobPieceTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhateverOrderItsPiecesCameIn(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhateverOrderItsPiecesCameIn(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -47,7 +50,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_HasTheLengthOfTheWhole(IFreshMemories memories)
+    public async Task Blob_RawData_HasTheLengthOfTheWhole(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -70,7 +73,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_ReadsOnFromTheOffsetSoughtTo_AcrossPieces(IFreshMemories memories)
+    public async Task Blob_RawData_ReadsOnFromTheOffsetSoughtTo_AcrossPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -96,7 +99,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesNoBytes_ForAnEmptyPieceOfAnEmptyWhole(IFreshMemories memories)
+    public async Task Blob_RawData_GivesNoBytes_ForAnEmptyPieceOfAnEmptyWhole(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -115,23 +118,25 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_Throws_WhileAPieceIsMissing(IFreshMemories memories)
+    public async Task Blobs_EntityOr_AnswersIncomplete_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
-        var blob = await AssertMemory.Finds(() =>
-            memory.Entities<IBlob<Poster>>()
-                .Entity(id)
-        );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
+        Assert.Equal(
+            new IncompleteBlob(id),
+            (
+                await memory.Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_Throws_WhileAGapIsHiddenByARepeatedPiece(IFreshMemories memories)
+    public async Task Blobs_EntityOr_AnswersIncomplete_WhileAGapIsHiddenByARepeatedPiece(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -139,28 +144,312 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 4)
             .Plant(memory);
-        var blob = await AssertMemory.Finds(() =>
-            memory.Entities<IBlob<Poster>>()
-                .Entity(id)
-        );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
+        Assert.Equal(
+            new IncompleteBlob(id),
+            (
+                await memory.Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Details_AreGiven_WhileAPieceIsMissing(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
             .Plant(memory);
+
+        Assert.IsType<NotFound>(
+            (
+                await memory.Entities<IBlob<Poster>>()
+                    .Entity(id)
+            ).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blobs_All_LeavesOutABlob_WhileAPieceIsMissing(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [1, 2], 0, 3)
+            .Plant(memory);
+
+        Assert.Empty(
+            await memory.Blobs<Poster>()
+                .All()
+                .ToListAsync()
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blobs_EntityOr_AnswersMissing_ForABlobThatWasNeverSaved(IFreshMemories memories)
+    {
+        var id = Guid.NewGuid();
+
+        Assert.Equal(
+            new NotFound(id),
+            (
+                await memories.Memory(new EmptyWarps())
+                    .Recall()
+                    .Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blobs_EntityOr_GivesTheReplacedBlob_WhileAPieceIsMissing(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), [1, 2, 3])
+            .Plant(memory);
+        await new PlantablePiece<Poster>(new Poster(id, "Day"), [7, 8], 0, 3)
+            .Plant(memory);
+
+        Assert.Equal(
+            "Night",
+            await memory.NewBranch()
+                .Blobs<Poster>()
+                .EntityOr(id, "missing", "incomplete")
+                .Match(blob => blob.Details().Title, missing => missing, incomplete => incomplete)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBlobs_EntityOr_AnswersMissing_ForAnIncompleteBlobOfSomebodyElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, Guid.NewGuid()), [1], 0, 3)
+            .Plant(memory);
+
+        Assert.Equal(
+            new NotFound(id),
+            (
+                await memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
+                    .Blobs<Scan>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBlobs_EntityOr_AnswersMissing_ForAnIncompleteBlobThatAScopeOfBlobsExcludes(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, Guid.NewGuid()), [1], 0, 3)
+            .Plant(memory);
+
+        Assert.Equal(
+            new NotFound(id),
+            (
+                await memory.Scoped(
+                    new EntityScopes<IBlob<Scan>>(
+                        blob => blob.Details().OwnerId == Guid.Empty,
+                        () => new None(typeof(IBlob<Scan>))
+                    )
+                ).Blobs<Scan>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBlobs_EntityOr_AnswersIncomplete_ToTheOwner(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
+        await new PlantablePiece<Scan>(scan, [1], 0, 3)
+            .Plant(memory);
+
+        Assert.Equal(
+            new IncompleteBlob(scan.ScanId),
+            (
+                await memory.Scoped(new OwnerScopes<Scan>(owned => owned.OwnerId, scan.OwnerId))
+                    .NewBranch()
+                    .Blobs<Scan>()
+                    .EntityOr(
+                        scan.ScanId,
+                        new NotFound(scan.ScanId),
+                        new IncompleteBlob(scan.ScanId)
+                    )
+            ).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBlobs_EntityOr_AnswersMissing_ForAnIncompleteBlobOfSomebodyElse_WhenTheScopesOnlyCoverBlobs(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, Guid.NewGuid()), [1], 0, 3)
+            .Plant(memory);
+
+        Assert.Equal(
+            new NotFound(id),
+            (
+                await memory
+                    .Scoped(
+                        new SingleEntityScopes<IBlob<Scan>>(
+                            new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid())
+                        )
+                    ).Blobs<Scan>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBlobs_EntityOr_AnswersIncomplete_ToTheOwner_WhenTheScopesOnlyCoverBlobs(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [1], 0, 3)
+            .Plant(memory);
+
+        Assert.Equal(
+            new IncompleteBlob(id),
+            (
+                await memory
+                    .Scoped(
+                        new SingleEntityScopes<IBlob<Scan>>(
+                            new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId)
+                        )
+                    ).Blobs<Scan>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBranch_Delete_Throws_ForAnIncompleteBlobOfSomebodyElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, Guid.NewGuid()), [1], 0, 3)
+            .Plant(memory);
+        var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
+            .NewBranch();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => branch.Delete<IBlob<Scan>>(id));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBranch_DeleteOfTheDetails_Throws_ForAnIncompleteBlobOfSomebodyElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, Guid.NewGuid()), [1], 0, 3)
+            .Plant(memory);
+        var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
+            .NewBranch();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => branch.Delete<Scan>(id));
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBranch_DeleteOfTheDetails_RemovesThePieces_OfTheOwner(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
+        await new PlantablePiece<Scan>(scan, [1], 0, 3)
+            .Plant(memory);
+        var branch = memory.Scoped(new OwnerScopes<Scan>(owned => owned.OwnerId, scan.OwnerId))
+            .NewBranch();
+        await branch.Delete<Scan>(scan.ScanId);
+        await AssertBranch.Commits(() => branch.Commit());
+
+        Assert.Equal(
+            [new RawDataRange(0, 3)],
+            await memory.Recall()
+                .Projection(
+                    new MissingBytesQuery<Scan>(scan.ScanId, scan, 3)
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopeBranch_Delete_Commits_ForAnEntityWithoutBlobsThatIsMissing(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .Scoped(new EntityScopes<Post>(post => post.Content == "Night"))
+            .NewBranch();
+        await branch.Delete<Post>(Guid.NewGuid());
+
+        Assert.IsType<Committed>(
+            (await branch.Commit()).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBranch_DeleteOfTheDetails_KeepsThePieces_OfSomebodyElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 3)
+            .Plant(memory);
+        var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
+            .NewBranch();
+        await Record.ExceptionAsync(() => branch.Delete<Scan>(id));
+        await AssertBranch.Commits(() => branch.Commit());
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [3], 2, 3)
+            .Plant(memory);
         var blob = await AssertMemory.Finds(() =>
-            memory.Entities<IBlob<Poster>>()
+            memory.Entities<IBlob<Scan>>()
                 .Entity(id)
         );
+        await using var raw = await blob.RawData();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
 
-        Assert.Equal(new Poster(id, "Night"), blob.Details());
+        Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBranch_Delete_KeepsThePieces_OfSomebodyElse(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 3)
+            .Plant(memory);
+        var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, Guid.NewGuid()))
+            .NewBranch();
+        await Record.ExceptionAsync(() => branch.Delete<IBlob<Scan>>(id));
+        await AssertBranch.Commits(() => branch.Commit());
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [3], 2, 3)
+            .Plant(memory);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Scan>>()
+                .Entity(id)
+        );
+        await using var raw = await blob.RawData();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
     }
 
     [SkippableTheory]
@@ -199,7 +488,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheLaterBytes_WhenAPieceCameTwice(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheLaterBytes_WhenAPieceCameTwice(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -222,7 +511,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenPiecesOverlap(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenPiecesOverlap(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -243,7 +532,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenAPieceThatEndedEarlyCameAgain(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenAPieceThatEndedEarlyCameAgain(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -308,7 +597,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheReplacedBytes_WhileAPieceIsMissing(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheReplacedBytes_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -329,7 +618,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheNewBytes_OnceThePiecesAreThere(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheNewBytes_OnceThePiecesAreThere(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -352,7 +641,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheNewBytes_WhenPiecesReplacedPieces(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheNewBytes_WhenPiecesReplacedPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -419,7 +708,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_KeepsPiecesOfOtherDetailsApart(IFreshMemories memories)
+    public async Task Blobs_EntityOr_AnswersIncomplete_WhenThePiecesHaveOtherDetails(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -427,17 +716,19 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Day"), [9], 2, 3)
             .Plant(memory);
-        var blob = await AssertMemory.Finds(() =>
-            memory.Entities<IBlob<Poster>>()
-                .Entity(id)
-        );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
+        Assert.Equal(
+            new IncompleteBlob(id),
+            (
+                await memory.Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_KeepsPiecesOfAnotherSizeApart(IFreshMemories memories)
+    public async Task Blobs_EntityOr_AnswersIncomplete_WhenThePiecesHaveAnotherSize(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -445,17 +736,19 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [9], 2, 3)
             .Plant(memory);
-        var blob = await AssertMemory.Finds(() =>
-            memory.Entities<IBlob<Poster>>()
-                .Entity(id)
-        );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
+        Assert.Equal(
+            new IncompleteBlob(id),
+            (
+                await memory.Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitOfAPieceWentStale(IFreshMemories memories)
+    public async Task Blobs_EntityOr_AnswersMissing_WhenTheCommitOfAPieceWentStale(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -471,10 +764,12 @@ public sealed class BlobPieceTests
             .Stage(stale);
         _ = await stale.Commit();
 
-        Assert.False(
-            await memory.Entities<IBlob<Poster>>()
-                .Entity(id)
-                .Match(_ => true, _ => false)
+        Assert.Equal(
+            new NotFound(id),
+            (
+                await memory.Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
         );
     }
 
@@ -505,7 +800,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitOfAPieceFailed(IFreshMemories memories)
+    public async Task Blobs_EntityOr_AnswersMissing_WhenTheCommitOfAPieceFailed(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps(), new ReadOnlyStore<Comment>());
         var id = Guid.NewGuid();
@@ -515,16 +810,18 @@ public sealed class BlobPieceTests
         await branch.Save(new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Nice", DateTime.UtcNow));
         await Record.ExceptionAsync(branch.Commit);
 
-        Assert.False(
-            await memory.Entities<IBlob<Poster>>()
-                .Entity(id)
-                .Match(_ => true, _ => false)
+        Assert.Equal(
+            new NotFound(id),
+            (
+                await memory.Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenTheAnswerOfACommitWasLost(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenTheAnswerOfACommitWasLost(IFreshMemories memories)
     {
         var inner = memories.Memory(new EmptyWarps());
         var contents = new RamContents();
@@ -573,7 +870,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenAnUnfinishedBlobWasDeleted(IFreshMemories memories)
+    public async Task Blobs_EntityOr_AnswersMissing_WhenAnIncompleteBlobWasDeleted(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -581,10 +878,12 @@ public sealed class BlobPieceTests
             .Plant(memory);
         await AssertMemory.Commits(() => memory.Commit(async branch => await branch.Delete<IBlob<Poster>>(id)));
 
-        Assert.False(
-            await memory.Entities<IBlob<Poster>>()
-                .Entity(id)
-                .Match(_ => true, _ => false)
+        Assert.Equal(
+            new NotFound(id),
+            (
+                await memory.Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
         );
     }
 
@@ -608,7 +907,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_Throws_WhenTheBlobWasDeletedBeforeItsLastPieceCame(IFreshMemories memories)
+    public async Task Blobs_EntityOr_AnswersIncomplete_WhenTheBlobWasDeletedBeforeItsLastPieceCame(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -617,12 +916,14 @@ public sealed class BlobPieceTests
         await AssertMemory.Commits(() => memory.Commit(async branch => await branch.Delete<IBlob<Poster>>(id)));
         await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
             .Plant(memory);
-        var blob = await AssertMemory.Finds(() =>
-            memory.Entities<IBlob<Poster>>()
-                .Entity(id)
-        );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(blob.RawData);
+        Assert.Equal(
+            new IncompleteBlob(id),
+            (
+                await memory.Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
+        );
     }
 
     [SkippableTheory]
@@ -653,7 +954,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenItsPiecesAreSavedAtTheSameTime(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenItsPiecesAreSavedAtTheSameTime(IFreshMemories memories)
     {
         var ownerId = Guid.NewGuid();
         var memory = memories.Memory(new EmptyWarps())
@@ -683,7 +984,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenEachPieceIsSavedTwiceAtTheSameTime(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenEachPieceIsSavedTwiceAtTheSameTime(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -749,7 +1050,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task ScopeBranch_Save_Throws_ForAPieceOfAnUnfinishedBlobOfSomebodyElse(IFreshMemories memories)
+    public async Task ScopeBranch_Save_Throws_ForAPieceOfAnIncompleteBlobOfSomebodyElse(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -767,7 +1068,297 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenOneCommitSavedAllPieces(IFreshMemories memories)
+    public async Task ScopeBranch_Save_Throws_ForTheLastPiece_OnceTheBlobOfSomebodyElseIsWhole(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, otherId), [1], 0, 2)
+            .Plant(memory);
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [1], 0, 2)
+            .Plant(memory);
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [2], 1, 2)
+            .Plant(memory);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            new PlantablePiece<Scan>(new Scan(id, otherId), [2], 1, 2)
+                .Plant(
+                    memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, otherId))
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBranch_Commit_IsStale_WhenTheBlobOfSomebodyElseBecameWholeSinceTheSave(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, otherId))
+            .NewBranch();
+        await new PlantablePiece<Scan>(new Scan(id, otherId), [1, 2], 0, 2)
+            .Stage(branch);
+        await new PlantablePiece<Scan>(new Scan(id, Guid.NewGuid()), [1, 2], 0, 2)
+            .Plant(memory);
+
+        Assert.IsType<Stale>(
+            (await branch.Commit()).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopeBranch_Commit_WorksForBothOwners_WhenTwoClaimTheSameIdAtTheSameTime(IFreshMemories memories)
+    {
+        var memory = new BlobMemory<Scan>(
+            new RamContents(),
+            new AsIdentity<Scan>(scan => scan.ScanId),
+            new CommitGatedMemory(
+                memories.Memory(new EmptyWarps()),
+                2
+            )
+        );
+        var id = Guid.NewGuid();
+        var branches = new List<IBranch>();
+        foreach (var ownerId in new[] { Guid.NewGuid(), Guid.NewGuid() })
+        {
+            var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId))
+                .NewBranch();
+            await new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 2)
+                .Stage(branch);
+            branches.Add(branch);
+        }
+
+        Assert.All(
+            await Task.WhenAll(
+                branches.Select(branch => branch.Commit())
+            ),
+            outcome => Assert.IsType<Committed>(outcome.Value)
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopeBranch_Commit_RemovesNoRawData_WhenTwoClaimTheSameIdAtTheSameTime(IFreshMemories memories)
+    {
+        var removed = new List<Guid>();
+        var memory = new BlobMemory<Scan>(
+            new RWChangeNotingContents(new RamContents(), [], removed),
+            new AsIdentity<Scan>(scan => scan.ScanId),
+            new CommitGatedMemory(
+                memories.Memory(new EmptyWarps()),
+                2
+            )
+        );
+        var id = Guid.NewGuid();
+        var branches = new List<IBranch>();
+        foreach (var ownerId in new[] { Guid.NewGuid(), Guid.NewGuid() })
+        {
+            var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId))
+                .NewBranch();
+            await new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 2)
+                .Stage(branch);
+            branches.Add(branch);
+        }
+        await Task.WhenAll(
+            branches.Select(branch =>
+                AssertBranch.Commits(() => branch.Commit())
+            )
+        );
+
+        Assert.Empty(removed);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task ScopeBranch_Save_ThrowsForTheSecondOwner_WhenBothSendTheirPieceAgain(IFreshMemories memories)
+    {
+        var memory = new BlobMemory<Scan>(
+            new RamContents(),
+            new AsIdentity<Scan>(scan => scan.ScanId),
+            new CommitGatedMemory(
+                memories.Memory(new EmptyWarps()),
+                2
+            )
+        );
+        var id = Guid.NewGuid();
+        var ownerIds = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        var branches = new List<IBranch>();
+        foreach (var ownerId in ownerIds)
+        {
+            var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId))
+                .NewBranch();
+            await new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 2)
+                .Stage(branch);
+            branches.Add(branch);
+        }
+        await Task.WhenAll(
+            branches.Select(branch =>
+                AssertBranch.Commits(() => branch.Commit())
+            )
+        );
+        var first = await AssertMemory.Finds(() =>
+            memory.Entities<Scan>()
+                .Entity(id)
+        );
+        var refusedIds = new List<Guid>();
+        foreach (var ownerId in ownerIds)
+            if (
+                await Record.ExceptionAsync(() =>
+                    new PlantablePiece<Scan>(new Scan(id, ownerId), [1, 2], 0, 2)
+                        .Plant(
+                            memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, ownerId))
+                        )
+                ) is UnauthorizedAccessException
+            )
+                refusedIds.Add(ownerId);
+
+        Assert.Equal(
+            ownerIds.Except([first.OwnerId]),
+            refusedIds
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Commit_Works_WhenTheTitleIsEditedMeanwhile(IFreshMemories memories)
+    {
+        var stored = memories.Memory(new EmptyWarps());
+        var contents = new RamContents();
+        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
+        var memory = new BlobMemory<Poster>(contents, identity, stored);
+        var id = Guid.NewGuid();
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), [7])
+            .Plant(memory);
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+            .Plant(memory);
+        var branch = new BlobMemory<Poster>(
+            contents,
+            identity,
+            new CommitFollowingMemory(
+                stored,
+                () => memory.Commit(async edit => await edit.Save(new Poster(id, "Day")))
+            )
+        ).NewBranch();
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+            .Stage(branch);
+
+        Assert.IsType<Committed>(
+            (await branch.Commit()).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_RawData_StaysAsItWas_WhenTheTitleIsEditedDuringTheLastCommit(IFreshMemories memories)
+    {
+        var stored = memories.Memory(new EmptyWarps());
+        var contents = new RamContents();
+        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
+        var memory = new BlobMemory<Poster>(contents, identity, stored);
+        var id = Guid.NewGuid();
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), [7])
+            .Plant(memory);
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+            .Plant(memory);
+        var branch = new BlobMemory<Poster>(
+            contents,
+            identity,
+            new CommitFollowingMemory(
+                stored,
+                () => memory.Commit(async edit => await edit.Save(new Poster(id, "Day")))
+            )
+        ).NewBranch();
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+            .Stage(branch);
+        await AssertBranch.Commits(() => branch.Commit());
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
+        await using var raw = await blob.RawData();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
+
+        Assert.Equal([7], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task MissingBytesQuery_NamesTheLastPiece_WhenTheTitleIsEditedDuringItsCommit(IFreshMemories memories)
+    {
+        var stored = memories.Memory(new EmptyWarps());
+        var contents = new RamContents();
+        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
+        var memory = new BlobMemory<Poster>(contents, identity, stored);
+        var id = Guid.NewGuid();
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), [7])
+            .Plant(memory);
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+            .Plant(memory);
+        var branch = new BlobMemory<Poster>(
+            contents,
+            identity,
+            new CommitFollowingMemory(
+                stored,
+                () => memory.Commit(async edit => await edit.Save(new Poster(id, "Day")))
+            )
+        ).NewBranch();
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+            .Stage(branch);
+        await AssertBranch.Commits(() => branch.Commit());
+
+        Assert.Equal(
+            [new RawDataRange(2, 1)],
+            await memory.Recall()
+                .Projection(
+                    new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3)
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Blob_RawData_GivesTheNewBytes_WhenTheLastPieceIsSentAgainAfterAnEditOfTheTitle(IFreshMemories memories)
+    {
+        var stored = memories.Memory(new EmptyWarps());
+        var contents = new RamContents();
+        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
+        var memory = new BlobMemory<Poster>(contents, identity, stored);
+        var id = Guid.NewGuid();
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), [7])
+            .Plant(memory);
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+            .Plant(memory);
+        var branch = new BlobMemory<Poster>(
+            contents,
+            identity,
+            new CommitFollowingMemory(
+                stored,
+                () => memory.Commit(async edit => await edit.Save(new Poster(id, "Day")))
+            )
+        ).NewBranch();
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+            .Stage(branch);
+        await AssertBranch.Commits(() => branch.Commit());
+        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+            .Plant(memory);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
+        await using var raw = await blob.RawData();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blob_RawData_GivesTheWhole_WhenOneCommitSavedAllPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -846,7 +1437,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task BranchRecall_Entity_ReturnsNotFound_WhenTheBranchDeletedAnUnfinishedBlob(IFreshMemories memories)
+    public async Task BranchBlobs_EntityOr_AnswersMissing_WhenTheBranchDeletedAnIncompleteBlob(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -855,16 +1446,18 @@ public sealed class BlobPieceTests
         var branch = memory.NewBranch();
         await branch.Delete<IBlob<Poster>>(id);
 
-        Assert.False(
-            await branch.Entities<IBlob<Poster>>()
-                .Entity(id)
-                .Match(_ => true, _ => false)
+        Assert.Equal(
+            new NotFound(id),
+            (
+                await branch.Blobs<Poster>()
+                    .EntityOr(id, new NotFound(id), new IncompleteBlob(id))
+            ).Value
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(DurableTheoryMemoryBundle))]
-    public async Task Blob_Stream_GivesThePieces_ThatReachedDifferentServersAtTheSameTime(ITheoryMemory backend)
+    public async Task Blob_RawData_GivesThePieces_ThatReachedDifferentServersAtTheSameTime(ITheoryMemory backend)
     {
         var blueprint = new EntityBlueprint<Poster>(
             poster => poster.PosterId,

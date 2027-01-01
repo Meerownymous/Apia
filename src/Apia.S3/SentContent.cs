@@ -3,26 +3,23 @@ using Amazon.S3;
 using Amazon.S3.Model;
 using Apia.Memory.Blobs;
 using Apia.Null;
+using OneOf;
 
 namespace Apia.S3;
 
 /// <summary>Content of a file that a browser sent to a bucket.</summary>
-/// <remarks>If no file is there, or if it was removed a day after its URL expired, it throws InvalidOperationException.</remarks>
-// The sent file stays, so a use case can save it again after a stale commit. It reads the copy back, because only the
-// contents know whether they belong to the same bucket.
+/// <remarks>Reading or saving it throws MissingSentFileException if the file is not there.</remarks>
 public sealed class SentContent(S3Transfer transfer, Guid id)
     : ContentEnvelope(
-        () => Opened(transfer, id),
-        async (contents, location) =>
-        {
-            await Copy(transfer, id, location);
-            if (!await IsIn(contents, location))
-                await WriteFromStream(transfer, id, contents, location);
-            await RemoveLeftovers(transfer);
-        }
+        new CopiedContent(
+            () => Opened(transfer, id),
+            location => Copy(transfer, id, location),
+            location => transfer.Client.DeleteObjectAsync(transfer.Bucket, $"{location:N}"),
+            limit => RemoveFilesBelow(transfer, limit),
+            transfer.ValidFor
+        )
     )
 {
-    private const int KEPT_DAYS = 1;
     private const int OLDEST_FILES = 100;
 
     private static async Task<Stream> Opened(S3Transfer transfer, Guid id)
@@ -36,7 +33,7 @@ public sealed class SentContent(S3Transfer transfer, Guid id)
         }
         catch (AmazonS3Exception exception) when (exception.StatusCode == HttpStatusCode.NotFound)
         {
-            throw MissingFileException(id, exception);
+            throw new MissingSentFileException(id, exception);
         }
     }
 
@@ -49,64 +46,44 @@ public sealed class SentContent(S3Transfer transfer, Guid id)
         }
         catch (AmazonS3Exception exception) when (exception.StatusCode == HttpStatusCode.NotFound)
         {
-            throw MissingFileException(id, exception);
+            throw new MissingSentFileException(id, exception);
         }
     }
 
-    private static async Task<bool> IsIn(IContents contents, Guid location)
+    private static async Task RemoveFilesBelow(S3Transfer transfer, Guid limit)
     {
-        var isIn = true;
-        try
-        {
-            await using var raw = await contents.RawData(location);
-        }
-        catch (InvalidOperationException)
-        {
-            isIn = false;
-        }
-        return isIn;
-    }
-
-    private static async Task WriteFromStream(S3Transfer transfer, Guid id, IContents contents, Guid location)
-    {
-        await transfer.Client
-            .DeleteObjectAsync(transfer.Bucket, $"{location:N}");
-        await using var raw = await Opened(transfer, id);
-        await contents.Write(location, raw);
-    }
-
-    private static async Task RemoveLeftovers(S3Transfer transfer)
-    {
-        try
-        {
-            var oldest = await transfer.Client
-                .ListObjectsV2Async(
-                    new ListObjectsV2Request {
-                        BucketName = transfer.Bucket,
-                        Prefix = "sent/",
-                        MaxKeys = OLDEST_FILES
-                    }
-                );
-            var youngest = YoungestLeftover(transfer);
-            var leftovers = new NullFallback<List<S3Object>>(oldest.S3Objects, () => [])
-                .Value()
-                .Where(sent => string.CompareOrdinal(sent.Key, youngest) < 0)
-                .Select(sent => new KeyVersion { Key = sent.Key })
-                .ToList();
-            if (leftovers.Count > 0)
+        var leftovers = new NullFallback<List<S3Object>>(
+            (
                 await transfer.Client
-                    .DeleteObjectsAsync(
-                        new DeleteObjectsRequest { BucketName = transfer.Bucket, Objects = leftovers }
-                    );
-        }
-        catch (Exception)
-        {
-        }
+                    .ListObjectsV2Async(
+                        new ListObjectsV2Request {
+                            BucketName = transfer.Bucket,
+                            Prefix = "sent/",
+                            MaxKeys = OLDEST_FILES
+                        }
+                    )
+            ).S3Objects,
+            () => []
+        ).Value()
+            .Where(sent => string.CompareOrdinal(sent.Key, $"sent/{limit:N}") < 0)
+            .Select(sent => new KeyVersion { Key = sent.Key })
+            .ToList();
+        if (leftovers.Count > 0)
+            await transfer.Client
+                .DeleteObjectsAsync(
+                    new DeleteObjectsRequest { BucketName = transfer.Bucket, Objects = leftovers }
+                );
     }
+}
 
-    private static string YoungestLeftover(S3Transfer transfer) =>
-        $"sent/{Guid.CreateVersion7(DateTimeOffset.UtcNow.AddDays(-KEPT_DAYS) - transfer.ValidFor):N}";
-
-    private static InvalidOperationException MissingFileException(Guid id, Exception inner) =>
-        new($"No file was sent with the id {id}, or it was removed a day after its URL expired.", inner);
+/// <summary>Extensions for a transfer between a browser and a bucket.</summary>
+public static partial class S3TransferSmarts
+{
+    /// <summary>Content of the file that a browser sent to this place, or NoSuchFile.</summary>
+    // It returns a Task, and none of our classes is a Task.
+#pragma warning disable SNIP1025_InstantiatingSmart
+    public static Task<OneOf<IContent, NoSuchFile>> SentContent(this S3Transfer transfer, Guid id) =>
+        new SentContentEntities(transfer)
+            .EntityOr(id, new NoSuchFile(id));
+#pragma warning restore SNIP1025_InstantiatingSmart
 }

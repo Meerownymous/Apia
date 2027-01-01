@@ -1,26 +1,23 @@
 using Apia.Memory.Blobs;
 using Azure;
 using Azure.Storage.Blobs.Models;
+using OneOf;
 
 namespace Apia.Azure;
 
 /// <summary>Content of a file that a browser sent to a container.</summary>
-/// <remarks>If no file is there, or if it was removed a day after its URL expired, it throws InvalidOperationException.</remarks>
-// The sent file stays, so a use case can save it again after a stale commit. It reads the copy back, because only the
-// contents know whether they belong to the same container.
+/// <remarks>Reading or saving it throws MissingSentFileException if the file is not there.</remarks>
 public sealed class SentContent(AzureTransfer transfer, Guid id)
     : ContentEnvelope(
-        () => Opened(transfer, id),
-        async (contents, location) =>
-        {
-            await Copy(transfer, id, location);
-            if (!await IsIn(contents, location))
-                await WriteFromStream(transfer, id, contents, location);
-            await RemoveLeftovers(transfer);
-        }
+        new CopiedContent(
+            () => Opened(transfer, id),
+            location => Copy(transfer, id, location),
+            location => transfer.Container.DeleteBlobIfExistsAsync($"{location:N}"),
+            limit => RemoveFilesBelow(transfer, limit),
+            transfer.ValidFor
+        )
     )
 {
-    private const int KEPT_DAYS = 1;
     private const int OLDEST_FILES = 100;
     private const int POLL_MILLISECONDS = 100;
 
@@ -37,7 +34,7 @@ public sealed class SentContent(AzureTransfer transfer, Guid id)
         }
         catch (RequestFailedException exception) when (exception.Status == 404)
         {
-            throw MissingFileException(id, exception);
+            throw new MissingSentFileException(id, exception);
         }
     }
 
@@ -59,56 +56,33 @@ public sealed class SentContent(AzureTransfer transfer, Guid id)
         }
         catch (RequestFailedException exception) when (exception.Status == 404)
         {
-            throw MissingFileException(id, exception);
+            throw new MissingSentFileException(id, exception);
         }
     }
 
-    private static async Task<bool> IsIn(IContents contents, Guid location)
+    private static async Task RemoveFilesBelow(AzureTransfer transfer, Guid limit)
     {
-        var isIn = true;
-        try
-        {
-            await using var raw = await contents.RawData(location);
-        }
-        catch (InvalidOperationException)
-        {
-            isIn = false;
-        }
-        return isIn;
+        await foreach (
+            var page in
+                transfer.Container
+                    .GetBlobsAsync(BlobTraits.None, BlobStates.None, "sent/", CancellationToken.None)
+                    .AsPages(pageSizeHint: OLDEST_FILES)
+                    .Take(1)
+        )
+            foreach (var leftover in page.Values.Where(sent => string.CompareOrdinal(sent.Name, $"sent/{limit:N}") < 0))
+                await transfer.Container
+                    .DeleteBlobIfExistsAsync(leftover.Name);
     }
+}
 
-    private static async Task WriteFromStream(AzureTransfer transfer, Guid id, IContents contents, Guid location)
-    {
-        await transfer.Container
-            .DeleteBlobIfExistsAsync($"{location:N}");
-        await using var raw = await Opened(transfer, id);
-        await contents.Write(location, raw);
-    }
-
-    private static async Task RemoveLeftovers(AzureTransfer transfer)
-    {
-        try
-        {
-            var youngest = YoungestLeftover(transfer);
-            await foreach (
-                var page in
-                    transfer.Container
-                        .GetBlobsAsync(BlobTraits.None, BlobStates.None, "sent/", CancellationToken.None)
-                        .AsPages(pageSizeHint: OLDEST_FILES)
-                        .Take(1)
-            )
-                foreach (var leftover in page.Values.Where(sent => string.CompareOrdinal(sent.Name, youngest) < 0))
-                    await transfer.Container
-                        .DeleteBlobIfExistsAsync(leftover.Name);
-        }
-        catch (Exception)
-        {
-        }
-    }
-
-    private static string YoungestLeftover(AzureTransfer transfer) =>
-        $"sent/{Guid.CreateVersion7(DateTimeOffset.UtcNow.AddDays(-KEPT_DAYS) - transfer.ValidFor):N}";
-
-    private static InvalidOperationException MissingFileException(Guid id, Exception inner) =>
-        new($"No file was sent with the id {id}, or it was removed a day after its URL expired.", inner);
+/// <summary>Extensions for a transfer between a browser and a container.</summary>
+public static partial class AzureTransferSmarts
+{
+    /// <summary>Content of the file that a browser sent to this place, or NoSuchFile.</summary>
+    // It returns a Task, and none of our classes is a Task.
+#pragma warning disable SNIP1025_InstantiatingSmart
+    public static Task<OneOf<IContent, NoSuchFile>> SentContent(this AzureTransfer transfer, Guid id) =>
+        new SentContentEntities(transfer)
+            .EntityOr(id, new NoSuchFile(id));
+#pragma warning restore SNIP1025_InstantiatingSmart
 }

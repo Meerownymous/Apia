@@ -815,7 +815,7 @@ Big raw data often comes in pieces, for example from a browser. We save the same
 // The piece begins at this byte. The size is that of all pieces.
 await branch.SaveBlob(
     poster,
-    new PartialContent(piece, from, sizeBytes)
+    new PartialContent(piece, from, blobSizeBytes)
 );
 ```
 
@@ -823,19 +823,35 @@ The pieces may come in any order, at the same time and more than once, so we jus
 every byte is there, we read the new picture, and until then the old one. Each piece needs the same details and the same
 size.
 
+A new poster is only found once its picture is whole. If we want to tell a missing piece from a missing poster, we name
+two answers:
+
+```csharp
+// We say what the caller gets if the picture is not whole yet.
+var answer = await recall.Blobs<Poster>()
+    .EntityOr(
+        posterId,
+        new NoSuchPoster(posterId),
+        new IncompletePoster(posterId)
+    );
+```
+
 If the connection breaks, we ask which bytes are still missing:
 
 ```csharp
 // We pass the details and the size that we save each piece with.
 var missing = await memory.Recall()
     .Projection(
-        new MissingBytesQuery<Poster>(id, poster, sizeBytes)
+        new MissingBytesQuery<Poster>(id, poster, blobSizeBytes)
     );
 
 // We save these bytes again. No range means the blob is whole.
 foreach (var range in missing)
-    Console.WriteLine($"{range.Bytes} bytes from {range.From}");
+    Console.WriteLine($"{range.LengthBytes} bytes from {range.From}");
 ```
+
+If somebody changes the details while we commit the last piece, their change stays, and no piece is lost. We can ask for
+the missing bytes and save them again. The blob then gets the details that we saved with its pieces.
 
 Two different files for one poster can have the same size. Apia only tells them apart by the details, so we add
 something that marks the file:
@@ -879,15 +895,28 @@ var direct = new S3Transfer(
     s3, "posters", TimeSpan.FromMinutes(10)
 );
 
-// The browser sends the file to sending.Url with PUT.
-var sending = direct.Sending();
+// The browser sends the file to place.Url with PUT.
+var place = direct.SendingPlace();
 ```
 
 Then the browser tells us that it is done, and we save the blob as always. S3 copies the file itself:
 
 ```csharp
-// Only now the file belongs to the poster.
-await branch.SaveBlob(poster, direct.Sent(sending.Id));
+// Only now the file belongs to the poster. If the browser sent
+// nothing, or too long ago, we get a NoSuchFile.
+var content = await direct.SentContent(place.Id);
+return await content.Match<Task<IResult>>(
+    async sent =>
+    {
+        await branch.SaveBlob(poster, sent);
+        return await branch.Commit()
+            .Match(
+                committed => Results.Ok(),
+                stale => Results.Conflict()
+            );
+    },
+    missing => Task.FromResult(Results.NotFound())
+);
 ```
 
 The browser can also load the picture straight from S3. Only who may read the blob learns its location:
@@ -900,8 +929,9 @@ var location = await memory.Recall()
 // The browser loads the picture from a URL with GET. Without a
 // single location, it loads the picture through our app.
 return location.Match(
-    found => Results.Redirect($"{direct.Loading(found).Url}"),
+    found => Results.Redirect($"{direct.RawDataUrl(found).Url}"),
     missing => Results.NotFound(),
+    incomplete => Results.NotFound(),
     pieces => Results.Redirect($"/posters/{id}/picture")
 );
 ```
@@ -912,10 +942,11 @@ its PUT. A few things to know:
 | Topic | What holds |
 |---|---|
 | CORS | The bucket or the storage account must allow PUT and GET from the address of the web page |
+| Permission | On S3 the app needs `s3:ListBucket`, because S3 answers 403 for a missing file without it |
 | Size | A file has at most about 5 GB, and if the connection breaks, the browser starts over |
 | URL | Anyone who has the URL can use it until it expires |
-| Leftovers | Saving a sent file also removes files whose URL expired more than a day ago |
-| Another storage | If the blueprint names another contents, the bytes pass through the app, and `Loading` finds nothing |
+| Leftovers | Saving a sent file also looks at the 100 oldest ones, and removes those whose URL expired more than a day ago |
+| Another storage | If the blueprint names another contents, the bytes pass through the app, and `RawDataUrl` finds nothing |
 | Pieces | A blob saved in pieces has no single location, and the query answers `NoSingleLocation` |
 | Tests | We test this with MinIO and Azurite, and not yet with S3 and Azure themselves |
 
@@ -1144,8 +1175,9 @@ We start with one of two templates in `templates`:
 We pack the templates and the packages from this repository:
 
 ```bash
-# We pack Apia and its templates.
-for project in Apia Apia.Ram Apia.Snippers Apia.Eluvion; do
+# We pack Apia, its storages, its rules and its templates.
+for project in Apia Apia.Ram Apia.File Apia.Postgres \
+    Apia.S3 Apia.Azure Apia.Eluvion Apia.Snippers; do
     dotnet pack src/$project -o packages
 done
 dotnet pack templates/Apia.Templates.csproj -o packages
@@ -1177,7 +1209,7 @@ await AssertMemory.Commits(() =>
 );
 ```
 
-These classes check what a memory answers. The template brings them along:
+These classes check what a memory answers. The template `apia` brings them along:
 
 | We write | It fails |
 |---|---|

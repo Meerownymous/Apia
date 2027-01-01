@@ -9,7 +9,7 @@ Amended by [ADR-0096](0096-a-browser-sends-raw-data-to-the-storage.md): a browse
 
 ## Decision
 
-The packages `Apia.S3` and `Apia.Azure` each have one class, the contents for a `BlobFeature`:
+The packages `Apia.S3` and `Apia.Azure` each have a class for the contents of a `BlobFeature`:
 
 ```csharp
 new EntityBlueprint<Video>(video => video.VideoId)

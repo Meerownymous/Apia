@@ -29,7 +29,8 @@ An exception only reports what the caller can't expect, such as a lost connectio
 
 - APIA7002_UnreadCommit also warns if nothing reads the outcome of a `CommitOr`.
 - A test writes `AssertBranch.Commits` or `AssertMemory.Finds`, which fail with the names of what changed or is missing.
-- `RawDataLocationQuery` answers with the location, `NotFound` or `NoSingleLocation`.
+- `RawDataLocationQuery` answers with the location, `NotFound`, `IncompleteBlob` or `NoSingleLocation`.
+- A new blob whose pieces are not all there is `NotFound`, or the second answer of `EntityOr`.
 - A use case with several refusals still checks for `Stale` itself.
 
 ## Rejected

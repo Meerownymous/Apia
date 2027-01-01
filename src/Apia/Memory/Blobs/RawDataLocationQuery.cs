@@ -9,15 +9,20 @@ namespace Apia.Memory.Blobs;
 // The location must belong to the details that were read, because a scope only decided about those. So a blob that is
 // replaced in between has no single location either.
 public sealed class RawDataLocationQuery<TDetails>(Guid id)
-    : ProjectionQueryEnvelope<OneOf<Guid, NotFound, NoSingleLocation>>(async recall =>
+    : ProjectionQueryEnvelope<OneOf<Guid, NotFound, IncompleteBlob, NoSingleLocation>>(async recall =>
         {
-            var blob = await recall.Entities<IBlob<TDetails>>()
-                .Entity(id);
+            var blob = await recall.Blobs<TDetails>()
+                .EntityOr(
+                    id,
+                    new NotFound(id),
+                    new IncompleteBlob(id)
+                );
             var location = await recall.Entities<BlobLocation<TDetails>>()
                 .Entity(id);
             return blob.Match(
                 found => LocationOfBlob(id, location, found),
-                missing => missing
+                missing => missing,
+                incomplete => incomplete
             );
         }
     )
@@ -28,7 +33,7 @@ public sealed class RawDataLocationQuery<TDetails>(Guid id)
         new JsonIdentity<TDetails>()
             .Of(blob.Details());
 
-    private static OneOf<Guid, NotFound, NoSingleLocation> LocationOfBlob(
+    private static OneOf<Guid, NotFound, IncompleteBlob, NoSingleLocation> LocationOfBlob(
         Guid id, OneOf<BlobLocation<TDetails>, NotFound> location, IBlob<TDetails> blob
     ) =>
         location is { Value: BlobLocation<TDetails> { Pieces: [var piece] } located } && located.DetailsFingerprint == Fingerprint(blob)

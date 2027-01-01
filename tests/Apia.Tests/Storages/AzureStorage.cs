@@ -3,6 +3,7 @@ using Apia.Memory.Blobs;
 using Apia.Test.Shared.Databases;
 using Azure.Core.Pipeline;
 using Azure.Storage.Blobs;
+using OneOf;
 
 namespace Apia.Tests.Storages;
 
@@ -29,10 +30,10 @@ public sealed class AzureStorage : IStorage
 
     public IContents Contents() => new AzureContents(container.Value);
 
-    public (Guid Id, Uri Url) Sending(TimeSpan validFor)
+    public (Guid Id, Uri Url) SendingPlace(TimeSpan validFor)
     {
         var sending = Transfer(validFor)
-            .Sending();
+            .SendingPlace();
         return (sending.Id, sending.Url);
     }
 
@@ -40,14 +41,14 @@ public sealed class AzureStorage : IStorage
         container.Value
             .UploadBlobAsync($"sent/{id:N}", new MemoryStream(rawData));
 
-    public IContent Sent(Guid id) =>
+    public Task<OneOf<IContent, NoSuchFile>> SentContent(Guid id) =>
         Transfer(
             TimeSpan.FromMinutes(5)
-        ).Sent(id);
+        ).SentContent(id);
 
-    public Uri Loading(Guid location, TimeSpan validFor) =>
+    public Uri RawDataUrl(Guid location, TimeSpan validFor) =>
         Transfer(validFor)
-            .Loading(location)
+            .RawDataUrl(location)
             .Url;
 
     private AzureTransfer Transfer(TimeSpan validFor) => new(container.Value, validFor);

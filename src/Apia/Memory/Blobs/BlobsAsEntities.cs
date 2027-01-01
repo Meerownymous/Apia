@@ -1,17 +1,75 @@
 using Apia.Memory.Branch;
 using Apia.Memory.Entities;
+using Apia.Memory.Store;
+using OneOf;
 
 namespace Apia.Memory.Blobs;
 
 /// <summary>Blobs, read like other entities.</summary>
-public sealed class BlobsAsEntities<TDetails>(IRecall recall)
-    : EntitiesEnvelope<IBlob<TDetails>>(recall.Entities<IBlob<TDetails>>())
+/// <remarks>A new blob is not found until all its raw data is there.</remarks>
+public sealed class BlobsAsEntities<TDetails>(
+    IEntities<IBlob<TDetails>> whole, IEntities<IncompleteNewBlob<IBlob<TDetails>>> incomplete
+)
+    : EntitiesEnvelope<IBlob<TDetails>>(whole)
 {
+    private readonly IEntities<IncompleteNewBlob<IBlob<TDetails>>> incomplete = incomplete;
+
+    /// <summary>Blobs that a recall reads.</summary>
+    public BlobsAsEntities(IRecall recall)
+        : this(
+            recall.Entities<IBlob<TDetails>>(),
+            recall.Entities<IncompleteNewBlob<IBlob<TDetails>>>()
+        )
+    {
+    }
+
     /// <summary>Blobs that a branch reads.</summary>
-    public BlobsAsEntities(IBranch branch) : this(branch.Recall()) { }
+    public BlobsAsEntities(IBranch branch)
+        : this(
+            new EntitiesOfBranch<IBlob<TDetails>>(branch),
+            new EntitiesOfBranch<IncompleteNewBlob<IBlob<TDetails>>>(branch)
+        )
+    {
+    }
 
     /// <summary>Blobs that a memory reads.</summary>
-    public BlobsAsEntities(IMemory memory) : this(memory.Recall()) { }
+    public BlobsAsEntities(IMemory memory)
+        : this(
+            new EntitiesOfMemory<IBlob<TDetails>>(memory),
+            new EntitiesOfMemory<IncompleteNewBlob<IBlob<TDetails>>>(memory)
+        )
+    {
+    }
+
+    /// <summary>The given blobs, and the new ones that still lack a piece, read by id.</summary>
+    /// <remarks>Any other read throws InvalidOperationException.</remarks>
+    // It reads the blob once more at the end, because its last piece may have come in between.
+    public sealed class WholeOrIncompleteEntities(BlobsAsEntities<TDetails> blobs)
+        : EntitiesEnvelope<OneOf<IBlob<TDetails>, IncompleteBlob>>(
+            async id =>
+            {
+                var found = await blobs.Entity(id);
+                var isIncomplete = found is { Value: NotFound }
+                    && await blobs.incomplete
+                        .Entity(id)
+                        .Match(incomplete => true, _ => false);
+                if (found is { Value: NotFound } && !isIncomplete)
+                    found = await blobs.Entity(id);
+                return isIncomplete
+                    ? OneOf<IBlob<TDetails>, IncompleteBlob>.FromT1(new IncompleteBlob(id))
+                    : found.Match(
+                        OneOf<OneOf<IBlob<TDetails>, IncompleteBlob>, NotFound> (blob) =>
+                            OneOf<IBlob<TDetails>, IncompleteBlob>.FromT0(blob),
+                        missing => missing
+                    );
+            },
+            () => throw ForbiddenReadException(),
+            _ => throw ForbiddenReadException()
+        )
+    {
+        private static InvalidOperationException ForbiddenReadException() =>
+            new($"The incomplete blobs of {typeof(TDetails).Name} were read without an id. Read each one by its id.");
+    }
 }
 
 /// <summary>Extensions for blobs.</summary>

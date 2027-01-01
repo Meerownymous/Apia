@@ -12,11 +12,11 @@ An app reads which bytes of a blob are still to be saved:
 
 ```csharp
 await memory.Recall().Projection(
-    new MissingBytesQuery<Video>(id, video, sizeBytes)
+    new MissingBytesQuery<Video>(id, video, blobSizeBytes)
 );
 ```
 
-The answer is a list of `RawDataRange(From, Bytes)`. It is empty once the blob is whole.
+The answer is a list of `RawDataRange(From, LengthBytes)`. It is empty once the blob is whole.
 
 ## Why
 
@@ -34,6 +34,6 @@ After a page is loaded again, an app only sends the rest of 3 GB.
 ## Rejected
 
 - Only the id: pieces of two files would count together.
-- A member of `IBlob<T>`: a whole blob has no missing bytes, and a blob without a piece can't be read.
+- A member of `IBlob<T>`: a whole blob has no missing bytes, and an incomplete one is not found.
 - A mark of the file in `PartialContent`: every app would have to pass one, even if its files are never replaced.
 - Indexing the fingerprint of the details: a blob has few pieces, and the index on its id finds them.

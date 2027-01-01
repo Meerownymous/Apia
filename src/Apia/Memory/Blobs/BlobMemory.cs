@@ -17,14 +17,21 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
                         identity,
                         recall.Entities<TDetails>(),
                         recall.Entities<BlobLocation<TDetails>>(),
-                        recall.Entities<BlobPiece<TDetails>>(),
-                        inner.Recall()
-                            .Entities<BlobPiece<TDetails>>(),
                         contents
                     )
                 )
             ),
+            new PresetObjectSource<Func<IRecall, IEntities<IncompleteNewBlob<IBlob<TDetails>>>>>(recall =>
+                new IncompleteBlobEntities<TDetails>(
+                    recall.Entities<BlobLocation<TDetails>>(),
+                    recall.Entities<BlobPiece<TDetails>>(),
+                    inner.Recall()
+                        .Entities<BlobPiece<TDetails>>(),
+                    contents
+                )
+            ),
             contents,
+            new RemovalForgivingContents(contents),
             identity,
             inner
         )
@@ -33,16 +40,19 @@ public sealed class BlobMemory<TDetails> : MemoryEnvelope
 
     private BlobMemory(
         PresetObjectSource<Func<IRecall, IEntities<IBlob<TDetails>>>> blobEntities,
+        PresetObjectSource<Func<IRecall, IEntities<IncompleteNewBlob<IBlob<TDetails>>>>> incompleteBlobs,
         IContents contents,
+        IContents forgivingContents,
         IIdentity<TDetails> identity,
         IMemory inner
     )
         : base(
-            () => new BlobRecall<TDetails>(blobEntities, inner.Recall()),
+            () => new BlobRecall<TDetails>(blobEntities, incompleteBlobs, inner.Recall()),
             () =>
                 new BlobMemorizing<TDetails>(
-                    recall => new BlobRecall<TDetails>(blobEntities, recall),
+                    recall => new BlobRecall<TDetails>(blobEntities, incompleteBlobs, recall),
                     contents,
+                    forgivingContents,
                     identity,
                     inner
                 )

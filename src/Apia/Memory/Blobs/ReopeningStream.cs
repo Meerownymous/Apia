@@ -4,10 +4,10 @@ namespace Apia.Memory.Blobs;
 
 /// <summary>Raw data as a stream you can seek in.</summary>
 // It opens the next stream after a seek, and whenever the current one ends before the raw data does.
-public sealed class ReopeningStream(long length, Stream first, Func<long, Task<Stream>> positionAsStream) : Stream
+public sealed class ReopeningStream(long length, Stream firstStream, Func<long, Task<Stream>> positionAsStream) : Stream
 {
     private readonly StrongBox<long> position = new(0);
-    private readonly OpenedStream[] opened = [new OpenedStream(first, 0)];
+    private readonly OpenedStream[] opened = [new OpenedStream(firstStream, 0)];
 
     public override bool CanRead => true;
 

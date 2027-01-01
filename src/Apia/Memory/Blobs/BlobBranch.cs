@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Apia.Identity;
 using Apia.Memory;
 using Apia.Memory.Branch;
@@ -16,7 +15,7 @@ public sealed class BlobBranch<TDetails>(
     IContents contents,
     ICollection<Guid> writtenLocations,
     IIdentity<TDetails> identity,
-    ConcurrentDictionary<Guid, BlobPiece<TDetails>> savedPieces,
+    Dictionary<Guid, BlobPiece<TDetails>> savedPieces,
     IBranch inner
 )
     : IBranch
@@ -76,7 +75,7 @@ public sealed class BlobBranch<TDetails>(
                 )
             );
             await blob.WriteTo(
-                new WriteReplacingContents(contents, (place, raw) => Write(details, place, raw, pieces, reading)),
+                new WriteDelegatingContents(contents, (place, raw) => Write(details, place, raw, pieces, reading)),
                 location
             );
             if (pieces.Count > 0)
@@ -149,7 +148,8 @@ public sealed class BlobBranch<TDetails>(
 
     private Task SavePiece(BlobPiece<TDetails> piece)
     {
-        savedPieces[piece.Id] = piece;
+        lock (savedPieces)
+            savedPieces[piece.Id] = piece;
         return inner.Save(piece);
     }
 
@@ -185,7 +185,7 @@ public sealed class BlobBranch<TDetails>(
                 {
                     DetailsFingerprint = Fingerprint(details)
                 },
-                _ => throw MissingRawDataException(details)
+                _ => throw UnsavedBlobException(details)
             );
         await inner.Save(restamped);
         await inner.Save(details);
@@ -206,7 +206,7 @@ public sealed class BlobBranch<TDetails>(
         new JsonIdentity<TDetails>()
             .Of(details);
 
-    private static InvalidOperationException MissingRawDataException(TDetails details) =>
+    private static InvalidOperationException UnsavedBlobException(TDetails details) =>
         new(
             $"{typeof(TDetails).Name} {details} was saved without raw data. Save it with its raw data as "
             + $"IBlob<{typeof(TDetails).Name}> first."

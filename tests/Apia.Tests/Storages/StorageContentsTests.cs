@@ -48,7 +48,7 @@ public sealed class StorageContentsTests
             )
         );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => contents.RawData(location));
+        await Assert.ThrowsAsync<MissingRawDataException>(() => contents.RawData(location));
     }
 
     [SkippableTheory]
@@ -79,6 +79,6 @@ public sealed class StorageContentsTests
                 .ToArray()
         );
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => contents.RawData(location));
+        await Assert.ThrowsAsync<MissingRawDataException>(() => contents.RawData(location));
     }
 }

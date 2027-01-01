@@ -161,7 +161,7 @@ public sealed class PostgresContents : ContentsEnvelope
         if (!await rows.ReadAsync())
         {
             await rows.DisposeAsync();
-            throw MissingRawDataException(location);
+            throw new MissingRawDataException(location);
         }
         var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 4 * PART_BYTES, resumeWriterThreshold: 2 * PART_BYTES));
         var length = rows.GetInt64(0);
@@ -171,12 +171,6 @@ public sealed class PostgresContents : ContentsEnvelope
             pipe.Reader.AsStream()
         );
     }
-
-    private static InvalidOperationException MissingRawDataException(Guid location) =>
-        new(
-            $"No raw data lies under {location}: a commit has replaced or deleted the blob it belonged to "
-            + "since that blob was read. Read the blob again."
-        );
 
     private static string QualifiedTableName(ContentsTable table) => $"{table.Schema()}.apia_contents";
 

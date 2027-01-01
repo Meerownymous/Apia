@@ -10,6 +10,7 @@ using Apia.Tests.Counting;
 using Apia.Tests.Entities;
 using Apia.Tests.Planting;
 using Xunit;
+using Xunit.Sdk;
 
 namespace Apia.Tests.Storages;
 
@@ -17,7 +18,7 @@ public sealed class TransferTests
 {
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Loading_GivesABrowser_TheFileThatAnotherOneSent(IStorage storage)
+    public async Task RawDataUrl_GivesABrowser_TheFileThatAnotherOneSent(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
@@ -29,12 +30,17 @@ public sealed class TransferTests
             .Plant(memory);
         var location = await memory.Recall()
             .Projection(new RawDataLocationQuery<Poster>(id))
-            .Match(found => found, _ => Guid.Empty, _ => Guid.Empty);
+            .Match(
+                found => found,
+                notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
+                incomplete => throw new XunitException($"The blob {incomplete.Id} lacks a piece."),
+                noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
+            );
 
         Assert.Equal(
             raw,
             await browser.GetByteArrayAsync(
-                storage.Loading(
+                storage.RawDataUrl(
                     location,
                     TimeSpan.FromMinutes(5)
                 )
@@ -60,7 +66,7 @@ public sealed class TransferTests
         await storage.Send(sentId, [1, 2, 3]);
         await new PlantableContent<Poster>(
             new Poster(Guid.NewGuid(), "Night"),
-            storage.Sent(sentId)
+            new PresentSentContent(storage, sentId)
         ).Plant(memory);
 
         Assert.Empty(written);
@@ -77,7 +83,7 @@ public sealed class TransferTests
         await storage.Send(sentId, [1, 2, 3]);
         await new PlantableContent<Poster>(
             new Poster(id, "Night"),
-            storage.Sent(sentId)
+            new PresentSentContent(storage, sentId)
         ).Plant(memory);
         var blob = await AssertMemory.Finds(() =>
             memory.Entities<IBlob<Poster>>()
@@ -108,12 +114,12 @@ public sealed class TransferTests
         var branch = memory.NewBranch();
         await branch.SaveBlob(
             new Poster(id, "Night"),
-            storage.Sent(sentId)
+            new PresentSentContent(storage, sentId)
         );
         await new PlantableBlob<Poster>(new Poster(id, "Day"), [7])
             .Plant(memory);
         await branch.Commit()
-            .Switch(_ => { }, _ => { });
+            .Switch(committed => throw new XunitException("The first commit was not stale."), stale => { });
 
         Assert.Single(removed);
     }
@@ -129,14 +135,14 @@ public sealed class TransferTests
         await storage.Send(sentId, [1, 2, 3]);
         var sent = new PlantableContent<Poster>(
             new Poster(id, "Night"),
-            storage.Sent(sentId)
+            new PresentSentContent(storage, sentId)
         );
         var branch = memory.NewBranch();
         await sent.Stage(branch);
         await new PlantableBlob<Poster>(new Poster(id, "Day"), [7])
             .Plant(memory);
         await branch.Commit()
-            .Switch(_ => { }, _ => { });
+            .Switch(committed => throw new XunitException("The first commit was not stale."), stale => { });
         await sent.Plant(memory);
         var blob = await AssertMemory.Finds(() =>
             memory.Entities<IBlob<Poster>>()
@@ -145,6 +151,27 @@ public sealed class TransferTests
         await using var raw = await blob.RawData();
 
         Assert.Equal(3, raw.Length);
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(StorageBundle))]
+    public async Task Save_RemovesTheCopy_WhenReadingItBackFails(IStorage storage)
+    {
+        var sentId = Guid.CreateVersion7();
+        var location = Guid.NewGuid();
+        await storage.Send(sentId, [1, 2, 3]);
+        await Record.ExceptionAsync(() =>
+            new PresentSentContent(storage, sentId)
+                .WriteTo(
+                    new ReadFailingContents(storage.Contents()),
+                    location
+                )
+        );
+
+        await Assert.ThrowsAsync<MissingRawDataException>(() =>
+            storage.Contents()
+                .RawData(location)
+        );
     }
 
     [SkippableTheory]
@@ -158,15 +185,20 @@ public sealed class TransferTests
             .Plant(memory);
         var replaced = await memory.Recall()
             .Projection(new RawDataLocationQuery<Poster>(id))
-            .Match(found => found, _ => Guid.Empty, _ => Guid.Empty);
+            .Match(
+                found => found,
+                notFound => throw new XunitException($"The blob {notFound.Id} was not found."),
+                incomplete => throw new XunitException($"The blob {incomplete.Id} lacks a piece."),
+                noSingleLocation => throw new XunitException($"The blob {id} lies in pieces.")
+            );
         var sentId = Guid.CreateVersion7();
         await storage.Send(sentId, [1, 2, 3]);
         await new PlantableContent<Poster>(
             new Poster(id, "Night"),
-            storage.Sent(sentId)
+            new PresentSentContent(storage, sentId)
         ).Plant(memory);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<MissingRawDataException>(() =>
             storage.Contents()
                 .RawData(replaced)
         );
@@ -179,7 +211,7 @@ public sealed class TransferTests
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
         var id = Guid.NewGuid();
-        var sending = storage.Sending(
+        var sending = storage.SendingPlace(
             TimeSpan.FromMinutes(5)
         );
         using var browser = new HttpClient();
@@ -187,7 +219,7 @@ public sealed class TransferTests
         using var first = await browser.PutAsync(sending.Url, firstBody);
         await new PlantableContent<Poster>(
             new Poster(id, "Night"),
-            storage.Sent(sending.Id)
+            new PresentSentContent(storage, sending.Id)
         ).Plant(memory);
         using var secondBody = new FileBody([7, 8]);
         using var second = await browser.PutAsync(sending.Url, secondBody);
@@ -202,15 +234,57 @@ public sealed class TransferTests
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Save_Throws_WhenNoFileWasSent(IStorage storage)
+    public async Task SentContent_IsNoSuchFile_WhenNoFileWasSent(IStorage storage)
+    {
+        var id = Guid.CreateVersion7();
+        storage.Contents();
+
+        Assert.Equal(
+            new NoSuchFile(id),
+            (await storage.SentContent(id)).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(StorageBundle))]
+    public async Task SentContent_GivesTheFile_ThatWasSent(IStorage storage)
+    {
+        var id = Guid.CreateVersion7();
+        await storage.Send(id, [1, 2, 3]);
+        await using var raw = await new PresentSentContent(storage, id)
+            .RawData();
+        using var copy = new MemoryStream();
+        await raw.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(StorageBundle))]
+    public async Task Save_Throws_WhenTheFileVanishedSinceItWasFound(IStorage storage)
     {
         var memory = new StorageMemories(new FreshRamMemories(), storage)
             .Memory(new EmptyWarps());
+        var oldId = Guid.CreateVersion7(
+            DateTimeOffset.UtcNow.AddDays(-2)
+        );
+        var newId = Guid.CreateVersion7();
+        await storage.Send(oldId, [7]);
+        await storage.Send(newId, [1, 2, 3]);
+        var vanishing = await storage.SentContent(oldId)
+            .Match(
+                content => content,
+                missing => throw new XunitException($"There is no file with the id {missing.Id}.")
+            );
+        await new PlantableContent<Poster>(
+            new Poster(Guid.NewGuid(), "Night"),
+            new PresentSentContent(storage, newId)
+        ).Plant(memory);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<MissingSentFileException>(() =>
             new PlantableContent<Poster>(
                 new Poster(Guid.NewGuid(), "Night"),
-                storage.Sent(Guid.CreateVersion7())
+                vanishing
             ).Plant(memory)
         );
     }
@@ -229,20 +303,20 @@ public sealed class TransferTests
         await storage.Send(newId, [1, 2, 3]);
         await new PlantableContent<Poster>(
             new Poster(Guid.NewGuid(), "Night"),
-            storage.Sent(newId)
+            new PresentSentContent(storage, newId)
         ).Plant(memory);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            storage.Sent(oldId)
-                .RawData()
+        Assert.Equal(
+            new NoSuchFile(oldId),
+            (await storage.SentContent(oldId)).Value
         );
     }
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Sending_GivesAUrl_ThatExpires(IStorage storage)
+    public async Task SendingPlace_GivesAUrl_ThatExpires(IStorage storage)
     {
-        var sending = storage.Sending(
+        var sending = storage.SendingPlace(
             TimeSpan.FromSeconds(1)
         );
         await Task.Delay(4_000);
@@ -255,12 +329,12 @@ public sealed class TransferTests
 
     [SkippableTheory]
     [ClassData(typeof(StorageBundle))]
-    public async Task Loading_GivesAUrl_ThatExpires(IStorage storage)
+    public async Task RawDataUrl_GivesAUrl_ThatExpires(IStorage storage)
     {
         var location = Guid.NewGuid();
         await storage.Contents()
             .Write(location, new MemoryStream([1, 2, 3]));
-        var url = storage.Loading(
+        var url = storage.RawDataUrl(
             location,
             TimeSpan.FromSeconds(1)
         );

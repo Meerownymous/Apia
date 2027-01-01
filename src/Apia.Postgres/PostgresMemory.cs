@@ -254,7 +254,7 @@ public sealed class PostgresMemory : MemoryEnvelope
 
     private static JoinedWarps EntityWarps(
         IWarps given,
-        IDocumentStore readDocuments,
+        IDocumentStore recallDocuments,
         IDocumentStore memorizingDocuments,
         IIdentities identities,
         IBlueprint blueprint,
@@ -262,9 +262,9 @@ public sealed class PostgresMemory : MemoryEnvelope
     ) =>
         new(
             given,
-            new PostgresCountWarp(readDocuments, memorizingDocuments, identities, blueprint, changeStagingStores)
+            new PostgresCountWarp(recallDocuments, memorizingDocuments, identities, blueprint, changeStagingStores)
                 .AsWarps(),
-            new NewestByKeyWarps(readDocuments, memorizingDocuments, identities, blueprint, changeStagingStores)
+            new NewestByKeyWarps(recallDocuments, memorizingDocuments, identities, blueprint, changeStagingStores)
         );
 
     private static string WithoutConnectionReset(NpgsqlConnectionStringBuilder settings)
