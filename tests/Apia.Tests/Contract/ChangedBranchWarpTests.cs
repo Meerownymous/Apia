@@ -5,6 +5,7 @@ using Apia.Query;
 using Apia.Test.Shared;
 using Apia.Tests.Backend;
 using Apia.Tests.Entities;
+using Apia.Tests.Planting;
 using Apia.Tests.Query;
 using Xunit;
 
@@ -194,6 +195,24 @@ public sealed class ChangedBranchWarpTests
             1,
             await branch.Recall()
                 .Projection(new CountQuery<Poster>())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Projection_CountsThePieceOfABlobTheBranchSaved(IFreshMemories memories)
+    {
+        var branch = memories.Memory(new EmptyWarps())
+            .NewBranch();
+        await branch.Recall()
+            .Projection(new CountQuery<BlobPiece<Poster>>());
+        await new PlantablePiece<Poster>(new Poster(Guid.NewGuid(), "Night"), [1, 2], 0, 3)
+            .Stage(branch);
+
+        Assert.Equal(
+            1,
+            await branch.Recall()
+                .Projection(new CountQuery<BlobPiece<Poster>>())
         );
     }
 }

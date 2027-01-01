@@ -57,7 +57,7 @@ public sealed class WarpedMemory : MemoryEnvelope
 
     private static bool BelongsToBlob(Type entity) =>
         entity.IsGenericType
-            && new[] { typeof(IBlob<>), typeof(BlobLocation<>) }
+            && new[] { typeof(IBlob<>), typeof(BlobLocation<>), typeof(BlobPiece<>) }
                 .Contains(entity.GetGenericTypeDefinition());
 
     /// <summary>Recall that answers a query with its warp, if it has one.</summary>
