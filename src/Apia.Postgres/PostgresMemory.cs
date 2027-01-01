@@ -128,23 +128,8 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
         : base(
             new ImprintedMemory(
-                new JoinedWarps(
-                    warps,
-                    new PostgresCountWarp(
-                        recallDocuments,
-                        memorizingDocuments,
-                        new IdMemberVerifyingIdentities(
-                            recallDocuments,
-                            new IdMemberVerifyingIdentities(
-                                memorizingDocuments,
-                                new JoinedBlueprint(blueprints)
-                                    .Identities()
-                            )
-                        ),
-                        changeStagingStores
-                    ).AsWarps()
-                ),
-                warps,
+                CountingWarps(warps, recallDocuments, memorizingDocuments, changeStagingStores, blueprints),
+                CountingWarps(warps, memorizingDocuments, memorizingDocuments, changeStagingStores, blueprints),
                 new PostgresContents(memorizingDocuments),
                 (identities, _) =>
                     MemoryOfTwoStores(
@@ -225,7 +210,6 @@ public sealed class PostgresMemory : MemoryEnvelope
                         )
                     )
                 ),
-                new MemberNotingWarps(blueprint, idMembers, indexMembers, warps),
                 new PostgresContents(documents),
                 (identities, indexes) =>
                     MemoryOfOneStore(
@@ -243,6 +227,30 @@ public sealed class PostgresMemory : MemoryEnvelope
         )
     {
     }
+
+    private static IWarps CountingWarps(
+        IWarps warps,
+        IDocumentStore countedDocuments,
+        IDocumentStore memorizingDocuments,
+        IChangeStagingStores<IDocumentSession> changeStagingStores,
+        IBlueprint[] blueprints
+    ) =>
+        new JoinedWarps(
+            warps,
+            new PostgresCountWarp(
+                countedDocuments,
+                memorizingDocuments,
+                new IdMemberVerifyingIdentities(
+                    countedDocuments,
+                    new IdMemberVerifyingIdentities(
+                        memorizingDocuments,
+                        new JoinedBlueprint(blueprints)
+                            .Identities()
+                    )
+                ),
+                changeStagingStores
+            ).AsWarps()
+        );
 
     private static string WithoutConnectionReset(NpgsqlConnectionStringBuilder settings)
     {

@@ -256,8 +256,8 @@ var count = await memory.Recall()
     );
 ```
 
-A count in a branch includes what we saved there, so it has to load the posts it counts. Details:
-[ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md).
+A count in a branch includes what we saved there, so it loads the posts once we have saved one. Details:
+[ADR-0089](docs/adr/0089-a-branch-answers-a-query-it-has-changed-itself.md).
 
 A query is plain C#. So we can run it on every backend, and test it in RAM.
 

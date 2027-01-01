@@ -1,16 +1,22 @@
 using System.Collections.Concurrent;
+using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
+using Apia.Memory.Branch.Commit;
 using Apia.Memory.Entities;
 using Apia.Memory.Scope;
 using Apia.Query;
 using OneOf;
-using EntityReads = System.Collections.Concurrent.ConcurrentDictionary<System.Type, System.Func<Apia.Memory.IRecall, System.Threading.Tasks.Task>>;
+using EntityReads = System.Collections.Concurrent.ConcurrentDictionary<
+    System.Type,
+    (System.Func<Apia.Memory.IRecall, System.Threading.Tasks.Task> Repeat, System.Type Blob)
+>;
 
 namespace Apia.Memory;
 
 /// <summary>Memory that answers a query with its warp, if it has one.</summary>
 /// <remarks>Scopes added to this memory hold for its warps.</remarks>
-// Scopes that the given memory already has don't apply to the warps.
+// Scopes that the given memory already has don't apply to the warps. A branch answers a query without its warp if it has
+// changed an entity that the warp reads.
 public sealed class WarpedMemory : MemoryEnvelope
 {
     /// <summary>Memory with the same warps for its recall and its branches.</summary>
@@ -24,12 +30,8 @@ public sealed class WarpedMemory : MemoryEnvelope
 
     private WarpedMemory(IWarps recallWarps, IWarps branchWarps, IMemory inner, ConcurrentDictionary<Type, EntityReads> knownReads)
         : base(
-            () => new WarpedRecall(recallWarps, inner.Recall()),
-            () =>
-                new WarpedMemorizing(
-                    new ReadNotingWarps(branchWarps, knownReads),
-                    inner.Memorizing()
-                ),
+            () => new WarpedRecall(() => recallWarps, inner.Recall()),
+            () => new WarpedMemorizing(branchWarps, knownReads, inner.Memorizing()),
             scopes =>
                 new WarpedMemory(
                     new ScopedWarps(recallWarps, scopes),
@@ -41,14 +43,23 @@ public sealed class WarpedMemory : MemoryEnvelope
     {
     }
 
+#pragma warning disable SNIP1022_ClassQuestion
+    private static Type ClassOfQuery(object query) =>
+        query.GetType();
+#pragma warning restore SNIP1022_ClassQuestion
+
     /// <summary>Recall that answers a query with its warp, if it has one.</summary>
-    private sealed class WarpedRecall(IWarps warps, IRecall inner) : IRecall
+    private sealed class WarpedRecall(Func<IWarps> warps, IRecall inner) : IRecall
     {
         public IAsyncEnumerable<T> Aggregate<T>(IAggregateQuery<T> query) =>
-            inner.Aggregate(new WarpedAggregateQuery<T>(warps, query));
+            inner.Aggregate(
+                new WarpedAggregateQuery<T>(warps(), query)
+            );
 
         public Task<T> Projection<T>(IProjectionQuery<T> query) =>
-            inner.Projection(new WarpedProjectionQuery<T>(warps, query));
+            inner.Projection(
+                new WarpedProjectionQuery<T>(warps(), query)
+            );
 
         public IEntities<T> Entities<T>() => inner.Entities<T>();
     }
@@ -60,7 +71,7 @@ public sealed class WarpedMemory : MemoryEnvelope
             Results(
                 warps,
                 query,
-                new WarpedRecall(warps, recall)
+                new WarpedRecall(() => warps, recall)
             );
 
         public OneOf<IAsyncEnumerable<T>, None> Results<TTerms>(
@@ -70,7 +81,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         ) =>
             query.Results(
                 warp,
-                new WarpedRecall(warps, recall),
+                new WarpedRecall(() => warps, recall),
                 precedingScopes
             );
 
@@ -93,7 +104,7 @@ public sealed class WarpedMemory : MemoryEnvelope
             Result(
                 warps,
                 query,
-                new WarpedRecall(warps, recall)
+                new WarpedRecall(() => warps, recall)
             );
 
         public OneOf<Task<T>, None> Result<TTerms>(
@@ -103,7 +114,7 @@ public sealed class WarpedMemory : MemoryEnvelope
         ) =>
             query.Result(
                 warp,
-                new WarpedRecall(warps, recall),
+                new WarpedRecall(() => warps, recall),
                 precedingScopes
             );
 
@@ -115,25 +126,120 @@ public sealed class WarpedMemory : MemoryEnvelope
     }
 
     /// <summary>Memorizing whose branches answer a query with its warp, if it has one.</summary>
-    private sealed class WarpedMemorizing(IWarps warps, IMemorizing inner)
+    private sealed class WarpedMemorizing(
+        IWarps warps, ConcurrentDictionary<Type, EntityReads> knownReads, IMemorizing inner
+    )
         : MemorizingEnvelope(() =>
             new WarpedBranch(
                 warps,
+                knownReads,
                 inner.NewBranch()
             )
         );
 
-    /// <summary>Branch that answers a query with its warp, if it has one.</summary>
-    private sealed class WarpedBranch(IWarps warps, IBranch inner)
-        : BranchEnvelope(
-            inner,
-            () =>
-                new WarpedRecall(
-                    warps,
-                    inner.Recall()
-                ),
-            inner.Commit
-        );
+    /// <summary>Branch that answers a query with its warp, unless it has changed an entity that the warp reads.</summary>
+    private sealed class WarpedBranch(IWarps warps, ConcurrentDictionary<Type, EntityReads> knownReads, IBranch inner)
+        : IBranch
+    {
+        private readonly ConcurrentDictionary<Type, bool> changedEntities = new(1, 2);
+
+        public IRecall Recall() =>
+            new WarpedRecall(
+                () =>
+                    new ChangeAvoidingWarps(
+                        new ReadNotingWarps(warps, knownReads),
+                        knownReads,
+                        new Lazy<IReadOnlySet<Type>>(() => changedEntities.Keys.ToHashSet())
+                    ),
+                inner.Recall()
+            );
+
+        public Task Save<T>(T entity)
+        {
+            NoteChange<T>();
+            return inner.Save(entity);
+        }
+
+        public Task Delete<T>(Guid id)
+        {
+            NoteChange<T>();
+            return inner.Delete<T>(id);
+        }
+
+        public Guid Id<T>(T entity) => inner.Id(entity);
+
+        public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
+
+        private void NoteChange<T>()
+        {
+            changedEntities.TryAdd(typeof(T), true);
+            changedEntities.TryAdd(typeof(IBlob<T>), true);
+        }
+    }
+
+    /// <summary>Warps that leave a query to itself if its warp reads a changed entity.</summary>
+    // The changes are taken once, at the first answer. A commit that asks again then decides as before.
+    private sealed class ChangeAvoidingWarps(
+        IWarps inner,
+        ConcurrentDictionary<Type, EntityReads> knownReads,
+        Lazy<IReadOnlySet<Type>> changedEntities
+    )
+        : IWarps
+    {
+        public OneOf<IAsyncEnumerable<T>, None> Results<T>(IAggregateQuery<T> query, IRecall recall, IScopes scopes) =>
+            ReadsChangedEntity(knownReads, changedEntities.Value, query)
+                ? new None(typeof(IAggregateQuery<T>))
+                : inner.Results(query, recall, scopes)
+                    .Match(
+                        results =>
+                            OneOf<IAsyncEnumerable<T>, None>.FromT0(
+                                WarpOrQueryResults(results, query, recall)
+                            ),
+                        none => none
+                    );
+
+        public OneOf<Task<T>, None> Result<T>(IProjectionQuery<T> query, IRecall recall, IScopes scopes) =>
+            ReadsChangedEntity(knownReads, changedEntities.Value, query)
+                ? new None(typeof(IProjectionQuery<T>))
+                : inner.Result(query, recall, scopes)
+                    .Match(
+                        result =>
+                            OneOf<Task<T>, None>.FromT0(
+                                WarpOrQueryResult(result, query, recall)
+                            ),
+                        none => none
+                    );
+
+        private async IAsyncEnumerable<T> WarpOrQueryResults<T>(
+            IAsyncEnumerable<T> warpResults, IAggregateQuery<T> query, IRecall recall
+        )
+        {
+            var readResults = await warpResults.ToListAsync();
+            await foreach (
+                var result in
+                    ReadsChangedEntity(knownReads, changedEntities.Value, query)
+                        ? query.Results(recall)
+                        : readResults.ToAsyncEnumerable()
+            )
+                yield return result;
+        }
+
+        private async Task<T> WarpOrQueryResult<T>(Task<T> warpResult, IProjectionQuery<T> query, IRecall recall)
+        {
+            var result = await warpResult;
+            return ReadsChangedEntity(knownReads, changedEntities.Value, query) ? await query.Result(recall) : result;
+        }
+
+        private static bool ReadsChangedEntity(
+            ConcurrentDictionary<Type, EntityReads> knownReads, IReadOnlySet<Type> changedEntities, object query
+        ) =>
+            changedEntities.Count > 0
+                && knownReads.TryGetValue(
+                    ClassOfQuery(query),
+                    out var reads
+                )
+                && reads.Any(read => changedEntities.Contains(read.Key) || changedEntities.Contains(read.Value.Blob));
+    }
 
     /// <summary>Warps that read their entities through the recall before they answer.</summary>
     // If the revisions were noted after the answer, they could be newer than the answer.
@@ -257,18 +363,13 @@ public sealed class WarpedMemory : MemoryEnvelope
             return await answer;
         }
 
-#pragma warning disable SNIP1022_ClassQuestion
-        private static Type ClassOfQuery(object query) =>
-            query.GetType();
-#pragma warning restore SNIP1022_ClassQuestion
-
         private static Task WaitWithoutThrowing(Task answer) => Task.WhenAny(answer);
 
         private static async Task<int> RepeatReads(EntityReads reads, IRecall recall)
         {
             var entityReads = reads.Values.ToList();
             foreach (var read in entityReads)
-                await read(recall);
+                await read.Repeat(recall);
             return entityReads.Count;
         }
     }
@@ -278,9 +379,14 @@ public sealed class WarpedMemory : MemoryEnvelope
     {
         public OneOf<IScope<T>, None> Scope<T>()
         {
-            reads.TryAdd(typeof(T), recall =>
-                recall.Entities<T>()
-                    .Entity(Guid.Empty)
+            reads.TryAdd(
+                typeof(T),
+                (
+                    recall =>
+                        recall.Entities<T>()
+                            .Entity(Guid.Empty),
+                    typeof(IBlob<T>)
+                )
             );
             return inner.Scope<T>();
         }
