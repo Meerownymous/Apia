@@ -22,7 +22,7 @@ public sealed class BlobPieceTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhateverOrderItsPiecesCameIn(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhateverOrderItsPiecesCameIn(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -47,7 +47,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_HasTheLengthOfTheWhole(IFreshMemories memories)
+    public async Task Blob_RawData_HasTheLengthOfTheWhole(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -70,7 +70,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_ReadsOnFromTheOffsetSoughtTo_AcrossPieces(IFreshMemories memories)
+    public async Task Blob_RawData_ReadsOnFromTheOffsetSoughtTo_AcrossPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -96,7 +96,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesNoBytes_ForAnEmptyPieceOfAnEmptyWhole(IFreshMemories memories)
+    public async Task Blob_RawData_GivesNoBytes_ForAnEmptyPieceOfAnEmptyWhole(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -115,7 +115,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_Throws_WhileAPieceIsMissing(IFreshMemories memories)
+    public async Task Blob_RawData_Throws_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -131,7 +131,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_Throws_WhileAGapIsHiddenByARepeatedPiece(IFreshMemories memories)
+    public async Task Blob_RawData_Throws_WhileAGapIsHiddenByARepeatedPiece(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -199,7 +199,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheLaterBytes_WhenAPieceCameTwice(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheLaterBytes_WhenAPieceCameTwice(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -222,7 +222,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenPiecesOverlap(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenPiecesOverlap(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -243,7 +243,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenAPieceThatEndedEarlyCameAgain(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenAPieceThatEndedEarlyCameAgain(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -308,7 +308,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheReplacedBytes_WhileAPieceIsMissing(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheReplacedBytes_WhileAPieceIsMissing(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -329,7 +329,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheNewBytes_OnceThePiecesAreThere(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheNewBytes_OnceThePiecesAreThere(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -352,7 +352,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheNewBytes_WhenPiecesReplacedPieces(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheNewBytes_WhenPiecesReplacedPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -419,7 +419,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_KeepsPiecesOfOtherDetailsApart(IFreshMemories memories)
+    public async Task Blob_RawData_KeepsPiecesOfOtherDetailsApart(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -437,7 +437,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_KeepsPiecesOfAnotherSizeApart(IFreshMemories memories)
+    public async Task Blob_RawData_KeepsPiecesOfAnotherSizeApart(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -524,7 +524,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenTheAnswerOfACommitWasLost(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenTheAnswerOfACommitWasLost(IFreshMemories memories)
     {
         var inner = memories.Memory(new EmptyWarps());
         var contents = new RamContents();
@@ -608,7 +608,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_Throws_WhenTheBlobWasDeletedBeforeItsLastPieceCame(IFreshMemories memories)
+    public async Task Blob_RawData_Throws_WhenTheBlobWasDeletedBeforeItsLastPieceCame(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -653,7 +653,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenItsPiecesAreSavedAtTheSameTime(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenItsPiecesAreSavedAtTheSameTime(IFreshMemories memories)
     {
         var ownerId = Guid.NewGuid();
         var memory = memories.Memory(new EmptyWarps())
@@ -683,7 +683,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenEachPieceIsSavedTwiceAtTheSameTime(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheWhole_WhenEachPieceIsSavedTwiceAtTheSameTime(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -767,7 +767,49 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_Stream_GivesTheWhole_WhenOneCommitSavedAllPieces(IFreshMemories memories)
+    public async Task ScopeBranch_Save_Throws_ForTheLastPiece_OnceTheBlobOfSomebodyElseIsWhole(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        await new PlantablePiece<Scan>(new Scan(id, otherId), [1], 0, 2)
+            .Plant(memory);
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [1], 0, 2)
+            .Plant(memory);
+        await new PlantablePiece<Scan>(new Scan(id, ownerId), [2], 1, 2)
+            .Plant(memory);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            new PlantablePiece<Scan>(new Scan(id, otherId), [2], 1, 2)
+                .Plant(
+                    memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, otherId))
+                )
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task ScopeBranch_Commit_IsStale_WhenTheBlobOfSomebodyElseBecameWholeSinceTheSave(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        var branch = memory.Scoped(new OwnerScopes<Scan>(scan => scan.OwnerId, otherId))
+            .NewBranch();
+        await new PlantablePiece<Scan>(new Scan(id, otherId), [1, 2], 0, 2)
+            .Stage(branch);
+        await new PlantablePiece<Scan>(new Scan(id, Guid.NewGuid()), [1, 2], 0, 2)
+            .Plant(memory);
+
+        Assert.IsType<Stale>(
+            (await branch.Commit()).Value
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blob_RawData_GivesTheWhole_WhenOneCommitSavedAllPieces(IFreshMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -864,7 +906,7 @@ public sealed class BlobPieceTests
 
     [SkippableTheory]
     [ClassData(typeof(DurableTheoryMemoryBundle))]
-    public async Task Blob_Stream_GivesThePieces_ThatReachedDifferentServersAtTheSameTime(ITheoryMemory backend)
+    public async Task Blob_RawData_GivesThePieces_ThatReachedDifferentServersAtTheSameTime(ITheoryMemory backend)
     {
         var blueprint = new EntityBlueprint<Poster>(
             poster => poster.PosterId,

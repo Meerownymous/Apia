@@ -5,9 +5,9 @@ namespace Apia.Tests.Planting;
 
 /// <summary>Blob to plant, with details and raw data.</summary>
 public sealed class PlantableBlob<TDetails>(TDetails details, byte[] rawData)
-    : PlantableEnvelope(branch =>
-        branch.SaveBlob(
+    : PlantableEnvelope(
+        new PlantableContent<TDetails>(
             details,
-            new MemoryStream(rawData)
+            new LambdaContent(() => Task.FromResult<Stream>(new MemoryStream(rawData)))
         )
     );
