@@ -1,0 +1,3 @@
+[*.cs]
+# A use case is named after what it does, so its class may leave out the noun of IUseCase.
+snippers.interfaces_without_noun = IUseCase
