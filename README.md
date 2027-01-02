@@ -1225,6 +1225,16 @@ await AssertMemory.Commits(() =>
 );
 ```
 
+Does our app still answer if the storage hangs? A `SilentMemory` never ends a read or a commit, so our test meets the
+time limit:
+
+```csharp
+// We get a memory whose storage hangs.
+var silent = new SilentMemory(
+    new RamMemory(new EntityBlueprint<User>(user => user.UserId))
+);
+```
+
 These classes check what a memory answers. The template `apia` brings them along:
 
 | We write | It fails |
