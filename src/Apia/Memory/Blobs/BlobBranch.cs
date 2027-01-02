@@ -131,6 +131,7 @@ public sealed class BlobBranch<TDetails>(
     private async Task SaveLocation(TDetails details, Guid location, Task<IReadOnlyCollection<Guid>> reading)
     {
         var replacedLocations = await reading;
+        await inner.Save(details);
         await inner.Save(
             new BlobLocation<TDetails>(
                 identity.Of(details),
@@ -138,7 +139,6 @@ public sealed class BlobBranch<TDetails>(
                 Fingerprint(details)
             )
         );
-        await inner.Save(details);
         await contents.Remove(replacedLocations);
     }
 
@@ -182,8 +182,8 @@ public sealed class BlobBranch<TDetails>(
                 },
                 _ => throw UnsavedBlobException(details)
             );
-        await inner.Save(restamped);
         await inner.Save(details);
+        await inner.Save(restamped);
     }
 
     private async Task<IReadOnlyCollection<Guid>> RawDataLocations(Guid id) => await

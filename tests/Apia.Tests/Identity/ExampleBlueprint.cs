@@ -5,7 +5,7 @@ using Apia.Tests.Entities;
 namespace Apia.Tests.Identity;
 
 /// <summary>Blueprint of the example entities, with features for blobs and posts.</summary>
-// Note is missing here on purpose.
+// Note is missing here on purpose. Album has no feature for blobs, so that a test can decorate its memory with one.
 public sealed class ExampleBlueprint(IFeature blobs, IFeature[] postFeatures) : BlueprintEnvelope(
     new EntityBlueprint<User>(new UserIdentity()),
     new EntityBlueprint<Post>(new PostIdentity(), postFeatures),
@@ -13,6 +13,8 @@ public sealed class ExampleBlueprint(IFeature blobs, IFeature[] postFeatures) : 
     new EntityBlueprint<Measurement>(new MeasurementIdentity()),
     new EntityBlueprint<Concert>(new ConcertIdentity()),
     new EntityBlueprint<Album>(new AlbumIdentity()),
+    new EntityBlueprint<BlobLocation<Album>>(location => location.Id),
+    new EntityBlueprint<BlobPiece<Album>>(piece => piece.Id),
     new EntityBlueprint<Seat>(new SeatIdentity()),
     new EntityBlueprint<Poster>(
         poster => poster.PosterId,
