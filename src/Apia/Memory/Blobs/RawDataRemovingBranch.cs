@@ -7,13 +7,14 @@ using Replycate;
 namespace Apia.Memory.Blobs;
 
 /// <summary>Branch whose commit also removes raw data that no blob needs.</summary>
-// After a failed commit it reads the pieces before the locations, because joining moves a piece from there to here.
+// After a failed commit it reads the pieces before the locations, because joining moves a piece from there to here. A new
+// branch reads them, because a recall may lag behind the commit.
 public sealed class RawDataRemovingBranch<TDetails>(
     IContents contents,
     IReadOnlyCollection<Guid> writtenLocations,
     IReadOnlyCollection<Guid> unnamedLocations,
     IReadOnlyDictionary<Guid, BlobPiece<TDetails>> savedPieces,
-    IRecall committedRecall,
+    IMemory memory,
     IBranch inner
 )
     : IBranch
@@ -82,7 +83,8 @@ public sealed class RawDataRemovingBranch<TDetails>(
 
     private async Task<IReadOnlyCollection<Guid>> NamedLocations()
     {
-        var locations = await StoredPieces();
+        var committed = memory.NewBranch();
+        var locations = await StoredPieces(committed);
         foreach (var id in
             savedPieces.Values
                 .Select(piece => piece.BlobId)
@@ -90,7 +92,7 @@ public sealed class RawDataRemovingBranch<TDetails>(
                 .Distinct()
         )
             locations.AddRange(
-                await committedRecall.Entities<BlobLocation<TDetails>>()
+                await committed.Entities<BlobLocation<TDetails>>()
                     .Entity(id)
                     .Match<BlobLocation<TDetails>, NoSuch<Guid>, Guid[]>(
                         stored =>
@@ -103,12 +105,12 @@ public sealed class RawDataRemovingBranch<TDetails>(
         return locations;
     }
 
-    private async Task<List<Guid>> StoredPieces()
+    private async Task<List<Guid>> StoredPieces(IBranch committed)
     {
         var stored = new List<Guid>();
         foreach (var id in savedPieces.Keys)
             stored.AddRange(
-                await committedRecall.Entities<BlobPiece<TDetails>>()
+                await committed.Entities<BlobPiece<TDetails>>()
                     .Entity(id)
                     .Match<BlobPiece<TDetails>, NoSuch<Guid>, Guid[]>(piece => [piece.Id], _ => [])
             );
