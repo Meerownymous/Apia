@@ -60,5 +60,4 @@ SNIP1028_Inheritance  tests/Apia.Tests/Foreign/DatedTitle.cs  a query of an app 
 SNIP1028_Inheritance  tests/Apia.Tests/Identity/NumberedTitle.cs  a query of an app may answer a record that inherits
 SNIP1030_MutableState  src/Apia.Postgres/BatchCommittingTransformOperation.cs  Marten hands over its refusals after the operation is built
 SNIP1030_MutableState  src/Apia/Memory/Blobs/BlobBranch.cs  the first read creates the schema, so it alone ends before a write begins
-SNIP1030_MutableState  src/Apia/Memory/Branch/RememberingBranch.cs  a branch forgets what it read once it saves or deletes
 SNIP1030_MutableState  src/Apia/Memory/Branch/Revisions/RotatedRevisionIds.cs  each enumeration starts one id further than the last
