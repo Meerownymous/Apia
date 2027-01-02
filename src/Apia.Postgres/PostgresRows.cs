@@ -14,10 +14,12 @@ public sealed class PostgresRows<T>(IDocumentStore documents, params ICondition<
                     entities,
                     (narrowedEntities, condition) =>
                         narrowedEntities.Where(
-                            new EnumComparingCondition<T>(
-                                new LanguageVerifyingCondition<T>(
-                                    new ValueResolvingCondition<T>(condition.Statement())
-                                        .Statement()
+                            new NullComparingCondition<T>(
+                                new EnumComparingCondition<T>(
+                                    new LanguageVerifyingCondition<T>(
+                                        new ValueResolvingCondition<T>(condition.Statement())
+                                            .Statement()
+                                    ).Statement()
                                 ).Statement()
                             ).Statement()
                         )

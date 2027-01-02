@@ -118,4 +118,32 @@ public sealed class PostgresRowsTests
 
         Assert.Equal("kept", await command.ExecuteScalarAsync());
     }
+
+    [SkippableFact]
+    public async Task Source_GivesTheRow_WhoseMissingValueDiffersFromTheWantedOne()
+    {
+        var me = Guid.NewGuid();
+        await using var documents = new ExampleDocumentStore(
+            new PostgresServer(),
+            options =>
+                options.Schema.For<Booking>()
+                    .Identity(booking => booking.BookingId)
+        );
+        await using var session = documents.LightweightSession();
+        session.Store(
+            new Booking(Guid.NewGuid()) { Remark = "kept" },
+            new Booking(Guid.NewGuid()) { Remark = "cancelled", CancelledBy = me }
+        );
+        await session.SaveChangesAsync();
+        await using var connection = documents.Storage.Database.CreateConnection();
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        var source = await new PostgresRows<Booking>(
+            documents,
+            new AsCondition<Booking>(booking => booking.CancelledBy != me)
+        ).Source(command.Parameters);
+        command.CommandText = $"select string_agg(b.data ->> 'Remark', ',') from {source} b";
+
+        Assert.Equal("kept", await command.ExecuteScalarAsync());
+    }
 }

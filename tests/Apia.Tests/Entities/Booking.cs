@@ -8,6 +8,7 @@ public sealed record Booking(Guid BookingId)
     public decimal? Price { get; init; }
     public bool? IsPaid { get; init; }
     public Guid? GuestId { get; init; }
+    public Guid? CancelledBy { get; init; }
     public DateOnly? Until { get; init; }
     public string? Remark { get; init; }
 }
