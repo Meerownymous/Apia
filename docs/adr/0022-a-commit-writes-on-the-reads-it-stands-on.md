@@ -4,8 +4,6 @@ status: accepted
 
 # A commit only writes if its reads still hold
 
-Amended by [ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md): the database compares the versions.
-
 ## Decision
 
 `IStore.Write(saved, removed, read)` stages a write that depends on what the commit read from that store. If one of
@@ -15,16 +13,15 @@ and names every changed read.
 
 | Backend | How a store checks the reads |
 | --- | --- |
-| Postgres | It queues a Marten operation that asks for the versions before its writes. The commit sends every question and write in one batch. |
+| Postgres | It queues a Marten operation before its writes, in which the database compares the versions ([ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md)). The commit sends every comparison and write in one batch. |
 | Ram | It compares the reads before it stages the write. |
 | File | It asks the index for the version of each read, then stages. A Stale commit stages nothing. |
 
-This amends [ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md) and
-[ADR-0010](0010-a-refusal-is-asked-about.md): Apia also checks the reads if a refusal names no changed read.
+If a refusal names no changed read, Apia checks the reads again ([ADR-0010](0010-a-refusal-is-asked-about.md)).
 
 ## Why
 
-The condition is sent along with the command, as in HTTP's `If-Match`. So one batch contains both the question and the
+The condition is sent along with the command, as in HTTP's `If-Match`. So one batch contains both the comparison and the
 writes.
 
 ## Consequences

@@ -4,8 +4,6 @@ status: accepted
 
 # A commit removes and erases many entities together
 
-Amended by [ADR-0078](0078-a-soft-deleted-entity-is-absent.md): if a soft deleted entity is saved, it is restored.
-
 ## Decision
 
 If a commit removes 16 or more entities of one kind, `PostgresStore` queues one delete that names every id, as Marten's
@@ -24,8 +22,7 @@ a write.
 - If you remove a subclass under the id of a sibling subclass, that document stays, as on Ram and File.
 - A Marten session listener sees one deletion with a condition.
 - If the entities before and after a deleted one stay, it is still erased separately.
-- This extends [ADR-0021](0021-a-postgres-store-streams-and-saves-many-entities-at-once.md) and amends
-  [ADR-0019](0019-a-file-commit-appends-what-it-changed.md).
+- If a soft deleted entity is saved, it is restored ([ADR-0078](0078-a-soft-deleted-entity-is-absent.md)).
 
 ## Rejected
 
@@ -54,5 +51,5 @@ Commits a second, if each deletes this many documents of one entity:
 | One delete for all ids | 1 685 | 1 657 | 1 658 | 1 438 |
 
 - Queued `session.Delete<T>(id)`: 253 / 729 / 2 921 / 11 961 ms for 12 500 / 25 000 / 50 000 / 100 000 ids.
-- Every second entity of 100 001 deleted: File takes about 300 ms. Before, it took 370.
-- Readers wait 8–20 ms for the record of that publication. Before, they waited 17–33 ms.
+- Every second entity of 100 001 deleted: File takes about 300 ms, compared to 370 with an erasure for each.
+- Readers wait 8–20 ms for the record of that publication, compared to 17–33 ms.

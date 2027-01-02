@@ -14,8 +14,8 @@ values uses a hash set.
 ## Why
 
 .NET 10 compiles a condition 1,4 to 8 times slower than .NET 9: 263 µs for `==`, 742 µs for `Enumerable.Contains`. Ram,
-File and branches compiled each condition at each read, so a read of 500 entities took twice as long as before. A search
-for n ids in m entities took n × m steps.
+File and branches compiled each condition at each read, so a read of 500 entities took twice as long as on .NET 9. A
+search for n ids in m entities took n × m steps.
 
 ## Consequences
 
@@ -52,5 +52,5 @@ to 0,3 ms longer than if we compiled at once. Compiling a shape with a hash set 
 compiling after 512 tests, the first read of 50 000 entities was 0,3 ms slower than with 2 048. An interpreted condition
 tests an entity in 185 to 285 ns, a compiled one in 2 to 19 ns.
 
-File reads of `Contains` on a list took 2 247 µs before and 1 098 µs after at 500 entities. At 50 000 they took 79 987
-µs before and 58 110 µs after.
+File reads of `Contains` on a list took 2 247 µs before and 1 098 µs after at 500 entities. At 50 000 they took
+79 987 µs before and 58 110 µs after.

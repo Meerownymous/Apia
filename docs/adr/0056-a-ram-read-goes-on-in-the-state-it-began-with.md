@@ -14,13 +14,10 @@ On the Ram backend, a commit changes the latest entities and adds its changes to
 - A **commit** only takes the turn of the commits.
 - An **added store** still reads on the commit turn, because it may change at any point of a commit.
 
-This amends [ADR-0009](0009-the-one-commit-step-is-the-mediums-own.md) and
-[ADR-0012](0012-a-read-waits-for-a-publication.md), where a Ram read took the turn of the commits.
-
 ## Why
 
-A count held the turn while it read, so commits and counts waited for each other. Eight readers of single entities were
-slower than one.
+If a count holds the turn while it reads, commits and counts wait for each other. Eight readers of single entities were
+then slower than one.
 
 ## Consequences
 
@@ -30,7 +27,7 @@ slower than one.
 ## Rejected
 
 - Readers that share a turn: point reads halved, and commits during a count stayed at 1 100 a second
-  ([ADR-0053](0053-a-waiting-publication-comes-ahead-of-later-reads.md)).
+  ([ADR-0012](0012-a-read-waits-for-a-publication.md)).
 - A stream over the latest entities without a turn: it sees half a commit.
 - Streams that sort in parallel: the garbage collector halted the process half of the time.
 - A new immutable state at each commit: an insert took twice as long, and half of that was the garbage collector.

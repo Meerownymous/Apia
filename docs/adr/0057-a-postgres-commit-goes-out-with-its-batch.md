@@ -4,40 +4,32 @@ status: accepted
 
 # A Postgres commit is sent with its batch
 
-Amended by [ADR-0067](0067-a-postgres-connection-goes-back-unreset.md): a connection goes back unreset.
-Amended by [ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md): commits that wait together write as
-one.
-Amended by [ADR-0079](0079-a-postgres-save-is-a-statement-of-apia.md): a bulk write keeps its prepared statements.
-
 ## Decision
 
-On Postgres, the `COMMIT` is the last command of the batch with the writes. So a commit costs one round trip.
+On Postgres, the `COMMIT` is the last command of the batch with the writes. So a commit costs one round trip. Commits
+that wait together share it ([ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md)).
 
 - The database compares the versions of the reads. If a read moved, it sets `apia.moved_read` for the transaction.
 - `BatchCommittingTransformOperation` checks that setting before the `COMMIT` and fails the batch if a read moved.
 - If Marten still has a say after the batch, the session commits in a separate round trip. `IsDecidedByDatabase` finds
   such cases: optimistic concurrency, revisions, foreign keys and listeners.
 
-This amends [ADR-0020](0020-a-postgres-commit-owns-its-transaction.md) and
-[ADR-0022](0022-a-commit-writes-on-the-reads-it-stands-on.md).
-
 ## Why
 
-Most of a commit is the way to the database. Its commands ran for a third of a millisecond, but the commit took more
-than one.
+Most of a commit is the way to the database. Its commands run for a third of a millisecond, but a commit with its own
+round trip for the `COMMIT` takes more than one.
 
 ## Consequences
 
-- Marten sends a failed batch once. Before, it sent it four times into an aborted transaction.
+- Marten sends a failed batch once.
 - If a commit fails and no other commit caused it, it throws `InvalidOperationException` with Postgres' own message.
-- A refused commit keeps the prepared statements of its connection. A bulk write gives them up, because Npgsql loses
-  count if a batch fails between rows.
+- A refused commit keeps the prepared statements of its connection.
 - A Stale commit names every moved read.
 
 ## Rejected
 
 - Checking the reads in the process: the transaction waits for it.
-- Not resetting a pooled connection: an added store may leave settings behind.
+
 - Read committed isolation: two commits could miss each other's reads.
 
 ## Measured

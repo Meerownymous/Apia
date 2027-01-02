@@ -4,12 +4,10 @@ status: accepted
 
 # Answers are compared by everything a caller can read
 
-Amends [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md), guardrail 3.
-
 ## Decision
 
-A commit compares two answers by every value that their caller can read. JSON still writes the values, but it no longer
-decides which ones count:
+A commit compares two answers by every value that their caller can read. JSON writes the values, but it doesn't decide
+which ones count:
 
 | What an answer contains | How it is compared |
 | --- | --- |
@@ -24,8 +22,9 @@ decides which ones count:
 
 ## Why
 
-A branch could commit on an outdated answer. A query returned an author and, marked `[JsonIgnore]`, the likes of their
-posts. Another branch added a liked post, and the commit passed.
+If only the JSON counted, a branch could commit on an outdated answer
+([ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md)). A query returned an author and, marked
+`[JsonIgnore]`, the likes of their posts. Another branch added a liked post, and the commit passed.
 
 ## Consequences
 

@@ -4,11 +4,6 @@ status: accepted
 
 # A scope says how far it narrows
 
-Amended by [ADR-0082](0082-a-count-needs-no-warp-of-its-own.md): `PostgresRows<T>` replaces `AllPostgresRows<T>`.
-
-Amends [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md) and
-[ADR-0059](0059-a-scoped-recall-gives-its-scopes-to-the-warps-beneath.md).
-
 ## Decision
 
 `IScope<T>.Condition()` returns a condition, `AllIncluded`, `NoneIncluded` or `None`. A warp in SQL reads from
@@ -22,8 +17,8 @@ new PostgresNumber(
 ).Value()
 ```
 
-`ScopeNarrowing<T>` returns a condition or `AllIncluded`. Depending on that, the scoped rows are `PostgresRows<T>` or
-`AllPostgresRows<T>`.
+`ScopeNarrowing<T>` returns a condition or `AllIncluded`. The scoped rows are `PostgresRows<T>`, with that condition or
+without one.
 
 ## Why
 
@@ -42,8 +37,8 @@ Nobody should have to read an expression tree to write a warp. SQL should be eno
 
 ## Rejected
 
-- Each warp chooses between the two kinds of rows: with a wrong choice, it would read past the scope.
-- `PostgresRows<T>` for every scope: a scope that includes everything would pay for the translation of a condition.
+- Each warp chooses between rows with and without a condition: with a wrong choice, it would read past the scope.
+- A condition for every scope: one that includes everything would pay for its translation.
 - Our own translation from expression to SQL: Marten has one, and the stores use it to read.
 
 ## Measured

@@ -47,10 +47,15 @@ sometimes lets two commits through still passes.
 
 You are done when the test fails against the code without the fix. Check that first.
 
-## 5. Record a decision that amends an ADR as its own ADR
+## 5. Rewrite the ADR that a decision changes
 
-Guardrail 7 of ADR-0004 promised conditional writes for each entity, but the commit from #41 works in another way.
-[ADR-0009](../adr/0009-the-one-commit-step-is-the-mediums-own.md) says what replaced them and amends the guardrail.
+An ADR describes the current state. If a design departs from an accepted ADR, rewrite that ADR. Keep its measurements
+and its security reasons, and move the old form to `## Rejected` if somebody could want it back.
 
-If a design departs from an accepted ADR, write a new ADR for it. Add a line to the old ADR that names the new one.
-You are done when both files name each other.
+Write a new ADR only if all three are true:
+
+- It was a real choice, with good reasons for the rejected option.
+- No rule covers it.
+- Without it, somebody would undo the decision, because the code doesn't show the reason.
+
+You are done when no ADR contradicts the code.

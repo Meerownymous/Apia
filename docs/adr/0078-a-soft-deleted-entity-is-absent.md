@@ -17,14 +17,14 @@ A read by id, the versions and the check of a commit leave out the same document
 - If you save under the id of a soft deleted document, the document is restored. The upsert of
   [ADR-0079](0079-a-postgres-save-is-a-statement-of-apia.md) removes the mark of the deletion.
 - If Marten's own function saves, one more statement per entity restores the document.
-- A stale commit names the class that the branch read. Before, it named the root of the hierarchy.
+- A stale commit names the class that the branch read.
 
-This amends [ADR-0026](0026-a-commit-removes-and-erases-many-entities-together.md): reads, checks and restorations now
-write the filters themselves.
+Reads, checks and restorations write the filters themselves. A removal leaves them to Marten
+([ADR-0026](0026-a-commit-removes-and-erases-many-entities-together.md)).
 
 ## Why
 
-If somebody has deleted a document, a branch could still build on it.
+Otherwise a branch could build on a document that somebody has deleted.
 
 ## Consequences
 

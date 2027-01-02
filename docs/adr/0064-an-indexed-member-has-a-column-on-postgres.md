@@ -19,10 +19,8 @@ new EntityBlueprint<Post>(
 - The column of `AuthorId` is `member_author_id`. The prefix avoids clashes with reserved words and with Marten's
   columns.
 - A `Guid`, a `string`, an `int`, a `long`, a `bool`, a `decimal` and a `DateOnly` get a column (`IsKeptInColumn`).
-- Every other member is indexed inside the document, as before. Postgres stores a time less precisely than .NET.
+- Every other member is indexed inside the document. Postgres stores a time less precisely than .NET.
 - A bulk commit fills the columns from the documents, in the same statement.
-
-This amends [ADR-0043](0043-an-index-stands-in-the-blueprint-beside-the-id.md).
 
 ## Why
 
@@ -33,7 +31,8 @@ every row it finds. At five million posts, a warp that counted the 5 000 posts o
 
 - A warp in SQL may read the column: `where member_author_id = @author`.
 - The first start on an existing table adds the columns and fills them. The table is blocked meanwhile.
-- Marten replaces the functions that save. A process with an older version then fails to save, so stop it first.
+- Marten replaces the functions that save. A process that runs without the new index then fails to save, so stop it
+  first.
 
 ## Rejected
 

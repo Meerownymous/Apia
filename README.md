@@ -262,7 +262,7 @@ var count = await memory.Recall()
 ```
 
 A count in a branch includes what we saved there, so it loads the posts once we have saved one. Details:
-[ADR-0089](docs/adr/0089-a-branch-answers-a-query-it-has-changed-itself.md).
+[ADR-0039](docs/adr/0039-a-query-its-warp-answers-is-a-question-too.md).
 
 Apia also has a query for the newest entity of each key, such as the last post of each author:
 
@@ -281,7 +281,7 @@ var newest = await memory
 
 Give the entity an index on key **and** moment, `post => new { post.AuthorId, post.PostedAt }`: without one that begins
 with the key, Postgres reads every post of these authors. In a branch, ask before you save a post, because afterwards it
-reads them all too ([ADR-0093](docs/adr/0093-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
+reads them all too ([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md)).
 
 A query is plain C#. So we can run it on every backend, and test it in RAM.
 
@@ -352,8 +352,7 @@ The [rules](src/Apia.Snippers/README.md) each have a page.
 
 We don't change anything in the use case. In tests, `AnswerVerifyingWarps` tells us if the warp and the query disagree.
 Details: [ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md),
-[ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md),
-[ADR-0094](docs/adr/0094-the-rules-of-terms-ship-as-two-packages.md).
+[ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md), [the analyzers](docs/design-rules.md#analyzers).
 
 ### Swapping the storage never breaks your use cases
 
@@ -375,7 +374,8 @@ public sealed class AuthorScopes(Guid authorId) : ScopesEnvelope(
 );
 ```
 
-If we want different rules for reading and saving, we pass a function for each.
+If we want different rules for reading and saving, we pass a function for each. If our scopes don't cover an entity, we
+can read it, but a save or a removal throws.
 
 With `Scoped` we put the scopes around the memory we have:
 
@@ -500,7 +500,7 @@ A warp in C# narrows by `new IsInScope<Follow>(scopes)`, and `PostgresNumber` re
 [ADR-0081](docs/adr/0081-a-scope-says-how-far-it-narrows.md).
 
 We list the warps once, where we build the memory. `Scoped` takes them along
-([ADR-0051](docs/adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md),
+([design rules](docs/design-rules.md#a-shared-parameter-becomes-a-decorator),
 [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md)).
 
 ## Let two people write at once
@@ -526,7 +526,7 @@ OneOf<Post, NoSuchPost> answer = await recall.Entities<Post>()
 ```
 
 We pass such an answer on up to the edge of our app, for example an endpoint. There we make a status of it. Details:
-[ADR-0097](docs/adr/0097-an-expected-outcome-is-a-value.md),
+[design rules](docs/design-rules.md#outcomes),
 [ADR-0004](docs/adr/0004-commit-protects-query-decisions-by-answer-comparison.md).
 
 ## Does this cost me performance?
@@ -724,7 +724,7 @@ No like got lost either way. When 64 writers changed the same post, 98 of 100 co
 again. With facts, no commit was `Stale`, and a warp counts them 1 067 times per second.
 [`examples/SocialNetwork`](examples/SocialNetwork) shows how: we count with `CountQuery`
 ([#66](https://github.com/Meerownymous/Apia/issues/66)), and our stores only keep the likes and don't count them
-([ADR-0075](docs/adr/0075-a-store-keeps-entities-and-no-rule-of-the-domain.md)).
+([ADR-0008](docs/adr/0008-four-seams-one-transaction.md)).
 
 ## Blueprints
 
@@ -739,7 +739,7 @@ public sealed class ShopBlueprint() : BlueprintEnvelope(
 ```
 
 Details: [ADR-0033](docs/adr/0033-a-memory-is-composed-of-blueprints.md),
-[ADR-0031](docs/adr/0031-an-identity-reaches-a-backend-as-an-expression.md).
+[ADR-0043](docs/adr/0043-an-index-stands-in-the-blueprint-beside-the-id.md).
 
 
 ### Indexes
@@ -954,10 +954,8 @@ An app reads raw data with `RawData()`. `WriteTo` is for Apia, which calls it wh
 if we write our own content and it can reach the contents without a stream.
 
 Details: [ADR-0096](docs/adr/0096-a-browser-sends-raw-data-to-the-storage.md),
-[ADR-0092](docs/adr/0092-raw-data-lies-in-s3-or-azure.md),
-[ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
-[ADR-0083](docs/adr/0083-a-memory-brings-the-contents-of-its-blobs.md),
-[ADR-0091](docs/adr/0091-an-app-only-saves-a-blob.md).
+[ADR-0092](docs/adr/0092-raw-data-lies-in-s3-or-azure.md), [ADR-0048](docs/adr/0048-a-blobs-details-are-an-entity.md),
+[ADR-0033](docs/adr/0033-a-memory-is-composed-of-blueprints.md), [ADR-0091](docs/adr/0091-an-app-only-saves-a-blob.md).
 
 ### A seldom written entity is read once
 
@@ -984,8 +982,7 @@ var reading = new PostgresMemory(connection, posts);
 var writing = new PostgresMemory(connection, posts);
 ```
 
-Details: [ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md),
-[ADR-0072](docs/adr/0072-a-store-remembers-its-answers-while-the-commit-count-stands.md).
+Details: [ADR-0071](docs/adr/0071-a-commit-counts-the-commits-of-each-entity.md).
 
 ### A condition the storage cannot translate
 
@@ -1023,9 +1020,10 @@ var reachable = await memory.Recall()
     .Projection(new IsBackendReachableQuery<Post>());
 ```
 
-We do the same on every backend, and need no second connection to our database. In files, a deleted directory is no
-failure, because the read creates it again. Details:
-[ADR-0090](docs/adr/0090-a-query-asks-whether-the-backend-answers.md).
+We do the same on every backend, and need no second connection, which could still answer when our memory can't. In files,
+a deleted directory is no failure, because the read creates it again. In a new Postgres database, the first check also
+creates a table, so a short time limit may fail once. With a replica, we ask the primary through
+`memory.NewBranch().Recall()`.
 
 ## Postgres
 
@@ -1071,6 +1069,9 @@ var inPostgres = new PostgresMemory(
     new ShopBlueprint()
 );
 ```
+
+Each entity has to use the same id there as in its blueprint. Otherwise its first use throws
+`InvalidOperationException`.
 
 We leave the store's connection lifetime at Marten's default, because the memory runs several reads at once through one
 session ([ADR-0060](docs/adr/0060-a-point-read-on-postgres-sends-one-command.md)).
@@ -1160,8 +1161,8 @@ public sealed class PostTagging(IMemorizing memorizing)
 | `new CommittedBranch<Success>(branch, reason)` | Commits, and returns the value or a `Conflict` with the reason. |
 
 If our use case has no other refusal, we write `.Craft(new CommittedBranch<Success>(branch, reason))`. `Conflict` comes
-from Replycate, and we write its reason ourselves, so nothing stored gets out. Apia itself doesn't need Eluvion. Details:
-[ADR-0098](docs/adr/0098-steps-of-eluvion-over-a-branch.md).
+from Replycate, and we write its reason ourselves, so nothing stored gets out. Apia itself doesn't need Eluvion.
+Details: [design rules](docs/design-rules.md#eluvion).
 
 ## Start a project
 
@@ -1278,7 +1279,7 @@ public sealed class GreetingUser(User user) : PlantableEnvelope(
 ```
 
 If we plant an entity with an id that is already stored, it replaces what was there. Details:
-[ADR-0029](docs/adr/0029-a-scenario-is-planted-beside-the-blueprint.md).
+[design rules](docs/design-rules.md#scenario).
 
 ## Examples
 

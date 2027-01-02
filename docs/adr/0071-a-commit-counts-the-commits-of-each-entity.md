@@ -4,30 +4,25 @@ status: accepted
 
 # A memory counts the commits of each seldom written entity
 
-Amends guardrail 4 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md).
-
 ## Decision
 
 For each seldom written entity, a memory counts the commits that wrote it (`ICommitCounts`). The entity's store raises
-the count in each commit that writes into it.
+the count in each commit that writes into it. `RememberingStore<T>` remembers all entities and returns them as long as
+the count stays the same.
 
-- The blueprint adds the counts to each commit store (`IFeature.Imprinted`,
-  [ADR-0080](0080-a-feature-decorates-the-store-of-its-entity.md)).
+- You turn it on in the blueprint: `.SeldomWritten()`.
+- Each read takes the count and the entities from the same state of the data (`ICountedReads`).
 - Each commit of a bundle raises the count once ([ADR-0069](0069-postgres-commits-that-wait-together-write-as-one.md)).
   A Stale commit raises nothing.
-- Ram and File keep each count as a `CommitCount` in a store.
-- Postgres spreads each count over 64 rows of `apia_commit_counts`. To raise it, the commit upserts a random row in its
-  batch.
+- Postgres spreads each count over 64 rows of `apia_commit_counts`. A commit upserts a random one in its batch.
 
 ## Why
 
-We want to know whether a seldom written entity has changed, without reading it again. If nobody reads a count, no
-commit should pay for it.
+If nobody has written the entities since the last read, reading them again is wasted work.
 
 ## Consequences
 
 - A Postgres commit sends one more command for each seldom written entity it writes.
-- The first raise on Postgres creates the table and writes again (`CountTableCreatingCommit`).
 - All memories over the same storage must agree on whether an entity is `.SeldomWritten()`.
 
 ## Rejected
@@ -36,7 +31,8 @@ commit should pay for it.
 - Comparing a count inside the commit: any two commits of one entity refused each other.
 - One row for each entity: two commits of one entity would wait for each other.
 - Reading the count through the Marten session: Marten tries three times if the table is missing.
-- A list of counted entities in the blueprint: a blueprint answers nothing at run time.
+- Remembering entities while they stream: if a reader stops early, some would be missing.
+- Remembering reads by id: slower on every backend.
 
 ## Measured
 
@@ -61,3 +57,14 @@ the runs.
 | --- | --- | --- |
 | save | 9 778 | 9 230 |
 | change | 5 699 | 5 356 |
+
+### Remembered reads
+
+Reads of 1 000 posts, Debug, three rounds, with a plain store and with a remembering store:
+
+| Read | Backend | Plain | Remembering |
+| --- | --- | --- | --- |
+| one post by id | Postgres | 251–263 µs | 230–241 µs, straight from the store |
+| all 1 000 posts | Ram | 0.14–0.25 ms | 0.14–0.15 ms |
+| all 1 000 posts | File | 1.95–2.12 ms | 0.19–0.20 ms |
+| all 1 000 posts | Postgres | 2.33–2.97 ms | 0.54–0.59 ms |

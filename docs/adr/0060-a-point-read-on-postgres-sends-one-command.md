@@ -6,33 +6,34 @@ status: accepted
 
 ## Decision
 
-A point read of a Postgres memory sends one command. This is true from the first read of an entity to the thousandth.
+A point read of a Postgres memory sends one command. This is true from the first read on.
 
 - At the first read and at the first commit, Marten creates the missing tables of all documents its store maps.
-- Marten asks the database about each table once.
-- A memory uses one session to read Marten's tables by id, and opens a new session for every other read.
-
-This amends [ADR-0035](0035-a-postgres-memory-is-composed-as-ram-and-file-are.md).
+- A memory uses one session to read Marten's tables by id, and opens a new session for every other read. A branch reads
+  in the same way.
 
 ## Why
 
-If the table of an entity was missing, its first read also created that table. This took three round trips in a fresh
-memory, and two once the memory had read another entity.
+If the first read of an entity also creates its table, it takes three round trips.
+
+One session for each branch saves nothing: Marten takes a pooled connection for each command and returns it.
 
 ## Consequences
 
 - A memory composed from a connection string maps an entity when it is first asked about it, and creates its table then.
-- The session lives as long as the memory. Marten takes a pooled connection for each command, so reads run in parallel.
-- With `UseStickyConnectionLifetimes`, a store gives a session one connection, and parallel reads on it fail.
-- A write only creates its own table. Creating every table inside the transaction made `RacingCommitTests` take 3 min 45
-  s. Now they take 50 s.
+- The session lives as long as the memory. With `UseStickyConnectionLifetimes`, a store gives it one connection, and
+  parallel reads on it fail.
+- A write only creates its own table. Creating every table inside the transaction made `RacingCommitTests` take 3 min
+  45 s. Now they take 50 s.
 - At the first stream of an entity, Marten adds an unguarded table of versions to a session, so streams share no
   session.
+- The stores that a branch reads from refuse `Write`.
 
 ## Rejected
 
 - A read that treats a missing table as empty: Marten repeats a failed command three times. So the read sent four
   commands and took 385 ms.
+- One session for each branch: it is just as fast and takes four more classes.
 
 ## Measured
 
@@ -50,3 +51,18 @@ three runs each of main (636d0286) and this change, while other suites ran again
 - A stream of the 5 000 posts took 9,8 – 11,2 ms before and 9,1 – 9,3 ms after.
 - These are medians of twenty fresh memories on b418d1c. The first read took 27,2 ms before and 27,8 – 30,4 ms after.
   The second read took 0,56 ms before and 0,57 – 0,64 ms after.
+
+### One session for each branch
+
+Postgres 16 in Docker on macOS, Release, both compositions in one process, milliseconds per operation.
+
+| Operation | One session per branch | One session per read |
+| --- | --- | --- |
+| Branch reading 50 by id | 19,55 | 19,78 |
+| Read 5, save 1, commit | 3,13 | 3,16 |
+| The same, 64 at once | 0,581 | 0,584 |
+| Save 1, commit | 1,11 | 1,11 |
+| Replace a blob, commit | 2,87 | 2,84 |
+| Read 1, save 1, commit, 64 at once on one post | 0,656 | 0,679 |
+
+A session costs 1 µs, and a read takes 390 µs. A read allocates 1,2 KB more.
