@@ -4,14 +4,13 @@ using Apia.Memory.Branch;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 
 namespace Timelines.Eluvion.UseCases.Timelines.ImagePosting;
 
 /// <summary>Posts a picture with a caption to a person's timeline.</summary>
 public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> now, IContent picture)
-    : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<Success, NoSuch<Guid>, Unacceptable, Conflict>>(seed =>
+    : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<Done, NoSuch<Guid>, Unacceptable, Conflict>>(seed =>
     {
         var branch = memorizing.NewBranch();
         return seed
@@ -20,7 +19,7 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
             .Effect(new ImagePostInBranch(branch, picture))
             .Craft(new Succeeded<ImagePost>())
             .CraftOrElse(
-                new CommittedBranch<Success>(branch, "The timeline changed in the meantime. Try again."),
+                new CommittedBranch<Done>(branch, new Conflict("The timeline changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })

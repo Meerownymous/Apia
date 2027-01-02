@@ -3,7 +3,6 @@ using Apia.Identity;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using SocialNetwork.Membership.UseCases.Members;
 using SocialNetwork.SocialGraph.UseCases.Follows;
@@ -13,7 +12,7 @@ namespace SocialNetwork.SocialGraph.UseCases.Follows.Creation;
 
 /// <summary>Lets a member follow another one, unless they already do.</summary>
 public sealed class FollowCreation(IMemorizing socialGraph)
-    : UseCaseEnvelope<FollowCreation.Wish, OneOf<Success, NoSuchMember, Unacceptable, AlreadyFollowed, Conflict>>(async (wish, answer) =>
+    : UseCaseEnvelope<FollowCreation.Wish, OneOf<Done, NoSuchMember, Unacceptable, AlreadyFollowed, Conflict>>(async (wish, answer) =>
     {
         var branch = socialGraph.NewBranch();
         var follow = NewFollow(wish);
@@ -33,7 +32,7 @@ public sealed class FollowCreation(IMemorizing socialGraph)
                 await branch.Save(follow);
                 return await branch.Commit() is { Value: Stale }
                     ? new Conflict("The member or your follow changed in the meantime. Try again.")
-                    : new Success();
+                    : new Done();
             });
     })
 {

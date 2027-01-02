@@ -1,7 +1,7 @@
 using Eluvion.Craft;
-using OneOf.Types;
+using Replycate;
 
 namespace Timelines.Eluvion.UseCases;
 
-/// <summary>Success, whatever the value is.</summary>
-public sealed class Succeeded<T>() : CraftEnvelope<T, Success>(_ => new Success());
+/// <summary>Done, whatever the value is.</summary>
+public sealed class Succeeded<T>() : CraftEnvelope<T, Done>(_ => new Done());

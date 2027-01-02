@@ -180,7 +180,7 @@ new AsMemory(
   Otherwise the stored model shapes the API, and data gets out that nobody needs. An enum may pass.
 - The outcome is nested in its use case like the `Wish`, with only the values the caller needs:
   `TimelineCreation.Created`. A single value, such as a count, goes out as it is.
-- If the caller needs no value, the outcome is `Success` of OneOf, as in `PostTagging`.
+- If the caller needs no value, the outcome is `Done` of Replycate, as in `PostTagging`.
 - A use case has at most these two nested types. A part of one sits inside it:
   `PostsByTimeline.LabelledPost.ShownPost`.
 - Every refusal has a file of its own beside the use cases, which may share it: `NoSuchPost`.
@@ -218,10 +218,12 @@ new AsMemory(
 - `examples/Timelines.Eluvion` and `examples/SocialNetwork.Eluvion` contain only use cases and their steps. They take
   the entities, queries and blueprint from the example without Eluvion, and their tests are in the folder `Eluvion` of
   its test project.
-- `CommittedBranch` turns `Stale` into the `Conflict` of Replycate. The use case writes the reason:
-  `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals,
-  `CraftOrElse` puts the `Conflict` beside them:
-  `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
+- `CommittedBranch` answers `Done`, or the `Conflict` that the use case gives it if the commit is stale:
+  `.Craft(new CommittedBranch(branch, new Conflict("The post changed in the meantime.")))`. The value before it is a
+  class, because a struct doesn't compile there.
+- `CommittedBranch<T>` answers the value instead, for a use case with a result of its own, such as an id. If the use
+  case has other refusals, `CraftOrElse` puts the `Conflict` beside them:
+  `.CraftOrElse(new CommittedBranch<Done>(branch, new Conflict("The post changed in the meantime.")), (_, conflict) => conflict)`.
 
 ### Folders
 
@@ -271,7 +273,7 @@ await new PlantableEntity<Timeline>(
 - Write out a union once, where you declare it. If its case is an interface, write it out once more with `FromT0`,
   because C# doesn't convert an interface to a union by itself: `EntityScopes.Scope<T>`.
 - If `Match` can't infer its result from its cases, use a conditional instead, which gets its type from its target:
-  `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Success()`.
+  `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Done()`.
 - Declare a local only if it is read twice, or if its value can't be written where it is read.
   [SNIP3002_SingleUseLocal](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP3002_SingleUseLocal.md)
   warns about every other one, and its page lists where such a local is fine.

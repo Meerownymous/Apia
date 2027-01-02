@@ -25,7 +25,7 @@ public sealed class CommittedBranchTests
         var user = new User(Guid.NewGuid(), "Ada");
         var branch = memory.NewBranch();
         await branch.Save(user);
-        await new CommittedBranch<string>(branch, "too late")
+        await new CommittedBranch<string>(branch, new Conflict("too late"))
             .Yield("saved");
 
         Assert.Equal(
@@ -51,7 +51,7 @@ public sealed class CommittedBranchTests
 
         Assert.Equal(
             "too late",
-            await new CommittedBranch<string>(branch, "too late")
+            await new CommittedBranch<string>(branch, new Conflict("too late"))
                 .Yield("saved")
                 .Match(value => value, conflict => conflict.Content())
         );
@@ -65,9 +65,66 @@ public sealed class CommittedBranchTests
             await new CommittedBranch<string>(
                 new RamMemory(new ExampleBlueprint())
                     .NewBranch(),
-                "too late"
+                new Conflict("too late")
             ).Yield("saved")
                 .Match(value => value, conflict => conflict.Content())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Yield_WritesTheBranch_WithoutAValueForTheCaller(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var user = new User(Guid.NewGuid(), "Ada");
+        var branch = memory.NewBranch();
+        await branch.Save(user);
+        await new CommittedBranch(branch, new Conflict("too late"))
+            .Yield(user);
+
+        Assert.Equal(
+            user,
+            await AssertMemory.Finds(() =>
+                memory.Entities<User>()
+                    .Entity(user.UserId)
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Yield_IsDone_AfterManyStagedEntities()
+    {
+        Assert.Equal(
+            "Done { }",
+            await new AsSeed<string[]>(["staged"])
+                .Craft(
+                    new CommittedBranch(
+                        new RamMemory(new ExampleBlueprint())
+                            .NewBranch(),
+                        new Conflict("too late")
+                    )
+                ).Yield()
+                .Match(done => $"{done}", conflict => conflict.Content())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Yield_IsTheGivenConflict_WhereAnEntityChangedMeanwhile(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
+        await new PlantableEntity<Post>(post)
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        await new OutrunPost(memory, post)
+            .Stage(branch);
+
+        Assert.Equal(
+            "too late",
+            await new CommittedBranch(branch, new Conflict("too late"))
+                .Yield(post)
+                .Match(done => $"{done}", conflict => conflict.Content())
         );
     }
 
@@ -87,8 +144,10 @@ public sealed class CommittedBranchTests
             await new AsSeed<string>("saved")
                 .VerifiedAgainst(
                     new ConditionalCraft<string, OneOf<string, NoSuch<Guid>, None, Conflict>>(_ => false, _ => new NoSuch<Guid>(post.PostId))
-                ).CraftOrElse(new CommittedBranch<string>(branch, "too late"), (_, conflict) => conflict)
-                .Settled()
+                ).CraftOrElse(
+                    new CommittedBranch<string>(branch, new Conflict("too late")),
+                    (_, conflict) => conflict
+                ).Settled()
                 .Yield()
                 .Match(
                     value => value,

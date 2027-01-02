@@ -3,7 +3,6 @@ using Apia.Memory.Branch;
 using Apia.Test.Shared.Backends;
 using Apia.Test.Shared.Planting;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using ResourcePlanning.Tests.Memory;
 using ResourcePlanning.Tests.Scenarios;
@@ -62,7 +61,7 @@ public sealed class AllocationCreationTests
             new BelongingAllocation(monday, friday, 60)
         ).Plant(memory);
 
-        Assert.IsType<Success>(
+        Assert.IsType<Done>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -84,7 +83,7 @@ public sealed class AllocationCreationTests
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
 
-        Assert.IsType<Success>(
+        Assert.IsType<Done>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -114,7 +113,7 @@ public sealed class AllocationCreationTests
             )
         ).Plant(memory);
 
-        Assert.IsType<Success>(
+        Assert.IsType<Done>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -153,7 +152,7 @@ public sealed class AllocationCreationTests
             )
         ).Plant(memory);
 
-        Assert.IsType<Success>(
+        Assert.IsType<Done>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -198,7 +197,7 @@ public sealed class AllocationCreationTests
             )
         ).Plant(memory);
 
-        Assert.IsType<Success>(
+        Assert.IsType<Done>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -481,7 +480,7 @@ public sealed class AllocationCreationTests
             )
         ).Plant(memory);
 
-        Assert.IsType<Success>(
+        Assert.IsType<Done>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -1038,7 +1037,7 @@ public sealed class AllocationCreationTests
         await new PlannableEmployee(ada, managerId, relaunch)
             .Plant(memory);
 
-        Assert.IsType<Success>(
+        Assert.IsType<Done>(
             (
                 await memory.ScopedUseCase(
                     wish => wish.ManagerId,
@@ -1077,10 +1076,10 @@ public sealed class AllocationCreationTests
 
         Assert.IsType<NotInTeam>(
             (
-                await memory.ScopedUseCase<AllocationCreation.Wish, OneOf<Success, NoSuchProject, NotInTeam, Unacceptable, Overbooked, Conflict>>(
+                await memory.ScopedUseCase<AllocationCreation.Wish, OneOf<Done, NoSuchProject, NotInTeam, Unacceptable, Overbooked, Conflict>>(
                     wish => wish.ManagerId,
                     (scopedMemory, scopes) =>
-                        new AsUseCase<AllocationCreation.Wish, OneOf<Success, NoSuchProject, NotInTeam, Unacceptable, Overbooked, Conflict>>(async wish =>
+                        new AsUseCase<AllocationCreation.Wish, OneOf<Done, NoSuchProject, NotInTeam, Unacceptable, Overbooked, Conflict>>(async wish =>
                         {
                             await new PlantableEntity<Team>(new Team(teamId, managerId, "Development", [ada.EmployeeId]))
                                 .Plant(memory);

@@ -3,7 +3,6 @@ using Apia.Memory.Branch;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using SocialNetwork.Discussion.UseCases.Posts;
 using SocialNetwork.Eluvion.UseCases;
@@ -12,7 +11,7 @@ namespace SocialNetwork.Eluvion.Discussion.UseCases.Posts.Creation;
 
 /// <summary>Posts a member's text for an audience.</summary>
 public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
-    : UseCaseEnvelope<PostCreation.Wish, OneOf<Success, Unacceptable, Conflict>>(seed =>
+    : UseCaseEnvelope<PostCreation.Wish, OneOf<Done, Unacceptable, Conflict>>(seed =>
     {
         var branch = discussion.NewBranch();
         return seed
@@ -21,7 +20,7 @@ public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
             .Effect(new InBranch<Post>(branch))
             .Craft(new Succeeded<Post>())
             .CraftOrElse(
-                new CommittedBranch<Success>(branch, "Another change came first, so the post was not created. Try again."),
+                new CommittedBranch<Done>(branch, new Conflict("Another change came first, so the post was not created. Try again.")),
                 (_, conflict) => conflict
             );
     })

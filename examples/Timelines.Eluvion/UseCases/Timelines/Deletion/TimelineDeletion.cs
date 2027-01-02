@@ -3,7 +3,6 @@ using Apia.Memory.Branch;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using Timelines.Eluvion.UseCases.Posts;
 using Timelines.UseCases.Posts;
@@ -13,7 +12,7 @@ namespace Timelines.Eluvion.UseCases.Timelines.Deletion;
 /// <summary>Deletes a person's timeline, with its posts and their tags.</summary>
 // Images and videos are deleted too, unless a post in another timeline shows them.
 public sealed class TimelineDeletion(IMemorizing memorizing)
-    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Success, NoSuch<Guid>, Conflict>>(seed =>
+    : UseCaseEnvelope<TimelineDeletion.Wish, OneOf<Done, NoSuch<Guid>, Conflict>>(seed =>
     {
         var branch = memorizing.NewBranch();
         return seed
@@ -25,7 +24,7 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             .Effect(new BlobDeletionsInBranch(branch))
             .Craft(new Succeeded<Post[]>())
             .CraftOrElse(
-                new CommittedBranch<Success>(branch, "The timeline or its posts changed in the meantime. Try again."),
+                new CommittedBranch<Done>(branch, new Conflict("The timeline or its posts changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })

@@ -11,7 +11,7 @@ records. Otherwise the stored model shapes the API and its clients, and data get
 | --- | --- |
 | `Wish`, nested in the use case | Only what the use case needs |
 | The outcome, nested in the same use case | Only values whose reader you can name. An enum may pass |
-| `Success`, if the caller needs no value: `PostLiking` | Nothing |
+| `Done`, if the caller needs no value: `PostLiking` | Nothing |
 | A record that is only a part of one of these, nested inside it | The same as the record around it |
 | A single value, such as a count: `UseCaseEnvelope<LikesByPost.Wish, int>` | The value as it is |
 | A refusal, in a file of its own beside the use cases: `NoSuchPost` | What was refused |
@@ -43,7 +43,7 @@ package `Apia.Eluvion`, which brings Eluvion along:
 public sealed class PostTagging(IMemorizing memorizing)
     : UseCaseEnvelope<
         PostTagging.Wish,
-        OneOf<Success, NoSuch<Guid>, Conflict>
+        OneOf<Done, NoSuch<Guid>, Conflict>
     >(seed =>
     {
         var branch = memorizing.NewBranch();
@@ -53,8 +53,9 @@ public sealed class PostTagging(IMemorizing memorizing)
             .Effect(new InBranch<Tag>(branch))
             .Craft(new Succeeded<Tag>())
             .CraftOrElse(
-                new CommittedBranch<Success>(
-                    branch, "The post changed in the meantime."
+                new CommittedBranch<Done>(
+                    branch,
+                    new Conflict("The post changed in the meantime.")
                 ),
                 (_, conflict) => conflict
             );
@@ -70,8 +71,9 @@ public sealed class PostTagging(IMemorizing memorizing)
 | A refusal | One of `Replycate`: `NoSuch`, `Incomplete`, `Unacceptable`, `Forbidden` or `Conflict`, without a record of your own |
 | A check before the chain | `.VerifiedAgainst(…)` with a step for each refusal |
 | To save or delete | `new InBranch<Tag>(branch)` or `new DeletionsInBranch<Tag>(branch)` |
-| `Success` at the end | A step of your own: `Succeeded<T>() : CraftEnvelope<T, Success>(_ => new Success())` |
-| To commit | `new CommittedBranch<Success>(branch, reason)` as the last step. The reason contains nothing stored |
+| To commit | `.Craft(new CommittedBranch(branch, new Conflict("…")))` as the last step, which answers `Done`. The text contains nothing stored. The value before it is a class, because a struct doesn't compile there |
+| To commit, with a value for the caller | `new CommittedBranch<Created>(branch, new Conflict("…"))` |
+| To commit beside other refusals | `CraftOrElse`, as above. `Done` comes from a step of your own: `Succeeded<T>() : CraftEnvelope<T, Done>(_ => new Done())` |
 | To run it | `.Yield(wish)` |
 
 `IUseCase` and `UseCaseEnvelope` come from Eluvion, so delete your own once every use case is a chain.
@@ -121,7 +123,7 @@ If a commit is `Stale`, it has written nothing. APIA7002_UnreadCommit warns you 
 
 | You want | Write |
 | --- | --- |
-| A refusal, `Conflict` of Replycate, whose text says what happened and contains nothing stored. `Stale` stays inside the use case, because it names entities with their ids | `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Success()` |
+| A refusal, `Conflict` of Replycate, whose text says what happened and contains nothing stored. `Stale` stays inside the use case, because it names entities with their ids | `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Done()` |
 | Another answer | `await branch.CommitOr(answer)` or `await memory.CommitOr(async branch => …, answer)` |
 | A test that fails if the commit is `Stale` | `await AssertBranch.Commits(() => branch.Commit())` |
 
@@ -153,6 +155,5 @@ await branch.Recall()
 | `Apia.Memory.Blueprint` | `EntityBlueprint`, `BlueprintEnvelope` |
 | `Apia.Indexes` | `EntityIndexes` |
 | `Apia.Query` | `CountQuery`, `ProjectionQueryEnvelope`, `AggregateQueryEnvelope` |
-| `OneOf.Types` | `Success` |
-| `Replycate`, a package that Apia brings along | `NoSuch`, `Incomplete`, `Unacceptable`, `Forbidden` and `Conflict`, each with a text or a value: `NoSuch<Guid>` |
+| `Replycate`, a package that Apia brings along | `Done`, and the refusals `NoSuch`, `Incomplete`, `Unacceptable`, `Forbidden` and `Conflict`, each with a text or a value: `NoSuch<Guid>` |
 | `Apia.Ram`, `Apia.File`, `Apia.Postgres` | `RamMemory`, `FileMemory`, `PostgresMemory` |

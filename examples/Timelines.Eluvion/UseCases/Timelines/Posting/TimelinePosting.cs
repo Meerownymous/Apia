@@ -3,7 +3,6 @@ using Apia.Memory.Branch;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using Timelines.UseCases.Posts;
 
@@ -11,7 +10,7 @@ namespace Timelines.Eluvion.UseCases.Timelines.Posting;
 
 /// <summary>Posts a place, a link or a text to a person's timeline.</summary>
 public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
-    : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Success, NoSuch<Guid>, Unacceptable, Conflict>>(seed =>
+    : UseCaseEnvelope<TimelinePosting.Wish, OneOf<Done, NoSuch<Guid>, Unacceptable, Conflict>>(seed =>
     {
         var branch = memorizing.NewBranch();
         return seed
@@ -20,7 +19,7 @@ public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
             .Effect(new InBranch<Post>(branch))
             .Craft(new Succeeded<Post>())
             .CraftOrElse(
-                new CommittedBranch<Success>(branch, "The timeline changed in the meantime. Try again."),
+                new CommittedBranch<Done>(branch, new Conflict("The timeline changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })

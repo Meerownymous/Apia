@@ -19,7 +19,7 @@ public sealed class TimelineCreation(IMemorizing memorizing)
             .Effect(new InBranch<Timeline>(branch))
             .Craft(new TimelineAsCreated())
             .CraftOrElse(
-                new CommittedBranch<TimelineCreation.Created>(branch, "Another change came first, so the timeline was not created. Try again."),
+                new CommittedBranch<TimelineCreation.Created>(branch, new Conflict("Another change came first, so the timeline was not created. Try again.")),
                 (_, conflict) => conflict
             );
     })

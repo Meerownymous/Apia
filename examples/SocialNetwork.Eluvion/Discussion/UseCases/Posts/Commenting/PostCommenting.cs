@@ -3,7 +3,6 @@ using Apia.Memory.Branch;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using SocialNetwork.Discussion.UseCases.Comments;
 using SocialNetwork.Eluvion.UseCases;
@@ -12,7 +11,7 @@ namespace SocialNetwork.Eluvion.Discussion.UseCases.Posts.Commenting;
 
 /// <summary>Adds a member's comment to a post.</summary>
 public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
-    : UseCaseEnvelope<PostCommenting.Wish, OneOf<Success, NoSuch<Guid>, Unacceptable, Conflict>>(seed =>
+    : UseCaseEnvelope<PostCommenting.Wish, OneOf<Done, NoSuch<Guid>, Unacceptable, Conflict>>(seed =>
     {
         var branch = discussion.NewBranch();
         return seed
@@ -21,7 +20,7 @@ public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
             .Effect(new InBranch<Comment>(branch))
             .Craft(new Succeeded<Comment>())
             .CraftOrElse(
-                new CommittedBranch<Success>(branch, "The post changed in the meantime. Try again."),
+                new CommittedBranch<Done>(branch, new Conflict("The post changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })
