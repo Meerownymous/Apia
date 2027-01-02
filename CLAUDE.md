@@ -52,7 +52,7 @@ Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the 
 - The pillars of the library are pictures that tell its story: Memory, Recall, Blueprint, Branch, Warp. The names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
 - Never give a folder in `src` the name of a .NET type. Its namespace would hide the type: `Apia.Assembly` hides `System.Reflection.Assembly`.
 - SNIP4001 to SNIP4010 check the naming rules of the Home repo in the build.
-- Name a condition and a fact after what they state, a use case after what it does, and a step of Eluvion after its result. `.editorconfig` lists `ICondition`, `IFact`, `IUseCase`, `ICraft` and `IEffect` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
+- Name a condition and a fact after what they state, a use case after what it does, a step of Eluvion after its result, and a scalar after its value. `.editorconfig` lists `ICondition`, `IFact`, `IUseCase`, `ICraft`, `IEffect` and `IScalar` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
 
 ### Words
 
