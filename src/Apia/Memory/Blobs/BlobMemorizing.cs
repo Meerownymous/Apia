@@ -39,7 +39,7 @@ public sealed class BlobMemorizing<TDetails>(
                     writtenLocations,
                     unnamedLocations,
                     savedPieces,
-                    inner.Recall(),
+                    inner,
                     inner.NewBranch()
                 )
             )

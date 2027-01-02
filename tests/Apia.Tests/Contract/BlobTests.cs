@@ -1,5 +1,6 @@
 using System.Text;
 using Apia.Identity;
+using Apia.Memory;
 using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
@@ -773,6 +774,70 @@ public sealed class BlobTests
         await stream.CopyToAsync(copy);
 
         Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenTheAnswerOfTheCommitWasLostAndTheRecallLagsBehind(
+        IFreshMemories memories
+    )
+    {
+        var contents = new RamContents();
+        var identity = new AsIdentity<Album>(album => album.AlbumId);
+        var primary = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        var branch = new BlobMemory<Album>(
+            contents,
+            identity,
+            new AnswerLosingMemory(
+                new AsMemory(
+                    memories.Memory(new EmptyWarps())
+                        .Recall(),
+                    primary.Memorizing()
+                )
+            )
+        ).NewBranch();
+        await branch.SaveBlob(
+            new Album(id, "Night", [], DayOfWeek.Friday),
+            new MemoryStream([1, 2, 3])
+        );
+        await Record.ExceptionAsync(branch.Commit);
+        var blob = await AssertMemory.Finds(() =>
+            new BlobMemory<Album>(contents, identity, primary)
+                .Entities<IBlob<Album>>()
+                .Entity(id)
+        );
+        await using var stream = await blob.RawData();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Branch_Commit_LeavesAStoredPiece_WhenItsAnswerWasLostAndTheRecallLagsBehind(IFreshMemories memories)
+    {
+        var removed = new List<Guid>();
+        var branch = new BlobMemory<Poster>(
+            new RWChangeNotingContents(new RamContents(), [], removed),
+            new AsIdentity<Poster>(poster => poster.PosterId),
+            new AnswerLosingMemory(
+                new AsMemory(
+                    memories.Memory(new EmptyWarps())
+                        .Recall(),
+                    memories.Memory(new EmptyWarps())
+                        .Memorizing()
+                )
+            )
+        ).NewBranch();
+        await branch.SaveBlob(
+            new Poster(Guid.NewGuid(), "Night"),
+            new PartialContent(new MemoryStream([1]), 0, 3)
+        );
+        await Record.ExceptionAsync(branch.Commit);
+
+        Assert.Empty(removed);
     }
 
     [SkippableTheory]
