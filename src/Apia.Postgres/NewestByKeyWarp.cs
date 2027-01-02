@@ -68,27 +68,26 @@ public sealed class NewestByKeyWarp<T>(
     {
         await memorizingDocuments.Storage.Database.EnsureStorageExistsAsync(typeof(T));
         var moment = terms.Moment.Compile();
-        await foreach (
-            var candidate in
-                new PostgresResults<(Guid Id, T Entity)>(
-                    recallDocuments,
-                    [
-                        new NewestByKeyRows<T>(
-                            new ScopedPostgresRows<T>(recallDocuments, scopes),
-                            Mapping(memorizingDocuments),
-                            terms
-                        )
-                    ],
-                    rows => $"select d.data, d.id from {rows[0]} d",
-                    async row =>
-                        (
-                            row.GetGuid(1),
-                            await recallDocuments.Options.Serializer()
-                                .FromJsonAsync<T>(row, 0)
-                        ),
-                    []
-                ).OrderByDescending(candidate => moment(candidate.Entity))
-                    .ThenByDescending(candidate => candidate.Id)
+        await foreach (var candidate in
+            new PostgresResults<(Guid Id, T Entity)>(
+                recallDocuments,
+                [
+                    new NewestByKeyRows<T>(
+                        new ScopedPostgresRows<T>(recallDocuments, scopes),
+                        Mapping(memorizingDocuments),
+                        terms
+                    )
+                ],
+                rows => $"select d.data, d.id from {rows[0]} d",
+                async row =>
+                    (
+                        row.GetGuid(1),
+                        await recallDocuments.Options.Serializer()
+                            .FromJsonAsync<T>(row, 0)
+                    ),
+                []
+            ).OrderByDescending(candidate => moment(candidate.Entity))
+                .ThenByDescending(candidate => candidate.Id)
         )
             yield return candidate.Entity;
     }

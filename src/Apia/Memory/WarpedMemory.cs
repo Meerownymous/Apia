@@ -226,11 +226,10 @@ public sealed class WarpedMemory : MemoryEnvelope
         )
         {
             var readResults = await warpResults.ToListAsync();
-            await foreach (
-                var result in
-                    ReadsChangedEntity(knownReads, changedEntities.Value, query)
-                        ? query.Results(recall)
-                        : readResults.ToAsyncEnumerable()
+            await foreach (var result in
+                ReadsChangedEntity(knownReads, changedEntities.Value, query)
+                    ? query.Results(recall)
+                    : readResults.ToAsyncEnumerable()
             )
                 yield return result;
         }

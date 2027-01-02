@@ -515,11 +515,10 @@ public sealed class PostgresMemory : MemoryEnvelope
                 Func<IStore<T>, IAsyncEnumerable<T>> storeAsEntities
             )
             {
-                await foreach (
-                    var entity in
-                        storeAsEntities(
-                            await StoreAfterTableCreation(documents, inner)
-                        )
+                await foreach (var entity in
+                    storeAsEntities(
+                        await StoreAfterTableCreation(documents, inner)
+                    )
                 )
                     yield return entity;
             }

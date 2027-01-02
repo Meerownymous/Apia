@@ -62,12 +62,11 @@ public sealed class SentContent(AzureTransfer transfer, Guid id)
 
     private static async Task RemoveFilesBelow(AzureTransfer transfer, Guid limit)
     {
-        await foreach (
-            var page in
-                transfer.Container
-                    .GetBlobsAsync(BlobTraits.None, BlobStates.None, "sent/", CancellationToken.None)
-                    .AsPages(pageSizeHint: OLDEST_FILES)
-                    .Take(1)
+        await foreach (var page in
+            transfer.Container
+                .GetBlobsAsync(BlobTraits.None, BlobStates.None, "sent/", CancellationToken.None)
+                .AsPages(pageSizeHint: OLDEST_FILES)
+                .Take(1)
         )
             foreach (var leftover in page.Values.Where(sent => string.CompareOrdinal(sent.Name, $"sent/{limit:N}") < 0))
                 await transfer.Container

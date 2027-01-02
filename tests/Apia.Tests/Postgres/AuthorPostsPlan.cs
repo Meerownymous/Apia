@@ -29,14 +29,13 @@ public sealed class AuthorPostsPlan(string connection, string schema, Guid autho
             }
         );
         using var session = documents.QuerySession();
-        foreach (
-            var step in
-                new StatementPlan(
-                    connection,
-                    session.Query<Post>()
-                        .Where(post => post.AuthorId == authorId)
-                        .ToCommand()
-                )
+        foreach (var step in
+            new StatementPlan(
+                connection,
+                session.Query<Post>()
+                    .Where(post => post.AuthorId == authorId)
+                    .ToCommand()
+            )
         )
             yield return step;
     }

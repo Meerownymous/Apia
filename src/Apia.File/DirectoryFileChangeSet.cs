@@ -242,8 +242,7 @@ public sealed class DirectoryFileChangeSet : FileChangeSetEnvelope
 
     private static void ApplyOrDiscard(string directory, IReadOnlyCollection<string> recordedLines, Func<string, bool> isRead)
     {
-        if (
-            recordedLines.TakeLast(1)
+        if (recordedLines.TakeLast(1)
                 .Contains(COMPLETE_MARK)
         )
             ApplyRecord(

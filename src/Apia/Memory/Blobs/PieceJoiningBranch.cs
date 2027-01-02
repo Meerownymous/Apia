@@ -39,8 +39,8 @@ public sealed class PieceJoiningBranch<TDetails>(
         var knownDetails = await KnownDetails(memory, savedPieces);
         var outcome = await inner.Commit();
         if (outcome.Match(committed => true, _ => false))
-            foreach (
-                var piece in savedPieces.Values
+            foreach (var piece in
+                savedPieces.Values
                     .DistinctBy(piece => (piece.BlobId, piece.DetailsFingerprint, piece.BlobSizeBytes))
             )
                 await Join(contents, memory, piece, knownDetails);
@@ -54,11 +54,10 @@ public sealed class PieceJoiningBranch<TDetails>(
         var known = savedPieces.Values
             .Select(piece => (piece.BlobId, piece.DetailsFingerprint))
             .ToHashSet();
-        foreach (
-            var blobId in
-                savedPieces.Values
-                    .Select(piece => piece.BlobId)
-                    .Distinct()
+        foreach (var blobId in
+            savedPieces.Values
+                .Select(piece => piece.BlobId)
+                .Distinct()
         )
             known.UnionWith(
                 (await StoredLocation(memory.NewBranch(), blobId))

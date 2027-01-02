@@ -45,14 +45,13 @@ public sealed class RandomNewestReadings(int seed, IMemory memory) : IAsyncEnume
                 await foreach (var reading in branch.Aggregate(new NewestReadingsQuery(start, sensors)))
                     yield return reading;
             await AssertBranch.Commits(() => branch.Commit());
-            await foreach (
-                var reading in
-                    memory.Aggregate(
-                        new NewestReadingsQuery(
-                            RandomMoment(random),
-                            sensors
-                        )
+            await foreach (var reading in
+                memory.Aggregate(
+                    new NewestReadingsQuery(
+                        RandomMoment(random),
+                        sensors
                     )
+                )
             )
                 yield return reading;
         }

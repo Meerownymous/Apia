@@ -142,7 +142,7 @@ public sealed class FileStore<T>(
     private static void ThrowIfStale(Reads reads, IReadOnlyDictionary<Guid, Guid> stored)
     {
         if (new StaleIds(reads, stored)
-            .Any()
+                .Any()
         )
             throw new DBConcurrencyException($"A read of {typeof(T).Name} has moved since the branch made it.");
     }

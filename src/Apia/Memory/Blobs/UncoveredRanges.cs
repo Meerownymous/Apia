@@ -8,10 +8,9 @@ public sealed class UncoveredRanges(IReadOnlyCollection<RawDataRange> coveredRan
     {
         var gaps = new List<RawDataRange>();
         var reachedBytes = 0L;
-        foreach (
-            var range in
-                coveredRanges.OrderBy(range => range.From)
-                    .Append(new RawDataRange(sizeBytes, 0))
+        foreach (var range in
+            coveredRanges.OrderBy(range => range.From)
+                .Append(new RawDataRange(sizeBytes, 0))
         )
         {
             if (range.From > reachedBytes)
