@@ -74,7 +74,7 @@ public sealed class PostTagging(IMemorizing memorizing)
 | To commit, with a value for the caller | `new CommittedBranch<Created>(branch, new Conflict("…"))` |
 | To commit beside other refusals | `CraftOrElse`, as above |
 | To run the use case again on a `Conflict` | `.RetriedOn(new Any<Conflict>(), attempts: 2)` as the last call, with `using Eluvion.Fact;`. Not for a wish with a stream, because the second run finds it empty |
-| To check that the storage answers | `new AnsweredRead<Tag>(memory.Recall(), TimeSpan.FromSeconds(3), TimeProvider.System)`, which throws the reason if it does not |
+| To check that the storage answers | `new AnswerInTime<Tag>(memory.Recall(), TimeSpan.FromSeconds(3), TimeProvider.System)`, which throws the reason if it does not |
 | To run it | `.Yield(wish)` |
 
 `IUseCase` and `UseCaseEnvelope` come from Eluvion, so delete your own once every use case is a chain.

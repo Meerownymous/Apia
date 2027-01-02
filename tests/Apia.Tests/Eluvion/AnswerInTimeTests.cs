@@ -12,14 +12,14 @@ using Xunit;
 
 namespace Apia.Tests.Eluvion;
 
-public sealed class AnsweredReadTests
+public sealed class AnswerInTimeTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Yield_IsDone_WhenTheStorageAnswers(IFreshMemories memories) =>
         Assert.Equal(
             new Done(),
-            await new AnsweredRead<User>(
+            await new AnswerInTime<User>(
                 memories.Memory(new EmptyWarps())
                     .Recall(),
                 TimeSpan.FromSeconds(30),
@@ -31,7 +31,7 @@ public sealed class AnsweredReadTests
     public async Task Yield_Throws_WhenTheStorageStaysSilent()
     {
         await Assert.ThrowsAsync<TimeoutException>(() =>
-            new AnsweredRead<User>(
+            new AnswerInTime<User>(
                 new SilentMemory(new RamMemory(new ExampleBlueprint()))
                     .Recall(),
                 TimeSpan.FromMilliseconds(20),
@@ -44,7 +44,7 @@ public sealed class AnsweredReadTests
     public async Task Yield_ThrowsTheFailure_WhenTheStorageIsGone()
     {
         await Assert.ThrowsAsync<NpgsqlException>(() =>
-            new AnsweredRead<User>(
+            new AnswerInTime<User>(
                 new PostgresMemory("Host=localhost;Port=1;Database=none;Username=none;Password=none", new ExampleBlueprint())
                     .Recall(),
                 TimeSpan.FromSeconds(30),
@@ -57,7 +57,7 @@ public sealed class AnsweredReadTests
     public async Task Yield_Ends_OnceItIsCancelled()
     {
         using var source = new CancellationTokenSource();
-        var read = new AnsweredRead<User>(
+        var read = new AnswerInTime<User>(
             new SilentMemory(new RamMemory(new ExampleBlueprint()))
                 .Recall(),
             TimeSpan.FromMinutes(5),
