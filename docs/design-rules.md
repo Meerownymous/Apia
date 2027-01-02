@@ -60,8 +60,8 @@ the page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds and
   `System.Reflection.Assembly` in every file under `Apia`.
 - A participle in a name tells you who did it, because each verb belongs to only one pillar: blueprints imprint, warps
   warp, scopes scope. So there are `ImprintedMemory`, `WarpedMemory` and `ScopedMemory`.
-- SNIP4001 to SNIP4010 check the names in the build. The classes of `ICondition`, `IFact`, `IUseCase`, `ICraft` and
-  `IEffect` have no noun in their names, as [Exceptions to Snippers](#exceptions-to-snippers) says.
+- SNIP4001 to SNIP4010 check the names in the build. The classes of `ICondition`, `IFact`, `IUseCase`, `ICraft`,
+  `IEffect` and `IScalar` have no noun in their names, as [Exceptions to Snippers](#exceptions-to-snippers) says.
 
 ### Words
 
@@ -342,7 +342,7 @@ both packages.
 
 | Rule | What is allowed | Why |
 | --- | --- | --- |
-| [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) | the classes of `ICondition`, `IFact`, `IUseCase`, `ICraft` and `IEffect` | A condition and a fact are named after what they state, a use case after what it does, and a step of Eluvion after its result. |
+| [SNIP4001_InterfaceNoun](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP4001_InterfaceNoun.md) | the classes of `ICondition`, `IFact`, `IUseCase`, `ICraft`, `IEffect` and `IScalar` | A condition and a fact are named after what they state, a use case after what it does, a step of Eluvion after its result, and a scalar after its value. |
 
 An exception for a single place needs a pragma, and this table gives the reason:
 

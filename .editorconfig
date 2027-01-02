@@ -1,8 +1,9 @@
 root = true
 
 [*.cs]
-# A condition and a fact are named for what they state, a use case for what it does, and a step for its result.
-snippers.interfaces_without_noun = ICondition, IFact, IUseCase, ICraft, IEffect
+# A condition and a fact are named for what they state, a use case for what it does, a step for its result, and a
+# scalar for its value.
+snippers.interfaces_without_noun = ICondition, IFact, IUseCase, ICraft, IEffect, IScalar
 
 # The use cases with Eluvion hand out nothing that these namespaces store, nor what a commit reports.
 [examples/Timelines.Eluvion/**.cs]
