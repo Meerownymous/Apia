@@ -224,8 +224,10 @@ public sealed class PostgresStore<T>(IDocumentSession session, IIdentity<T> iden
             entities,
             (narrowed, condition) =>
                 narrowed.Where(
-                    new EnumComparingCondition<T>(condition)
-                        .Statement()
+                    new NullComparingCondition<T>(
+                        new EnumComparingCondition<T>(condition)
+                            .Statement()
+                    ).Statement()
                 )
         );
 
