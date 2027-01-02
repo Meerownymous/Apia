@@ -12,14 +12,12 @@ A Postgres memory composed from a connection string returns its connections to t
 If an added store takes part in a commit, the commit resets its connection after its transaction, with Npgsql's
 commands. Warps read through their own Marten store, whose pool resets its connections.
 
-This amends [ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md), which rejected connections without a reset.
-
 ## Why
 
-Npgsql's reset cost every commit seven commands. Apia's own settings use `set local`, so they end with the transaction.
+Npgsql's reset costs every commit seven commands. Apia's own settings use `set local`, so they end with the transaction.
 
-ADR-0057 objected that added stores and warps run their own statements. That is solved: a commit resets what an added
-store leaves behind, and the pool of the warps resets what a warp leaves behind.
+Only added stores and warps run statements of others. A commit resets what an added store leaves behind, and the pool of
+the warps resets what a warp leaves behind.
 
 ## Consequences
 

@@ -192,9 +192,9 @@ The same blueprints compose all three. Starting a project on `RamMemory` costs n
 to disk or to Postgres is an edit in the composition. No use case changes, no query changes, no test
 changes.
 
-There is no `Build()` step to forget, because there is nothing to resolve at build time any more — the
-two-phase construction existed to break a circular dependency that ADR-0002 removed. That history is in
-[ADR-0003](docs/adr/0003-memory-is-constructed.md).
+There is no `Build()` step to forget, because there is nothing to resolve at build time any more — the two-phase
+construction existed to break a circular dependency that ADR-0002 removed. What a memory is composed of today is in
+[ADR-0033](docs/adr/0033-a-memory-is-composed-of-blueprints.md).
 
 ---
 
@@ -230,12 +230,11 @@ An analyzer of the repository ties a warp to its query: terms that are not a rec
 in the query that hands them, fail the build, and so does a warp of the wrong result type. Supplying none
 is not an error at all.
 
-A warp answers within every scope, exactly as the query it replaces would. Its results pass the
-scope's inclusion rule, it narrows by the scope's condition before any limit, behind a scope that states none the
-query answers itself, and a query whose warp
-names a scoped type the scope cannot test in its answer answers through its own implementation inside that scope. That is
-written down in [ADR-0006](docs/adr/0006-scopes-hold-for-warps.md): a scoped memory is a complete
-boundary.
+A warp answers within every scope, exactly as the query it replaces would. Its results pass the scope's inclusion rule,
+it narrows by the scope's condition before any limit, behind a scope that states none the query answers itself, and a
+query whose warp names a scoped type the scope cannot test in its answer answers through its own implementation inside
+that scope. That is written down in [ADR-0049](docs/adr/0049-a-warp-narrows-by-the-scopes-it-is-handed.md): a scoped
+memory is a complete boundary.
 
 ---
 

@@ -4,9 +4,6 @@ status: accepted
 
 # An id of all zeroes is refused
 
-Amended by [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md): a memory composed from a
-connection string refuses this id too.
-
 ## Decision
 
 Every backend refuses an entity whose id is all zeroes. `IdVerifyingIdentity` refuses it when a branch stages the
@@ -16,7 +13,7 @@ entity, so the save fails. The `InvalidOperationException` names the entity and 
 
 If a document has an empty `Guid` as its id, Marten stores it under a new id that it makes up. So Postgres answered
 `NotFound`, while Ram and File found the entity. Marten's configuration belongs to the use case
-([ADR-0003](0003-memory-is-constructed.md)). So Apia refuses the id everywhere.
+([ADR-0033](0033-a-memory-is-composed-of-blueprints.md)). So Apia refuses the id everywhere.
 
 ## Consequences
 

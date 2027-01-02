@@ -4,8 +4,6 @@ status: accepted
 
 # The package warns about a hot entity
 
-Amended by [ADR-0094](0094-the-rules-of-terms-ship-as-two-packages.md): `Apia.Snippers` also serves apps, as two packages.
-
 ## Decision
 
 The Apia package includes the analyzer `Apia.Modelling`. APIA7001_AccumulatingMember warns if a `with` gives a saved

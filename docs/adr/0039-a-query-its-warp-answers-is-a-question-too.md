@@ -4,41 +4,38 @@ status: accepted
 
 # A query that its warp answers is a question too
 
-Amended by [ADR-0049](0049-a-warp-narrows-by-the-scopes-it-is-handed.md): the warp gets noting scopes, and `Bypasses` is
-gone.
-Amended by [ADR-0086](0086-a-warp-answers-once-its-reads-are-noted.md): the revisions are noted before the warp answers.
-Amended by [ADR-0089](0089-a-branch-answers-a-query-it-has-changed-itself.md): a query over changed entities
-answers itself.
-
 ## Decision
 
 If a warp answered a query in a branch, the query is asked again through that warp.
 
-- `WarpedMemory` passes the query to the memory inside, together with its warp.
-- A warp reads entities past the recall. The recall reads each of them under the id of all zeroes
-  ([ADR-0014](0014-an-id-of-all-zeroes-identifies-nothing.md)). So the commit depends on its revisions, and no entity is
-  fetched.
+- A branch first notes the revisions ([ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md)) of every
+  entity that the warp reads, and then runs the warp. The scopes that the warp asks for name these entities.
 - On Postgres, a warp is asked again before the commit's transaction, in its own session. The transaction checks the
-  revisions ([ADR-0038](0038-a-decision-rests-on-the-revisions-of-its-entities.md)).
+  revisions.
+
+If a branch has saved or deleted an entity that a warp reads, the query answers itself.
 
 ## Why
 
-Guardrail 6 of ADR-0004 put the warp into the commit's transaction. The revisions already make both one step.
+If the revisions were noted after the warp, another commit could come in between. The branch would then commit on an
+outdated count.
 
-Inside the transaction, every commit pays for the statement again. If the statement scans the posts there, it conflicts
-with every commit that writes one.
+A warp in SQL can't see what its branch has staged.
 
 ## Consequences
 
-- A commit only notices what is written through a memory. Rows written past it move no revision.
+- Rows written past a memory move no revision.
 - A warp must be deterministic. One that reads a clock always gives `Stale`.
-- A warp can't reach a session of the branch.
-- Amends guardrail 6 of [ADR-0004](0004-commit-protects-query-decisions-by-answer-comparison.md).
+- In a branch, the first query of its class in a memory runs its warp twice. Later ones run it once.
+- A branch reads all results of an aggregate's warp before it returns the first.
 
 ## Rejected
 
-- Asking the warp again inside the transaction: it is slower, and on Ram and File it waits forever.
-- Every commit asks every warped query again: then each commit pays what only a racing one has to pay.
+- Asking the warp again inside the transaction: a scan there conflicts with every write, and on Ram and File it waits
+  forever.
+- Each warp lists its entities in advance: the scopes already say it, and a list can be wrong.
+- Writing the staged changes first: other branches would wait for the open transaction.
+- Handing them to the warp: every author would have to merge them in SQL.
 
 ## Measured
 
@@ -52,3 +49,15 @@ A warp counts the posts of one author with a statement. 5 000 posts, pool of 12,
 | | 8 | 55–63 | 36–39 |
 
 With eight writers saving posts, the median commit took 124–148 ms inside the transaction, and 17–20 ms before it.
+
+### Revisions noted before the warp
+
+Release, macOS, Postgres, 50 000 entities. A branch counts them through a warp, saves another entity and commits. Median
+milliseconds of three runs, before → after:
+
+| Commit | Time |
+| --- | --- |
+| The first of a memory | 63.6–71.4 → 61.1–71.6 |
+| Each later one | 29.9–31.9 → 31.0–32.2 |
+
+Both differences are within the spread of the runs.

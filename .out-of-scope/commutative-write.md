@@ -27,7 +27,7 @@ conflict too. For a counter that never goes stale, we would have to spread its c
 case.
 
 We don't keep a count in the store either. A store keeps entities and no rule of the domain
-([ADR-0075](../docs/adr/0075-a-store-keeps-entities-and-no-rule-of-the-domain.md)).
+([ADR-0008](../docs/adr/0008-four-seams-one-transaction.md)).
 
 `IBranch` already has five members, and an interface may have five at most.
 

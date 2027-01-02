@@ -13,8 +13,8 @@ for a second, and then leaves that slot to the others for 10 ms.
 ## Why
 
 A separate lock would cost each commit two round trips. If each process had its own turn, four processes could ask the
-database for more connections than it has (#88). In
-[ADR-0017](0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md) the turn was limited to one process.
+database for more connections than it has (#88). The `ProcessGuard` of
+[ADR-0017](0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md) only limits one process.
 
 ## Consequences
 
