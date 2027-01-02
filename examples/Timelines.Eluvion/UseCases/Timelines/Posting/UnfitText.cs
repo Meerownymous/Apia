@@ -1,6 +1,5 @@
 using Eluvion.Craft;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using Timelines.UseCases.Posts;
 using Tonga;
@@ -9,8 +8,8 @@ namespace Timelines.Eluvion.UseCases.Timelines.Posting;
 
 /// <summary>Unacceptable if a link is no web address, or a place or a text has no words.</summary>
 public sealed class UnfitText()
-    : CraftEnvelope<TimelinePosting.Wish, IOptional<OneOf<Success, NoSuch<Guid>, Unacceptable, Conflict>>>(
-        new ConditionalCraft<TimelinePosting.Wish, OneOf<Success, NoSuch<Guid>, Unacceptable, Conflict>>(
+    : CraftEnvelope<TimelinePosting.Wish, IOptional<OneOf<Done, NoSuch<Guid>, Unacceptable, Conflict>>>(
+        new ConditionalCraft<TimelinePosting.Wish, OneOf<Done, NoSuch<Guid>, Unacceptable, Conflict>>(
             wish => !FitsKind(wish),
             wish => new Unacceptable($"A {wish.Kind} cannot be remembered from \"{wish.Text}\".")
         )

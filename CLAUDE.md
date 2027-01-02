@@ -105,7 +105,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - A use case that only reads takes the `IRecall` of the memory. One that writes takes its `IMemorizing` and reads through its branch. Otherwise the commit can't protect the decision.
 - A use case packs internal data anew: no wish and no outcome contains an entity, a record inside one or its id type. An enum may pass.
 - The outcome is nested in its use case like the `Wish`, with only the values the caller needs: `TimelineCreation.Created`. A single value, such as a count, goes out as it is.
-- If the caller needs no value, the outcome is `Success` of OneOf, as in `PostTagging`.
+- If the caller needs no value, the outcome is `Done` of Replycate, as in `PostTagging`.
 - A use case has at most these two nested types. A part of one sits inside it: `PostsByTimeline.LabelledPost.ShownPost`.
 - Every refusal has a file of its own beside the use cases, which may share it: `NoSuchPost`.
 - `UseCaseEnvelope` gives a use case the `IAnswer` that it states its requirements with.
@@ -129,7 +129,8 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 - Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Of the projects in `src`, only that one references Eluvion, because Apia also serves use cases without it.
 - `examples/Timelines.Eluvion` and `examples/SocialNetwork.Eluvion` contain only use cases and their steps. They take the entities, queries and blueprint from the example without Eluvion, and their tests are in the folder `Eluvion` of its test project.
-- `CommittedBranch` turns `Stale` into the `Conflict` of Replycate. The use case writes the reason: `.Craft(new CommittedBranch<Success>(branch, "The post changed in the meantime."))`. If it has other refusals, `CraftOrElse` puts the `Conflict` beside them: `.CraftOrElse(new CommittedBranch<Success>(branch, "The post changed in the meantime."), (_, conflict) => conflict)`.
+- `CommittedBranch` answers `Done`, or the `Conflict` that the use case gives it if the commit is stale: `.Craft(new CommittedBranch(branch, new Conflict("The post changed in the meantime.")))`. The value before it is a class, because a struct doesn't compile there.
+- `CommittedBranch<T>` answers the value instead, for a use case with a result of its own, such as an id. If the use case has other refusals, `CraftOrElse` puts the `Conflict` beside them: `.CraftOrElse(new CommittedBranch<Done>(branch, new Conflict("The post changed in the meantime.")), (_, conflict) => conflict)`.
 
 ### Folders
 
@@ -158,7 +159,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - An iterator has a `yield return` at each place its elements come from. When we joined two streams in one `yield return`, each element got its own stream, and the read cost a tenth more (docs/adr/0041).
 - `OutcomeSmarts` chains calls on a result that is still on its way, so an expression only needs one await: `await recall.Entities<Post>().Entity(id).Match(…)`.
 - Write out a union once, where you declare it. If its case is an interface, write it out once more with `FromT0`, because C# doesn't convert an interface to a union by itself: `EntityScopes.Scope<T>`.
-- If Match can't infer its result, use a conditional instead: `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Success()`.
+- If Match can't infer its result, use a conditional instead: `await branch.Commit() is { Value: Stale } ? new Conflict("The post changed in the meantime.") : new Done()`.
 - SNIP3002_SingleUseLocal warns about a local that is read only once. Its page lists where such a local is fine.
 
 ### Layout

@@ -3,7 +3,6 @@ using Apia.Memory.Branch;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using SocialNetwork.Eluvion.UseCases;
 using SocialNetwork.SocialGraph.UseCases.Follows;
@@ -12,7 +11,7 @@ namespace SocialNetwork.Eluvion.SocialGraph.UseCases.Follows.Creation;
 
 /// <summary>Lets a member follow another one, unless they already do.</summary>
 public sealed class FollowCreation(IMemorizing socialGraph)
-    : UseCaseEnvelope<FollowCreation.Wish, OneOf<Success, NoSuch<Guid>, Unacceptable, Conflict>>(seed =>
+    : UseCaseEnvelope<FollowCreation.Wish, OneOf<Done, NoSuch<Guid>, Unacceptable, Conflict>>(seed =>
     {
         var branch = socialGraph.NewBranch();
         return seed
@@ -21,7 +20,7 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             .Effect(new InBranch<Follow>(branch))
             .Craft(new Succeeded<Follow>())
             .CraftOrElse(
-                new CommittedBranch<Success>(branch, "The member or your follow changed in the meantime. Try again."),
+                new CommittedBranch<Done>(branch, new Conflict("The member or your follow changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })

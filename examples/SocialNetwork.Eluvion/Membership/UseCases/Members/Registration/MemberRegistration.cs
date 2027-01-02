@@ -20,7 +20,7 @@ public sealed class MemberRegistration(IMemorizing membership)
             .Effect(new InBranch<Member>(branch))
             .Craft(new MemberAsRegistered())
             .CraftOrElse(
-                new CommittedBranch<MemberRegistration.Registered>(branch, "This username is taken."),
+                new CommittedBranch<MemberRegistration.Registered>(branch, new Conflict("This username is taken.")),
                 (_, conflict) => conflict
             );
     })

@@ -4,7 +4,6 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia.Memory.Scope;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using ResourcePlanning.UseCases.Allocations.SharedQueries;
 using ResourcePlanning.UseCases.Projects;
@@ -15,7 +14,7 @@ namespace ResourcePlanning.UseCases.Allocations.Creation;
 /// <summary>Plans an employee onto a project, unless a day would exceed their capacity.</summary>
 // The scopes decide who can be planned.
 public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
-    : UseCaseEnvelope<AllocationCreation.Wish, OneOf<Success, NoSuchProject, NotInTeam, Unacceptable, Overbooked, Conflict>>(async (wish, answer) =>
+    : UseCaseEnvelope<AllocationCreation.Wish, OneOf<Done, NoSuchProject, NotInTeam, Unacceptable, Overbooked, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -41,7 +40,7 @@ public sealed class AllocationCreation(IMemorizing memorizing, IScopes scopes)
                 await branch.Save(allocation);
                 return await branch.Commit() is { Value: Stale }
                     ? new Conflict("The plan, the project or your team changed in the meantime. Try again.")
-                    : new Success();
+                    : new Done();
             });
     })
 {

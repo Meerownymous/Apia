@@ -8,7 +8,7 @@
 
     <ItemGroup>
       <PackageReference Include="OneOf" Version="3.0.271" />
-      <PackageReference Include="Replycate" Version="0.1.0" />
+      <PackageReference Include="Replycate" Version="0.2.0" />
     </ItemGroup>
 
     <!-- The package hands its analyzer to every project that uses it. Directory.Build.props builds it first. -->

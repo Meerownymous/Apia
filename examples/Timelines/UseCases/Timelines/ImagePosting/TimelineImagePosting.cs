@@ -4,7 +4,6 @@ using Apia.Memory.Blobs;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using Timelines.UseCases.Images;
 using Timelines.UseCases.Posts;
@@ -13,7 +12,7 @@ namespace Timelines.UseCases.Timelines.ImagePosting;
 
 /// <summary>Posts a picture with a caption to a person's timeline.</summary>
 public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> now, IContent picture)
-    : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<Success, NoSuchTimeline, Unacceptable, Conflict>>(async (wish, answer) =>
+    : UseCaseEnvelope<TimelineImagePosting.Wish, OneOf<Done, NoSuchTimeline, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -32,7 +31,7 @@ public sealed class TimelineImagePosting(IMemorizing memorizing, Func<DateTime> 
                 await branch.SaveBlob(image, picture);
                 return await branch.Commit() is { Value: Stale }
                     ? new Conflict("The timeline changed in the meantime. Try again.")
-                    : new Success();
+                    : new Done();
             });
     })
 {

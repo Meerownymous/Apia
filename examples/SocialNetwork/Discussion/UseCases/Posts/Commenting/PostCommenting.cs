@@ -2,7 +2,6 @@ using Apia;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using SocialNetwork.Discussion.UseCases.Comments;
 using SocialNetwork.UseCases;
@@ -11,7 +10,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Commenting;
 
 /// <summary>Adds a member's comment to a post.</summary>
 public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
-    : UseCaseEnvelope<PostCommenting.Wish, OneOf<Success, NoSuchPost, Unacceptable, Conflict>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostCommenting.Wish, OneOf<Done, NoSuchPost, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = discussion.NewBranch();
         var known = await branch.Recall()
@@ -28,7 +27,7 @@ public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
                 await branch.Save(comment);
                 return await branch.Commit() is { Value: Stale }
                     ? new Conflict("The post changed in the meantime. Try again.")
-                    : new Success();
+                    : new Done();
             });
     })
 {

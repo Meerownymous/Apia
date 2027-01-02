@@ -4,14 +4,13 @@ using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using Apia_App.Likes;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 
 namespace Apia_App.Posts.Liking;
 
 /// <summary>Likes a post, only once for each reader.</summary>
 public sealed class PostLiking(IMemorizing memorizing)
-    : UseCaseEnvelope<PostLiking.Wish, OneOf<Success, NoSuchPost, Conflict>>(async wish =>
+    : UseCaseEnvelope<PostLiking.Wish, OneOf<Done, NoSuchPost, Conflict>>(async wish =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -26,7 +25,7 @@ public sealed class PostLiking(IMemorizing memorizing)
     /// <summary>Wish to like a post.</summary>
     public sealed record Wish(Guid ReaderId, Guid PostId);
 
-    private static async Task<OneOf<Success, NoSuchPost, Conflict>> SaveLike(IBranch branch, Wish wish)
+    private static async Task<OneOf<Done, NoSuchPost, Conflict>> SaveLike(IBranch branch, Wish wish)
     {
         await branch.Save(
             new Like(
@@ -37,7 +36,7 @@ public sealed class PostLiking(IMemorizing memorizing)
         );
         return await branch.Commit() is { Value: Stale }
             ? new Conflict("The post or your like changed in the meantime. Try again.")
-            : new Success();
+            : new Done();
     }
 
     private static Guid StableLikeId(Wish wish) =>

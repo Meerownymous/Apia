@@ -1,7 +1,6 @@
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using SocialNetwork.UseCases;
 
@@ -9,7 +8,7 @@ namespace SocialNetwork.Discussion.UseCases.Posts.Creation;
 
 /// <summary>Posts a member's text for an audience.</summary>
 public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
-    : UseCaseEnvelope<PostCreation.Wish, OneOf<Success, Unacceptable, Conflict>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostCreation.Wish, OneOf<Done, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = discussion.NewBranch();
         var post = NewPost(wish, now);
@@ -21,7 +20,7 @@ public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
             await branch.Save(post);
             return await branch.Commit() is { Value: Stale }
                 ? new Conflict("Another change came first, so the post was not created. Try again.")
-                : new Success();
+                : new Done();
         });
     })
 {

@@ -5,7 +5,6 @@ using Apia.Memory;
 using Apia.Memory.Branch;
 using Apia.Memory.Branch.Commit;
 using OneOf;
-using OneOf.Types;
 using Replycate;
 using Timelines.UseCases.Tags;
 
@@ -14,7 +13,7 @@ namespace Timelines.UseCases.Posts.Tagging;
 /// <summary>Adds a label to a person's post.</summary>
 // Adding the same label again changes nothing.
 public sealed class PostTagging(IMemorizing memorizing)
-    : UseCaseEnvelope<PostTagging.Wish, OneOf<Success, NoSuchPost, Unacceptable, Conflict>>(async (wish, answer) =>
+    : UseCaseEnvelope<PostTagging.Wish, OneOf<Done, NoSuchPost, Unacceptable, Conflict>>(async (wish, answer) =>
     {
         var branch = memorizing.NewBranch();
         var known = await branch.Recall()
@@ -31,7 +30,7 @@ public sealed class PostTagging(IMemorizing memorizing)
                 await branch.Save(tag);
                 return await branch.Commit() is { Value: Stale }
                     ? new Conflict("The post changed in the meantime. Try again.")
-                    : new Success();
+                    : new Done();
             });
     })
 {

@@ -110,15 +110,15 @@ and when the block ends, Apia writes all our changes at once:
 
 ```csharp
 public sealed class PostCreation(IMemorizing memorizing)
-    : IUseCase<PostCreation.Wish, OneOf<Success, Conflict>>
+    : IUseCase<PostCreation.Wish, OneOf<Done, Conflict>>
 {
     // What Ada asks for: her text, posted under her name.
     public sealed record Wish(Guid AuthorId, string Content);
 
     // We save a new post, and commit when the block ends. Ada needs
-    // no value back, so she gets the Success of OneOf. If somebody
-    // else was faster, nothing is written and she gets a Conflict.
-    public Task<OneOf<Success, Conflict>> Run(Wish wish) =>
+    // no value back, so she gets Done. If somebody else was faster,
+    // nothing is written and she gets a Conflict.
+    public Task<OneOf<Done, Conflict>> Run(Wish wish) =>
         memorizing.CommitOr(
             async branch =>
             {
@@ -130,16 +130,16 @@ public sealed class PostCreation(IMemorizing memorizing)
                     DateTime.UtcNow
                 );
                 await branch.Save(post);
-                return new Success();
+                return new Done();
             },
             new Conflict("Another change came first. Try again.")
         );
 }
 ```
 
-`Conflict` comes from [Replycate](https://github.com/Meerownymous/Replycate), a small package that Apia brings along. It
-has the refusals that most use cases share, and we write the reason ourselves. If something fails halfway and our block throws, Apia writes nothing. So we never end up with half a change in our
-storage.
+`Done` and `Conflict` come from [Replycate](https://github.com/Meerownymous/Replycate), a small package that Apia brings
+along. It has the answers that most use cases share, and we write the reason of a refusal ourselves. If something fails
+halfway and our block throws, Apia writes nothing. So we never end up with half a change in our storage.
 
 ## Test both
 
@@ -1129,7 +1129,7 @@ package `Apia.Eluvion` has the steps that write through a branch. [Two of our ex
 public sealed class PostTagging(IMemorizing memorizing)
     : UseCaseEnvelope<
         PostTagging.Wish,
-        OneOf<Success, NoSuch<Guid>, Conflict>
+        OneOf<Done, NoSuch<Guid>, Conflict>
     >(wish =>
     {
         // Each run opens its own branch, so we can run it again.
@@ -1140,11 +1140,12 @@ public sealed class PostTagging(IMemorizing memorizing)
             .Craft(new WishAsTag())
             // We stage the tag.
             .Effect(new InBranch<Tag>(branch))
-            .Craft(new TagAsSuccess())
+            .Craft(new TagAsDone())
             // We commit. If we are too late, we say why.
             .CraftOrElse(
-                new CommittedBranch<Success>(
-                    branch, "The post changed in the meantime."
+                new CommittedBranch<Done>(
+                    branch,
+                    new Conflict("The post changed in the meantime.")
                 ),
                 (_, conflict) => conflict
             );
@@ -1158,11 +1159,26 @@ public sealed class PostTagging(IMemorizing memorizing)
 |---|---|
 | `new InBranch<Tag>(branch)` | Stages an entity to be saved. |
 | `new DeletionsInBranch<Tag>(branch)` | Stages entities to be deleted. |
-| `new CommittedBranch<Success>(branch, reason)` | Commits, and returns the value or a `Conflict` with the reason. |
+| `new CommittedBranch(branch, conflict)` | Commits, and returns `Done` or the `Conflict` we give it. |
+| `new CommittedBranch<Guid>(branch, conflict)` | Commits, and returns the value, such as a new id, or the `Conflict`. |
 
-If our use case has no other refusal, we write `.Craft(new CommittedBranch<Success>(branch, reason))`. `Conflict` comes
-from Replycate, and we write its reason ourselves, so nothing stored gets out. Apia itself doesn't need Eluvion.
-Details: [design rules](docs/design-rules.md#eluvion).
+If our use case has no other refusal, the commit is the last step:
+
+```csharp
+return wish
+    .Craft(new WishAsTag())
+    .Effect(new InBranch<Tag>(branch))
+    .Craft(
+        new CommittedBranch(
+            branch,
+            new Conflict("The post changed in the meantime.")
+        )
+    );
+```
+
+The value before `CommittedBranch` has to be a class, because a struct, such as a `Guid`, doesn't compile there. Like
+`Done`, `Conflict` comes from Replycate, and we write its reason ourselves, so nothing stored gets out. Apia itself
+doesn't need Eluvion. Details: [design rules](docs/design-rules.md#eluvion).
 
 ## Start a project
 
