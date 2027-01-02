@@ -1025,6 +1025,16 @@ a deleted directory is no failure, because the read creates it again. In a new P
 creates a table, so a short time limit may fail once. With a replica, we ask the primary through
 `memory.NewBranch().Recall()`.
 
+```csharp
+// A step of a use case with Eluvion. We get Done, or the exception
+// that says what is wrong, after three seconds at the latest.
+new AnsweredRead<Post>(
+    memory.Recall(),
+    TimeSpan.FromSeconds(3),
+    TimeProvider.System
+)
+```
+
 ## Postgres
 
 `new PostgresMemory(connection, blueprints)` creates its tables and indexes. We create one memory per process.
@@ -1158,6 +1168,7 @@ public sealed class PostTagging(IMemorizing memorizing)
 |---|---|
 | `new InBranch<Tag>(branch)` | Stages an entity to be saved. |
 | `new DeletionsInBranch<Tag>(branch)` | Stages entities to be deleted. |
+| `new AnsweredRead<Tag>(recall, limit, time)` | Reads once, and returns `Done` or throws after the limit. |
 | `new CommittedBranch(branch, conflict)` | Commits, and returns `Done` or the `Conflict` we give it. |
 | `new CommittedBranch<Guid>(branch, conflict)` | Commits, and returns the value, such as a new id, or the `Conflict`. |
 
