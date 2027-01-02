@@ -149,7 +149,7 @@ await branch.Recall()
 | Namespace | Contains |
 | --- | --- |
 | `Apia` | `memory.CommitOr(…)`, `entities.EntityOr(…)`, `memory.NewBranch()`, and `Match` on an answer still on its way |
-| `Apia.Memory` | `IMemory`, `IRecall` |
+| `Apia.Memory` | `IMemory`, `IRecall`, and `SilentMemory` for a test, whose reads and commits never end |
 | `Apia.Memory.Branch` | `IMemorizing`, `IBranch`, `CommitDelayingMemorizing` |
 | `Apia.Memory.Branch.Commit` | `Committed`, `Stale` |
 | `Apia.Memory.Blueprint` | `EntityBlueprint`, `BlueprintEnvelope` |
