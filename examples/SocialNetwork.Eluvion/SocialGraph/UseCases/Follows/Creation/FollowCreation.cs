@@ -4,7 +4,6 @@ using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
 using Replycate;
-using SocialNetwork.Eluvion.UseCases;
 using SocialNetwork.SocialGraph.UseCases.Follows;
 
 namespace SocialNetwork.Eluvion.SocialGraph.UseCases.Follows.Creation;
@@ -18,9 +17,8 @@ public sealed class FollowCreation(IMemorizing socialGraph)
             .VerifiedAgainst(new UnknownMember(branch), new SelfFollow(), new FollowedBefore(branch))
             .Craft(new WishAsFollow())
             .Effect(new InBranch<Follow>(branch))
-            .Craft(new Succeeded<Follow>())
             .CraftOrElse(
-                new CommittedBranch<Done>(branch, new Conflict("The member or your follow changed in the meantime. Try again.")),
+                new CommittedBranch(branch, new Conflict("The member or your follow changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })

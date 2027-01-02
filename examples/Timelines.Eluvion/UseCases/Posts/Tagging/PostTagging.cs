@@ -1,5 +1,6 @@
 using Apia.Eluvion;
 using Apia.Memory.Branch;
+using Eluvion.Fact;
 using Eluvion.Seed;
 using Eluvion.UseCase;
 using OneOf;
@@ -18,11 +19,10 @@ public sealed class PostTagging(IMemorizing memorizing)
             .VerifiedAgainst(new UnknownPost(branch), new BlankLabel())
             .Craft(new WishAsTag())
             .Effect(new InBranch<Tag>(branch))
-            .Craft(new Succeeded<Tag>())
             .CraftOrElse(
-                new CommittedBranch<Done>(branch, new Conflict("The post changed in the meantime. Try again.")),
+                new CommittedBranch(branch, new Conflict("The post changed in the meantime. Try again.")),
                 (_, conflict) => conflict
-            );
+            ).RetriedOn(new Any<Conflict>(), attempts: 2);
     })
 {
     /// <summary>Wish to label a post.</summary>

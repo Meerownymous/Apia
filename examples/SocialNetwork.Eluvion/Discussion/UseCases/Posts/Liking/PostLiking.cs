@@ -5,7 +5,6 @@ using Eluvion.UseCase;
 using OneOf;
 using Replycate;
 using SocialNetwork.Discussion.UseCases.Likes;
-using SocialNetwork.Eluvion.UseCases;
 
 namespace SocialNetwork.Eluvion.Discussion.UseCases.Posts.Liking;
 
@@ -18,9 +17,8 @@ public sealed class PostLiking(IMemorizing discussion)
             .VerifiedAgainst(new UnknownPost(branch), new LikedBefore(branch))
             .Craft(new WishAsLike())
             .Effect(new InBranch<Like>(branch))
-            .Craft(new Succeeded<Like>())
             .CraftOrElse(
-                new CommittedBranch<Done>(branch, new Conflict("The post or your like changed in the meantime. Try again.")),
+                new CommittedBranch(branch, new Conflict("The post or your like changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })

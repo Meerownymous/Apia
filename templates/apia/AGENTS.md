@@ -51,9 +51,8 @@ public sealed class PostTagging(IMemorizing memorizing)
             .VerifiedAgainst(new UnknownPost(branch))
             .Craft(new WishAsTag())
             .Effect(new InBranch<Tag>(branch))
-            .Craft(new Succeeded<Tag>())
             .CraftOrElse(
-                new CommittedBranch<Done>(
+                new CommittedBranch(
                     branch,
                     new Conflict("The post changed in the meantime.")
                 ),
@@ -73,7 +72,8 @@ public sealed class PostTagging(IMemorizing memorizing)
 | To save or delete | `new InBranch<Tag>(branch)` or `new DeletionsInBranch<Tag>(branch)` |
 | To commit | `.Craft(new CommittedBranch(branch, new Conflict("…")))` as the last step, which answers `Done`. The text contains nothing stored. The value before it is a class, because a struct doesn't compile there |
 | To commit, with a value for the caller | `new CommittedBranch<Created>(branch, new Conflict("…"))` |
-| To commit beside other refusals | `CraftOrElse`, as above. `Done` comes from a step of your own: `Succeeded<T>() : CraftEnvelope<T, Done>(_ => new Done())` |
+| To commit beside other refusals | `CraftOrElse`, as above |
+| To run the use case again on a `Conflict` | `.RetriedOn(new Any<Conflict>(), attempts: 2)` as the last call, with `using Eluvion.Fact;`. Not for a wish with a stream, because the second run finds it empty |
 | To run it | `.Yield(wish)` |
 
 `IUseCase` and `UseCaseEnvelope` come from Eluvion, so delete your own once every use case is a chain.

@@ -5,7 +5,6 @@ using Eluvion.UseCase;
 using OneOf;
 using Replycate;
 using SocialNetwork.Discussion.UseCases.Posts;
-using SocialNetwork.Eluvion.UseCases;
 
 namespace SocialNetwork.Eluvion.Discussion.UseCases.Posts.Creation;
 
@@ -18,9 +17,8 @@ public sealed class PostCreation(IMemorizing discussion, Func<DateTime> now)
             .VerifiedAgainst(new BlankText())
             .Craft(new WishAsPost(now))
             .Effect(new InBranch<Post>(branch))
-            .Craft(new Succeeded<Post>())
             .CraftOrElse(
-                new CommittedBranch<Done>(branch, new Conflict("Another change came first, so the post was not created. Try again.")),
+                new CommittedBranch(branch, new Conflict("Another change came first, so the post was not created. Try again.")),
                 (_, conflict) => conflict
             );
     })
