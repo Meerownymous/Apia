@@ -6,6 +6,8 @@ namespace Apia.Azure;
 /// <summary>URL that a browser loads raw data from with GET, until the URL expires.</summary>
 public sealed record RawDataUrl(Uri Url)
 {
+    public Uri Url { get; } = new QueryHidingUri(Url);
+
     /// <summary>URL for the raw data at a location in the container of the transfer.</summary>
     public RawDataUrl(AzureTransfer transfer, Guid location)
         : this(

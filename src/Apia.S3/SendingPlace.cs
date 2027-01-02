@@ -1,4 +1,5 @@
 using Amazon.S3;
+using Apia.Memory.Blobs;
 
 namespace Apia.S3;
 
@@ -6,6 +7,8 @@ namespace Apia.S3;
 // The ids grow with time, so an id tells how old a file is, and the bucket lists the oldest files first.
 public sealed record SendingPlace(Guid Id, Uri Url)
 {
+    public Uri Url { get; } = new QueryHidingUri(Url);
+
     /// <summary>New place in the bucket of the transfer.</summary>
     public SendingPlace(S3Transfer transfer) : this(transfer, Guid.CreateVersion7()) { }
 
