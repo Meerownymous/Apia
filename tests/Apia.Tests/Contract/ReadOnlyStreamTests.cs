@@ -58,15 +58,6 @@ public sealed class ReadOnlyStreamTests
     }
 
     [Fact]
-    public async Task PartialContent_Stream_CannotBeWrittenTo()
-    {
-        await using var raw = await new PartialContent(new MemoryStream([1, 2]), 0, 3)
-            .RawData();
-
-        Assert.False(raw.CanWrite);
-    }
-
-    [Fact]
     public async Task StoredContent_Stream_CannotBeWrittenTo()
     {
         var contents = new RamContents();

@@ -1475,4 +1475,84 @@ public sealed class BlobPieceTests
                 .Of<BlobPiece<Poster>>()
                 .Count
         );
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blob_RawData_GivesTheStoredBytes_WhenAPieceCameInsideAnotherStream(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        byte[] stored = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        await new PlantableBlob<Poster>(new Poster(id, "Night"), stored)
+            .Plant(memory);
+        var branch = memory.NewBranch();
+        await Record.ExceptionAsync(() =>
+            branch.SaveBlob(
+                new Poster(id, "Night"),
+                new LambdaContent(async () =>
+                    new ReadOnlyStream(
+                        await new PartialContent(new MemoryStream([10, 11, 12, 13, 14]), 0, 10)
+                            .RawData()
+                    )
+                )
+            )
+        );
+        await AssertBranch.Commits(() => branch.Commit());
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
+        await using var stream = await blob.RawData();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal(stored, copy.ToArray());
+    }
+
+    [Fact]
+    public async Task PartialContent_RawData_Throws()
+    {
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            new PartialContent(new MemoryStream([1, 2]), 0, 3)
+                .RawData()
+        );
+    }
+
+    [Fact]
+    public async Task PartialContent_WriteTo_Throws_ForContentsThatOnlyTakeTheWhole()
+    {
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            new PartialContent(new MemoryStream([1, 2]), 0, 3)
+                .WriteTo(new RamContents(), Guid.NewGuid())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blob_RawData_GivesTheWhole_WhenAnotherContentPassedAPieceOn(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        foreach (var from in new[] { 0, 2 })
+            await AssertMemory.Commits(() =>
+                memory.Commit(branch =>
+                    branch.SaveBlob(
+                        new Poster(id, "Night"),
+                        new StreamDelayingContent(
+                            new PartialContent(new MemoryStream([7, 8]), from, 4),
+                            () => Task.CompletedTask
+                        )
+                    )
+                )
+            );
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
+        await using var stream = await blob.RawData();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal([7, 8, 7, 8], copy.ToArray());
+    }
 }

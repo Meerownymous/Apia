@@ -4,7 +4,7 @@ namespace Apia.Memory.Blobs;
 
 /// <summary>Raw data that begins at this byte and may end early, with the length of the whole.</summary>
 /// <remarks>A byte outside the whole throws InvalidOperationException.</remarks>
-public sealed class PartialStream(Stream inner, long from, long blobSizeBytes) : Stream
+public sealed class RangeVerifyingStream(Stream inner, long from, long blobSizeBytes) : Stream
 {
     private readonly StrongBox<long> position = new(from);
 
