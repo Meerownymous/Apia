@@ -71,7 +71,12 @@ public sealed class BlobBranch<TDetails>(
                 RawDataLocations(identity.Of(details))
             );
             await blob.WriteTo(
-                new WriteDelegatingContents(contents, (place, raw) => Write(details, place, raw, pieces, reading)),
+                new WriteDelegatingContents(
+                    contents,
+                    (place, raw) => WriteWhileReading(place, raw, reading.Value),
+                    (place, raw, from, blobSizeBytes) =>
+                        WritePiece(details, place, new RangeVerifyingStream(raw, from, blobSizeBytes), pieces)
+                ),
                 location
             );
             if (pieces.Count > 0)
@@ -86,21 +91,8 @@ public sealed class BlobBranch<TDetails>(
         }
     }
 
-    private Task Write(
-        TDetails details,
-        Guid location,
-        Stream raw,
-        ICollection<BlobPiece<TDetails>> pieces,
-        Lazy<Task<IReadOnlyCollection<Guid>>> reading
-    ) =>
-#pragma warning disable SNIP1022_ClassQuestion
-        raw is PartialStream partial
-            ? WritePiece(details, location, partial, pieces)
-            : WriteWhileReading(location, raw, reading.Value);
-#pragma warning restore SNIP1022_ClassQuestion
-
     private async Task WritePiece(
-        TDetails details, Guid location, PartialStream raw, ICollection<BlobPiece<TDetails>> pieces
+        TDetails details, Guid location, RangeVerifyingStream raw, ICollection<BlobPiece<TDetails>> pieces
     )
     {
         var from = raw.Position;

@@ -44,7 +44,7 @@ public sealed class StorageContentsTests
         await Record.ExceptionAsync(() =>
             contents.Write(
                 location,
-                new PartialStream(new MemoryStream(new byte[12_000_000]), 0, 11_000_000)
+                new RangeVerifyingStream(new MemoryStream(new byte[12_000_000]), 0, 11_000_000)
             )
         );
 
