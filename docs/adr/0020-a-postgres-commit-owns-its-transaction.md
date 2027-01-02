@@ -4,13 +4,12 @@ status: accepted
 
 # A Postgres commit owns its transaction
 
-Amended by [ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md): the batch contains the `COMMIT`.
-
 ## Decision
 
-A commit on Postgres opens its serializable transaction itself, gives it to the Marten session, and commits it itself.
-So Marten has no transaction of its own in which it could retry. A refusal reaches `RetryingCommit` as the `40001` that
-the database raised. This amends [ADR-0010](0010-a-refusal-is-asked-about.md).
+A commit on Postgres opens its serializable transaction itself, gives it to the Marten session, and ends it itself. The
+`COMMIT` goes out with the batch of the writes ([ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md)). So
+Marten has no transaction of its own in which it could retry. A refusal reaches `RetryingCommit` as the `40001` that the
+database raised.
 
 ## Why
 
@@ -25,8 +24,8 @@ commit then threw. `RetryingCommit` found the branch's own write and answered St
 - All commits write in the same order: kinds of entities by name, rows by id as Postgres sorts `uuid`.
 - Before many saves or deletions, a commit locks every stored row it writes, in that order:
   `select … order by id for update`. Two commits on the same rows then wait for each other without a deadlock.
-- If the batch of a commit fails, its connection forgets its prepared statements. Before, the next commit on that
-  connection threw `26000`.
+- If the `COMMIT` can't go out with the batch and the batch fails, the connection forgets its prepared statements.
+  Otherwise its next commit throws `26000`.
 
 ## Rejected
 

@@ -4,49 +4,65 @@ status: accepted
 
 # A memory is composed of blueprints
 
-Amended by [ADR-0083](0083-a-memory-brings-the-contents-of-its-blobs.md): a memory brings the contents of its blobs.
-
-Amended by [ADR-0080](0080-a-feature-decorates-the-store-of-its-entity.md): a feature decorates the store of its entity.
-
 ## Decision
 
-A memory takes one `EntityBlueprint<T>` for each entity. The blueprint names the entity's id and its features.
+A memory takes one `EntityBlueprint<T>` for each entity. The blueprint names the entity's id and its features, and stays
+the same on every backend.
 
 ```csharp
-var blobs = new BlobFeature(new FileContents("shop/pictures"));
-
 new FileMemory(
     "shop",
     new EntityBlueprint<Post>(post => post.PostId),
-    new EntityBlueprint<Poster>(poster => poster.PosterId, blobs),
-    new EntityBlueprint<Scan>(scan => scan.ScanId, blobs)
+    new EntityBlueprint<Poster>(poster => poster.PosterId)
+        .WithBlobs()
 );
 ```
 
-An `IFeature` gives an entity something beyond being stored. One feature works for any entity, and blueprints can share
-it. `BlobFeature` is the first: it puts a `BlobMemory<T>` of [ADR-0025](0025-a-blob-streams-its-own-raw-data.md) inside
-the memory.
+An `IFeature` gives an entity something beyond being stored. It gets the store of that one entity and returns it
+decorated (`Imprinted`).
+
+A memory brings the contents for the raw data of its blobs. `new BlobFeature(contents)` keeps raw data elsewhere.
+
+| Memory | Its contents |
+| --- | --- |
+| `RamMemory` | `RamContents` |
+| `FileMemory` | `FileContents` in `contents` under its directory |
+| `PostgresMemory` | `PostgresContents` in its schema, through its Marten store |
 
 ## Why
 
-You see in one place what an entity is and can do, and you compose one memory. With a `BlobMemory` around a memory, you
-had to pass the warps twice, add the identity of `BlobHead<T>` and wrap once per blob.
+You see in one place what an entity is and can do. An application decides once what it stores, and where is different in
+a test and in production.
 
 ## Consequences
 
-- An `IBlueprint` is one entity, as an `EntityBlueprint<T>`, or several, as a `JoinedBlueprint`.
-- A class that derives from `BlueprintEnvelope` lists the blueprints of an application for every backend.
-- Blueprints come last, after the warps and the added stores.
-- The details of a blob contain its id, like every entity.
-- If you use `RamContents` with a durable memory, the raw data is lost with the process. The entities that name it stay.
-- A feature only decorates the store of its own entity
-  ([ADR-0080](0080-a-feature-decorates-the-store-of-its-entity.md)).
-- Amends [ADR-0003](0003-memory-is-constructed.md),
-  [ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md) and
-  [ADR-0032](0032-what-only-tests-use-stands-in-apia-test-shared.md).
+- A feature only sees its own entity. A store is imprinted when it is first asked for.
+- On Postgres, a large blob uses a connection of the memory's pool while it streams or uploads. If such blobs use the
+  whole pool, every read and commit has to wait.
+- Copying a large stored blob takes two connections. `new PostgresContents(connection, schema, poolSize)` has its own
+  pool.
+- With a replica, raw data is written and read on the primary.
 
 ## Rejected
 
-- Contents that name the blobs, `new FileContents("shop/pictures").With<Poster>()`: three members that only blobs need.
-- Only the contents: we'd need reflection to find the entity behind `AsBlob<T>`.
-- Designing for a second kind of feature now: one example is too few to shape the interface.
+- Contents that name the blobs: three members that only blobs need.
+- An `IStores` decorator per entity: every read passes the layers of all entities.
+- `RamContents` as the default of the feature: a durable memory would lose its raw data.
+- Contents as a parameter of the memory: a feature already has them.
+
+## Measured
+
+A feature that decorates one store, compared to layers that every read passes:
+
+Release, Ram, one worker, fastest and slowest of three runs:
+
+| Operation | Before | After |
+| --- | --- | --- |
+| point read | 369–497 ns | 180–204 ns |
+| read in a new branch | 1,709–3,064 ns | 1,478–1,526 ns |
+| five reads in a new branch | 4,526–5,917 ns | 3,087–3,267 ns |
+| point read in fresh scopes | 2,696–3,959 ns | 2,570–2,704 ns |
+| make four scopes | 2,628–2,858 ns | 2,345–2,546 ns |
+| ask kept scopes | 51–58 ns | 44–52 ns |
+
+On File and Postgres, any difference is within the spread of the runs.

@@ -19,12 +19,10 @@ A commit is written alone if:
 If Postgres refuses a bundle, or it is Stale, each member is written alone, with its own outcome. If a bundle loses its
 connection, it may already be stored, so each member throws.
 
-This amends [ADR-0057](0057-a-postgres-commit-goes-out-with-its-batch.md): before, each commit had its own transaction.
-
 ## Why
 
-Each commit costs Postgres a transaction, a revision and a round trip. Eight writers only reached 81 % of EF Core's
-saves.
+Each commit costs Postgres a transaction, a revision and a round trip. With a transaction for each commit, eight writers
+only reached 81 % of EF Core's saves.
 
 ## Consequences
 

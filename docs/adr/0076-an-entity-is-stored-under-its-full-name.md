@@ -14,21 +14,16 @@ File and Postgres store an entity under a name made from its full name: namespac
   connection string.
 - A file of an earlier version throws `InvalidOperationException` and stays where it is.
 
-This amends [ADR-0013](0013-a-point-read-costs-the-index-and-the-entity.md),
-[ADR-0019](0019-a-file-commit-appends-what-it-changed.md),
-[ADR-0027](0027-a-postgres-memory-is-composed-from-a-connection-string.md) and
-[ADR-0055](0055-a-flushed-file-commit-settles-what-its-log-replaced.md).
-
 ## Why
 
-`Sales.Customer` could overwrite `Shipping.Customer`. On File, both used the same files and log entries. On Postgres,
-Marten threw `AmbiguousDocumentTypeAliasesException`, but Ram stored both.
+Under its short name, `Sales.Customer` overwrites `Shipping.Customer` on File. On Postgres, Marten throws
+`AmbiguousDocumentTypeAliasesException`, while Ram stores both.
 
 ## Consequences
 
 - If an entity moves to another namespace, it is a new entity to File and Postgres.
 - A warp in SQL asks its Marten store for the table: `documents.Options.Schema.For<Like>()`.
-- Postgres doesn't read the tables of earlier versions.
+
 - An application with its own Marten store names the tables itself.
 - File fails if a name is longer than the disk allows.
 - Full names that only differ in capitals share files on a disk that ignores capitals.
@@ -42,8 +37,9 @@ Marten threw `AmbiguousDocumentTypeAliasesException`, but Ram stored both.
 
 ## Format
 
-- `<Full name>.ids`: the index, which was `<Entity>.index`.
-- `<Full name>.<generation>.bodies` and `<Full name>.<generation>.reading`: as before, under the full name.
+- `<Full name>.ids`: the index.
+- `<Full name>.<generation>.bodies` and `<Full name>.<generation>.reading`: the entities and the marks of their readers
+  ([ADR-0023](0023-a-file-commit-is-one-frame-of-the-directorys-log.md)).
 - A frame of the log starts with `H`. If the first frame of a log starts with `F` or `G`, the log is refused.
 - `mt_doc_<alias>_<digest>`: the alias that Marten gives, cut after 39 letters, and the first eight digits of the
   SHA-256 of the full name.

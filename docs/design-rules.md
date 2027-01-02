@@ -45,7 +45,8 @@ the page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds and
 ### Outcomes
 
 - An expected outcome that the code can't settle itself is a value in the return type, up to the edge of the app. The
-  edge answers it, as an endpoint makes a status of it ([ADR-0097](adr/0097-an-expected-outcome-is-a-value.md)).
+  edge answers it, as an endpoint makes a status of it. So the signature shows every outcome, and the compiler asks for
+  each one.
 - An exception only reports what the caller can't expect, such as a lost connection or a broken promise of the code.
 - Name the answer where you ask: `branch.CommitOr(new Conflict(…))`, `entities.EntityOr(id, new NoSuchPost(id))`.
 - `memory.Commit(async branch => …)` and `memory.CommitOr(async branch => …, answer)` run a block on a new branch and
@@ -55,6 +56,8 @@ the page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds and
 
 - The pillars of the library are pictures that tell its story: `Memory`, `Recall`, `Blueprint`, `Branch`, `Warp`. The
   names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
+- Never give a folder in `src` the name of a .NET type. Its namespace would hide the type: `Apia.Assembly` hides
+  `System.Reflection.Assembly` in every file under `Apia`.
 - A participle in a name tells you who did it, because each verb belongs to only one pillar: blueprints imprint, warps
   warp, scopes scope. So there are `ImprintedMemory`, `WarpedMemory` and `ScopedMemory`.
 - SNIP4001 to SNIP4010 check the names in the build. The classes of `ICondition`, `IFact`, `IUseCase`, `ICraft` and
@@ -102,8 +105,9 @@ these words for what objects do. The first four are fixed adjectives:
 ### Envelope
 
 - A lambda can't implement a generic member. So if an interface has one, as `IRecall` and `IStores` do, a class
-  implements it directly ([ADR-0058](adr/0058-a-class-wears-the-envelope-of-its-interface.md)). SNIP1020_Envelope checks
-  in the build that every other class wears the envelope.
+  implements it directly. SNIP1020_Envelope checks in the build that every other class wears the envelope.
+- A call through an envelope costs about 4 ns, and a new object costs a function for each member. So whatever wraps an
+  entity is created only once.
 - If the same rule applies to reading, saving and removing, the scopes of an entity state it once, as an expression:
   `ScopesEnvelope(new EntityScopes<Post>(post => post.AuthorId == authorId))`.
 - A bundle lists its scopes flat, and the first one that covers an entity decides:
@@ -125,10 +129,10 @@ new WarpedMemory(                // answers queries with the warps
 )
 ```
 
-- `ScopedMemory` puts `WarpedMemory` around what its scopes let through
-  ([ADR-0037](adr/0037-warps-stand-around-a-memory.md)).
+- `ScopedMemory` puts `WarpedMemory` around what its scopes let through. Never put a `WarpedMemory` around a scoped
+  memory: its warps read past the scopes.
 - A memory scopes itself with `memory.Scoped(scopes)`, and takes its warps along. `ScopedMemory` is for a memory that
-  gets its own warps ([ADR-0051](adr/0051-a-memory-scopes-itself-and-takes-its-warps-along.md)).
+  gets its own warps.
 
 ## One composition for every backend
 
@@ -153,15 +157,13 @@ new AsMemory(
 
 - A query is a class that wears `AggregateQueryEnvelope` or `ProjectionQueryEnvelope`, and its name ends in `Query`.
 - A count is a `CountQuery`, and the newest entity of each key is a `NewestByKeyQuery`. An app writes no warp for them,
-  and only their terms are declared outside the query ([ADR-0082](adr/0082-a-count-needs-no-warp-of-its-own.md),
-  [ADR-0093](adr/0093-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
+  and only their terms are declared outside the query ([ADR-0082](adr/0082-a-count-needs-no-warp-of-its-own.md)).
 - A warp's name ends in `Warp`: `GivenPostCountWarp`.
 - A query keeps the values it asks with private. If a warp answers the query, the values are a record named `Terms`,
   nested in the query. The query passes them to the `TermedAggregateQuery` or `TermedProjectionQuery` it is made of:
   `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
 - If a warp answers a query that asks with no values, the query names itself:
-  `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>`
-  ([ADR-0088](adr/0088-a-query-without-values-names-itself.md)).
+  `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>`.
 - A warp wears `AggregateWarpEnvelope` or `ProjectionWarpEnvelope`, made for the `Terms` of its query:
   `NarrowFirstPostsWarp`, `GivenAllPostsWarp`. It names those `Terms`, and only an abstract warp leaves them open as a
   type parameter.
@@ -176,6 +178,8 @@ new AsMemory(
 
 `examples/Timelines/UseCases/Posts/Tagging/PostTagging.cs` shows one.
 
+- A use case that only reads takes the `IRecall` of the memory. One that writes takes its `IMemorizing` and reads
+  through its branch. Otherwise the commit can't protect the decision.
 - A use case packs internal data anew: no wish and no outcome contains an entity, a record inside one or its id type.
   Otherwise the stored model shapes the API, and data gets out that nobody needs. An enum may pass.
 - The outcome is nested in its use case like the `Wish`, with only the values the caller needs:
@@ -193,10 +197,10 @@ new AsMemory(
 - If several use cases share a step, it is a use case of its own, such as `UnshownBlobDeletion` (SNIP1040_CopiedBody).
 - `Stale` stays inside a use case, because it names entities with their ids. The use case returns a refusal instead. Its
   text says what happened and contains nothing stored. Take it from Replycate if one fits, such as `Conflict`.
-- If the commit of a use case is stale, its caller gets that refusal. A caller that wants a new decision wraps the whole
-  use case in a decorator, which runs it once more on a new branch with new scopes: `RetryingWhen` in
-  `examples/ResourcePlanning`. Never repeat a use case that reads a stream, such as an upload, because the second run
-  finds it empty.
+- If the commit of a use case is stale, its caller gets that refusal. Without Eluvion, a caller that wants a new
+  decision wraps the whole use case in a decorator, which runs it once more on a new branch with new scopes:
+  `RetryingWhen` in `examples/ResourcePlanning`. With Eluvion, a use case repeats its own chain. Never repeat a use case
+  that reads a stream, such as an upload, because the second run finds it empty.
 
 ### Storage
 
@@ -213,8 +217,9 @@ new AsMemory(
 
 ### Eluvion
 
-- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Of
-  the projects in `src`, only that one references Eluvion ([ADR-0098](adr/0098-steps-of-eluvion-over-a-branch.md)).
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Of the
+  projects in `src`, only that one references Eluvion, because Apia also serves use cases without it, and Eluvion works
+  with any storage.
 - `examples/Timelines.Eluvion` and `examples/SocialNetwork.Eluvion` contain only use cases and their steps. They take
   the entities, queries and blueprint from the example without Eluvion, and their tests are in the folder `Eluvion` of
   its test project.
@@ -311,8 +316,9 @@ a page with its reason, an example and its severity:
 The id of a rule ends in its name, as in Snippers.
 
 `Apia.Snippers` contains the rules for the terms of queries and warps. It runs on every project of the solution except
-itself. An app installs it as `Apia.Snippers.Harsh`, which fails the build, or as `Apia.Snippers.Tolerant`, which warns
-([ADR-0094](adr/0094-the-rules-of-terms-ship-as-two-packages.md)). `scripts/package-check` proves each rule in both packages.
+itself. An app installs it as `Apia.Snippers.Harsh`, which fails the build, or as `Apia.Snippers.Tolerant`, which warns.
+If the Apia package contained them, an update could turn a green build red. `scripts/package-check` proves each rule in
+both packages.
 
 | ID | Build | Rule |
 | --- | --- | --- |

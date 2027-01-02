@@ -9,7 +9,7 @@ status: accepted
 `PostgresMemory` takes two Marten document stores. Its recall reads from the first. Its memorizing reads and commits
 through the second.
 
-- If you give it only one document store, both sides use that one, as before.
+- If you give it only one document store, both sides use that one.
 - The memory checks both stores against the id member that each identity names.
 
 ## Why

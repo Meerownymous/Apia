@@ -4,11 +4,10 @@ status: accepted
 
 # An entity allows unwarped filtering in its blueprint
 
-Amends [ADR-0016](0016-a-condition-reaches-a-backend-as-members-and-values.md).
-
 ## Decision
 
-By default, the store of each entity refuses a condition outside the condition language. `EntityBlueprint` puts a
+By default, the store of each entity refuses a condition outside the condition language
+([ADR-0016](0016-a-condition-reaches-a-backend-as-members-and-values.md)). `EntityBlueprint` puts a
 `ConditionVerifyingStore` beneath its features.
 
 An entity may allow unwarped filtering in its blueprint:

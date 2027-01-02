@@ -71,7 +71,7 @@ Entities that are planted along with another **Entity** and built from it: the p
 
 **Recall**:
 The side of a **Memory** to read from: it answers a **Query** and reads **Entities**. Use cases that read get it from
-the memory, and those that write get it from a **Branch** ([ADR-0007](docs/adr/0007-writing-has-its-own-entry.md)).
+the memory, and those that write get it from a **Branch** ([design rules](docs/design-rules.md#use-case)).
 _Avoid_: Reader, read model, read side, query side
 
 **Backend**:
@@ -192,11 +192,10 @@ _Avoid_: Override, Boost, Speedup
 **Terms**:
 The values a **Query** asks with, as a record nested in the query. The **Warp** made for these terms receives them. A
 **Query** that asks with no values has the `NoTerms` of its name
-([ADR-0088](docs/adr/0088-a-query-without-values-names-itself.md)). A **Query** that no **Warp** answers has none
+([design rules](docs/design-rules.md#query)). A **Query** that no **Warp** answers has none
 ([ADR-0046](docs/adr/0046-a-warp-is-made-for-the-terms-of-its-query.md)), and those of `CountQuery` and
 `NewestByKeyQuery` are declared outside them, because one **Warp** answers for every **Entity**
-([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md),
-[ADR-0093](docs/adr/0093-the-newest-of-each-key-needs-no-warp-of-its-own.md)).
+([ADR-0082](docs/adr/0082-a-count-needs-no-warp-of-its-own.md)).
 _Avoid_: Parameters, Arguments, Wish (the request of a use case)
 
 **Scope**:

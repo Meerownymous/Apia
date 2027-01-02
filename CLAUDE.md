@@ -42,7 +42,7 @@ Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the 
 
 ### Outcomes
 
-- An expected outcome that the code can't settle itself is a value in the return type, up to the edge of the app. The edge answers it, as an endpoint makes a status of it (docs/adr/0097).
+- An expected outcome that the code can't settle itself is a value in the return type, up to the edge of the app. The edge answers it, as an endpoint makes a status of it.
 - An exception only reports what the caller can't expect, such as a lost connection or a broken promise of the code.
 - Name the answer where you ask: `branch.CommitOr(new Conflict(…))`, `entities.EntityOr(id, new NoSuchPost(id))`.
 - `memory.Commit(async branch => …)` and `memory.CommitOr(async branch => …, answer)` run a block on a new branch and commit it. APIA7002_UnreadCommit warns if nothing reads the outcome of a commit.
@@ -50,6 +50,7 @@ Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the 
 ## Names
 
 - The pillars of the library are pictures that tell its story: Memory, Recall, Blueprint, Branch, Warp. The names around a pillar use its picture: a memory memorizes, a blueprint imprints, a warp bypasses.
+- Never give a folder in `src` the name of a .NET type. Its namespace would hide the type: `Apia.Assembly` hides `System.Reflection.Assembly`.
 - SNIP4001 to SNIP4010 check the naming rules of the Home repo in the build.
 - Name a condition and a fact after what they state, a use case after what it does, and a step of Eluvion after its result. `.editorconfig` lists `ICondition`, `IFact`, `IUseCase`, `ICraft` and `IEffect` for SNIP4001_InterfaceNoun, so their classes have no noun in their names.
 
@@ -71,7 +72,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ### Envelope
 
-- If an interface has a generic member, as `IRecall` and `IStores` do, a class implements it directly (docs/adr/0058). SNIP1020_Envelope checks in the build that every other class wears the envelope.
+- If an interface has a generic member, as `IRecall` and `IStores` do, a class implements it directly. SNIP1020_Envelope checks in the build that every other class wears the envelope.
 - If the same rule applies to reading, saving and removing, the scopes of an entity state it once, as an expression:
   `ScopesEnvelope(new EntityScopes<Post>(post => post.AuthorId == authorId))`.
 - A bundle lists its scopes flat, and the first one that covers an entity decides:
@@ -81,7 +82,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 ### A shared parameter becomes a decorator
 
 - `WarpedMemory` takes the warps and wraps the finished composition.
-- A memory scopes itself with `memory.Scoped(scopes)`, and takes its warps along. `ScopedMemory` is for a memory that gets its own warps (docs/adr/0051).
+- A memory scopes itself with `memory.Scoped(scopes)`, and takes its warps along. `ScopedMemory` is for a memory that gets its own warps. Never put a `WarpedMemory` around a scoped memory: its warps read past the scopes.
 
 ## One composition for every backend
 
@@ -92,8 +93,8 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - A query is a class that wears AggregateQueryEnvelope or ProjectionQueryEnvelope, and its name ends in `Query`.
 - A warp's name ends in `Warp`: GivenPostCountWarp.
 - A query keeps the values it asks with private. If a warp answers the query, the values are a record named `Terms`, nested in the query. The query passes them to the TermedAggregateQuery or TermedProjectionQuery it is made of: `tests/Apia.Tests/Query/LatestPostsQuery.cs`. A query without a warp needs no terms and stays a lambda.
-- If a warp answers a query that asks with no values, the query names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>` (docs/adr/0088). A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`, and only an abstract warp leaves them open as a type parameter. If it reads an entity without its recall, it always narrows it by the scopes it gets: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). A warp that needs its recall suppresses APIA7003_WarpRecall and says why beside it. APIA6001_ForeignTerms to APIA6003_UnhandedTerms and APIA7003_WarpRecall check this in the build.
-- A count is a `CountQuery`, and the newest entity of each key is a `NewestByKeyQuery`. An app writes no warp for them, and only their terms are declared outside the query (docs/adr/0082, docs/adr/0093).
+- If a warp answers a query that asks with no values, the query names itself: `new UntermedAggregateQuery<AllPostsQuery, Post>(recall => …)`. Its warp is made for `NoTerms<AllPostsQuery>`. A warp wears AggregateWarpEnvelope or ProjectionWarpEnvelope, made for the `Terms` of its query. It names those `Terms`, and only an abstract warp leaves them open as a type parameter. If it reads an entity without its recall, it always narrows it by the scopes it gets: `new IsInScope<Post>(scopes)`, or `new ScopedPostgresRows<Post>(documents, scopes)` in SQL (docs/adr/0081). A warp that needs its recall suppresses APIA7003_WarpRecall and says why beside it. APIA6001_ForeignTerms to APIA6003_UnhandedTerms and APIA7003_WarpRecall check this in the build.
+- A count is a `CountQuery`, and the newest entity of each key is a `NewestByKeyQuery`. An app writes no warp for them, and only their terms are declared outside the query (docs/adr/0082).
 
 ## Application
 
@@ -101,6 +102,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 `examples/Timelines/UseCases/Posts/Tagging/PostTagging.cs` shows one.
 
+- A use case that only reads takes the `IRecall` of the memory. One that writes takes its `IMemorizing` and reads through its branch. Otherwise the commit can't protect the decision.
 - A use case packs internal data anew: no wish and no outcome contains an entity, a record inside one or its id type. An enum may pass.
 - The outcome is nested in its use case like the `Wish`, with only the values the caller needs: `TimelineCreation.Created`. A single value, such as a count, goes out as it is.
 - If the caller needs no value, the outcome is `Done` of Replycate, as in `PostTagging`.
@@ -112,7 +114,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 - `OwnedUseCase` runs a use case in a memory scoped to the person who wishes it. One `OwnerScopes` per entity names the owner.
 - If several use cases share a step, it is a use case of its own, such as `UnshownBlobDeletion` (SNIP1040_CopiedBody).
 - `Stale` stays inside a use case, because it names entities with their ids. The use case returns a refusal instead. Its text says what happened and contains nothing stored. Take it from Replycate if one fits, such as `Conflict`.
-- If the commit of a use case is stale, its caller gets that refusal. A caller that wants a new decision wraps the whole use case in a decorator, which runs it once more on a new branch with new scopes: `RetryingWhen` in `examples/ResourcePlanning`. Never repeat a use case that reads a stream, such as an upload, because the second run finds it empty.
+- If the commit of a use case is stale, its caller gets that refusal. Without Eluvion, a caller that wants a new decision wraps the whole use case in a decorator, which runs it once more on a new branch with new scopes: `RetryingWhen` in `examples/ResourcePlanning`. With Eluvion, a use case repeats its own chain. Never repeat a use case that reads a stream, such as an upload, because the second run finds it empty.
 
 ### Storage
 
@@ -125,7 +127,7 @@ Its decorators use these verbs. Noting: writing down what passes through, into t
 
 ### Eluvion
 
-- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Of the projects in `src`, only that one references Eluvion (docs/adr/0098).
+- Write a use case with Eluvion through the steps of `Apia.Eluvion`, such as `InBranch` and `CommittedBranch`. Of the projects in `src`, only that one references Eluvion, because Apia also serves use cases without it.
 - `examples/Timelines.Eluvion` and `examples/SocialNetwork.Eluvion` contain only use cases and their steps. They take the entities, queries and blueprint from the example without Eluvion, and their tests are in the folder `Eluvion` of its test project.
 - `CommittedBranch` answers `Done`, or the `Conflict` that the use case gives it if the commit is stale: `.Craft(new CommittedBranch(branch, new Conflict("The post changed in the meantime.")))`. The value before it is a class, because a struct doesn't compile there.
 - `CommittedBranch<T>` answers the value instead, for a use case with a result of its own, such as an id. If the use case has other refusals, `CraftOrElse` puts the `Conflict` beside them: `.CraftOrElse(new CommittedBranch<Done>(branch, new Conflict("The post changed in the meantime.")), (_, conflict) => conflict)`.

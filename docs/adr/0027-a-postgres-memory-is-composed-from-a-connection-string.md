@@ -4,49 +4,42 @@ status: accepted
 
 # A Postgres memory is composed from a connection string
 
-Amended by [ADR-0031](0031-an-identity-reaches-a-backend-as-an-expression.md): Postgres reads the id member from an
-expression.
-
-Amended by [ADR-0033](0033-a-memory-is-composed-of-blueprints.md): a memory takes blueprints.
-
-Amended by [ADR-0043](0043-an-index-stands-in-the-blueprint-beside-the-id.md): indexes are in the blueprint.
-
-Amended by [ADR-0044](0044-warps-and-added-stores-come-with-a-connection-string.md): warps and added stores come with
-the connection string.
-
-Amended by [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md): tables carry a digest.
-
-Amended by [ADR-0067](0067-a-postgres-connection-goes-back-unreset.md): warps read through their own pool.
-
 ## Decision
 
-`new PostgresMemory(connection, identities)` builds the Marten document store itself. If an identity is a member, you
-declare the id once: Postgres makes that member Marten's document id.
+`new PostgresMemory(connection, …)` builds the Marten document store itself, from the blueprints.
 
 ```csharp
-new PostgresMemory(connection,
-    new EntityIdentities<Post>(post => post.PostId),
-    new EntityIdentities<User>(user => user.UserId));
+new PostgresMemory(
+    connection,
+    "public",
+    documents => new PostgresUserFeedWarp(documents).AsWarps(),
+    new EntityBlueprint<Post>(post => post.PostId),
+    new EntityBlueprint<User>(user => user.UserId)
+);
 ```
+
+- The member that an identity names becomes Marten's document id. Indexes come from the blueprint
+  ([ADR-0043](0043-an-index-stands-in-the-blueprint-beside-the-id.md)).
+- Warps get the Marten store, and read through a pool of their own
+  ([ADR-0067](0067-a-postgres-connection-goes-back-unreset.md)). Added stores come after them.
+- Tables are named as in [ADR-0076](0076-an-entity-is-stored-under-its-full-name.md).
 
 If the connection string sets no value, the pool is 20 and `Max Auto Prepare` is 32. The commit turn is as wide as the
 pool. `PostgresCommit` creates its tables before it takes its connection.
 
 ## Why
 
-We declared every id twice, in identities and Marten's mapping, and tuned pool and turn by hand. Commits waiting for a
-new table used up every connection.
+Otherwise you declare every id twice, in the identity and in Marten's mapping, and tune pool and turn by hand. Commits
+that wait for a new table used up every connection.
 
 ## Consequences
 
-- A hand-written `IIdentity<T>` names no member. This memory refuses it with `InvalidOperationException`. Ram and File
-  save it.
+- An identity that computes its id names no member. This memory refuses it with `InvalidOperationException`. Ram and
+  File save it.
 - A query that reads while it streams needs two connections. The default pool handles 16 of them.
-- A memory has one pool, `PostgresContents` from a connection string another: a stock server has room for four.
 - If your pooler doesn't support prepared statements, set `Max Auto Prepare=0`.
-- Amends [ADR-0003](0003-memory-is-constructed.md), [ADR-0005](0005-every-backend-behaves-the-same.md),
-  [ADR-0014](0014-an-id-of-all-zeroes-identifies-nothing.md) and
-  [ADR-0017](0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md).
+- With your own Marten store, you set the mapping, the pool and the turn
+  ([ADR-0017](0017-a-postgres-memory-commits-as-widely-as-its-pool-carries.md)).
 
 ## Rejected
 
@@ -71,3 +64,15 @@ three runs (pool 5: one run, pool 30: the mean of two).
   every width from 2 to 40.
 - 32 queries that read while they stream: 21 timed out at pool 20. With pool 40, all of them finish.
 - `Matching` on the author over 50 000 posts of 5 000 authors: 0,34 ms with an index, 11,5 ms without.
+
+### Your own Marten store
+
+The memory checks its id members against the blueprint.
+
+Release, macOS, Postgres 16 in Docker. The memory uses a document store that maps `Post` to `PostId`. 400 commits of one
+post each and 800 reads of one post by id. Medians after the first 50, in milliseconds, three memories each.
+
+| | commit | read |
+|---|---:|---:|
+| without the check | 0,67–0,71 | 0,27–0,28 |
+| with the check | 0,62–0,70 | 0,25–0,28 |

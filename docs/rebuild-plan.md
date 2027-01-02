@@ -14,7 +14,7 @@ did nothing, and nobody was told.
 |---|---|---|
 | 1 | Breaking changes | Allowed. Nobody uses Apia yet, and no package is published |
 | 2 | Untyped `object query` | A query has a result type and its own implementation, which works with any storage. Warps for a backend are optional, and we register them where we compose the memory. See ADR-0002 |
-| 3 | Scope versus warp | A scope also applies to warps, and a scoped memory is a complete boundary. See ADR-0006 and issue #12 |
+| 3 | Scope versus warp | A scope also applies to warps, and a scoped memory is a complete boundary. See ADR-0049 and issue #12 |
 | 4 | Reading inside a branch | `IBranch.Memory()` returns a memory whose entities show the staged changes on top of the committed state |
 | 5 | Commit atomicity | Each backend commits as atomically as its medium allows, and we write down the limits |
 | 6 | Concurrent branches | Optimistic. Stores have versions, `Commit` returns `OneOf<Committed, Stale>`, `Conflict<T>` is replaced |
@@ -22,7 +22,7 @@ did nothing, and nobody was told.
 | 8 | Verb-named accessors | `Build` → `Memory`, `Load`/`Get` → `Entity`, `AsLinq` → `Condition`. Bool methods state a fact and keep their verbs |
 | 9 | The stored thing | **Entity**. We no longer use the word `record`, and `PostRecord` becomes `Post`. See GLOSSARY.md |
 | 10 | Default interface implementations | Forbidden. Every scope defines its own write and delete policy |
-| 11 | The memory map | Removed. A memory is constructed from `EmptyIdentities` and `EmptyOverrides`. Both are fluent, with extension methods that add decorators. See ADR-0003 |
+| 11 | The memory map | Removed. A memory is constructed from `EmptyIdentities` and `EmptyOverrides`. Both are fluent, with extension methods that add decorators. See ADR-0033 |
 | 12 | Tonga | We only follow its style and don't depend on it. Meerownymous/Tonga#52 tracks what it lacks for async |
 | 13 | Backend coverage | One contract suite runs on all three backends, with Postgres in CI. A faked `IDocumentSession` protects us right away |
 | 14 | Dead code | There are three scope mechanisms, and only one is in use. We delete the other two, along with `Conflict.cs`. We mark the blog article as outdated now and rewrite it after the rebuild |
