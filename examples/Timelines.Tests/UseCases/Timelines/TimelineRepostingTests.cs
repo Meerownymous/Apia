@@ -26,7 +26,7 @@ public sealed class TimelineRepostingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ShowsTheImageInTheOtherTimeline(IFreshMemories memories)
+    public async Task Run_ShowsTheImageInTheOtherTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -61,7 +61,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ShowsTheVideoInTheOtherTimeline(IFreshMemories memories)
+    public async Task Run_ShowsTheVideoInTheOtherTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -96,7 +96,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_GivesTheNewPostACaptionOfItsOwn(IFreshMemories memories)
+    public async Task Run_GivesTheNewPostACaptionOfItsOwn(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -126,7 +126,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -161,7 +161,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -193,7 +193,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenThePostShowsNoImageAndNoVideo(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenThePostShowsNoImageAndNoVideo(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -218,7 +218,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenThePostIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenThePostIsDeletedAtTheSameMoment(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -250,7 +250,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoPost_WhenThePostIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_LeavesNoPost_WhenThePostIsDeletedAtTheSameMoment(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -284,7 +284,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenTheTimelineIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheTimelineIsDeletedAtTheSameMoment(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -316,7 +316,7 @@ public sealed class TimelineRepostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ShowsEveryContentOfThePostInTheOtherTimeline(IFreshMemories memories)
+    public async Task Run_ShowsEveryContentOfThePostInTheOtherTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();

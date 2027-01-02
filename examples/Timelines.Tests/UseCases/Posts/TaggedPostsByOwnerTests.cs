@@ -12,7 +12,7 @@ public sealed class TaggedPostsByOwnerTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_FindsThePostsAcrossAllTimelinesOfThePerson(IFreshMemories memories)
+    public async Task Run_FindsThePostsAcrossAllTimelinesOfThePerson(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -50,7 +50,7 @@ public sealed class TaggedPostsByOwnerTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesOutThePostsOfOtherPeople(IFreshMemories memories)
+    public async Task Run_LeavesOutThePostsOfOtherPeople(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -82,7 +82,7 @@ public sealed class TaggedPostsByOwnerTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_NamesTheKindOfThePost_WhenItShowsNoImageAndNoVideo(IFreshMemories memories)
+    public async Task Run_NamesTheKindOfThePost_WhenItShowsNoImageAndNoVideo(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -106,7 +106,7 @@ public sealed class TaggedPostsByOwnerTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_FindsNothing_WhenNoPostCarriesTheLabel(IFreshMemories memories)
+    public async Task Run_FindsNothing_WhenNoPostCarriesTheLabel(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

@@ -15,7 +15,7 @@ public sealed class IsBackendReachableQueryTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_IsTrue_WhenTheBackendAnswers(IFreshMemories memories)
+    public async Task Result_IsTrue_WhenTheBackendAnswers(IMemories memories)
     {
         Assert.True(
             await memories.Memory(new EmptyWarps())

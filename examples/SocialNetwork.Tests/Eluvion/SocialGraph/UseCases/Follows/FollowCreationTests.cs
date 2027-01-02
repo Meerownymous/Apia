@@ -18,7 +18,7 @@ public sealed class FollowCreationTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_MakesTheMemberAFollowerOfTheOther(IFreshMemories memories)
+    public async Task Yield_MakesTheMemberAFollowerOfTheOther(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -43,7 +43,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AddsAFollow_WhenTheFollowedMemberFollowsBack(IFreshMemories memories)
+    public async Task Yield_AddsAFollow_WhenTheFollowedMemberFollowsBack(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -65,7 +65,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenNobodyHasTheId(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenNobodyHasTheId(IMemories memories)
     {
         var followedId = Guid.NewGuid();
 
@@ -82,7 +82,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_LeavesNoFollow_WhenNobodyHasTheId(IFreshMemories memories)
+    public async Task Yield_LeavesNoFollow_WhenNobodyHasTheId(IMemories memories)
     {
         var memory = memories.Memory();
         await new FollowCreation(memory.Memorizing())
@@ -97,7 +97,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_IsUnacceptable_WhenMembersFollowThemselves(IFreshMemories memories)
+    public async Task Yield_IsUnacceptable_WhenMembersFollowThemselves(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -118,7 +118,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_LeavesNoFollow_WhenMembersFollowThemselves(IFreshMemories memories)
+    public async Task Yield_LeavesNoFollow_WhenMembersFollowThemselves(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -139,7 +139,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenTheMemberFollowsAgain(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenTheMemberFollowsAgain(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -161,7 +161,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_KeepsOneFollow_WhenTheMemberFollowsAgain(IFreshMemories memories)
+    public async Task Yield_KeepsOneFollow_WhenTheMemberFollowsAgain(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -183,7 +183,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenTheSameFollowComesFirst(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenTheSameFollowComesFirst(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");

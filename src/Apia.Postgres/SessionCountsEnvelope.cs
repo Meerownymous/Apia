@@ -2,8 +2,8 @@ using Marten;
 
 namespace Apia.Postgres;
 
-/// <summary>Table of commit counts that behaves like the given one.</summary>
-public abstract class CountTableEnvelope(ICountTable inner) : ICountTable
+/// <summary>Session counts that behave like the given ones.</summary>
+public abstract class SessionCountsEnvelope(ISessionCounts inner) : ISessionCounts
 {
     public Task Create() => inner.Create();
 

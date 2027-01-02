@@ -13,7 +13,7 @@ public sealed class EmployeesByPeakLoadTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsTheEmployeeWithTheHighestLoadFirst(IFreshMemories memories)
+    public async Task Run_ListsTheEmployeeWithTheHighestLoadFirst(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -44,7 +44,7 @@ public sealed class EmployeesByPeakLoadTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsTheEmployeeWithTheirId(IFreshMemories memories)
+    public async Task Run_ListsTheEmployeeWithTheirId(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -64,7 +64,7 @@ public sealed class EmployeesByPeakLoadTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsAnEmployeeWithoutAllocations(IFreshMemories memories)
+    public async Task Run_ListsAnEmployeeWithoutAllocations(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -92,7 +92,7 @@ public sealed class EmployeesByPeakLoadTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsEmployeesOfTheSameLoadByName(IFreshMemories memories)
+    public async Task Run_ListsEmployeesOfTheSameLoadByName(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -123,7 +123,7 @@ public sealed class EmployeesByPeakLoadTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsTheEmployeeAlone_WhenTheyPlanNobody(IFreshMemories memories)
+    public async Task Run_ListsTheEmployeeAlone_WhenTheyPlanNobody(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -154,7 +154,7 @@ public sealed class EmployeesByPeakLoadTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AddsUpTheAllocationsOfTheFullestDay(IFreshMemories memories)
+    public async Task Run_AddsUpTheAllocationsOfTheFullestDay(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -179,7 +179,7 @@ public sealed class EmployeesByPeakLoadTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_CountsTheFirstDayOfThePeriod(IFreshMemories memories)
+    public async Task Run_CountsTheFirstDayOfThePeriod(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -208,7 +208,7 @@ public sealed class EmployeesByPeakLoadTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_CountsTheLastDayOfThePeriod(IFreshMemories memories)
+    public async Task Run_CountsTheLastDayOfThePeriod(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -235,7 +235,7 @@ public sealed class EmployeesByPeakLoadTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesOutTheDaysAroundThePeriod(IFreshMemories memories)
+    public async Task Run_LeavesOutTheDaysAroundThePeriod(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");

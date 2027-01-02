@@ -11,7 +11,7 @@ public sealed class RefusedWriteTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_Throws_WhenAStoreRefusesItsWrite(IFreshMemories memories)
+    public async Task Commit_Throws_WhenAStoreRefusesItsWrite(IMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps(), new ReadOnlyStore<Comment>())
             .NewBranch();
@@ -22,7 +22,7 @@ public sealed class RefusedWriteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenAnotherStoreRefusedTheCommit(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenAnotherStoreRefusedTheCommit(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps(), new ReadOnlyStore<Comment>());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "written first", 0, DateTime.UnixEpoch);
@@ -40,7 +40,7 @@ public sealed class RefusedWriteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(IFreshMemories memories)
+    public async Task Entities_All_StreamsNothing_WhenAnotherStoreRefusedTheCommit(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps(), new ReadOnlyStore<Comment>());
         var branch = memory.NewBranch();

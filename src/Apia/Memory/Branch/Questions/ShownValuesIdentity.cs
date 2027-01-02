@@ -10,25 +10,25 @@ public sealed class ShownValuesIdentity<T> : IdentityEnvelope<T>
 {
     /// <summary>Identity that has seen no class yet.</summary>
     public ShownValuesIdentity()
-        : this(new ReadableValues())
+        : this(new ReadableValueBytes())
     {
     }
 
-    /// <summary>Identity based on the given shown values.</summary>
-    public ShownValuesIdentity(IShownValues shownValues)
+    /// <summary>Identity based on the given result bytes.</summary>
+    public ShownValuesIdentity(IResultBytes resultBytes)
         : this(
-            shownValues,
+            resultBytes,
             new Lazy<ConcurrentDictionary<(Type, object), Guid>>()
         )
     {
     }
 
-    private ShownValuesIdentity(IShownValues shownValues, Lazy<ConcurrentDictionary<(Type, object), Guid>> sharedIds)
+    private ShownValuesIdentity(IResultBytes resultBytes, Lazy<ConcurrentDictionary<(Type, object), Guid>> sharedIds)
         : base(
             new AsIdentity<T>(result =>
                 new BytesIdentity()
                     .Of(
-                        shownValues.Bytes(
+                        resultBytes.Bytes(
                             result,
                             (given, value) =>
                                 sharedIds.Value.GetOrAdd(

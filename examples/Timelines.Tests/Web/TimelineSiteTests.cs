@@ -42,7 +42,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_CreatesATimelineForTheVisitor(IFreshMemories memories)
+    public async Task Open_CreatesATimelineForTheVisitor(IMemories memories)
     {
         var site = new TimelineSite(memories.Memory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
@@ -63,7 +63,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_KeepsTimelinesFromOtherVisitors(IFreshMemories memories)
+    public async Task Open_KeepsTimelinesFromOtherVisitors(IMemories memories)
     {
         var site = new TimelineSite(memories.Memory(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc), "http://127.0.0.1:0");
         await site.Open();
@@ -77,7 +77,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_PostsIntoATimeline(IFreshMemories memories)
+    public async Task Open_PostsIntoATimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -108,7 +108,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_ListsOnlyTheIdAndTheTitleOfATimeline(IFreshMemories memories)
+    public async Task Open_ListsOnlyTheIdAndTheTitleOfATimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -130,7 +130,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_ListsPostsWithoutOwnerAndBlobIds(IFreshMemories memories)
+    public async Task Open_ListsPostsWithoutOwnerAndBlobIds(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -159,7 +159,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_FindsPostsWithoutOwnerAndBlobIds(IFreshMemories memories)
+    public async Task Open_FindsPostsWithoutOwnerAndBlobIds(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -188,7 +188,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNoValue_WhenAPostIsTagged(IFreshMemories memories)
+    public async Task Open_AnswersNoValue_WhenAPostIsTagged(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -217,7 +217,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNoValue_WhenATextIsPosted(IFreshMemories memories)
+    public async Task Open_AnswersNoValue_WhenATextIsPosted(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -239,7 +239,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNoValue_WhenAnImageIsPosted(IFreshMemories memories)
+    public async Task Open_AnswersNoValue_WhenAnImageIsPosted(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -261,7 +261,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNoValue_WhenAVideoIsPosted(IFreshMemories memories)
+    public async Task Open_AnswersNoValue_WhenAVideoIsPosted(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -283,7 +283,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNoValue_WhenAnImageIsPostedAgain(IFreshMemories memories)
+    public async Task Open_AnswersNoValue_WhenAnImageIsPostedAgain(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -304,7 +304,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_SendsTheMomentOfAPostInUtc(IFreshMemories memories)
+    public async Task Open_SendsTheMomentOfAPostInUtc(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -332,7 +332,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_FindsAPostByTheLabelItWasGiven(IFreshMemories memories)
+    public async Task Open_FindsAPostByTheLabelItWasGiven(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -361,7 +361,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_TagsANewPost_ByTheIdInItsTimeline(IFreshMemories memories)
+    public async Task Open_TagsANewPost_ByTheIdInItsTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -397,7 +397,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_DeletesAPost(IFreshMemories memories)
+    public async Task Open_DeletesAPost(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -419,7 +419,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_ServesThePictureOfAPostedImage(IFreshMemories memories)
+    public async Task Open_ServesThePictureOfAPostedImage(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -446,7 +446,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_ServesThePictureInItsMediaType(IFreshMemories memories)
+    public async Task Open_ServesThePictureInItsMediaType(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -470,7 +470,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_RefusesAnImageThatIsNoImage(IFreshMemories memories)
+    public async Task Open_RefusesAnImageThatIsNoImage(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -492,7 +492,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNotFoundForAnotherVisitorsPicture(IFreshMemories memories)
+    public async Task Open_AnswersNotFoundForAnotherVisitorsPicture(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -524,7 +524,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_ServesTheFootageOfAPostedVideo(IFreshMemories memories)
+    public async Task Open_ServesTheFootageOfAPostedVideo(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -551,7 +551,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_ServesTheRangeOfTheFootageAsked(IFreshMemories memories)
+    public async Task Open_ServesTheRangeOfTheFootageAsked(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -587,7 +587,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_ServesTheFootageInItsMediaType(IFreshMemories memories)
+    public async Task Open_ServesTheFootageInItsMediaType(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -611,7 +611,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_StreamsAVideoBeyondTheLimitOfARequestBody(IFreshMemories memories)
+    public async Task Open_StreamsAVideoBeyondTheLimitOfARequestBody(IMemories memories)
     {
         const int MEBIBYTE_BYTES = 1024 * 1024;
         const int LONG_VIDEO_BYTES = 40 * MEBIBYTE_BYTES;
@@ -638,7 +638,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_RefusesAVideoThatIsNoVideo(IFreshMemories memories)
+    public async Task Open_RefusesAVideoThatIsNoVideo(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -660,7 +660,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNotFoundForAnotherVisitorsFootage(IFreshMemories memories)
+    public async Task Open_AnswersNotFoundForAnotherVisitorsFootage(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -692,7 +692,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_ShowsAnImageInASecondTimeline(IFreshMemories memories)
+    public async Task Open_ShowsAnImageInASecondTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var travelId = Guid.NewGuid();
@@ -730,7 +730,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNotFoundForARepostOfAnotherVisitorsPost(IFreshMemories memories)
+    public async Task Open_AnswersNotFoundForARepostOfAnotherVisitorsPost(IMemories memories)
     {
         var memory = memories.Memory();
         var travelId = Guid.NewGuid();
@@ -763,7 +763,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_DeletesATimeline(IFreshMemories memories)
+    public async Task Open_DeletesATimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -783,7 +783,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNotFoundForAnotherVisitorsTimeline(IFreshMemories memories)
+    public async Task Open_AnswersNotFoundForAnotherVisitorsTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -802,7 +802,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNotFoundForThePostsOfAnotherVisitorsTimeline(IFreshMemories memories)
+    public async Task Open_AnswersNotFoundForThePostsOfAnotherVisitorsTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -822,7 +822,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNotFoundForAPostIntoAnotherVisitorsTimeline(IFreshMemories memories)
+    public async Task Open_AnswersNotFoundForAPostIntoAnotherVisitorsTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -845,7 +845,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNotFoundForAnImageIntoAnotherVisitorsTimeline(IFreshMemories memories)
+    public async Task Open_AnswersNotFoundForAnImageIntoAnotherVisitorsTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = Guid.NewGuid();
@@ -868,7 +868,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNotFoundForATagOnAnotherVisitorsPost(IFreshMemories memories)
+    public async Task Open_AnswersNotFoundForATagOnAnotherVisitorsPost(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -888,7 +888,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_FindsNoPostOfAnotherVisitor_ByTheLabelTheVisitorGave(IFreshMemories memories)
+    public async Task Open_FindsNoPostOfAnotherVisitor_ByTheLabelTheVisitorGave(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -919,7 +919,7 @@ public sealed class TimelineSiteTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Open_AnswersNotFoundForTheDeletionOfAnotherVisitorsPost(IFreshMemories memories)
+    public async Task Open_AnswersNotFoundForTheDeletionOfAnotherVisitorsPost(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();

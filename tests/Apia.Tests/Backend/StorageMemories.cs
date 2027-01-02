@@ -8,7 +8,7 @@ using Apia.Tests.Storages;
 namespace Apia.Tests.Backend;
 
 /// <summary>Fresh memories that keep raw data in a storage.</summary>
-public sealed class StorageMemories(IFreshMemories inner, IStorage storage) : IFreshMemories
+public sealed class StorageMemories(IMemories inner, IStorage storage) : IMemories
 {
     public IMemory Memory(IWarps warps) =>
         inner.Memory(

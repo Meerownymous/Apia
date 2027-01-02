@@ -22,7 +22,7 @@ public sealed class PostgresCommit(
     IIdentities identities,
     IChangeStagingStores<IDocumentSession> changeStagingStores,
     IBlueprint blueprint,
-    ICountTable table,
+    ISessionCounts counts,
     IColumnValues columnValues
 )
     : CommitEnvelope(async staged =>
@@ -40,7 +40,7 @@ public sealed class PostgresCommit(
                 identities,
                 new PresenceNotingStagingStores(changeStagingStores, addedStores),
                 blueprint,
-                table,
+                counts,
                 columnValues,
                 staged
             );
@@ -59,9 +59,9 @@ public sealed class PostgresCommit(
         IIdentities identities,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IBlueprint blueprint,
-        ICountTable table
+        ISessionCounts counts
     )
-        : this(store, identities, changeStagingStores, blueprint, table, new CompiledColumnValues())
+        : this(store, identities, changeStagingStores, blueprint, counts, new CompiledColumnValues())
     {
     }
 
@@ -75,7 +75,7 @@ public sealed class PostgresCommit(
         IIdentities identities,
         IChangeStagingStores<IDocumentSession> changeStagingStores,
         IBlueprint blueprint,
-        ICountTable table,
+        ISessionCounts counts,
         IColumnValues columnValues,
         IStagings staged
     )
@@ -87,7 +87,7 @@ public sealed class PostgresCommit(
             new ImprintedStores(
                 blueprint,
                 new PostgresStores(session, identities, changeStagingStores, columnValues),
-                new PostgresCommitCounts(session, table)
+                new PostgresCommitCounts(session, counts)
             )
         ).Write(staged);
         return await outcome.Match(

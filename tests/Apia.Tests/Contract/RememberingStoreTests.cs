@@ -16,7 +16,7 @@ public sealed class RememberingStoreTests
     [SkippableTheory]
     [ClassData(typeof(FeaturelessMemoriesBundle))]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task All_AsksTheInnerStoreOnce_WhenReadManyTimes(IFreshMemories memories)
+    public async Task All_AsksTheInnerStoreOnce_WhenReadManyTimes(IMemories memories)
     {
         var allReads = new List<Type>();
         var memory = new SeldomWrittenPostMemory(
@@ -37,7 +37,7 @@ public sealed class RememberingStoreTests
     [SkippableTheory]
     [ClassData(typeof(FeaturelessMemoriesBundle))]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task All_AsksTheInnerStoreAgain_InAnotherMemoryWithTheSameFeatures(IFreshMemories memories)
+    public async Task All_AsksTheInnerStoreAgain_InAnotherMemoryWithTheSameFeatures(IMemories memories)
     {
         var allReads = new List<Type>();
         IFeature[] postFeatures =
@@ -61,7 +61,7 @@ public sealed class RememberingStoreTests
     [SkippableTheory]
     [ClassData(typeof(FeaturelessMemoriesBundle))]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task All_AsksTheInnerStoreAgain_AfterACommitWroteAnotherPost(IFreshMemories memories)
+    public async Task All_AsksTheInnerStoreAgain_AfterACommitWroteAnotherPost(IMemories memories)
     {
         var allReads = new List<Type>();
         var memory = new SeldomWrittenPostMemory(
@@ -86,7 +86,7 @@ public sealed class RememberingStoreTests
     [SkippableTheory]
     [ClassData(typeof(FeaturelessMemoriesBundle))]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task All_AsksTheInnerStoreOnce_AfterACommitWroteAUser(IFreshMemories memories)
+    public async Task All_AsksTheInnerStoreOnce_AfterACommitWroteAUser(IMemories memories)
     {
         var allReads = new List<Type>();
         var memory = new SeldomWrittenPostMemory(
@@ -115,7 +115,7 @@ public sealed class RememberingStoreTests
     [SkippableTheory]
     [ClassData(typeof(FeaturelessMemoriesBundle))]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task All_HoldsTheRewrittenEntity_AfterACommitRewroteIt(IFreshMemories memories)
+    public async Task All_HoldsTheRewrittenEntity_AfterACommitRewroteIt(IMemories memories)
     {
         var memory = new SeldomWrittenPostMemory(
             memories,
@@ -142,7 +142,7 @@ public sealed class RememberingStoreTests
     [SkippableTheory]
     [ClassData(typeof(FeaturelessMemoriesBundle))]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task Entity_AsksTheInnerStoreEachTime_WhenReadManyTimes(IFreshMemories memories)
+    public async Task Entity_AsksTheInnerStoreEachTime_WhenReadManyTimes(IMemories memories)
     {
         var askedIds = new List<IReadOnlyCollection<Guid>>();
         var memory = new SeldomWrittenPostMemory(
@@ -165,7 +165,7 @@ public sealed class RememberingStoreTests
     [SkippableTheory]
     [ClassData(typeof(FeaturelessMemoriesBundle))]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task All_HoldsTheSavedEntity_AfterACommitSavedIt(IFreshMemories memories)
+    public async Task All_HoldsTheSavedEntity_AfterACommitSavedIt(IMemories memories)
     {
         var memory = new SeldomWrittenPostMemory(
             memories,

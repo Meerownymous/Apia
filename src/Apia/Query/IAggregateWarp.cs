@@ -3,7 +3,7 @@ using Apia.Memory.Scope;
 
 namespace Apia.Query;
 
-/// <summary>Faster way to get the results of an aggregate query, such as one SQL statement.</summary>
+/// <summary>Results of an aggregate query, for its terms.</summary>
 public interface IAggregateWarp<in TTerms, T>
 {
     /// <summary>Results for the terms.</summary>

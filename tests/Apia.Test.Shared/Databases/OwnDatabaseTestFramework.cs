@@ -6,7 +6,7 @@ using Xunit.Sdk;
 namespace Apia.Test.Shared.Databases;
 
 /// <summary>Test framework that creates a database before its tests and deletes it after them.</summary>
-public sealed class OwnDatabaseTestFramework(ITestFramework tests, ITemporaryDatabase database)
+public sealed class OwnDatabaseTestFramework(ITestFramework tests, IDatabase database)
     : LongLivedMarshalByRefObject, ITestFramework
 {
     /// <summary>Test framework of xUnit, with a new database if APIA_POSTGRES_CONNECTION names a server.</summary>

@@ -85,7 +85,7 @@ public sealed class MemoryScopedTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_IsTheWarpAnswer_WhenAMemoryBuiltFromARunningBranchIsScoped(IFreshMemories memories) =>
+    public async Task Projection_IsTheWarpAnswer_WhenAMemoryBuiltFromARunningBranchIsScoped(IMemories memories) =>
         Assert.Equal(
             41,
             await new BranchMemory(
@@ -101,7 +101,7 @@ public sealed class MemoryScopedTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_GivesTheWarpAStatementNoPostMeets_WhenAMemoryBuiltFromARunningBranchIsScopedWithoutACondition(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var statements = new List<Expression<Func<Post, bool>>>();
@@ -126,7 +126,7 @@ public sealed class MemoryScopedTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_TellsTheWarpThatNothingIsNarrowed_WhenTwoScopingsIncludeEveryPost(IFreshMemories memories)
+    public async Task Aggregate_TellsTheWarpThatNothingIsNarrowed_WhenTwoScopingsIncludeEveryPost(IMemories memories)
     {
         var narrowed = new List<bool>();
         await memories.Memory(
@@ -142,7 +142,7 @@ public sealed class MemoryScopedTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_LeavesOutEveryPostOneOfTwoScopingsExcludes_WhenTheWarpAnswersWithIt(IFreshMemories memories)
+    public async Task Aggregate_LeavesOutEveryPostOneOfTwoScopingsExcludes_WhenTheWarpAnswersWithIt(IMemories memories)
     {
         var author = Guid.NewGuid();
         var chosen = new Post(Guid.NewGuid(), author, "mine, chosen", 0, DateTime.UtcNow);
@@ -165,7 +165,7 @@ public sealed class MemoryScopedTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_LeavesOutAPostTheSecondOfTwoScopingsExcludes_WhenAMemoryBuiltFromARunningBranchIsScoped(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var author = Guid.NewGuid();

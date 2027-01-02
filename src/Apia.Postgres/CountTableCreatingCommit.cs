@@ -5,7 +5,7 @@ using OneOf;
 namespace Apia.Postgres;
 
 /// <summary>Commit that creates the table of commit counts if it is missing.</summary>
-public sealed class CountTableCreatingCommit(ICountTable table, ICommit inner)
+public sealed class CountTableCreatingCommit(ISessionCounts counts, ICommit inner)
     : CommitEnvelope(async staged =>
     {
         OneOf<Committed, Stale> outcome;
@@ -15,7 +15,7 @@ public sealed class CountTableCreatingCommit(ICountTable table, ICommit inner)
         }
         catch (Exception exception) when (MissesATable(exception))
         {
-            await table.Create();
+            await counts.Create();
             outcome = await inner.Write(staged);
         }
         return outcome;

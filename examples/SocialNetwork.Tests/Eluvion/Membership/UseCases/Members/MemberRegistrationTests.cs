@@ -16,7 +16,7 @@ public sealed class MemberRegistrationTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_MakesThePersonAMember_WithoutTheBlanksAround(IFreshMemories memories)
+    public async Task Yield_MakesThePersonAMember_WithoutTheBlanksAround(IMemories memories)
     {
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
@@ -34,7 +34,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenAMemberHoldsTheUsername(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenAMemberHoldsTheUsername(IMemories memories)
     {
         var registration = new MemberRegistration(
             memories.Memory()
@@ -52,7 +52,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet(IMemories memories)
     {
         var registration = new MemberRegistration(
             memories.Memory()
@@ -70,7 +70,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenAMemberHoldsItWithoutTheBlanksAround(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenAMemberHoldsItWithoutTheBlanksAround(IMemories memories)
     {
         var registration = new MemberRegistration(
             memories.Memory()
@@ -88,7 +88,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_KeepsTheMemberAsTheyAre_WhenAnotherAsksForTheirUsername(IFreshMemories memories)
+    public async Task Yield_KeepsTheMemberAsTheyAre_WhenAnotherAsksForTheirUsername(IMemories memories)
     {
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
@@ -107,7 +107,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_TellsUsernamesApartByTheBlanksWithin(IFreshMemories memories)
+    public async Task Yield_TellsUsernamesApartByTheBlanksWithin(IMemories memories)
     {
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
@@ -124,7 +124,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_IsUnacceptable_WhenTheUsernameIsBlank(IFreshMemories memories)
+    public async Task Yield_IsUnacceptable_WhenTheUsernameIsBlank(IMemories memories)
     {
         Assert.Equal<object>(
             new Unacceptable("A member needs a username."),
@@ -139,7 +139,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_LeavesNoMember_WhenTheUsernameIsBlank(IFreshMemories memories)
+    public async Task Yield_LeavesNoMember_WhenTheUsernameIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         await new MemberRegistration(memory.Memorizing())
@@ -154,7 +154,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenTheSameUsernameComesFirst(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenTheSameUsernameComesFirst(IMemories memories)
     {
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());

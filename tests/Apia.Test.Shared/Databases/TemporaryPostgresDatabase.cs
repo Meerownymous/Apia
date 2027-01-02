@@ -6,7 +6,7 @@ namespace Apia.Test.Shared.Databases;
 /// Temporary Postgres database whose connection string is in an environment variable while it exists.
 /// </summary>
 // It creates no database if the variable isn't set.
-public sealed class TemporaryPostgresDatabase : TemporaryDatabaseEnvelope
+public sealed class TemporaryPostgresDatabase : DatabaseEnvelope
 {
     /// <summary>Database with a new name, on the server that the variable names.</summary>
     public TemporaryPostgresDatabase(string variable)

@@ -18,7 +18,7 @@ public sealed class TimelinePostingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_RemembersAPlaceAtTheMomentOfPosting(IFreshMemories memories)
+    public async Task Yield_RemembersAPlaceAtTheMomentOfPosting(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -38,7 +38,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenTheTimelineBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenTheTimelineBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -58,7 +58,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_IsUnacceptable_WhenALinkIsNoWebAddress(IFreshMemories memories)
+    public async Task Yield_IsUnacceptable_WhenALinkIsNoWebAddress(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -76,7 +76,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_NamesTheMissingTimeline_BeforeTheUnacceptableText(IFreshMemories memories)
+    public async Task Yield_NamesTheMissingTimeline_BeforeTheUnacceptableText(IMemories memories)
     {
         var timelineId = Guid.NewGuid();
 
@@ -94,7 +94,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_KeepsNothing_WhenTheTextIsBlank(IFreshMemories memories)
+    public async Task Yield_KeepsNothing_WhenTheTextIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -112,7 +112,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenTheTimelineIsDeletedMeanwhile(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenTheTimelineIsDeletedMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

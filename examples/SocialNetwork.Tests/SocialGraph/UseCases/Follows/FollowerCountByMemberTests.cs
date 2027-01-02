@@ -12,7 +12,7 @@ public sealed class FollowerCountByMemberTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_CountsEveryFollowerOfTheMember(IFreshMemories memories)
+    public async Task Run_CountsEveryFollowerOfTheMember(IMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -32,7 +32,7 @@ public sealed class FollowerCountByMemberTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesOutWhomTheMemberFollows(IFreshMemories memories)
+    public async Task Run_LeavesOutWhomTheMemberFollows(IMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();

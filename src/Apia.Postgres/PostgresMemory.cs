@@ -386,8 +386,8 @@ public sealed class PostgresMemory : MemoryEnvelope
     )
     {
         var stores = ReadOnlyStores(memorizingDocuments, memorizingDocuments, identities, changeStagingStores);
-        var countTable = new PostgresCountTable(memorizingDocuments);
-        var recallCountTable = new PostgresCountTable(recallDocuments);
+        var counts = new PostgresSessionCounts(memorizingDocuments);
+        var recallCounts = new PostgresSessionCounts(recallDocuments);
         return new AsMemory(
             new AsRecall(
                 new AllStoredEntities(
@@ -397,11 +397,11 @@ public sealed class PostgresMemory : MemoryEnvelope
                         new PostgresCountedReads(
                             recallDocuments,
                             session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
-                            recallCountTable
+                            recallCounts
                         ),
                         new PostgresCommitCounts(
                             recallDocuments.LightweightSession(),
-                            recallCountTable
+                            recallCounts
                         )
                     )
                 )
@@ -413,11 +413,11 @@ public sealed class PostgresMemory : MemoryEnvelope
                     new PostgresCountedReads(
                         memorizingDocuments,
                         session => SessionStores(session, memorizingDocuments, identities, changeStagingStores),
-                        countTable
+                        counts
                     ),
                     new PostgresCommitCounts(
                         memorizingDocuments.LightweightSession(),
-                        countTable
+                        counts
                     )
                 ),
                 identities,
@@ -429,13 +429,13 @@ public sealed class PostgresMemory : MemoryEnvelope
                             memorizingDocuments,
                             changeStagingStores,
                             new CountTableCreatingCommit(
-                                countTable,
+                                counts,
                                 new PostgresCommit(
                                     memorizingDocuments,
                                     identities,
                                     changeStagingStores,
                                     blueprint,
-                                    countTable
+                                    counts
                                 )
                             )
                         )

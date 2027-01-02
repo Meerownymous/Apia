@@ -15,7 +15,7 @@ public sealed class ScopeBoundaryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_BehindAScopeStatingACondition(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -45,7 +45,7 @@ public sealed class ScopeBoundaryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_LeaveOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
-        IFreshMemories memories
+        IMemories memories
     ) =>
         Assert.Empty(
             await new ScopedMemory(
@@ -60,7 +60,7 @@ public sealed class ScopeBoundaryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_WhenTheWarpReadsAScopedEntityItDoesNotReturn(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -88,7 +88,7 @@ public sealed class ScopeBoundaryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Projection_Result_IsTheSame_WithAndWithoutAWarp_WhenTheWarpReadsAScopedEntity(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -116,7 +116,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpReadsNoScopedEntity(IFreshMemories memories) =>
+    public async Task Projection_Result_ComesFromTheWarp_WhenTheWarpReadsNoScopedEntity(IMemories memories) =>
         Assert.Equal(
             41,
             await new ScopedMemory(
@@ -131,7 +131,7 @@ public sealed class ScopeBoundaryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_LeaveOutEveryEntityTheScopeExcludes_WhenTheWarpOfTheMemoryInsideAnswersWithOne(
-        IFreshMemories memories
+        IMemories memories
     ) =>
         Assert.Empty(
             await memories.Memory(
@@ -145,7 +145,7 @@ public sealed class ScopeBoundaryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Branch_Recall_LeavesOutEveryEntityTheScopeExcludes_WhenTheWarpAnswersWithOne(
-        IFreshMemories memories
+        IMemories memories
     ) =>
         Assert.Empty(
             await new ScopedMemory(
@@ -161,7 +161,7 @@ public sealed class ScopeBoundaryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutALimitingWarp_BehindAScopeStatingNoCondition(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -234,7 +234,7 @@ public sealed class ScopeBoundaryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheSame_WithAndWithoutALimitingWarp_BehindAScopeStatingACondition(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -306,7 +306,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Save_Throws_WhereItReplacesAnEntityTheScopeForbids(IFreshMemories memories)
+    public async Task Branch_Save_Throws_WhereItReplacesAnEntityTheScopeForbids(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -324,7 +324,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_IsStale_WhereTheEntityASaveReplacesChangedMeanwhile(IFreshMemories memories)
+    public async Task Branch_Commit_IsStale_WhereTheEntityASaveReplacesChangedMeanwhile(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -348,7 +348,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Save_Throws_WhereItReplacesABlobTheScopeForbids(IFreshMemories memories)
+    public async Task Branch_Save_Throws_WhereItReplacesABlobTheScopeForbids(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var owner = Guid.NewGuid();
@@ -372,7 +372,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Save_Throws_WhereNoScopeCoversTheEntity(IFreshMemories memories) => await
+    public async Task Branch_Save_Throws_WhereNoScopeCoversTheEntity(IMemories memories) => await
         Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memories.Memory(new EmptyWarps())
                 .Scoped(new AuthorScopes(Guid.NewGuid()))
@@ -382,7 +382,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Delete_Throws_WhereNoScopeCoversTheEntity(IFreshMemories memories)
+    public async Task Branch_Delete_Throws_WhereNoScopeCoversTheEntity(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "uncovered");
@@ -399,7 +399,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entity_IsTheStoredOne_WhereNoScopeCoversIt(IFreshMemories memories)
+    public async Task Entity_IsTheStoredOne_WhereNoScopeCoversIt(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "uncovered");
@@ -418,7 +418,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Save_Commits_WhereAnUnrestrictedScopeCoversTheEntity(IFreshMemories memories)
+    public async Task Branch_Save_Commits_WhereAnUnrestrictedScopeCoversTheEntity(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "everyone's");
@@ -437,7 +437,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Save_Throws_WhereNoScopeCoversTheBlob(IFreshMemories memories) => await
+    public async Task Branch_Save_Throws_WhereNoScopeCoversTheBlob(IMemories memories) => await
         Assert.ThrowsAsync<UnauthorizedAccessException>(async () =>
             await memories.Memory(new EmptyWarps())
                 .Scoped(new EmptyScopes())
@@ -451,7 +451,7 @@ public sealed class ScopeBoundaryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_AreTheWarpAnswerWithinTheScope_WhenAMemoryBuiltFromARunningBranchIsScoped(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var reader = Guid.NewGuid();
@@ -473,7 +473,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Recall_IsTheWarpAnswerWithinTheScope_WhenTheBranchIsScoped(IFreshMemories memories)
+    public async Task Branch_Recall_IsTheWarpAnswerWithinTheScope_WhenTheBranchIsScoped(IMemories memories)
     {
         var reader = Guid.NewGuid();
         Assert.Equal(
@@ -495,7 +495,7 @@ public sealed class ScopeBoundaryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_InAMemoryScopedTwice(IFreshMemories memories)
+    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp_InAMemoryScopedTwice(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();

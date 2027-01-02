@@ -25,7 +25,7 @@ public sealed class PostDeletionTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesThePostFromItsTimeline(IFreshMemories memories)
+    public async Task Run_RemovesThePostFromItsTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -45,7 +45,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheTagsOfThePost(IFreshMemories memories)
+    public async Task Run_RemovesTheTagsOfThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -69,7 +69,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheImageOfThePost(IFreshMemories memories)
+    public async Task Run_RemovesTheImageOfThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -94,7 +94,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheOtherPostsAndTheirTags(IFreshMemories memories)
+    public async Task Run_KeepsTheOtherPostsAndTheirTags(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -125,7 +125,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -145,7 +145,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsThePost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_KeepsThePost_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -167,7 +167,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheImage_WhenAnotherPostShowsIt(IFreshMemories memories)
+    public async Task Run_KeepsTheImage_WhenAnotherPostShowsIt(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -196,7 +196,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheImage_WhenTheLastPostShowingItGoes(IFreshMemories memories)
+    public async Task Run_RemovesTheImage_WhenTheLastPostShowingItGoes(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -228,7 +228,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheVideoOfThePost(IFreshMemories memories)
+    public async Task Run_RemovesTheVideoOfThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -253,7 +253,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenAnotherPostShowsTheImageAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenAnotherPostShowsTheImageAtTheSameMoment(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -286,7 +286,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheImage_WhenAnotherPostShowsItAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_KeepsTheImage_WhenAnotherPostShowsItAtTheSameMoment(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -321,7 +321,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesEveryContentOfThePost(IFreshMemories memories)
+    public async Task Run_RemovesEveryContentOfThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();

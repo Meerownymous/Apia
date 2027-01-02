@@ -13,8 +13,9 @@ using Replycate;
 
 namespace Apia.Memory.Branch.Questions;
 
-/// <summary>Values of a result that a caller can read.</summary>
-public sealed class ReadableValues : IShownValues
+/// <summary>Bytes of the values that a caller can read in a result.</summary>
+// A result that may hide a value gives different bytes on each call, so it never equals another result.
+public sealed class ReadableValueBytes : IResultBytes
 {
     private readonly KnownWriters known = new(
         new Lazy<JsonSerializerOptions>(OptionsWithFields),

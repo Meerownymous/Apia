@@ -8,7 +8,7 @@ using Marten;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories on a Postgres server, with an added store for posts that uses the same session.</summary>
-public sealed class PostStorePostgresMemories(IServer server) : FreshMemoriesEnvelope(
+public sealed class PostStorePostgresMemories(IServer server) : MemoriesEnvelope(
     new FreshPostgresMemories(
         server,
         new AsChangeStagingStores<IDocumentSession, Post>(session => new PostgresStore<Post>(session, new PostIdentity()))

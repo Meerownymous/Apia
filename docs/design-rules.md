@@ -21,7 +21,7 @@ the page of the rule. [Analyzers](#analyzers) lists the rules that Apia adds and
 ### Types are settled at compile time
 
 - Cast only where a third-party API gives us an object or a base interface, in the statement that receives it. A source
-  that is designed for any type may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
+  that is designed for any type may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValueBytes`.
 - Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner
   exceptions of a failure. Only `PostgresCommit` walks through an `AggregateException` itself.
 - SNIP1022_ClassQuestion doesn't apply where a platform tells things apart only by their class, or where an interface or
@@ -358,7 +358,7 @@ An exception for a single place needs a pragma, and this table gives the reason:
 | [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | an object made for one entity behind an interface that is open to any entity | Only the type links the two. |
 | [SNIP1021_Cast](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1021_Cast.md) | the statement that receives a value from Marten or Roslyn | The API returns it as an object or as a base interface. |
 | [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | a value that .NET, Marten or an expression gives us as an object | Only its class tells us what it is. |
-| [SNIP1021_Cast](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1021_Cast.md), [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the values that `ReadableValues` writes | It writes values of any class by design. |
+| [SNIP1021_Cast](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1021_Cast.md), [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the values that `ReadableValueBytes` writes | It writes values of any class by design. |
 | [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the terms of a query and its warp, and the class of a query in `WarpedMemory` | A query meets every warp by design, and the warp of a class of queries reads the same entities. |
 | [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the scope that a blob takes from its details, in `JoinedScopes` | `IScopes` returns both as an `IScope<T>`, which doesn't say where it comes from. Only its class shows whether it is the scope of the details or a given one. |
 | [SNIP1022_ClassQuestion](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1022_ClassQuestion.md) | the class of a document, in `DirectUpsertOperation` | Marten stores it with each document, and a store is open to any entity. |

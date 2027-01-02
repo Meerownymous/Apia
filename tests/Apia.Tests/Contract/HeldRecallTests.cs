@@ -12,7 +12,7 @@ public sealed class HeldRecallTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task BranchRecall_Entity_SeesEachSave_WhenHeldSinceTheStart(IFreshMemories memories)
+    public async Task BranchRecall_Entity_SeesEachSave_WhenHeldSinceTheStart(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch);
@@ -43,7 +43,7 @@ public sealed class HeldRecallTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task ScopedBranchRecall_Entity_SeesEachSave_WhenHeldSinceTheStart(IFreshMemories memories)
+    public async Task ScopedBranchRecall_Entity_SeesEachSave_WhenHeldSinceTheStart(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch);
@@ -75,7 +75,7 @@ public sealed class HeldRecallTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task ScopedBranchRecallEntities_Entity_SeesEachSave_WhenHeldSinceTheStart(IFreshMemories memories)
+    public async Task ScopedBranchRecallEntities_Entity_SeesEachSave_WhenHeldSinceTheStart(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch);
@@ -107,7 +107,7 @@ public sealed class HeldRecallTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task ScopedBranchRecall_Entity_ReturnsNotFound_WhenHeldSinceBeforeTheDeletion(IFreshMemories memories)
+    public async Task ScopedBranchRecall_Entity_ReturnsNotFound_WhenHeldSinceBeforeTheDeletion(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "liked", 0, DateTime.UnixEpoch);

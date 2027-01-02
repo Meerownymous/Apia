@@ -13,7 +13,7 @@ public sealed class ConcurrentBranchTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsEveryEntity_WhenReadAtOnce(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsEveryEntity_WhenReadAtOnce(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(1, 600)
@@ -41,7 +41,7 @@ public sealed class ConcurrentBranchTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingEveryEntity_WhenReadAtOnceAndChangedSince(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingEveryEntity_WhenReadAtOnceAndChangedSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(1, 600)
@@ -81,7 +81,7 @@ public sealed class ConcurrentBranchTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_WritesEveryEntity_WhenSavedAndReadAtOnce(IFreshMemories memories)
+    public async Task Commit_WritesEveryEntity_WhenSavedAndReadAtOnce(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(1, 600)
@@ -110,7 +110,7 @@ public sealed class ConcurrentBranchTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_StreamsEveryEntity_WhenTheBranchSavesMeanwhile(IFreshMemories memories)
+    public async Task Entities_All_StreamsEveryEntity_WhenTheBranchSavesMeanwhile(IMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();
@@ -133,7 +133,7 @@ public sealed class ConcurrentBranchTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_RemovesEveryEntity_WhenDeletedAtOnce(IFreshMemories memories)
+    public async Task Commit_RemovesEveryEntity_WhenDeletedAtOnce(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(1, 600)
@@ -158,7 +158,7 @@ public sealed class ConcurrentBranchTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_WritesEveryBlob_WhenSavedAtOnce(IFreshMemories memories)
+    public async Task Commit_WritesEveryBlob_WhenSavedAtOnce(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();

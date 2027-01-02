@@ -19,7 +19,7 @@ public sealed class WarpedAnswerComparisonTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheQuery_WhenTheAnswerOfAProjectionsWarpChanged(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingTheQuery_WhenTheAnswerOfAProjectionsWarpChanged(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -47,7 +47,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheQuery_WhenTheAnswerOfAnAggregatesWarpChanged(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingTheQuery_WhenTheAnswerOfAnAggregatesWarpChanged(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var askingBranch = new WarpedMemory(
@@ -74,7 +74,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheQuery_WhenTheAnswerOfAWarpThatReadsItsRecallChanged(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingTheQuery_WhenTheAnswerOfAWarpThatReadsItsRecallChanged(IMemories memories)
     {
         var memory = memories.Memory(new ConditionedPostCountWarp().AsWarps());
         var author = Guid.NewGuid();
@@ -98,7 +98,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenTheAnswerOfAWarpChangedWithinTheScope(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenTheAnswerOfAWarpChangedWithinTheScope(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -126,7 +126,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenAnotherBranchWroteOutsideTheScope(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenAnotherBranchWroteOutsideTheScope(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -154,7 +154,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenAnotherBranchsWriteLeftTheAnswerOfAWarpAsItWas(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenAnotherBranchsWriteLeftTheAnswerOfAWarpAsItWas(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -178,7 +178,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenTheBranchStagedAnEntityItsWarpCounts(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenTheBranchStagedAnEntityItsWarpCounts(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -202,7 +202,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenAWarpAnsweredWithResultsThatAreNoEntities(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenAWarpAnsweredWithResultsThatAreNoEntities(IMemories memories)
     {
         var user = new User(Guid.NewGuid(), "Ada");
         var askingBranch = memories.Memory(new BlankUserFeedWarp().AsWarps())
@@ -219,7 +219,7 @@ public sealed class WarpedAnswerComparisonTests
     }
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenTheAnswerOfAWarpChangedAfterARemovalUnderAnIdOfAllZeroes(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenTheAnswerOfAWarpChangedAfterARemovalUnderAnIdOfAllZeroes(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -244,7 +244,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenAPostWasStoredWhileTheWarpOfAProjectionAnswered(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenAPostWasStoredWhileTheWarpOfAProjectionAnswered(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -276,7 +276,7 @@ public sealed class WarpedAnswerComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStale_WhenAPostWasStoredWhileTheWarpAnsweredAndAnotherQuestionIsAskedAgain(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -312,7 +312,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenAPostWasStoredWhileTheWarpOfAnAggregateAnswered(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenAPostWasStoredWhileTheWarpOfAnAggregateAnswered(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var overtakingPosts = new ConcurrentQueue<Post>();
@@ -342,7 +342,7 @@ public sealed class WarpedAnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_GivesTheCurrentCount_WhenAPostWasStoredWhileItsWarpFirstAnswered(IFreshMemories memories)
+    public async Task Projection_GivesTheCurrentCount_WhenAPostWasStoredWhileItsWarpFirstAnswered(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();

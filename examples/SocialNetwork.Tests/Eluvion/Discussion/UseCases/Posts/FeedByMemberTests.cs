@@ -14,7 +14,7 @@ public sealed class FeedByMemberTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_ListsThePostsOfEveryoneTheMemberFollows_NewestFirst(IFreshMemories memories)
+    public async Task Yield_ListsThePostsOfEveryoneTheMemberFollows_NewestFirst(IMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -43,7 +43,7 @@ public sealed class FeedByMemberTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_LeavesOutThePostsOfFollowers(IFreshMemories memories)
+    public async Task Yield_LeavesOutThePostsOfFollowers(IMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();

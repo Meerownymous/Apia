@@ -1,3 +1,4 @@
+using Apia.Scalar;
 using Marten;
 using Npgsql;
 
@@ -9,15 +10,13 @@ public sealed class PostgresNumber(
     IRows rows,
     Func<string, string> sourceAsStatement,
     params NpgsqlParameter[] parameters
-) : INumber
-{
-    public async Task<int> Value() => await
-        new PostgresResults<int>(
-            documents,
-            [rows],
-            sources => sourceAsStatement(sources[0]),
-            row =>
-                Task.FromResult(row.GetInt32(0)),
-            parameters
-        ).FirstAsync();
-}
+) : ScalarEnvelope<Task<int>>(async () => await
+    new PostgresResults<int>(
+        documents,
+        [rows],
+        sources => sourceAsStatement(sources[0]),
+        row =>
+            Task.FromResult(row.GetInt32(0)),
+        parameters
+    ).FirstAsync()
+);

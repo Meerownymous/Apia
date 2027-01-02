@@ -16,7 +16,7 @@ public sealed class ChangedBranchWarpTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_CountsWhatTheBranchSaved_WithAWarp(IFreshMemories memories)
+    public async Task Projection_CountsWhatTheBranchSaved_WithAWarp(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -41,7 +41,7 @@ public sealed class ChangedBranchWarpTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_LeavesOutWhatTheBranchDeleted_WithAWarp(IFreshMemories memories)
+    public async Task Projection_LeavesOutWhatTheBranchDeleted_WithAWarp(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var stored = new Post(Guid.NewGuid(), Guid.NewGuid(), "stored", 0, DateTime.UnixEpoch);
@@ -64,7 +64,7 @@ public sealed class ChangedBranchWarpTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_StreamsStoredAndStagedEntities_WithAWarp(IFreshMemories memories)
+    public async Task Aggregate_StreamsStoredAndStagedEntities_WithAWarp(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var deleted = new Post(Guid.NewGuid(), Guid.NewGuid(), "deleted", 0, DateTime.UnixEpoch);
@@ -94,7 +94,7 @@ public sealed class ChangedBranchWarpTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_CountsWhatTheBranchSaved_WithinAScope(IFreshMemories memories)
+    public async Task Projection_CountsWhatTheBranchSaved_WithinAScope(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -115,7 +115,7 @@ public sealed class ChangedBranchWarpTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_CountsTheDetailsOfABlobTheBranchSaved(IFreshMemories memories)
+    public async Task Projection_CountsTheDetailsOfABlobTheBranchSaved(IMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();
@@ -135,7 +135,7 @@ public sealed class ChangedBranchWarpTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_ComesFromTheWarp_WhenTheBranchChangedAnotherEntity(IFreshMemories memories)
+    public async Task Projection_ComesFromTheWarp_WhenTheBranchChangedAnotherEntity(IMemories memories)
     {
         var branch = memories.Memory(
             new GivenPostCountWarp(41)
@@ -152,7 +152,7 @@ public sealed class ChangedBranchWarpTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_Commits_WhenTheBranchSavedAfterAWarpAnswered(IFreshMemories memories)
+    public async Task Commit_Commits_WhenTheBranchSavedAfterAWarpAnswered(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -178,7 +178,7 @@ public sealed class ChangedBranchWarpTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_CountsTheDetailsOfABlob_SavedUnderItsClass(IFreshMemories memories)
+    public async Task Projection_CountsTheDetailsOfABlob_SavedUnderItsClass(IMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();
@@ -200,7 +200,7 @@ public sealed class ChangedBranchWarpTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_CountsThePieceOfABlobTheBranchSaved(IFreshMemories memories)
+    public async Task Projection_CountsThePieceOfABlobTheBranchSaved(IMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();

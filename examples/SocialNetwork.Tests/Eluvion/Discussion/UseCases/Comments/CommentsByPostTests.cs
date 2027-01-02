@@ -14,7 +14,7 @@ public sealed class CommentsByPostTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_ListsTheCommentsOnThePost_OldestFirst(IFreshMemories memories)
+    public async Task Yield_ListsTheCommentsOnThePost_OldestFirst(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -41,7 +41,7 @@ public sealed class CommentsByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenThereIsNoPost(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenThereIsNoPost(IMemories memories)
     {
         var postId = Guid.NewGuid();
 

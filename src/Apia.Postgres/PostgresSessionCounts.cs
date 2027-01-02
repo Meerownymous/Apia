@@ -4,8 +4,10 @@ using Npgsql;
 
 namespace Apia.Postgres;
 
-/// <summary>Table <c>apia_commit_counts</c> in the schema of a Marten store.</summary>
-public sealed class PostgresCountTable : ICountTable
+/// <summary>Commit counts in the table <c>apia_commit_counts</c> in the schema of a Marten store.</summary>
+// It creates the table on a connection of its own. Without the table, a count is zero, and raising it throws
+// PostgresException with state UndefinedTable.
+public sealed class PostgresSessionCounts : ISessionCounts
 {
     private const string TABLE_NAME = "apia_commit_counts";
 
@@ -15,7 +17,7 @@ public sealed class PostgresCountTable : ICountTable
     private readonly SemaphoreSlim creation;
     private readonly StrongBox<bool> standing;
 
-    public PostgresCountTable(IDocumentStore store)
+    public PostgresSessionCounts(IDocumentStore store)
         : this(
             store,
             new SemaphoreSlim(1, 1),
@@ -24,7 +26,7 @@ public sealed class PostgresCountTable : ICountTable
     {
     }
 
-    private PostgresCountTable(IDocumentStore store, SemaphoreSlim creation, StrongBox<bool> standing)
+    private PostgresSessionCounts(IDocumentStore store, SemaphoreSlim creation, StrongBox<bool> standing)
     {
         this.store = store;
         this.creation = creation;

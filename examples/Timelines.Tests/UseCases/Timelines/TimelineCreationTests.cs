@@ -12,7 +12,7 @@ public sealed class TimelineCreationTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_GivesThePersonTheTimeline(IFreshMemories memories)
+    public async Task Run_GivesThePersonTheTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -30,7 +30,7 @@ public sealed class TimelineCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersTheIdOfTheTimeline(IFreshMemories memories)
+    public async Task Run_AnswersTheIdOfTheTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var timelineId = await new TimelineCreation(memory.Memorizing())
@@ -48,7 +48,7 @@ public sealed class TimelineCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheTitleIsBlank(IFreshMemories memories) =>
+    public async Task Run_IsUnacceptable_WhenTheTitleIsBlank(IMemories memories) =>
         Assert.True(
             await new TimelineCreation(
                 memories.Memory()
@@ -59,7 +59,7 @@ public sealed class TimelineCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoTimeline_WhenTheTitleIsBlank(IFreshMemories memories)
+    public async Task Run_LeavesNoTimeline_WhenTheTitleIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         await new TimelineCreation(memory.Memorizing())

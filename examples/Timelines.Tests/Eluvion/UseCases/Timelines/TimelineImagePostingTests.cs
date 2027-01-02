@@ -17,7 +17,7 @@ public sealed class TimelineImagePostingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_ShowsThePictureInThePost(IFreshMemories memories)
+    public async Task Yield_ShowsThePictureInThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -42,7 +42,7 @@ public sealed class TimelineImagePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_IsUnacceptable_WhenTheMediaTypeIsNoSafeImage(IFreshMemories memories)
+    public async Task Yield_IsUnacceptable_WhenTheMediaTypeIsNoSafeImage(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -63,7 +63,7 @@ public sealed class TimelineImagePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_KeepsNoPost_WhenTheMediaTypeIsNoSafeImage(IFreshMemories memories)
+    public async Task Yield_KeepsNoPost_WhenTheMediaTypeIsNoSafeImage(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

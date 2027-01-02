@@ -10,7 +10,7 @@ public sealed class CommitsBesideReadersTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_GoesOutManyTimes_WhileReadersReadWithoutAPause(IFreshMemories memories)
+    public async Task Commit_GoesOutManyTimes_WhileReadersReadWithoutAPause(IMemories memories)
     {
         const int READERS = 8;
         const int FEWEST_COMMITS = 10;

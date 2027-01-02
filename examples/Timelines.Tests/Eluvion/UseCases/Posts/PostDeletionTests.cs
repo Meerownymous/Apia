@@ -22,7 +22,7 @@ public sealed class PostDeletionTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_ForgetsThePost(IFreshMemories memories)
+    public async Task Yield_ForgetsThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -43,7 +43,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_ForgetsItsTags(IFreshMemories memories)
+    public async Task Yield_ForgetsItsTags(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -64,7 +64,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_KeepsAnImage_WhenAnotherPostShowsIt(IFreshMemories memories)
+    public async Task Yield_KeepsAnImage_WhenAnotherPostShowsIt(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -90,7 +90,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_ForgetsTheImage_WhenNoOtherPostShowsIt(IFreshMemories memories)
+    public async Task Yield_ForgetsTheImage_WhenNoOtherPostShowsIt(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -115,7 +115,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenThePostBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -138,7 +138,7 @@ public sealed class PostDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenThePostIsDeletedMeanwhile(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenThePostIsDeletedMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

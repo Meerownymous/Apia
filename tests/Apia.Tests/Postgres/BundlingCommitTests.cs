@@ -39,7 +39,7 @@ public sealed class BundlingCommitTests
             ("4", 2L),
             (
                 outcome.Writes,
-                await new PostgresCountTable(documents)
+                await new PostgresSessionCounts(documents)
                     .Count<Post>(session)
             )
         );
@@ -203,7 +203,7 @@ public sealed class BundlingCommitTests
                         new ExampleIdentities(),
                         new EmptyChangeStagingStores<IDocumentSession>(),
                         new ExampleBlueprint(),
-                        new PostgresCountTable(documents)
+                        new PostgresSessionCounts(documents)
                     ),
                     new AnyPost(),
                     new AnyPost(),

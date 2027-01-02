@@ -16,7 +16,7 @@ public sealed class PostsByTimelineTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsThePostsNewestFirst(IFreshMemories memories)
+    public async Task Run_ListsThePostsNewestFirst(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -46,7 +46,7 @@ public sealed class PostsByTimelineTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_NamesTheKindOfThePost_WhenItShowsNoImageAndNoVideo(IFreshMemories memories)
+    public async Task Run_NamesTheKindOfThePost_WhenItShowsNoImageAndNoVideo(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -65,7 +65,7 @@ public sealed class PostsByTimelineTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsNothing_WhenTheTimelineHoldsNoPost(IFreshMemories memories)
+    public async Task Run_ListsNothing_WhenTheTimelineHoldsNoPost(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -82,7 +82,7 @@ public sealed class PostsByTimelineTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsOnlyThePostsOfThatTimeline(IFreshMemories memories)
+    public async Task Run_ListsOnlyThePostsOfThatTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -108,7 +108,7 @@ public sealed class PostsByTimelineTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

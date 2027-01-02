@@ -6,8 +6,8 @@ using Apia.Query;
 
 namespace Apia.Tests.Backend;
 
-/// <summary>Fresh memories that behave as the given ones.</summary>
-public abstract class FreshMemoriesEnvelope(IFreshMemories inner) : IFreshMemories
+/// <summary>Memories that behave as the given ones.</summary>
+public abstract class MemoriesEnvelope(IMemories inner) : IMemories
 {
     public IMemory Memory(IWarps warps) => inner.Memory(warps);
 

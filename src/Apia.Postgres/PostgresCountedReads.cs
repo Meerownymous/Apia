@@ -9,17 +9,17 @@ namespace Apia.Postgres;
 /// <summary>Counted reads from a Marten store, each in its own transaction.</summary>
 // Entities and their commit count come from the same state.
 public sealed class PostgresCountedReads(
-    IDocumentStore documents, Func<IDocumentSession, IStores> sessionAsStores, ICountTable table
+    IDocumentStore documents, Func<IDocumentSession, IStores> sessionAsStores, ISessionCounts counts
 )
     : ICountedReads
 {
     public IAsyncEnumerable<T> Entities<T>(Func<long, IStore<T>, IAsyncEnumerable<T>> entities) =>
-        EntitiesInTransaction(documents, sessionAsStores, table, entities);
+        EntitiesInTransaction(documents, sessionAsStores, counts, entities);
 
     private static async IAsyncEnumerable<T> EntitiesInTransaction<T>(
         IDocumentStore documents,
         Func<IDocumentSession, IStores> sessionAsStores,
-        ICountTable table,
+        ISessionCounts counts,
         Func<long, IStore<T>, IAsyncEnumerable<T>> entities
     )
     {
@@ -29,7 +29,7 @@ public sealed class PostgresCountedReads(
         await using var session = documents.LightweightSession(SessionOptions.ForTransaction(transaction));
         await foreach (var entity in
             entities(
-                await table.Count<T>(session),
+                await counts.Count<T>(session),
                 sessionAsStores(session)
                     .Store<T>()
             )

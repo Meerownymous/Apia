@@ -16,7 +16,7 @@ public sealed class AnswerInTimeTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_IsDone_WhenTheStorageAnswers(IFreshMemories memories) =>
+    public async Task Yield_IsDone_WhenTheStorageAnswers(IMemories memories) =>
         Assert.Equal(
             new Done(),
             await new AnswerInTime<User>(

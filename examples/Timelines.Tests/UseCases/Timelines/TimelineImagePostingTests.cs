@@ -22,7 +22,7 @@ public sealed class TimelineImagePostingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsThePicture(IFreshMemories memories)
+    public async Task Run_KeepsThePicture(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -52,7 +52,7 @@ public sealed class TimelineImagePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheMediaTypeOfThePicture(IFreshMemories memories)
+    public async Task Run_KeepsTheMediaTypeOfThePicture(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -78,7 +78,7 @@ public sealed class TimelineImagePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PostsTheCaptionIntoTheTimeline(IFreshMemories memories)
+    public async Task Run_PostsTheCaptionIntoTheTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -100,7 +100,7 @@ public sealed class TimelineImagePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -123,7 +123,7 @@ public sealed class TimelineImagePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheRawDataIsNoImage(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenTheRawDataIsNoImage(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -142,7 +142,7 @@ public sealed class TimelineImagePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoImage_WhenTheCommitGoesStale(IFreshMemories memories)
+    public async Task Run_LeavesNoImage_WhenTheCommitGoesStale(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -168,7 +168,7 @@ public sealed class TimelineImagePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenThePictureIsAnSvgThatRunsScripts(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenThePictureIsAnSvgThatRunsScripts(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

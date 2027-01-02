@@ -26,7 +26,7 @@ Read all of this file, `docs/writing.md` and `GLOSSARY.md` before you write the 
 
 ### Types are settled at compile time
 
-- Cast only where a third-party API gives us an object or a base interface, in the statement that receives it. A source that is designed for any type may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValues`.
+- Cast only where a third-party API gives us an object or a base interface, in the statement that receives it. A source that is designed for any type may cast too: `StickyObjectSource`, `EntityScopes`, `ReadableValueBytes`.
 - Ask `EntityMembers` or `IsEntityMember` which member an expression names, and `ExceptionChain` for the inner exceptions of a failure. Only `PostgresCommit` walks through an `AggregateException` itself.
 - SNIP1022_ClassQuestion doesn't apply where a platform tells things apart only by their class, or where an interface or a map serves every entity. It also allows a type pattern that names a case on the `Value` of a `OneOf`: `is { Value: Stale stale }`.
 

@@ -105,7 +105,7 @@ public sealed class CommitComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_LeavesAQuestionUnaskedAgain_WhenNoEntityItOpenedWasWrittenSince(IFreshMemories memories)
+    public async Task Commit_LeavesAQuestionUnaskedAgain_WhenNoEntityItOpenedWasWrittenSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var askings = new List<Guid>();
@@ -124,7 +124,7 @@ public sealed class CommitComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_AsksAQuestionAgain_WhenAnEntityItOpenedWasWrittenSince(IFreshMemories memories)
+    public async Task Commit_AsksAQuestionAgain_WhenAnEntityItOpenedWasWrittenSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var askings = new List<Guid>();
@@ -144,7 +144,7 @@ public sealed class CommitComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_LeavesAQuestionUnaskedAgain_WhenOnlyTheEntityOfAnotherQuestionWasWritten(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());

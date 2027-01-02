@@ -16,7 +16,7 @@ public sealed class MissingBytesQueryTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesEveryByte_BeforeAnyPieceIsSaved(IFreshMemories memories)
+    public async Task Result_NamesEveryByte_BeforeAnyPieceIsSaved(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -30,7 +30,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesEachGap_WhileAPieceIsMissing(IFreshMemories memories)
+    public async Task Result_NamesEachGap_WhileAPieceIsMissing(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -48,7 +48,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesTheGapOnce_WhenPiecesOverlap(IFreshMemories memories)
+    public async Task Result_NamesTheGapOnce_WhenPiecesOverlap(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -66,7 +66,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesNoByte_OnceThePiecesAreThere(IFreshMemories memories)
+    public async Task Result_NamesNoByte_OnceThePiecesAreThere(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -84,7 +84,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesNoByte_WhenAPieceCameAgainAfterTheLastOne(IFreshMemories memories)
+    public async Task Result_NamesNoByte_WhenAPieceCameAgainAfterTheLastOne(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -104,7 +104,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesNoByte_OfAWholeBlobSavedAtOnce(IFreshMemories memories)
+    public async Task Result_NamesNoByte_OfAWholeBlobSavedAtOnce(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -126,7 +126,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesEveryByte_OfAnEmptyWholeThatWasNeverSaved(IFreshMemories memories)
+    public async Task Result_NamesEveryByte_OfAnEmptyWholeThatWasNeverSaved(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -140,7 +140,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesNoByte_OfAnEmptyWholeThatWasSaved(IFreshMemories memories)
+    public async Task Result_NamesNoByte_OfAnEmptyWholeThatWasSaved(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -156,7 +156,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_LeavesOutAPiece_OfOtherDetails(IFreshMemories memories)
+    public async Task Result_LeavesOutAPiece_OfOtherDetails(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -174,7 +174,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_LeavesOutAPiece_OfAnotherSize(IFreshMemories memories)
+    public async Task Result_LeavesOutAPiece_OfAnotherSize(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -192,7 +192,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesTheNewBytes_WhileTheReplacedBlobIsStillThere(IFreshMemories memories)
+    public async Task Result_NamesTheNewBytes_WhileTheReplacedBlobIsStillThere(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -210,7 +210,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesEveryByte_WhenTheWholeBlobHasAnotherSize(IFreshMemories memories)
+    public async Task Result_NamesEveryByte_WhenTheWholeBlobHasAnotherSize(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -226,7 +226,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesEveryByte_WhenTheScopeForbidsTheDetails(IFreshMemories memories)
+    public async Task Result_NamesEveryByte_WhenTheScopeForbidsTheDetails(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -244,7 +244,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesTheGap_WhenTheScopeIncludesTheDetails(IFreshMemories memories)
+    public async Task Result_NamesTheGap_WhenTheScopeIncludesTheDetails(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -262,7 +262,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesEveryByte_WhenTheScopeForbidsAWholeBlob(IFreshMemories memories)
+    public async Task Result_NamesEveryByte_WhenTheScopeForbidsAWholeBlob(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -280,7 +280,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task ScopeEntities_Matching_LeavesOutAPiece_OfForbiddenDetails(IFreshMemories memories)
+    public async Task ScopeEntities_Matching_LeavesOutAPiece_OfForbiddenDetails(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         await new PlantablePiece<Scan>(new Scan(Guid.NewGuid(), Guid.NewGuid()), [1], 0, 3)
@@ -296,7 +296,7 @@ public sealed class MissingBytesQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesTheLastPiece_WhenNobodyJoinedThePieces(IFreshMemories memories)
+    public async Task Result_NamesTheLastPiece_WhenNobodyJoinedThePieces(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var details = new Poster(Guid.NewGuid(), "Night");

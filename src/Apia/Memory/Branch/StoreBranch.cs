@@ -25,7 +25,7 @@ public sealed class StoreBranch(
     IGuard guard,
     ICommit commit,
     IEnumerable<Guid> revisionIds,
-    IShownValues shownValues
+    IResultBytes resultBytes
 )
     : IBranch
 {
@@ -42,7 +42,7 @@ public sealed class StoreBranch(
             guard,
             commit,
             new RotatedRevisionIds(new RevisionIds()),
-            new ReadableValues()
+            new ReadableValueBytes()
         )
     {
     }
@@ -54,7 +54,7 @@ public sealed class StoreBranch(
         IGuard guard,
         ICommit commit,
         IEnumerable<Guid> revisionIds,
-        IShownValues shownValues
+        IResultBytes resultBytes
     )
         : this(
             stores,
@@ -64,7 +64,7 @@ public sealed class StoreBranch(
             guard,
             commit,
             revisionIds,
-            shownValues
+            resultBytes
         )
     {
     }
@@ -81,7 +81,7 @@ public sealed class StoreBranch(
             guard,
             commit,
             new RotatedRevisionIds(new RevisionIds()),
-            new ReadableValues()
+            new ReadableValueBytes()
         )
     {
     }
@@ -91,7 +91,7 @@ public sealed class StoreBranch(
             new AllStoredStagedEntities(stores, staged),
             revisionNotingStores,
             staged,
-            shownValues,
+            resultBytes,
             (query, snapshot, readRevisions) => questions.Push((query, snapshot, readRevisions))
         );
 

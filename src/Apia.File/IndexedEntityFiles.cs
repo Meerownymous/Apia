@@ -16,10 +16,10 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
 {
     private const int MAX_ERASED_BYTES = 1 << 20;
 
-    public IndexedEntityFiles(string directory, IEntityJson<T> json)
+    public IndexedEntityFiles(string directory, IEntityFormat<T> format)
         : this(
             directory,
-            json,
+            format,
             new Lazy<IIdIndex>(() =>
                 new FormatVerifyingIdIndex(
                     directory,
@@ -32,45 +32,45 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     {
     }
 
-    private IndexedEntityFiles(string directory, IEntityJson<T> json, Lazy<IIdIndex> idIndex, ConcurrentDictionary<MemberInfo, MemberIds> memberIds)
+    private IndexedEntityFiles(string directory, IEntityFormat<T> format, Lazy<IIdIndex> idIndex, ConcurrentDictionary<MemberInfo, MemberIds> memberIds)
         : base(
-            (id, logState) => Entity(directory, json, idIndex, id, logState),
+            (id, logState) => Entity(directory, format, idIndex, id, logState),
             (ids, logState) => Versions(directory, idIndex, ids, logState),
-            logState => Entities(directory, json, idIndex, logState),
-            (asked, logState) => Holding(directory, json, idIndex, memberIds, asked, logState),
-            (saved, removed, logState) => Changes(directory, json, idIndex, saved, removed, logState)
+            logState => Entities(directory, format, idIndex, logState),
+            (asked, logState) => Holding(directory, format, idIndex, memberIds, asked, logState),
+            (saved, removed, logState) => Changes(directory, format, idIndex, saved, removed, logState)
         )
     {
     }
 
-    private static async Task<OneOf<Versioned<T>, NoSuch<Guid>>> Entity(string directory, IEntityJson<T> json, Lazy<IIdIndex> idIndex, Guid id, LogState logState) => await
+    private static async Task<OneOf<Versioned<T>, NoSuch<Guid>>> Entity(string directory, IEntityFormat<T> format, Lazy<IIdIndex> idIndex, Guid id, LogState logState) => await
         (
             LogOfEntity(directory, logState).Entries
                 .TryGetValue(id, out var entry)
                     ? Task.FromResult(
                         entry.Match<OneOf<Versioned<T>, NoSuch<Guid>>>(
-                            place => StoredEntity(json, place),
+                            place => StoredEntity(format, place),
                             _ => new NoSuch<Guid>(id)
                         )
                     )
-                    : EntityOrNotFound(json, idIndex, id)
+                    : EntityOrNotFound(format, idIndex, id)
         );
 
-    private static async Task<OneOf<Versioned<T>, NoSuch<Guid>>> EntityOrNotFound(IEntityJson<T> json, Lazy<IIdIndex> idIndex, Guid id) =>
+    private static async Task<OneOf<Versioned<T>, NoSuch<Guid>>> EntityOrNotFound(IEntityFormat<T> format, Lazy<IIdIndex> idIndex, Guid id) =>
         (await idIndex.Value.Places([id])).Places
             .TryGetValue(id, out var stored)
-                ? StoredEntity(json, stored)
+                ? StoredEntity(format, stored)
                 : new NoSuch<Guid>(id);
 
-    private static Versioned<T> StoredEntity(IEntityJson<T> json, StoredPlace place)
+    private static Versioned<T> StoredEntity(IEntityFormat<T> format, StoredPlace place)
     {
         using var held = FileOpenToAppenders(place.File);
-        return StoredEntity(json, held, place);
+        return StoredEntity(format, held, place);
     }
 
-    private static Versioned<T> StoredEntity(IEntityJson<T> json, SafeFileHandle held, StoredPlace place) =>
+    private static Versioned<T> StoredEntity(IEntityFormat<T> format, SafeFileHandle held, StoredPlace place) =>
         new(
-            json.Entity(BytesOrThrow(held, place)),
+            format.Entity(BytesOrThrow(held, place)),
             place.Version
         );
 
@@ -88,7 +88,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         return versions;
     }
 
-    private static async Task<IAsyncEnumerable<Versioned<T>>> Entities(string directory, IEntityJson<T> json, Lazy<IIdIndex> idIndex, LogState logState)
+    private static async Task<IAsyncEnumerable<Versioned<T>>> Entities(string directory, IEntityFormat<T> format, Lazy<IIdIndex> idIndex, LogState logState)
     {
         var entries = LogOfEntity(directory, logState);
         var indexState = await idIndex.Value.Entities();
@@ -97,11 +97,11 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             entries,
             indexState.Generation,
             logState,
-            (marks, log) => AllEntitiesOfState(json, indexState.Entities, entries, marks, log)
+            (marks, log) => AllEntitiesOfState(format, indexState.Entities, entries, marks, log)
         );
     }
 
-    private static async Task<IAsyncEnumerable<Versioned<T>>> Holding(string directory, IEntityJson<T> json, Lazy<IIdIndex> idIndex, ConcurrentDictionary<MemberInfo, MemberIds> memberIds, MemberValues asked, LogState logState)
+    private static async Task<IAsyncEnumerable<Versioned<T>>> Holding(string directory, IEntityFormat<T> format, Lazy<IIdIndex> idIndex, ConcurrentDictionary<MemberInfo, MemberIds> memberIds, MemberValues asked, LogState logState)
     {
         var entries = LogOfEntity(directory, logState);
         var generation = (await idIndex.Value.Places([])).Generation;
@@ -113,7 +113,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             entries,
             generation,
             logState,
-            (marks, log) => EntitiesHoldingValues(json, memberIds, asked, index, entries, marks, log)
+            (marks, log) => EntitiesHoldingValues(format, memberIds, asked, index, entries, marks, log)
         );
     }
 
@@ -144,7 +144,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
     }
 
     private static async IAsyncEnumerable<Versioned<T>> EntitiesHoldingValues(
-        IEntityJson<T> json,
+        IEntityFormat<T> format,
         ConcurrentDictionary<MemberInfo, MemberIds> memberIds,
         MemberValues asked,
         OneOf<MemberIds, IndexedBodies> index,
@@ -157,17 +157,17 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         {
             var known = await index.Match(
                 Task.FromResult,
-                bodies => PlacesByMemberValue(json, asked.Member, bodies, entries)
+                bodies => PlacesByMemberValue(format, asked.Member, bodies, entries)
             );
             memberIds.AddOrUpdate(
                 asked.Member,
                 known,
                 (_, present) => present.Generation > known.Generation ? present : known
             );
-            var held = UnloggedIndexedEntities(json, asked, known, entries);
+            var held = UnloggedIndexedEntities(format, asked, known, entries);
             foreach (var saved in PlacesOfSavedEntities(entries))
             {
-                var entity = EntityAtPlace(json, saved.Value, log);
+                var entity = EntityAtPlace(format, saved.Value, log);
                 if (known.EntityAsValues(entity.Entity)
                         .Any(asked.Values.Contains)
                 )
@@ -184,7 +184,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         }
     }
 
-    private static List<KeyValuePair<Guid, Versioned<T>>> UnloggedIndexedEntities(IEntityJson<T> json, MemberValues asked, MemberIds known, EntityLog entries)
+    private static List<KeyValuePair<Guid, Versioned<T>>> UnloggedIndexedEntities(IEntityFormat<T> format, MemberValues asked, MemberIds known, EntityLog entries)
     {
         var held = new List<KeyValuePair<Guid, Versioned<T>>>();
         foreach (var file in
@@ -199,14 +199,14 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                 held.Add(
                     KeyValuePair.Create(
                         place.Key,
-                        StoredEntity(json, opened, place.Value)
+                        StoredEntity(format, opened, place.Value)
                     )
                 );
         }
         return held;
     }
 
-    private static async Task<MemberIds> PlacesByMemberValue(IEntityJson<T> json, MemberInfo member, IndexedBodies bodies, EntityLog entries)
+    private static async Task<MemberIds> PlacesByMemberValue(IEntityFormat<T> format, MemberInfo member, IndexedBodies bodies, EntityLog entries)
     {
         var entity = Expression.Parameter(typeof(T), "entity");
         var read = Expression.Lambda<Func<T, object?>>(
@@ -222,7 +222,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             if (!entries.Entries.ContainsKey(stored.Id))
                 NotePlaceUnderValues(
                     places,
-                    entityAsValues(json.Entity(stored.Body)),
+                    entityAsValues(format.Entity(stored.Body)),
                     stored
                 );
         return new MemberIds(bodies.Generation, entityAsValues, places);
@@ -240,7 +240,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
 
     private static async Task<IReadOnlyCollection<OneOf<PendingMove, Erasure, Leftover, EntitySave, EntityRemoval>>> Changes(
         string directory,
-        IEntityJson<T> json,
+        IEntityFormat<T> format,
         Lazy<IIdIndex> idIndex,
         IReadOnlyDictionary<Guid, Versioned<T>> saved,
         IReadOnlyCollection<Guid> removed,
@@ -272,7 +272,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                         $"{typeof(T)}",
                         entity.Key,
                         entity.Value.Version,
-                        json.Body(entity.Value.Entity)
+                        format.Body(entity.Value.Entity)
                     )
                 )
         );
@@ -362,7 +362,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
         System.IO.File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     private static async IAsyncEnumerable<Versioned<T>> AllEntitiesOfState(
-        IEntityJson<T> json,
+        IEntityFormat<T> format,
         IAsyncEnumerable<StoredEntity> indexedEntities,
         EntityLog entries,
         IReadOnlyList<IDisposable> marks,
@@ -378,14 +378,14 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                 if (loggedIds.Contains(stored.Id))
                     continue;
                 while (saved.TryPeek(out var next) && next.Key < stored.Id)
-                    yield return EntityAtPlace(json, saved.Dequeue().Value, log);
+                    yield return EntityAtPlace(format, saved.Dequeue().Value, log);
                 yield return new Versioned<T>(
-                    json.Entity(stored.Body),
+                    format.Entity(stored.Body),
                     stored.Place.Version
                 );
             }
             foreach (var place in saved)
-                yield return EntityAtPlace(json, place.Value, log);
+                yield return EntityAtPlace(format, place.Value, log);
         }
         finally
         {
@@ -405,10 +405,10 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
                 )
             );
 
-    private static Versioned<T> EntityAtPlace(IEntityJson<T> json, StoredPlace place, OneOf<SafeFileHandle, None> log) =>
+    private static Versioned<T> EntityAtPlace(IEntityFormat<T> format, StoredPlace place, OneOf<SafeFileHandle, None> log) =>
         log.Match(
-            held => StoredEntity(json, held, place),
-            _ => StoredEntity(json, place)
+            held => StoredEntity(format, held, place),
+            _ => StoredEntity(format, place)
         );
 
     private static byte[] BytesOrThrow(SafeFileHandle held, StoredPlace place)

@@ -4,15 +4,15 @@ using Apia.Null;
 namespace Apia.File;
 
 /// <summary>Entities in the JSON of System.Text.Json, each on one line.</summary>
-public sealed class SystemTextEntityJson<T> : EntityJsonEnvelope<T>
+public sealed class JsonEntityFormat<T> : EntityFormatEnvelope<T>
 {
     /// <summary>JSON whose property names can be read in any mix of upper and lower case.</summary>
-    public SystemTextEntityJson()
+    public JsonEntityFormat()
         : this(new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
     {
     }
 
-    private SystemTextEntityJson(JsonSerializerOptions options)
+    private JsonEntityFormat(JsonSerializerOptions options)
         : base(
             body =>
                 new NullFallback<T, T>(

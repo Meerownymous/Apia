@@ -22,7 +22,7 @@ public sealed class PostLikingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AddsTheLikeOfTheMemberToThePost(IFreshMemories memories)
+    public async Task Run_AddsTheLikeOfTheMemberToThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -45,7 +45,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AddsTheLike_WhenTheMemberFollowsTheAuthorOfAPostForFollowers(IFreshMemories memories)
+    public async Task Run_AddsTheLike_WhenTheMemberFollowsTheAuthorOfAPostForFollowers(IMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -67,7 +67,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchPost_WhenThePostIsForTheFollowersOfAnAuthorTheMemberDoesNotFollow(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchPost_WhenThePostIsForTheFollowersOfAnAuthorTheMemberDoesNotFollow(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -85,7 +85,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersAlreadyLiked_FromReadsByIdAlone(IFreshMemories memories)
+    public async Task Run_AnswersAlreadyLiked_FromReadsByIdAlone(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -109,7 +109,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsOneLike_WhenTheMemberLikesThePostAgain(IFreshMemories memories)
+    public async Task Run_KeepsOneLike_WhenTheMemberLikesThePostAgain(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -133,7 +133,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersTheLike_WhenTheMemberLikesAnotherPost(IFreshMemories memories)
+    public async Task Run_AnswersTheLike_WhenTheMemberLikesAnotherPost(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -157,7 +157,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
+    public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IMemories memories) =>
         Assert.True(
             await memories.Memory()
                 .ScopedUseCase(
@@ -169,7 +169,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoLike_WhenThereIsNoPost(IFreshMemories memories)
+    public async Task Run_LeavesNoLike_WhenThereIsNoPost(IMemories memories)
     {
         var memory = memories.Memory();
         await memory.ScopedUseCase(
@@ -186,7 +186,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenThePostIsDeletedMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenThePostIsDeletedMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -212,7 +212,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersOneLike_WhenOneMemberRacesToLikeAPost(IFreshMemories memories)
+    public async Task Run_AnswersOneLike_WhenOneMemberRacesToLikeAPost(IMemories memories)
     {
         const int RACERS = 8;
         var memory = memories.Memory();
@@ -238,7 +238,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersEveryLike_WhenManyLikeAPostAtOnce(IFreshMemories memories)
+    public async Task Run_AnswersEveryLike_WhenManyLikeAPostAtOnce(IMemories memories)
     {
         const int RACERS = 8;
         var memory = memories.Memory();

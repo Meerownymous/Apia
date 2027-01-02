@@ -21,7 +21,7 @@ SNIP1021_Cast  src/Apia.Postgres/PostgresStore.cs  Marten reads a document as an
 SNIP1021_Cast  src/Apia.Snippers/Queries/TermsRule.cs  Roslyn hands over symbols and operations as their base interface
 SNIP1021_Cast  src/Apia.Snippers/Queries/WarpTermsRule.cs  Roslyn hands over symbols as their base interface
 SNIP1021_Cast  src/Apia.Modelling/AccumulatingMemberRule.cs  Roslyn hands over operations as their base interface
-SNIP1021_Cast  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
+SNIP1021_Cast  src/Apia/Memory/Branch/Questions/ReadableValueBytes.cs  writes values of any class by design, each by the writing kept under its class
 SNIP1022_ClassQuestion  src/Apia/Memory/Entities/LanguageHeldCondition.cs  System.Linq.Expressions tells its nodes apart by their class alone
 SNIP1022_ClassQuestion  src/Apia/Memory/Entities/ValueResolvingCondition.cs  System.Linq.Expressions tells its nodes apart by their class alone
 SNIP1022_ClassQuestion  src/Apia/Indexes/IndexedValues.cs  System.Linq.Expressions tells its nodes apart by their class alone
@@ -29,7 +29,7 @@ SNIP1022_ClassQuestion  src/Apia.Postgres/EnumComparingCondition.cs  System.Linq
 SNIP1022_ClassQuestion  src/Apia.Postgres/PostgresCommit.cs  .NET tells failures apart by their class alone
 SNIP1022_ClassQuestion  src/Apia.Postgres/DirectUpsertOperation.cs  Marten stores the class of a document and tells its mappings apart by their class alone
 SNIP1022_ClassQuestion  src/Apia.Postgres/IsDecidedByDatabase.cs  Marten tells its mappings and operations apart by their class alone
-SNIP1022_ClassQuestion  src/Apia/Memory/Branch/Questions/ReadableValues.cs  writes values of any class by design, each by the writing kept under its class
+SNIP1022_ClassQuestion  src/Apia/Memory/Branch/Questions/ReadableValueBytes.cs  writes values of any class by design, each by the writing kept under its class
 SNIP1022_ClassQuestion  src/Apia/Memory/Blobs/BlobBranch.cs  made for any entity or query by design, and only the type tells whether one fits
 SNIP1022_ClassQuestion  src/Apia/Memory/Scope/EntityScopes.cs  made for any entity or query by design, and only the type tells whether one fits
 SNIP1022_ClassQuestion  src/Apia/Query/TermedAggregateQuery.cs  made for any entity or query by design, and only the type tells whether one fits
