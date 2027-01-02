@@ -10,32 +10,59 @@ using Replycate;
 namespace Apia.Memory.Branch;
 
 /// <summary>Branch that remembers each entity read by id until it saves or deletes.</summary>
-public sealed class RememberingBranch(IBranch inner) : IBranch
+public sealed class RememberingBranch : IBranch
 {
-#pragma warning disable SNIP1030_MutableState
-    private Lazy<IRecall> recall = new(() => new RememberingRecall(inner.Recall()));
-#pragma warning restore SNIP1030_MutableState
+    private readonly IBranch inner;
+    private readonly Lazy<IRecall> recall;
+    private readonly ConcurrentStack<Action> forgets;
+
+    public RememberingBranch(IBranch inner) : this(inner, new ConcurrentStack<Action>()) { }
+
+    private RememberingBranch(IBranch inner, ConcurrentStack<Action> forgets)
+    {
+        this.inner = inner;
+        this.forgets = forgets;
+        recall = new(() => new RememberingRecall(inner.Recall(), forgets));
+    }
 
     public IRecall Recall() => recall.Value;
 
-    public Task Save<T>(T entity)
+    public async Task Save<T>(T entity)
     {
-        recall = new(() => new RememberingRecall(inner.Recall()));
-        return inner.Save(entity);
+        try
+        {
+            await inner.Save(entity);
+        }
+        finally
+        {
+            ForgetAll();
+        }
     }
 
-    public Task Delete<T>(Guid id)
+    public async Task Delete<T>(Guid id)
     {
-        recall = new(() => new RememberingRecall(inner.Recall()));
-        return inner.Delete<T>(id);
+        try
+        {
+            await inner.Delete<T>(id);
+        }
+        finally
+        {
+            ForgetAll();
+        }
     }
 
     public Guid Id<T>(T entity) => inner.Id(entity);
 
     public Task<OneOf<Committed, Stale>> Commit() => inner.Commit();
 
+    private void ForgetAll()
+    {
+        foreach (var forget in forgets)
+            forget();
+    }
+
     /// <summary>Recall that remembers each entity read by id.</summary>
-    private sealed class RememberingRecall(IRecall inner) : IRecall
+    private sealed class RememberingRecall(IRecall inner, ConcurrentStack<Action> forgets) : IRecall
     {
         private readonly StickyObjectSource entities = new();
 
@@ -44,20 +71,21 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
         public Task<T> Projection<T>(IProjectionQuery<T> query) => inner.Projection(query);
 
         public IEntities<T> Entities<T>() =>
-            entities.Object<IEntities<T>, IRecall>(
-                inner,
-                static recall => new RememberingEntities<T>(recall.Entities<T>())
+            entities.Object<IEntities<T>, (IRecall Recall, ConcurrentStack<Action> Forgets)>(
+                (inner, forgets),
+                static state => new RememberingEntities<T>(state.Recall.Entities<T>(), state.Forgets)
             );
     }
 
     /// <summary>Entities that remember each entity read by id.</summary>
     private sealed class RememberingEntities<T> : EntitiesEnvelope<T>
     {
-        public RememberingEntities(IEntities<T> inner)
+        public RememberingEntities(IEntities<T> inner, ConcurrentStack<Action> forgets)
             : this(
                 inner,
                 inner.Entity,
-                new ConcurrentDictionary<Guid, Task<OneOf<T, NoSuch<Guid>>>>(1, 2)
+                new ConcurrentDictionary<Guid, Task<OneOf<T, NoSuch<Guid>>>>(1, 2),
+                forgets
             )
         {
         }
@@ -65,10 +93,12 @@ public sealed class RememberingBranch(IBranch inner) : IBranch
         private RememberingEntities(
             IEntities<T> inner,
             Func<Guid, Task<OneOf<T, NoSuch<Guid>>>> idAsEntity,
-            ConcurrentDictionary<Guid, Task<OneOf<T, NoSuch<Guid>>>> answers
+            ConcurrentDictionary<Guid, Task<OneOf<T, NoSuch<Guid>>>> answers,
+            ConcurrentStack<Action> forgets
         )
             : base(id => answers.GetOrAdd(id, idAsEntity), inner.All, inner.Matching)
         {
+            forgets.Push(answers.Clear);
         }
     }
 }
