@@ -753,19 +753,19 @@ public sealed class BlobTests
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Entities_Entity_StreamsTheCommittedBytes_WhenTheAnswerOfTheCommitWasLost(IFreshMemories memories)
     {
-        var memory = new BlobMemory<Poster>(
+        var memory = new BlobMemory<Album>(
             new RamContents(),
-            new AsIdentity<Poster>(poster => poster.PosterId),
+            new AsIdentity<Album>(album => album.AlbumId),
             new AnswerLosingMemory(memories.Memory(new EmptyWarps()))
         );
         var id = Guid.NewGuid();
         var branch = memory.NewBranch();
         await branch.SaveBlob(
-            new Poster(id, "Night"),
+            new Album(id, "Night", [], DayOfWeek.Friday),
             new MemoryStream([1, 2, 3])
         );
         await Record.ExceptionAsync(branch.Commit);
-        var blob = await memory.Entities<IBlob<Poster>>()
+        var blob = await memory.Entities<IBlob<Album>>()
             .Entity(id)
             .Match(found => found, _ => throw new InvalidOperationException("NoSuch<Guid>"));
         await using var stream = await blob.RawData();
@@ -810,13 +810,13 @@ public sealed class BlobTests
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
-        var failingBranch = new BlobMemory<Poster>(
+        var failingBranch = new BlobMemory<Album>(
             new RWChangeNotingContents(new RamContents(), writtenLocations, removed),
-            new AsIdentity<Poster>(poster => poster.PosterId),
+            new AsIdentity<Album>(album => album.AlbumId),
             memories.Memory(new EmptyWarps(), new ReadOnlyStore<Comment>())
         ).NewBranch();
         await failingBranch.SaveBlob(
-            new Poster(Guid.NewGuid(), "Night"),
+            new Album(Guid.NewGuid(), "Night", [], DayOfWeek.Friday),
             new MemoryStream([1, 2, 3])
         );
         await failingBranch.Save(new Comment(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "refused", DateTime.UnixEpoch));
@@ -1401,26 +1401,81 @@ public sealed class BlobTests
     public async Task Blob_RawData_GivesTheStoredBytes_WhenACommitFailed_ThatAlsoSavedDetailsAlone(IFreshMemories memories)
     {
         var contents = new RamContents();
-        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
+        var identity = new AsIdentity<Album>(album => album.AlbumId);
         var inner = memories.Memory(new EmptyWarps());
-        var memory = new BlobMemory<Poster>(contents, identity, inner);
+        var memory = new BlobMemory<Album>(contents, identity, inner);
         var id = Guid.NewGuid();
         var otherId = Guid.NewGuid();
         await new Scenario(
-            new PlantableBlob<Poster>(new Poster(id, "Night"), [1, 2, 3]),
-            new PlantableBlob<Poster>(new Poster(otherId, "Dawn"), [4])
+            new PlantableBlob<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [1, 2, 3]),
+            new PlantableBlob<Album>(new Album(otherId, "Dawn", [], DayOfWeek.Friday), [4])
         ).Plant(memory);
-        var branch = new BlobMemory<Poster>(
+        var branch = new BlobMemory<Album>(
             contents,
             identity,
             new CommitFailingMemory(inner)
         ).NewBranch();
-        await branch.Save(new Poster(otherId, "Dusk"));
+        await branch.Save(new Album(otherId, "Dusk", [], DayOfWeek.Friday));
         await branch.SaveBlob(
-            new Poster(id, "Night"),
+            new Album(id, "Night", [], DayOfWeek.Friday),
             new MemoryStream([7, 8, 9])
         );
         await Record.ExceptionAsync(branch.Commit);
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Album>>()
+                .Entity(id)
+        );
+        await using var stream = await blob.RawData();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blob_RawData_GivesTheStoredBytes_WhenABranchCommittedAfterItsDetailsWereRefused(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new PlantableBlob<Poster>(
+            new Poster(id, "Night"),
+            [1, 2, 3]
+        ).Plant(memory);
+        var branch = memory.NewBranch();
+        await Record.ExceptionAsync(() =>
+            branch.SaveBlob(
+                new Poster(id, "D\0y"),
+                new MemoryStream([7, 8])
+            )
+        );
+        await AssertBranch.Commits(() => branch.Commit());
+        var blob = await AssertMemory.Finds(() =>
+            memory.Entities<IBlob<Poster>>()
+                .Entity(id)
+        );
+        await using var stream = await blob.RawData();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+
+        Assert.Equal([1, 2, 3], copy.ToArray());
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshBlobMemoriesBundle))]
+    public async Task Blob_RawData_GivesTheStoredBytes_WhenABranchCommittedAfterDetailsAloneWereRefused(IFreshMemories memories)
+    {
+        var memory = memories.Memory(new EmptyWarps());
+        var id = Guid.NewGuid();
+        await new PlantableBlob<Poster>(
+            new Poster(id, "Night"),
+            [1, 2, 3]
+        ).Plant(memory);
+        var branch = memory.NewBranch();
+        await Record.ExceptionAsync(() =>
+            branch.Save(new Poster(id, "D\0y"))
+        );
+        await AssertBranch.Commits(() => branch.Commit());
         var blob = await AssertMemory.Finds(() =>
             memory.Entities<IBlob<Poster>>()
                 .Entity(id)

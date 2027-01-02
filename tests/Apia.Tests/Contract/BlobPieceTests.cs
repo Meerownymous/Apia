@@ -1209,22 +1209,22 @@ public sealed class BlobPieceTests
     {
         var stored = memories.Memory(new EmptyWarps());
         var contents = new RamContents();
-        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
-        var memory = new BlobMemory<Poster>(contents, identity, stored);
+        var identity = new AsIdentity<Album>(album => album.AlbumId);
+        var memory = new BlobMemory<Album>(contents, identity, stored);
         var id = Guid.NewGuid();
-        await new PlantableBlob<Poster>(new Poster(id, "Night"), [7])
+        await new PlantableBlob<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [7])
             .Plant(memory);
-        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [1, 2], 0, 3)
             .Plant(memory);
-        var branch = new BlobMemory<Poster>(
+        var branch = new BlobMemory<Album>(
             contents,
             identity,
             new CommitFollowingMemory(
                 stored,
-                () => memory.Commit(async edit => await edit.Save(new Poster(id, "Day")))
+                () => memory.Commit(async edit => await edit.Save(new Album(id, "Day", [], DayOfWeek.Friday)))
             )
         ).NewBranch();
-        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [3], 2, 3)
             .Stage(branch);
 
         Assert.IsType<Committed>(
@@ -1238,26 +1238,26 @@ public sealed class BlobPieceTests
     {
         var stored = memories.Memory(new EmptyWarps());
         var contents = new RamContents();
-        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
-        var memory = new BlobMemory<Poster>(contents, identity, stored);
+        var identity = new AsIdentity<Album>(album => album.AlbumId);
+        var memory = new BlobMemory<Album>(contents, identity, stored);
         var id = Guid.NewGuid();
-        await new PlantableBlob<Poster>(new Poster(id, "Night"), [7])
+        await new PlantableBlob<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [7])
             .Plant(memory);
-        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [1, 2], 0, 3)
             .Plant(memory);
-        var branch = new BlobMemory<Poster>(
+        var branch = new BlobMemory<Album>(
             contents,
             identity,
             new CommitFollowingMemory(
                 stored,
-                () => memory.Commit(async edit => await edit.Save(new Poster(id, "Day")))
+                () => memory.Commit(async edit => await edit.Save(new Album(id, "Day", [], DayOfWeek.Friday)))
             )
         ).NewBranch();
-        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [3], 2, 3)
             .Stage(branch);
         await AssertBranch.Commits(() => branch.Commit());
         var blob = await AssertMemory.Finds(() =>
-            memory.Entities<IBlob<Poster>>()
+            memory.Entities<IBlob<Album>>()
                 .Entity(id)
         );
         await using var raw = await blob.RawData();
@@ -1273,29 +1273,29 @@ public sealed class BlobPieceTests
     {
         var stored = memories.Memory(new EmptyWarps());
         var contents = new RamContents();
-        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
-        var memory = new BlobMemory<Poster>(contents, identity, stored);
+        var identity = new AsIdentity<Album>(album => album.AlbumId);
+        var memory = new BlobMemory<Album>(contents, identity, stored);
         var id = Guid.NewGuid();
-        await new PlantableBlob<Poster>(new Poster(id, "Night"), [7])
+        await new PlantableBlob<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [7])
             .Plant(memory);
-        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [1, 2], 0, 3)
             .Plant(memory);
-        var branch = new BlobMemory<Poster>(
+        var branch = new BlobMemory<Album>(
             contents,
             identity,
             new CommitFollowingMemory(
                 stored,
-                () => memory.Commit(async edit => await edit.Save(new Poster(id, "Day")))
+                () => memory.Commit(async edit => await edit.Save(new Album(id, "Day", [], DayOfWeek.Friday)))
             )
         ).NewBranch();
-        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [3], 2, 3)
             .Stage(branch);
         await AssertBranch.Commits(() => branch.Commit());
 
         Assert.Equal(
             [new RawDataRange(2, 1)],
             await memory.Recall()
-                .Projection(new MissingBytesQuery<Poster>(id, new Poster(id, "Night"), 3))
+                .Projection(new MissingBytesQuery<Album>(id, new Album(id, "Night", [], DayOfWeek.Friday), 3))
         );
     }
 
@@ -1305,28 +1305,28 @@ public sealed class BlobPieceTests
     {
         var stored = memories.Memory(new EmptyWarps());
         var contents = new RamContents();
-        var identity = new AsIdentity<Poster>(poster => poster.PosterId);
-        var memory = new BlobMemory<Poster>(contents, identity, stored);
+        var identity = new AsIdentity<Album>(album => album.AlbumId);
+        var memory = new BlobMemory<Album>(contents, identity, stored);
         var id = Guid.NewGuid();
-        await new PlantableBlob<Poster>(new Poster(id, "Night"), [7])
+        await new PlantableBlob<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [7])
             .Plant(memory);
-        await new PlantablePiece<Poster>(new Poster(id, "Night"), [1, 2], 0, 3)
+        await new PlantablePiece<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [1, 2], 0, 3)
             .Plant(memory);
-        var branch = new BlobMemory<Poster>(
+        var branch = new BlobMemory<Album>(
             contents,
             identity,
             new CommitFollowingMemory(
                 stored,
-                () => memory.Commit(async edit => await edit.Save(new Poster(id, "Day")))
+                () => memory.Commit(async edit => await edit.Save(new Album(id, "Day", [], DayOfWeek.Friday)))
             )
         ).NewBranch();
-        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [3], 2, 3)
             .Stage(branch);
         await AssertBranch.Commits(() => branch.Commit());
-        await new PlantablePiece<Poster>(new Poster(id, "Night"), [3], 2, 3)
+        await new PlantablePiece<Album>(new Album(id, "Night", [], DayOfWeek.Friday), [3], 2, 3)
             .Plant(memory);
         var blob = await AssertMemory.Finds(() =>
-            memory.Entities<IBlob<Poster>>()
+            memory.Entities<IBlob<Album>>()
                 .Entity(id)
         );
         await using var raw = await blob.RawData();
