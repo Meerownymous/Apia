@@ -929,7 +929,9 @@ var location = await memory.Recall()
 // The browser loads the picture from a URL with GET. Without a
 // single location, it loads the picture through our app.
 return location.Match(
-    found => Results.Redirect($"{direct.RawDataUrl(found).Url}"),
+    found => Results.Redirect(
+        direct.RawDataUrl(found).Url.AbsoluteUri
+    ),
     missing => Results.NotFound(),
     incomplete => Results.NotFound(),
     pieces => Results.Redirect($"/posters/{id}/picture")
@@ -945,6 +947,7 @@ its PUT. A few things to know:
 | Permission | On S3 the app needs `s3:ListBucket`, because S3 answers 403 for a missing file without it |
 | Size | A file has at most about 5 GB, and if the connection breaks, the browser starts over |
 | URL | Anyone who has the URL can use it until it expires |
+| Sending the URL | Use `Url.AbsoluteUri` or JSON. As a text, `Url` leaves out its signature, so that no log contains it |
 | Leftovers | Saving a sent file also looks at the 100 oldest ones, and removes those whose URL expired more than a day ago |
 | Another storage | If the blueprint names another contents, the bytes pass through the app, and `RawDataUrl` finds nothing |
 | Pieces | A blob saved in pieces has no single location, and the query answers `NoSingleLocation` |

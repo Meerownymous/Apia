@@ -1,3 +1,4 @@
+using Apia.Memory.Blobs;
 using Azure.Storage.Sas;
 
 namespace Apia.Azure;
@@ -6,6 +7,8 @@ namespace Apia.Azure;
 // The ids grow with time, so an id tells how old a file is, and the container lists the oldest files first.
 public sealed record SendingPlace(Guid Id, Uri Url)
 {
+    public Uri Url { get; } = new QueryHidingUri(Url);
+
     /// <summary>New place in the container of the transfer.</summary>
     public SendingPlace(AzureTransfer transfer) : this(transfer, Guid.CreateVersion7()) { }
 
