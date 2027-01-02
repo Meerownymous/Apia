@@ -9,7 +9,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in this process, whose posts have the given features.</summary>
-public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IFreshMemories
+public sealed class FreshRamMemories(IFeature[] commonPostFeatures) : IMemories
 {
     public FreshRamMemories() : this([])
     {

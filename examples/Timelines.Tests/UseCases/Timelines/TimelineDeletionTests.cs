@@ -28,7 +28,7 @@ public sealed class TimelineDeletionTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheTimeline(IFreshMemories memories)
+    public async Task Run_RemovesTheTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -45,7 +45,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheImagesOfThePostsInIt(IFreshMemories memories)
+    public async Task Run_RemovesTheImagesOfThePostsInIt(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -69,7 +69,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheTagsOfThePostsInIt(IFreshMemories memories)
+    public async Task Run_RemovesTheTagsOfThePostsInIt(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -92,7 +92,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesThePostsInIt(IFreshMemories memories)
+    public async Task Run_RemovesThePostsInIt(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -113,7 +113,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheOtherTimelinesWithTheirPosts(IFreshMemories memories)
+    public async Task Run_KeepsTheOtherTimelinesWithTheirPosts(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -142,7 +142,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -160,7 +160,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_KeepsTheTimeline_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -180,7 +180,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsThePosts_WhenTheTimelineBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_KeepsThePosts_WhenTheTimelineBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -202,7 +202,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheImageShownInAnotherTimeline(IFreshMemories memories)
+    public async Task Run_KeepsTheImageShownInAnotherTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -231,7 +231,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsThePostShowingTheImageInAnotherTimeline(IFreshMemories memories)
+    public async Task Run_KeepsThePostShowingTheImageInAnotherTimeline(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -261,7 +261,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheImage_WhenSeveralPostsOfTheTimelineShowIt(IFreshMemories memories)
+    public async Task Run_RemovesTheImage_WhenSeveralPostsOfTheTimelineShowIt(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -286,7 +286,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheVideosOfThePostsInIt(IFreshMemories memories)
+    public async Task Run_RemovesTheVideosOfThePostsInIt(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -310,7 +310,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenAnotherTimelineShowsTheImageAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenAnotherTimelineShowsTheImageAtTheSameMoment(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -344,7 +344,7 @@ public sealed class TimelineDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenTheOtherTimelineShowingTheImageIsDeletedAtTheSameMoment(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheOtherTimelineShowingTheImageIsDeletedAtTheSameMoment(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();

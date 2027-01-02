@@ -17,7 +17,7 @@ public sealed class TimelinePostingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemembersAPlace(IFreshMemories memories)
+    public async Task Run_RemembersAPlace(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -36,7 +36,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemembersALink(IFreshMemories memories)
+    public async Task Run_RemembersALink(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -55,7 +55,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemembersAText(IFreshMemories memories)
+    public async Task Run_RemembersAText(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -74,7 +74,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheMomentOfPosting_OnEveryBackend(IFreshMemories memories)
+    public async Task Run_KeepsTheMomentOfPosting_OnEveryBackend(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -94,7 +94,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenALinkIsNoWebAddress(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenALinkIsNoWebAddress(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -110,7 +110,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenALinkUsesAnotherScheme(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenALinkUsesAnotherScheme(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -126,7 +126,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenATextIsBlank(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenATextIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -142,7 +142,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenAPlaceIsBlank(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenAPlaceIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -158,7 +158,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchTimeline_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -176,7 +176,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchTimeline_WhenTheTimelineIsUnknown(IFreshMemories memories) =>
+    public async Task Run_AnswersNoSuchTimeline_WhenTheTimelineIsUnknown(IMemories memories) =>
         Assert.True(
             await new TimelinePosting(
                 memories.Memory()
@@ -188,7 +188,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IFreshMemories memories)
+    public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -206,7 +206,7 @@ public sealed class TimelinePostingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoPost_WhenTheTimelineBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_LeavesNoPost_WhenTheTimelineBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

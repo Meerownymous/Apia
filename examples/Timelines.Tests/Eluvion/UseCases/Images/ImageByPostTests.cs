@@ -15,7 +15,7 @@ public sealed class ImageByPostTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_TellsTheMediaTypeOfTheImage(IFreshMemories memories)
+    public async Task Yield_TellsTheMediaTypeOfTheImage(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -40,7 +40,7 @@ public sealed class ImageByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenThePostShowsNone(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenThePostShowsNone(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -61,7 +61,7 @@ public sealed class ImageByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenThePostIsUnknown(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenThePostIsUnknown(IMemories memories)
     {
         var postId = Guid.NewGuid();
 

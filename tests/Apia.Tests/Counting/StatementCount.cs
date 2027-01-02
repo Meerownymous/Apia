@@ -1,10 +1,11 @@
+using Apia.Scalar;
 using Npgsql;
 
 namespace Apia.Tests.Counting;
 
 /// <summary>Number that an SQL statement reads from the database.</summary>
 public sealed class StatementCount(NpgsqlDataSource database, string statement)
-    : CountEnvelope(async () =>
+    : ScalarEnvelope<Task<long>>(async () =>
     {
         await using var command = database.CreateCommand(statement);
         return Convert.ToInt64(await command.ExecuteScalarAsync());

@@ -21,17 +21,17 @@ public sealed class SeldomWrittenPostCommit : CommitEnvelope
         : this(
             documents,
             changeStagingStores,
-            new PostgresCountTable(documents)
+            new PostgresSessionCounts(documents)
         )
     {
     }
 
     private SeldomWrittenPostCommit(
-        IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores, PostgresCountTable table
+        IDocumentStore documents, IChangeStagingStores<IDocumentSession> changeStagingStores, PostgresSessionCounts counts
     )
         : base(
             new CountTableCreatingCommit(
-                table,
+                counts,
                 new PostgresCommit(
                     documents,
                     new ExampleIdentities(),
@@ -40,7 +40,7 @@ public sealed class SeldomWrittenPostCommit : CommitEnvelope
                         new BlobFeature(),
                         [new SeldomWrittenFeature()]
                     ),
-                    table
+                    counts
                 )
             )
         )

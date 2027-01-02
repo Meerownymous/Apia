@@ -14,10 +14,10 @@ public sealed class StoreMemorizing(
     IGuard guard,
     ICommit commit,
     IEnumerable<Guid> revisionIds,
-    IShownValues shownValues
+    IResultBytes resultBytes
 )
     : MemorizingEnvelope(() =>
-        new StoreBranch(stores, identities, guard, commit, revisionIds, shownValues)
+        new StoreBranch(stores, identities, guard, commit, revisionIds, resultBytes)
     )
 {
     /// <summary>Each branch takes the next revision.</summary>
@@ -28,7 +28,7 @@ public sealed class StoreMemorizing(
             guard,
             commit,
             new RotatedRevisionIds(new RevisionIds()),
-            new ReadableValues()
+            new ReadableValueBytes()
         )
     {
     }

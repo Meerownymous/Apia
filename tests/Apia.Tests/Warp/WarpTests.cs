@@ -120,7 +120,7 @@ public sealed class WarpTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_ComeFromTheWarpOfTheInnerMemory_BeneathAWarpedMemoryWithOtherWarps(
-        IFreshMemories memories
+        IMemories memories
     ) =>
         Assert.Equal(
             ["the inner warp's"],
@@ -139,7 +139,7 @@ public sealed class WarpTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Aggregate_Results_ComeFromTheWarpOfTheInnerMemoryWithinTheScope_BeneathAScopedMemoryWithOtherWarps(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var reader = Guid.NewGuid();

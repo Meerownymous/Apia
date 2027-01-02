@@ -1,3 +1,4 @@
+using Apia.Scalar;
 using Apia.Test.Shared;
 using System.Diagnostics;
 using Apia.Memory.Branch;
@@ -11,7 +12,7 @@ namespace Apia.Tests.Postgres;
 public sealed class DeadlockCount(
     Func<IBranch, Task> planting, Func<IBranch, Task> firstStaging, Func<IBranch, Task> secondStaging
 )
-    : CountEnvelope(async () =>
+    : ScalarEnvelope<Task<long>>(async () =>
     {
         var variable = $"APIA_{Guid.NewGuid():N}";
         Environment.SetEnvironmentVariable(
@@ -57,14 +58,14 @@ public sealed class DeadlockCount(
             await new StatementCount(
                 source,
                 "select count(*) from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()"
-            ).Number() > 0
+            ).Value() > 0
         )
             await Task.Delay(50);
         await new StatementCount(source, "select count(*) from (select pg_stat_clear_snapshot()) cleared")
-            .Number();
+            .Value();
         return await new StatementCount(
             source,
             "select deadlocks from pg_stat_database where datname = current_database()"
-        ).Number();
+        ).Value();
     }
 }

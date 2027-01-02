@@ -19,7 +19,7 @@ public sealed class CommittedBranchTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_WritesTheBranch(IFreshMemories memories)
+    public async Task Yield_WritesTheBranch(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -39,7 +39,7 @@ public sealed class CommittedBranchTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersTheReason_WhereAnEntityChangedMeanwhile(IFreshMemories memories)
+    public async Task Yield_AnswersTheReason_WhereAnEntityChangedMeanwhile(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);
@@ -73,7 +73,7 @@ public sealed class CommittedBranchTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_WritesTheBranch_WithoutAValueForTheCaller(IFreshMemories memories)
+    public async Task Yield_WritesTheBranch_WithoutAValueForTheCaller(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -110,7 +110,7 @@ public sealed class CommittedBranchTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_IsTheGivenConflict_WhereAnEntityChangedMeanwhile(IFreshMemories memories)
+    public async Task Yield_IsTheGivenConflict_WhereAnEntityChangedMeanwhile(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "first", 0, DateTime.UnixEpoch);

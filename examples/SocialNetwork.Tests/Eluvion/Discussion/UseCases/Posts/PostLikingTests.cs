@@ -19,7 +19,7 @@ public sealed class PostLikingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AddsTheLikeOfTheMemberToThePost(IFreshMemories memories)
+    public async Task Yield_AddsTheLikeOfTheMemberToThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -42,7 +42,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenTheMemberLikesThePostAgain(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenTheMemberLikesThePostAgain(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -62,7 +62,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_KeepsOneLike_WhenTheMemberLikesThePostAgain(IFreshMemories memories)
+    public async Task Yield_KeepsOneLike_WhenTheMemberLikesThePostAgain(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -82,7 +82,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AddsALike_WhenTheMemberLikesAnotherPost(IFreshMemories memories)
+    public async Task Yield_AddsALike_WhenTheMemberLikesAnotherPost(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -105,7 +105,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenThePostIsForFollowersOnly(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenThePostIsForFollowersOnly(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -125,7 +125,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_LeavesNoLike_WhenThereIsNoPost(IFreshMemories memories)
+    public async Task Yield_LeavesNoLike_WhenThereIsNoPost(IMemories memories)
     {
         var memory = memories.Memory();
         await new PostLiking(memory.Memorizing())
@@ -140,7 +140,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenTheSameLikeComesFirst(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenTheSameLikeComesFirst(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -165,7 +165,7 @@ public sealed class PostLikingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_KeepsBothLikes_WhenTwoMembersOverlap(IFreshMemories memories)
+    public async Task Yield_KeepsBothLikes_WhenTwoMembersOverlap(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();

@@ -5,7 +5,7 @@ namespace Apia.Tests.Backend;
 
 /// <summary>Fresh memories of every backend whose posts have no feature.</summary>
 // Some keep posts in an added store, and one has a read-only recall.
-public sealed class FeaturelessMemoriesBundle : TheoryData<IFreshMemories>
+public sealed class FeaturelessMemoriesBundle : TheoryData<IMemories>
 {
     public FeaturelessMemoriesBundle()
     {

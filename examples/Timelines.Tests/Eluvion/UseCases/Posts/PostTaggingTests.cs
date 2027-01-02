@@ -21,7 +21,7 @@ public sealed class PostTaggingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_KeepsOneTag_WhenTheSameLabelComesAgain(IFreshMemories memories)
+    public async Task Yield_KeepsOneTag_WhenTheSameLabelComesAgain(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -45,7 +45,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_IsUnacceptable_WithoutALabel(IFreshMemories memories)
+    public async Task Yield_IsUnacceptable_WithoutALabel(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -66,7 +66,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenThePostBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -89,7 +89,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenThePostIsDeletedMeanwhile(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenThePostIsDeletedMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -114,7 +114,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_TagsThePostInTheNextAttempt_WhenAnotherChangeComesFirst(IFreshMemories memories)
+    public async Task Yield_TagsThePostInTheNextAttempt_WhenAnotherChangeComesFirst(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -152,7 +152,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenAnotherChangeComesFirstInEachAttempt(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenAnotherChangeComesFirstInEachAttempt(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

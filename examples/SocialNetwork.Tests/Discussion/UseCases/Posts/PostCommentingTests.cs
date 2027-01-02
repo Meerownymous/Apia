@@ -14,7 +14,7 @@ public sealed class PostCommentingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PutsTheCommentOfTheMemberUnderThePost(IFreshMemories memories)
+    public async Task Run_PutsTheCommentOfTheMemberUnderThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
@@ -38,7 +38,7 @@ public sealed class PostCommentingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IFreshMemories memories) =>
+    public async Task Run_AnswersNoSuchPost_WhenThereIsNone(IMemories memories) =>
         Assert.True(
             await memories.Memory()
                 .ScopedUseCase(
@@ -53,7 +53,7 @@ public sealed class PostCommentingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchPost_WhenThePostIsForTheFollowersOfAnAuthorTheMemberDoesNotFollow(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchPost_WhenThePostIsForTheFollowersOfAnAuthorTheMemberDoesNotFollow(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -74,7 +74,7 @@ public sealed class PostCommentingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoComment_WhenThereIsNoPost(IFreshMemories memories)
+    public async Task Run_LeavesNoComment_WhenThereIsNoPost(IMemories memories)
     {
         var memory = memories.Memory();
         await memory.ScopedUseCase(
@@ -94,7 +94,7 @@ public sealed class PostCommentingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -115,7 +115,7 @@ public sealed class PostCommentingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoComment_WhenTheTextIsBlank(IFreshMemories memories)
+    public async Task Run_LeavesNoComment_WhenTheTextIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();

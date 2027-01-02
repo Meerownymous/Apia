@@ -22,7 +22,7 @@ public sealed class FreshPostgresMemories(
     Func<IDocumentStore, IDocumentStore> documentsAsRecallDocuments,
     IFeature[] commonPostFeatures
 )
-    : IFreshMemories
+    : IMemories
 {
     private const int POOL_SIZE = 12;
 

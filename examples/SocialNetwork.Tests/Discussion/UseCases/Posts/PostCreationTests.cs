@@ -12,7 +12,7 @@ public sealed class PostCreationTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PostsTheTextOfTheMemberAtThisMoment(IFreshMemories memories)
+    public async Task Run_PostsTheTextOfTheMemberAtThisMoment(IMemories memories)
     {
         var memory = memories.Memory();
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
@@ -33,7 +33,7 @@ public sealed class PostCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsThePostForTheFollowers_WhenTheMemberWishesIt(IFreshMemories memories)
+    public async Task Run_KeepsThePostForTheFollowers_WhenTheMemberWishesIt(IMemories memories)
     {
         var memory = memories.Memory();
         await memory.ScopedUseCase(
@@ -55,7 +55,7 @@ public sealed class PostCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PostsOneTextTwice_WhenTheMemberWishesItTwice(IFreshMemories memories)
+    public async Task Run_PostsOneTextTwice_WhenTheMemberWishesItTwice(IMemories memories)
     {
         var memory = memories.Memory();
         var creation = memory.ScopedUseCase(
@@ -79,7 +79,7 @@ public sealed class PostCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories) =>
+    public async Task Run_IsUnacceptable_WhenTheTextIsBlank(IMemories memories) =>
         Assert.True(
             await memories.Memory()
                 .ScopedUseCase(
@@ -94,7 +94,7 @@ public sealed class PostCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IFreshMemories memories)
+    public async Task Run_LeavesNoPost_WhenTheTextIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         await memory.ScopedUseCase(

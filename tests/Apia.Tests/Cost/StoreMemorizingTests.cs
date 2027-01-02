@@ -28,7 +28,7 @@ public sealed class StoreMemorizingTests
             new ProcessGuard(new SemaphoreSlim(1, 1)),
             new StoreCommit(stores),
             new RevisionIds(),
-            new ResultNotingShownValues(new ReadableValues(), askedResults)
+            new ResultNotingBytes(new ReadableValueBytes(), askedResults)
         );
         foreach (var _ in Enumerable.Range(0, 2))
             await memorizing.NewBranch()

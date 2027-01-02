@@ -20,7 +20,7 @@ public sealed class RetryingWhenTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersOverbooked_WhenAnOverbookingAllocationArrivesMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersOverbooked_WhenAnOverbookingAllocationArrivesMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -54,7 +54,7 @@ public sealed class RetryingWhenTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_SavesTheAllocation_WhenAnAllocationWithRoomArrivesMeanwhile(IFreshMemories memories)
+    public async Task Run_SavesTheAllocation_WhenAnAllocationWithRoomArrivesMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -92,7 +92,7 @@ public sealed class RetryingWhenTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNotInTeam_WhenTheEmployeeLeavesTheTeamMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersNotInTeam_WhenTheEmployeeLeavesTheTeamMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -138,7 +138,7 @@ public sealed class RetryingWhenTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenThePlanIsStaleTwice(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenThePlanIsStaleTwice(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -173,7 +173,7 @@ public sealed class RetryingWhenTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_DeletesTheAllocation_WhenItChangesMeanwhile(IFreshMemories memories)
+    public async Task Run_DeletesTheAllocation_WhenItChangesMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -211,7 +211,7 @@ public sealed class RetryingWhenTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesTheDeletion_WhenTheEmployeeLeavesTheTeamMeanwhile(IFreshMemories memories)
+    public async Task Run_RefusesTheDeletion_WhenTheEmployeeLeavesTheTeamMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();

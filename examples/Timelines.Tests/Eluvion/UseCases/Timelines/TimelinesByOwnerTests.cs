@@ -12,7 +12,7 @@ public sealed class TimelinesByOwnerTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_ListsTheTimelinesOfThePersonByTitle(IFreshMemories memories)
+    public async Task Yield_ListsTheTimelinesOfThePersonByTitle(IMemories memories)
     {
         var memory = memories.Memory();
         var ownerId = Guid.NewGuid();

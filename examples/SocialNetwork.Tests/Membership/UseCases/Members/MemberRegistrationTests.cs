@@ -15,7 +15,7 @@ public sealed class MemberRegistrationTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_MakesThePersonAMember(IFreshMemories memories)
+    public async Task Run_MakesThePersonAMember(IMemories memories)
     {
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
@@ -33,7 +33,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersTheMember(IFreshMemories memories)
+    public async Task Run_AnswersTheMember(IMemories memories)
     {
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
@@ -50,7 +50,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheUsernameAsItWasSpelled_LessTheBlanksAround(IFreshMemories memories)
+    public async Task Run_KeepsTheUsernameAsItWasSpelled_LessTheBlanksAround(IMemories memories)
     {
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
@@ -68,7 +68,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsIt(IFreshMemories memories)
+    public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsIt(IMemories memories)
     {
         var registration = new MemberRegistration(
             memories.Memory()
@@ -85,7 +85,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItInOtherCapitals(IFreshMemories memories)
+    public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItInOtherCapitals(IMemories memories)
     {
         var registration = new MemberRegistration(
             memories.Memory()
@@ -102,7 +102,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet(IFreshMemories memories)
+    public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItInOtherCapitalsOfAnotherAlphabet(IMemories memories)
     {
         var registration = new MemberRegistration(
             memories.Memory()
@@ -119,7 +119,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItWithoutTheBlanksAround(IFreshMemories memories)
+    public async Task Run_AnswersUsernameTaken_WhenAMemberHoldsItWithoutTheBlanksAround(IMemories memories)
     {
         var registration = new MemberRegistration(
             memories.Memory()
@@ -136,7 +136,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheMemberAsTheyAre_WhenAnotherAsksForTheirUsername(IFreshMemories memories)
+    public async Task Run_KeepsTheMemberAsTheyAre_WhenAnotherAsksForTheirUsername(IMemories memories)
     {
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
@@ -155,7 +155,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_TellsUsernamesApartByTheBlanksWithin(IFreshMemories memories)
+    public async Task Run_TellsUsernamesApartByTheBlanksWithin(IMemories memories)
     {
         var registration = new MemberRegistration(
             memories.Memory()
@@ -172,7 +172,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheUsernameIsBlank(IFreshMemories memories) =>
+    public async Task Run_IsUnacceptable_WhenTheUsernameIsBlank(IMemories memories) =>
         Assert.True(
             await new MemberRegistration(
                 memories.Memory()
@@ -184,7 +184,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoMember_WhenTheUsernameIsBlank(IFreshMemories memories)
+    public async Task Run_LeavesNoMember_WhenTheUsernameIsBlank(IMemories memories)
     {
         var membership = memories.Memory()
             .Scoped(new MembershipScopes());
@@ -200,7 +200,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersOneMember_WhenManyRaceForOneUsername(IFreshMemories memories)
+    public async Task Run_AnswersOneMember_WhenManyRaceForOneUsername(IMemories memories)
     {
         const int RACERS = 8;
 
@@ -224,7 +224,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersUsernameTakenToEveryOther_WhenManyRaceForOneUsername(IFreshMemories memories)
+    public async Task Run_AnswersUsernameTakenToEveryOther_WhenManyRaceForOneUsername(IMemories memories)
     {
         const int RACERS = 8;
 
@@ -248,7 +248,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersOneMember_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories) =>
+    public async Task Run_AnswersOneMember_WhenManyRaceForOneUsernameInDifferentSpellings(IMemories memories) =>
         Assert.Equal(
             [1],
             (
@@ -270,7 +270,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheMemberItAnswers_WhenManyRaceForOneUsernameInDifferentSpellings(IFreshMemories memories)
+    public async Task Run_KeepsTheMemberItAnswers_WhenManyRaceForOneUsernameInDifferentSpellings(IMemories memories)
     {
         Func<int, IReadOnlyCollection<MemberRegistration.Wish>> roundAsWishes = round =>
             [
@@ -305,7 +305,7 @@ public sealed class MemberRegistrationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersEveryMember_WhenManyRegisterDistinctUsernamesAtOnce(IFreshMemories memories)
+    public async Task Run_AnswersEveryMember_WhenManyRegisterDistinctUsernamesAtOnce(IMemories memories)
     {
         const int RACERS = 8;
 

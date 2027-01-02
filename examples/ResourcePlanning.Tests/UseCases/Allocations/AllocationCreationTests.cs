@@ -20,7 +20,7 @@ public sealed class AllocationCreationTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansTheEmployee(IFreshMemories memories)
+    public async Task Run_PlansTheEmployee(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -46,7 +46,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansTheEmployee_UpToFullCapacity(IFreshMemories memories)
+    public async Task Run_PlansTheEmployee_UpToFullCapacity(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -73,7 +73,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansTheEmployee_ForASingleDay(IFreshMemories memories)
+    public async Task Run_PlansTheEmployee_ForASingleDay(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -95,7 +95,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansTheEmployee_FromTheDayAfterAFullAllocationEnds(IFreshMemories memories)
+    public async Task Run_PlansTheEmployee_FromTheDayAfterAFullAllocationEnds(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -134,7 +134,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansTheEmployee_UpToTheDayBeforeAFullAllocationBegins(IFreshMemories memories)
+    public async Task Run_PlansTheEmployee_UpToTheDayBeforeAFullAllocationBegins(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -173,7 +173,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansTheEmployee_WhenTheOtherAllocationsFollowOneAnother(IFreshMemories memories)
+    public async Task Run_PlansTheEmployee_WhenTheOtherAllocationsFollowOneAnother(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -209,7 +209,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsOverbooked_WhenAllocationsOfTheSameDaysExceedCapacity(IFreshMemories memories)
+    public async Task Run_IsOverbooked_WhenAllocationsOfTheSameDaysExceedCapacity(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -236,7 +236,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsOverbooked_WhenOnlyTheLastDayExceedsCapacity(IFreshMemories memories)
+    public async Task Run_IsOverbooked_WhenOnlyTheLastDayExceedsCapacity(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -267,7 +267,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsOverbooked_WhenOnlyTheFirstDayExceedsCapacity(IFreshMemories memories)
+    public async Task Run_IsOverbooked_WhenOnlyTheFirstDayExceedsCapacity(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -303,7 +303,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsOverbooked_WhenOtherAllocationsMeetOnADayWithinThePeriod(IFreshMemories memories)
+    public async Task Run_IsOverbooked_WhenOtherAllocationsMeetOnADayWithinThePeriod(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -332,7 +332,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsOverbooked_WhenALongAllocationSurroundsThePeriod(IFreshMemories memories)
+    public async Task Run_IsOverbooked_WhenALongAllocationSurroundsThePeriod(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -363,7 +363,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsOverbooked_WhenAShortAllocationLiesWithinThePeriod(IFreshMemories memories)
+    public async Task Run_IsOverbooked_WhenAShortAllocationLiesWithinThePeriod(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -399,7 +399,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_NamesThePeakLoad_WhenOverbooked(IFreshMemories memories)
+    public async Task Run_NamesThePeakLoad_WhenOverbooked(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -429,7 +429,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesThePlanAsItWas_WhenOverbooked(IFreshMemories memories)
+    public async Task Run_LeavesThePlanAsItWas_WhenOverbooked(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -459,7 +459,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesTheAllocationsOfOthersUncounted(IFreshMemories memories)
+    public async Task Run_LeavesTheAllocationsOfOthersUncounted(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -492,7 +492,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchProject_WhenTheProjectIsUnknown(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchProject_WhenTheProjectIsUnknown(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -526,7 +526,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansNobody_WhenTheProjectIsUnknown(IFreshMemories memories)
+    public async Task Run_PlansNobody_WhenTheProjectIsUnknown(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -561,7 +561,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNotInTeam_WhenTheEmployeeIsInTheTeamOfAnotherManager(IFreshMemories memories)
+    public async Task Run_AnswersNotInTeam_WhenTheEmployeeIsInTheTeamOfAnotherManager(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -601,7 +601,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansNobody_WhenTheEmployeeIsInTheTeamOfAnotherManager(IFreshMemories memories)
+    public async Task Run_PlansNobody_WhenTheEmployeeIsInTheTeamOfAnotherManager(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -642,7 +642,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNotInTeam_WhenAnEmployeePlansThemself(IFreshMemories memories)
+    public async Task Run_AnswersNotInTeam_WhenAnEmployeePlansThemself(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -672,7 +672,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenThePeriodEndsBeforeItBegins(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenThePeriodEndsBeforeItBegins(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -703,7 +703,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheShareIsZero(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenTheShareIsZero(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -734,7 +734,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheShareIsNegative(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenTheShareIsNegative(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -765,7 +765,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheShareIsBeyondFullCapacity(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenTheShareIsBeyondFullCapacity(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -796,7 +796,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansNobody_WhenTheShareIsNegative(IFreshMemories memories)
+    public async Task Run_PlansNobody_WhenTheShareIsNegative(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -828,7 +828,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsOverbooked_WhenAnotherManagerPlannedTheRest(IFreshMemories memories)
+    public async Task Run_IsOverbooked_WhenAnotherManagerPlannedTheRest(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -862,7 +862,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenAnAllocationArrivesMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenAnAllocationArrivesMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -897,7 +897,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesOnlyTheArrivedAllocation_WhenThePlanIsStale(IFreshMemories memories)
+    public async Task Run_LeavesOnlyTheArrivedAllocation_WhenThePlanIsStale(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -934,7 +934,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenTheEmployeeLeavesTheTeamMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheEmployeeLeavesTheTeamMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -980,7 +980,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenTheTeamGoesToAnotherManagerMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheTeamGoesToAnotherManagerMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -1026,7 +1026,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansTheEmployee_WhenAnAllocationOfSomeoneElseArrivesMeanwhile(IFreshMemories memories)
+    public async Task Run_PlansTheEmployee_WhenAnAllocationOfSomeoneElseArrivesMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -1060,7 +1060,7 @@ public sealed class AllocationCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNotInTeam_WhenTheEmployeeJoinsTheTeamMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersNotInTeam_WhenTheEmployeeJoinsTheTeamMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");

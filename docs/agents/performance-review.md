@@ -132,8 +132,8 @@ Report these as confirmations, or as regressions against their bound.
 
 - Test project: `tests/Apia.Tests`, one xunit class `LoadHarness`. Its packages and build output are already
   there.
-- Fixture over every backend: `Apia.Tests.Backend.FreshMemoriesBundle`, a `TheoryData<IFreshMemories>` of 13 rows.
-- Fresh store, and what one call costs: `IFreshMemories.Memory(warps)`, and `Memory<T>(warps, store)` for
+- Fixture over every backend: `Apia.Tests.Backend.FreshMemoriesBundle`, a `TheoryData<IMemories>` of 13 rows.
+- Fresh store, and what one call costs: `IMemories.Memory(warps)`, and `Memory<T>(warps, store)` for
   the store seam. On Postgres each call builds a `DocumentStore`, a separate schema and a pool of 12
   connections. So call it once per case, never per round.
 - Model types to use: `User`, `Post`, `Comment`, `Measurement` from `Apia.Tests.Entities`.

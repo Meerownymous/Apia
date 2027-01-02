@@ -16,7 +16,7 @@ public sealed class FreshMemoriesPerBackend(
     Func<string, IMemory> directoryAsMemory,
     Func<string, string, IMemory> postgresMemory
 ) : EnumerableEnvelope<object[]>(
-    new TheoryData<IFreshMemories>(
+    new TheoryData<IMemories>(
         new FreshRamMemories(ramMemory),
         new FreshFileMemories(directoryAsMemory),
         new FreshPostgresMemories(new PostgresServer(), postgresMemory)

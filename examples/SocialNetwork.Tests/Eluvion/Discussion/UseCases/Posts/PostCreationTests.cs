@@ -15,7 +15,7 @@ public sealed class PostCreationTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_PostsTheTextOfTheMemberAtThisMoment(IFreshMemories memories)
+    public async Task Yield_PostsTheTextOfTheMemberAtThisMoment(IMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -35,7 +35,7 @@ public sealed class PostCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_PostsATextTwice_WhenTheMemberWishesItTwice(IFreshMemories memories)
+    public async Task Yield_PostsATextTwice_WhenTheMemberWishesItTwice(IMemories memories)
     {
         var memory = memories.Memory();
         var creation = new PostCreation(memory.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc));
@@ -52,7 +52,7 @@ public sealed class PostCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories)
+    public async Task Yield_IsUnacceptable_WhenTheTextIsBlank(IMemories memories)
     {
         Assert.Equal<object>(
             new Unacceptable("A post needs a text."),
@@ -68,7 +68,7 @@ public sealed class PostCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_LeavesNoPost_WhenTheTextIsBlank(IFreshMemories memories)
+    public async Task Yield_LeavesNoPost_WhenTheTextIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         await new PostCreation(memory.Memorizing(), () => new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc))

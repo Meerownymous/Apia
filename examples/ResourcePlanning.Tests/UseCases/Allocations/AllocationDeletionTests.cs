@@ -19,7 +19,7 @@ public sealed class AllocationDeletionTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheAllocation(IFreshMemories memories)
+    public async Task Run_RemovesTheAllocation(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -49,7 +49,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheAllocation_AsTheManagerSeesTheDepartment(IFreshMemories memories)
+    public async Task Run_RemovesTheAllocation_AsTheManagerSeesTheDepartment(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -79,7 +79,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RemovesTheAllocation_ByTheIdInTheListOfTheManager(IFreshMemories memories)
+    public async Task Run_RemovesTheAllocation_ByTheIdInTheListOfTheManager(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -112,7 +112,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchAllocation_WhenTheAllocationIsUnknown(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchAllocation_WhenTheAllocationIsUnknown(IMemories memories)
     {
         Assert.IsType<NoSuchAllocation>(
             (
@@ -127,7 +127,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchAllocation_WhenTheEmployeeIsInTheTeamOfAnotherManager(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchAllocation_WhenTheEmployeeIsInTheTeamOfAnotherManager(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -162,7 +162,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheAllocation_WhenTheEmployeeIsInTheTeamOfAnotherManager(IFreshMemories memories)
+    public async Task Run_KeepsTheAllocation_WhenTheEmployeeIsInTheTeamOfAnotherManager(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -198,7 +198,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenTheAllocationChangesMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheAllocationChangesMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -236,7 +236,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsTheAllocationAsChanged_WhenThePlanIsStale(IFreshMemories memories)
+    public async Task Run_KeepsTheAllocationAsChanged_WhenThePlanIsStale(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -276,7 +276,7 @@ public sealed class AllocationDeletionTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenTheEmployeeLeavesTheTeamMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheEmployeeLeavesTheTeamMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();

@@ -16,7 +16,7 @@ public sealed class ContextScopesTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Save_Throws_ForAnEntityOfAnotherContext(IFreshMemories memories) => await
+    public async Task Branch_Save_Throws_ForAnEntityOfAnotherContext(IMemories memories) => await
         Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             memories.Memory()
                 .Scoped(new ContextScopes(typeof(Follow)))
@@ -26,7 +26,7 @@ public sealed class ContextScopesTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Delete_Throws_ForAnEntityOfAnotherContext(IFreshMemories memories)
+    public async Task Branch_Delete_Throws_ForAnEntityOfAnotherContext(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -44,7 +44,7 @@ public sealed class ContextScopesTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entity_Finds_AnEntityOfAnotherContext(IFreshMemories memories)
+    public async Task Entity_Finds_AnEntityOfAnotherContext(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -61,7 +61,7 @@ public sealed class ContextScopesTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_SavesAnEntityOfItsOwnContext(IFreshMemories memories)
+    public async Task Branch_Commit_SavesAnEntityOfItsOwnContext(IMemories memories)
     {
         var memory = memories.Memory();
         var follow = new Follow(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());

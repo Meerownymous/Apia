@@ -24,7 +24,7 @@ public sealed class BlobTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_StreamsTheSavedBytes_WhenCommitted(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsTheSavedBytes_WhenCommitted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var raw = Enumerable.Range(0, 300_000)
@@ -49,7 +49,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_StreamsWithTheLengthOfTheRawData_WhenCommitted(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsWithTheLengthOfTheRawData_WhenCommitted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var raw = Enumerable.Range(0, 300_000)
@@ -72,7 +72,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_StreamsFromTheOffsetSoughtTo_WhenCommitted(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsFromTheOffsetSoughtTo_WhenCommitted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var raw = Enumerable.Range(0, 300_000)
@@ -98,7 +98,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_StreamsAgainFromTheStart_WhenSoughtBackAfterReadingToTheEnd(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsAgainFromTheStart_WhenSoughtBackAfterReadingToTheEnd(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var raw = Enumerable.Range(0, 300_000)
@@ -125,7 +125,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_StreamsNoBytes_WhenEmptyRawDataWasCommitted(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsNoBytes_WhenEmptyRawDataWasCommitted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -147,7 +147,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_GivesTheSavedDetails_WhenCommitted(IFreshMemories memories)
+    public async Task Entities_Entity_GivesTheSavedDetails_WhenCommitted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -168,7 +168,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_StreamsTheLaterBytes_WhenSavedTwice(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsTheLaterBytes_WhenSavedTwice(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -196,7 +196,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_StreamsItsOwnBytes_WhenTwoDifferentBlobsShareAnId(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsItsOwnBytes_WhenTwoDifferentBlobsShareAnId(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -222,7 +222,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task BranchRecall_Entity_StreamsTheStagedBytes_BeforeTheCommit(IFreshMemories memories)
+    public async Task BranchRecall_Entity_StreamsTheStagedBytes_BeforeTheCommit(IMemories memories)
     {
         var id = Guid.NewGuid();
         var branch = memories.Memory(new EmptyWarps())
@@ -243,7 +243,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_All_StreamsEveryCommittedBlob(IFreshMemories memories)
+    public async Task Entities_All_StreamsEveryCommittedBlob(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
@@ -269,7 +269,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_All_StreamsEachBlobItsOwnBytes_WhenOneCommitSavedHundreds(IFreshMemories memories)
+    public async Task Entities_All_StreamsEachBlobItsOwnBytes_WhenOneCommitSavedHundreds(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
@@ -294,7 +294,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -313,7 +313,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitWentStale(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitWentStale(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -342,7 +342,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailed(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheCommitFailed(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps(), new ReadOnlyStore<Comment>());
         var id = Guid.NewGuid();
@@ -363,7 +363,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Branch_Commit_IsStale_WhenABlobItReadChangedSince(IFreshMemories memories)
+    public async Task Branch_Commit_IsStale_WhenABlobItReadChangedSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -392,7 +392,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_FindsTheBlobAnEntityRefersTo_WhenBothWereCommittedTogether(IFreshMemories memories)
+    public async Task Entities_Entity_FindsTheBlobAnEntityRefersTo_WhenBothWereCommittedTogether(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
@@ -416,7 +416,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_FindsNeitherEntityNorBlob_WhenTheirCommitWentStale(IFreshMemories memories)
+    public async Task Entities_Entity_FindsNeitherEntityNorBlob_WhenTheirCommitWentStale(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -453,7 +453,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Save_ReadsTheRawDataInBoundedChunks(IFreshMemories memories)
+    public async Task Branch_Save_ReadsTheRawDataInBoundedChunks(IMemories memories)
     {
         var askedCounts = new List<int>();
         await memories.Memory(new EmptyWarps())
@@ -468,7 +468,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public void Entities_Matching_IsRefused_OnBlobs(IFreshMemories memories)
+    public void Entities_Matching_IsRefused_OnBlobs(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
 
@@ -480,7 +480,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public void BranchRecall_Matching_IsRefused_OnBlobs(IFreshMemories memories)
+    public void BranchRecall_Matching_IsRefused_OnBlobs(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
 
@@ -493,7 +493,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_FindsTheBlob_WhenTheEntityReferringToItWasDeleted(IFreshMemories memories)
+    public async Task Entities_Entity_FindsTheBlob_WhenTheEntityReferringToItWasDeleted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var concert = new Concert(Guid.NewGuid(), "Gig", Guid.NewGuid());
@@ -517,7 +517,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenTheBlobWasDeleted(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheBlobWasDeleted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -540,7 +540,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task ScopedRecall_Entity_ReturnsNotFound_ForABlobTheScopeOfItsDetailsExcludes(IFreshMemories memories)
+    public async Task ScopedRecall_Entity_ReturnsNotFound_ForABlobTheScopeOfItsDetailsExcludes(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -561,7 +561,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task ScopedRecall_Entity_FindsABlobNoScopeCovers(IFreshMemories memories)
+    public async Task ScopedRecall_Entity_FindsABlobNoScopeCovers(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -582,7 +582,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_KeepsTheRawData_InTheContentsTheMemoryWasGiven(IFreshMemories memories)
+    public async Task Branch_Commit_KeepsTheRawData_InTheContentsTheMemoryWasGiven(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var given = new RamContents();
@@ -604,7 +604,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_RemovesTheRawDataOfEveryBlobItReplaced_WhenItReplacedMany(IFreshMemories memories)
+    public async Task Branch_Commit_RemovesTheRawDataOfEveryBlobItReplaced_WhenItReplacedMany(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -639,7 +639,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_LeavesTheRawDataOfOneBlobAlone_WhenSeveralReplacedItAtOnce(IFreshMemories memories)
+    public async Task Branch_Commit_LeavesTheRawDataOfOneBlobAlone_WhenSeveralReplacedItAtOnce(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -671,7 +671,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Branch_Commit_IsStale_WhenABlobItSavedWasReplacedSince(IFreshMemories memories)
+    public async Task Branch_Commit_IsStale_WhenABlobItSavedWasReplacedSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -695,7 +695,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Branch_Commit_IsStale_WhenABlobItDeletedWasReplacedSince(IFreshMemories memories)
+    public async Task Branch_Commit_IsStale_WhenABlobItDeletedWasReplacedSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -722,7 +722,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenABranchCommittedAfterItsSaveFailed(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenABranchCommittedAfterItsSaveFailed(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -752,7 +752,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenTheAnswerOfTheCommitWasLost(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenTheAnswerOfTheCommitWasLost(IMemories memories)
     {
         var memory = new BlobMemory<Album>(
             new RamContents(),
@@ -779,7 +779,7 @@ public sealed class BlobTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Entities_Entity_StreamsTheCommittedBytes_WhenTheAnswerOfTheCommitWasLostAndTheRecallLagsBehind(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var contents = new RamContents();
@@ -816,7 +816,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_LeavesAStoredPiece_WhenItsAnswerWasLostAndTheRecallLagsBehind(IFreshMemories memories)
+    public async Task Branch_Commit_LeavesAStoredPiece_WhenItsAnswerWasLostAndTheRecallLagsBehind(IMemories memories)
     {
         var removed = new List<Guid>();
         var branch = new BlobMemory<Poster>(
@@ -842,7 +842,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_RemovesTheStagedRawData_WhenTheCommitWentStale(IFreshMemories memories)
+    public async Task Branch_Commit_RemovesTheStagedRawData_WhenTheCommitWentStale(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -871,7 +871,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_RemovesTheStagedRawData_WhenTheCommitFailed(IFreshMemories memories)
+    public async Task Branch_Commit_RemovesTheStagedRawData_WhenTheCommitFailed(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -892,7 +892,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_RemovesTheReplacedRawData_WhenACommittedBlobIsSavedAgain(IFreshMemories memories)
+    public async Task Branch_Commit_RemovesTheReplacedRawData_WhenACommittedBlobIsSavedAgain(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -919,7 +919,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_RemovesTheRawData_WhenTheBlobIsDeleted(IFreshMemories memories)
+    public async Task Branch_Commit_RemovesTheRawData_WhenTheBlobIsDeleted(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -943,7 +943,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_RemovesTheEarlierRawData_WhenItsBranchSavedTheBlobTwice(IFreshMemories memories)
+    public async Task Branch_Commit_RemovesTheEarlierRawData_WhenItsBranchSavedTheBlobTwice(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -967,7 +967,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_RemovesTheRawData_WhenItsBranchSavedAndDeletedTheBlob(IFreshMemories memories)
+    public async Task Branch_Commit_RemovesTheRawData_WhenItsBranchSavedAndDeletedTheBlob(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -988,7 +988,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_LeavesTheCommittedRawData_WhenTheCommitWentStale(IFreshMemories memories)
+    public async Task Branch_Commit_LeavesTheCommittedRawData_WhenTheCommitWentStale(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -1020,7 +1020,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Branch_Commit_NamesTheBlob_AmongWhatItWrote(IFreshMemories memories)
+    public async Task Branch_Commit_NamesTheBlob_AmongWhatItWrote(IMemories memories)
     {
         var id = Guid.NewGuid();
         var branch = memories.Memory(new EmptyWarps())
@@ -1041,7 +1041,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Branch_Commit_NamesTheBlob_ItsReadHasMovedOf(IFreshMemories memories)
+    public async Task Branch_Commit_NamesTheBlob_ItsReadHasMovedOf(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1073,7 +1073,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Projection_FindsEveryBlob_ThroughTheRecallItIsHanded(IFreshMemories memories)
+    public async Task Projection_FindsEveryBlob_ThroughTheRecallItIsHanded(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1106,7 +1106,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task BranchProjection_FindsABlob_BeforeTheCommit(IFreshMemories memories)
+    public async Task BranchProjection_FindsABlob_BeforeTheCommit(IMemories memories)
     {
         var id = Guid.NewGuid();
         var branch = memories.Memory(new EmptyWarps())
@@ -1130,7 +1130,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenRemovingRawDataAfterTheCommitFailed(IFreshMemories memories)
+    public async Task Entities_Entity_StreamsTheCommittedBytes_WhenRemovingRawDataAfterTheCommitFailed(IMemories memories)
     {
         var memory = memories.Memory(
             new EmptyWarps(),
@@ -1163,7 +1163,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_IsCommitted_WhenRemovingRawDataAfterItFailed(IFreshMemories memories)
+    public async Task Branch_Commit_IsCommitted_WhenRemovingRawDataAfterItFailed(IMemories memories)
     {
         var id = Guid.NewGuid();
         var branch = memories.Memory(
@@ -1191,7 +1191,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReadsTheRawDataNoFurtherThanItsCaller(IFreshMemories memories)
+    public async Task Entities_Entity_ReadsTheRawDataNoFurtherThanItsCaller(IMemories memories)
     {
         var askedCounts = new List<int>();
         var memory = memories.Memory(
@@ -1216,7 +1216,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task ScopeBranch_Save_Throws_ForABlobTheScopeOfItsDetailsForbidsWriting(IFreshMemories memories)
+    public async Task ScopeBranch_Save_Throws_ForABlobTheScopeOfItsDetailsForbidsWriting(IMemories memories)
     {
         var branch =
             memories.Memory(new EmptyWarps())
@@ -1233,7 +1233,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task ScopeBranch_Delete_Throws_ForABlobTheScopeOfItsDetailsForbidsDeleting(IFreshMemories memories)
+    public async Task ScopeBranch_Delete_Throws_ForABlobTheScopeOfItsDetailsForbidsDeleting(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1252,7 +1252,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task ScopedBranch_Delete_Throws_WhenThePieceOfAnotherOwnerCameFirst(IFreshMemories memories)
+    public async Task ScopedBranch_Delete_Throws_WhenThePieceOfAnotherOwnerCameFirst(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1276,7 +1276,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_RawData_Throws_WhenACommitReplacedItsDetailsSinceItWasRead(IFreshMemories memories)
+    public async Task Blob_RawData_Throws_WhenACommitReplacedItsDetailsSinceItWasRead(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1301,7 +1301,7 @@ public sealed class BlobTests
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
     public async Task Blob_RawData_GivesTheLaterBytes_WhenACommitReplacedOnlyItsRawDataSinceItWasRead(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -1326,7 +1326,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task ScopedRecall_Matching_FindsTheDetailsOfTheBlobsTheScopeIncludes(IFreshMemories memories)
+    public async Task ScopedRecall_Matching_FindsTheDetailsOfTheBlobsTheScopeIncludes(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var owner = Guid.NewGuid();
@@ -1352,7 +1352,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Memory_KeepsSeveralBlobs_OfOneEntity(IFreshMemories memories)
+    public async Task Memory_KeepsSeveralBlobs_OfOneEntity(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var concert = Guid.NewGuid();
@@ -1386,7 +1386,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_RawData_GivesItsBytes_ForDetailsHoldingATimeADecimalAndAnArray(IFreshMemories memories)
+    public async Task Blob_RawData_GivesItsBytes_ForDetailsHoldingATimeADecimalAndAnArray(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1406,7 +1406,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_RawData_GivesItsBytes_AfterItsDetailsAloneWereSaved(IFreshMemories memories)
+    public async Task Blob_RawData_GivesItsBytes_AfterItsDetailsAloneWereSaved(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1429,7 +1429,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Branch_Save_Throws_ForDetailsWithoutABlob(IFreshMemories memories)
+    public async Task Branch_Save_Throws_ForDetailsWithoutABlob(IMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();
@@ -1441,7 +1441,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_RemovesTheRawData_WhenTheDetailsAloneWereDeleted(IFreshMemories memories)
+    public async Task Branch_Commit_RemovesTheRawData_WhenTheDetailsAloneWereDeleted(IMemories memories)
     {
         var writtenLocations = new List<Guid>();
         var removed = new List<Guid>();
@@ -1463,7 +1463,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Blob_RawData_GivesTheStoredBytes_WhenACommitFailed_ThatAlsoSavedDetailsAlone(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheStoredBytes_WhenACommitFailed_ThatAlsoSavedDetailsAlone(IMemories memories)
     {
         var contents = new RamContents();
         var identity = new AsIdentity<Album>(album => album.AlbumId);
@@ -1499,7 +1499,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_RawData_GivesTheStoredBytes_WhenABranchCommittedAfterItsDetailsWereRefused(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheStoredBytes_WhenABranchCommittedAfterItsDetailsWereRefused(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -1528,7 +1528,7 @@ public sealed class BlobTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_RawData_GivesTheStoredBytes_WhenABranchCommittedAfterDetailsAloneWereRefused(IFreshMemories memories)
+    public async Task Blob_RawData_GivesTheStoredBytes_WhenABranchCommittedAfterDetailsAloneWereRefused(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();

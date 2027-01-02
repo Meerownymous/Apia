@@ -9,7 +9,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in files, each in a new directory, whose posts have the given features.</summary>
-public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IFreshMemories
+public sealed class FreshFileMemories(IFeature[] commonPostFeatures) : IMemories
 {
     public FreshFileMemories() : this([])
     {

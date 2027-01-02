@@ -14,7 +14,7 @@ public sealed class EntityCountTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_IsTheNumberOfMatchingEntities(IFreshMemories memories)
+    public async Task Result_IsTheNumberOfMatchingEntities(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -36,7 +36,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_IsTheNumberOfAll_WithoutACondition(IFreshMemories memories)
+    public async Task Result_IsTheNumberOfAll_WithoutACondition(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         await AssertMemory.Commits(() =>
@@ -56,7 +56,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_IsZero_BeforeTheFirstCommit(IFreshMemories memories) =>
+    public async Task Result_IsZero_BeforeTheFirstCommit(IMemories memories) =>
         Assert.Equal(
             0,
             await memories.Memory(new EmptyWarps())
@@ -66,7 +66,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_HoldsWhatTheBranchSaved_BeforeItsCommit(IFreshMemories memories)
+    public async Task Result_HoldsWhatTheBranchSaved_BeforeItsCommit(IMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();
@@ -81,7 +81,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_CountsWithinTheScope_ByAMatchingCondition(IFreshMemories memories)
+    public async Task Result_CountsWithinTheScope_ByAMatchingCondition(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -104,7 +104,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_CountsWithinTheScope_WhereItStatesNoCondition(IFreshMemories memories)
+    public async Task Result_CountsWithinTheScope_WhereItStatesNoCondition(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -130,7 +130,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_LeavesOutWhatAFeatureHides_WithoutACondition(IFreshMemories memories)
+    public async Task Result_LeavesOutWhatAFeatureHides_WithoutACondition(IMemories memories)
     {
         var memory = memories.Memory(
             new EmptyWarps(),
@@ -154,7 +154,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_LeavesOutWhatAFeatureHides_ByAMatchingCondition(IFreshMemories memories)
+    public async Task Result_LeavesOutWhatAFeatureHides_ByAMatchingCondition(IMemories memories)
     {
         var memory = memories.Memory(
             new EmptyWarps(),
@@ -178,7 +178,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_LeavesOutWhatAFeatureHidesOnceItIsRead_WithoutACondition(IFreshMemories memories)
+    public async Task Result_LeavesOutWhatAFeatureHidesOnceItIsRead_WithoutACondition(IMemories memories)
     {
         var memory = memories.Memory(
             new EmptyWarps(),
@@ -202,7 +202,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_LeavesOutWhatAFeatureHidesOnceItIsRead_ByAMatchingCondition(IFreshMemories memories)
+    public async Task Result_LeavesOutWhatAFeatureHidesOnceItIsRead_ByAMatchingCondition(IMemories memories)
     {
         var memory = memories.Memory(
             new EmptyWarps(),
@@ -226,7 +226,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Result_CountsBlobs(IFreshMemories memories)
+    public async Task Result_CountsBlobs(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         await AssertMemory.Commits(() =>
@@ -247,7 +247,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task Result_CountsByAConditionOutsideTheLanguage_WhereTheEntityAllowsIt(IFreshMemories memories)
+    public async Task Result_CountsByAConditionOutsideTheLanguage_WhereTheEntityAllowsIt(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         await AssertMemory.Commits(() =>
@@ -267,7 +267,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
-    public Task Result_ThrowsOnAConditionOutsideTheLanguage_WhereTheEntityForbidsIt(IFreshMemories memories) =>
+    public Task Result_ThrowsOnAConditionOutsideTheLanguage_WhereTheEntityForbidsIt(IMemories memories) =>
         Assert.ThrowsAsync<InvalidOperationException>(() =>
             memories.Memory(new EmptyWarps())
                 .Recall()
@@ -276,7 +276,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(UnwarpedFilteringMemoriesBundle))]
-    public async Task Result_CountsWithinAScopeOutsideTheLanguage_WhereTheEntityAllowsIt(IFreshMemories memories)
+    public async Task Result_CountsWithinAScopeOutsideTheLanguage_WhereTheEntityAllowsIt(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         await AssertMemory.Commits(() =>
@@ -297,7 +297,7 @@ public sealed class EntityCountTests
 
     [SkippableTheory]
     [ClassData(typeof(ConditionVerifyingMemoriesBundle))]
-    public Task Result_ThrowsWithinAScopeOutsideTheLanguage_WhereTheEntityForbidsIt(IFreshMemories memories) =>
+    public Task Result_ThrowsWithinAScopeOutsideTheLanguage_WhereTheEntityForbidsIt(IMemories memories) =>
         Assert.ThrowsAsync<InvalidOperationException>(() =>
             memories.Memory(new EmptyWarps())
                 .Scoped(new MethodCallingAuthorScopes(Guid.NewGuid()))

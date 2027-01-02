@@ -14,7 +14,7 @@ public sealed class ReadOnlyStreamTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_RawData_CannotBeWrittenTo(IFreshMemories memories)
+    public async Task Blob_RawData_CannotBeWrittenTo(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -31,7 +31,7 @@ public sealed class ReadOnlyStreamTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Blob_RawData_CannotBeWrittenTo_WhenItLiesInPieces(IFreshMemories memories)
+    public async Task Blob_RawData_CannotBeWrittenTo_WhenItLiesInPieces(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();

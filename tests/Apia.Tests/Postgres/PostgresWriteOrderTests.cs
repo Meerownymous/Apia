@@ -28,7 +28,7 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in Enumerable.Reverse(users))
                         await branch.Save(user);
                 }
-            ).Number()
+            ).Value()
         );
     }
 
@@ -64,7 +64,7 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in users)
                         await branch.Save(user);
                 }
-            ).Number()
+            ).Value()
         );
     }
 
@@ -96,7 +96,7 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in firstUsers)
                         await branch.Delete<User>(user.UserId);
                 }
-            ).Number()
+            ).Value()
         );
     }
 
@@ -123,7 +123,7 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in Enumerable.Reverse(users))
                         await branch.Save(user);
                 }
-            ).Number()
+            ).Value()
         );
     }
 
@@ -155,7 +155,7 @@ public sealed class PostgresWriteOrderTests
                     foreach (var user in firstUsers)
                         await branch.Delete<User>(user.UserId);
                 }
-            ).Number()
+            ).Value()
         );
     }
 }

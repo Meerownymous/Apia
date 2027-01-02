@@ -13,7 +13,7 @@ public sealed class TaggedPostsByOwnerTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_FindsTheTaggedPostsAcrossTimelines(IFreshMemories memories)
+    public async Task Yield_FindsTheTaggedPostsAcrossTimelines(IMemories memories)
     {
         var memory = memories.Memory();
         var ownerId = Guid.NewGuid();

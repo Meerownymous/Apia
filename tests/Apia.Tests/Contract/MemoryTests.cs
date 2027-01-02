@@ -16,7 +16,7 @@ public sealed class MemoryTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_IsStale_WhenAnEntityItReadAgainMovedInBetween(IFreshMemories memories)
+    public async Task Branch_Commit_IsStale_WhenAnEntityItReadAgainMovedInBetween(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -41,7 +41,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsTheEntity_WhenSavedAndCommitted(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsTheEntity_WhenSavedAndCommitted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -59,7 +59,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenSavedAndNotCommitted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -75,7 +75,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_NamesTheIdItHoldsNothingUnder(IFreshMemories memories)
+    public async Task Entities_Entity_NamesTheIdItHoldsNothingUnder(IMemories memories)
     {
         var id = Guid.NewGuid();
 
@@ -90,7 +90,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Commit_NamesEveryEntityItSavedOrRemoved(IFreshMemories memories)
+    public async Task Branch_Commit_NamesEveryEntityItSavedOrRemoved(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -114,7 +114,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenDeleted(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenDeleted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -134,7 +134,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsTheLaterEntity_WhenSavedTwice(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsTheLaterEntity_WhenSavedTwice(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -155,7 +155,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_StreamsEveryEntity(IFreshMemories memories)
+    public async Task Entities_All_StreamsEveryEntity(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
@@ -175,7 +175,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Matching_StreamsOnlyEntitiesSatisfyingTheCondition(IFreshMemories memories)
+    public async Task Entities_Matching_StreamsOnlyEntitiesSatisfyingTheCondition(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
@@ -195,7 +195,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds(IFreshMemories memories)
+    public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var ids = new AscendingIds(8);
@@ -215,7 +215,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds_WhenCommittedApart(IFreshMemories memories)
+    public async Task Entities_All_StreamsEntitiesInTheOrderOfTheirIds_WhenCommittedApart(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         const int MAX_FILE_LOG_CHANGES = 256;
@@ -240,7 +240,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Matching_StreamsEntitiesInTheOrderOfTheirIds(IFreshMemories memories)
+    public async Task Entities_Matching_StreamsEntitiesInTheOrderOfTheirIds(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var ids = new AscendingIds(8);
@@ -270,7 +270,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_All_StreamsStoredAndStagedEntitiesInTheOrderOfTheirIds(IFreshMemories memories)
+    public async Task Branch_All_StreamsStoredAndStagedEntitiesInTheOrderOfTheirIds(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var ids = new AscendingIds(12);
@@ -298,7 +298,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_AreTheSameOnEveryBackend(IFreshMemories memories)
+    public async Task Aggregate_Results_AreTheSameOnEveryBackend(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = new User(Guid.NewGuid(), "Ada");
@@ -320,7 +320,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorWroteNothing(IFreshMemories memories)
+    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorWroteNothing(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = new User(Guid.NewGuid(), "Ada");
@@ -337,7 +337,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorIsNotStored(IFreshMemories memories)
+    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorIsNotStored(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var unstoredAuthor = Guid.NewGuid();
@@ -353,7 +353,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_IsTheSameOnEveryBackend(IFreshMemories memories)
+    public async Task Projection_Result_IsTheSameOnEveryBackend(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -372,7 +372,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_ComeFromTheWarp_WhenOneWasGiven(IFreshMemories memories)
+    public async Task Aggregate_Results_ComeFromTheWarp_WhenOneWasGiven(IMemories memories)
     {
         var author = new User(Guid.NewGuid(), "Ada");
         var memory = memories.Memory(new BlankUserFeedWarp().AsWarps());
@@ -392,7 +392,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Aggregate_Results_ComeFromTheWarp_WhenOneWasGiven(IFreshMemories memories) =>
+    public async Task Branch_Aggregate_Results_ComeFromTheWarp_WhenOneWasGiven(IMemories memories) =>
         Assert.Equal(
             "from the warp",
             (
@@ -408,7 +408,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Projection_Result_ComesFromTheWarp_WhenOneWasGiven(IFreshMemories memories) =>
+    public async Task Branch_Projection_Result_ComesFromTheWarp_WhenOneWasGiven(IMemories memories) =>
         Assert.Equal(
             41,
             await memories.Memory(
@@ -421,7 +421,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_ComesFromTheWarp_WhenOneWasGiven(IFreshMemories memories)
+    public async Task Projection_Result_ComesFromTheWarp_WhenOneWasGiven(IMemories memories)
     {
         var author = Guid.NewGuid();
         var memory = memories.Memory(
@@ -441,7 +441,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp(IFreshMemories memories)
+    public async Task Aggregate_Results_AreTheSame_WithAndWithoutAWarp(IMemories memories)
     {
         var author = new User(Guid.NewGuid(), "Ada");
         var latestPost = new Post(Guid.NewGuid(), author.UserId, "Great unit test discovered", 1, DateTime.UtcNow);
@@ -478,7 +478,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_IsTheSame_WithAndWithoutAWarp(IFreshMemories memories)
+    public async Task Projection_Result_IsTheSame_WithAndWithoutAWarp(IMemories memories)
     {
         var author = Guid.NewGuid();
         var warplessMemory = memories.Memory(new EmptyWarps());
@@ -503,7 +503,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_ComesFromTheQuery_WhenTheWarpGivenIsForAnotherQuery(IFreshMemories memories)
+    public async Task Projection_Result_ComesFromTheQuery_WhenTheWarpGivenIsForAnotherQuery(IMemories memories)
     {
         var author = Guid.NewGuid();
         var memory = memories.Memory(new ConditionedUserFeedWarp().AsWarps());
@@ -521,7 +521,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Recall_ReadsItsOwnStagedSave(IFreshMemories memories)
+    public async Task Branch_Recall_ReadsItsOwnStagedSave(IMemories memories)
     {
         var user = new User(Guid.NewGuid(), "Ada");
         var branch = memories.Memory(new EmptyWarps())
@@ -538,7 +538,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Recall_ReadsItsOwnStagedDelete(IFreshMemories memories)
+    public async Task Branch_Recall_ReadsItsOwnStagedDelete(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -557,7 +557,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Recall_ReadsItsOwnStagedSave_ThroughAQuery(IFreshMemories memories)
+    public async Task Branch_Recall_ReadsItsOwnStagedSave_ThroughAQuery(IMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();
@@ -571,7 +571,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Recall_CountsItsOwnStagedSaves_ThroughAQuery(IFreshMemories memories)
+    public async Task Branch_Recall_CountsItsOwnStagedSaves_ThroughAQuery(IMemories memories)
     {
         var author = Guid.NewGuid();
         var branch = memories.Memory(new EmptyWarps())
@@ -589,7 +589,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Recall_ReadsEveryEntityItStaged_ThroughAQuery(IFreshMemories memories)
+    public async Task Branch_Recall_ReadsEveryEntityItStaged_ThroughAQuery(IMemories memories)
     {
         var staged = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
@@ -611,7 +611,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_CountsItsOwnEntityAndTheEntityOfTheQueryItAsks(IFreshMemories memories)
+    public async Task Projection_Result_CountsItsOwnEntityAndTheEntityOfTheQueryItAsks(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var branch = memory.NewBranch();
@@ -629,7 +629,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenNothingItReadChanged(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenNothingItReadChanged(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -649,7 +649,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnEntityItReadChangedSince(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnEntityItReadChangedSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -676,7 +676,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingOnlyTheMovedEntity_WhenItRewroteAnotherItRead(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingOnlyTheMovedEntity_WhenItRewroteAnotherItRead(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var movedUser = new User(Guid.NewGuid(), "Ada");
@@ -707,7 +707,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingEveryEntity_WhenTwoDifferentEntitiesChangedSince(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingEveryEntity_WhenTwoDifferentEntitiesChangedSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -742,7 +742,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnIdItReadAsAbsentExistsSince(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnIdItReadAsAbsentExistsSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -767,7 +767,7 @@ public sealed class MemoryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheEntityOnce_WhenAnIdItReadAsAbsentIsFoundOnASecondRead(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -794,7 +794,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenAnIdItReadAsAbsentIsStillAbsent(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenAnIdItReadAsAbsentIsStillAbsent(IMemories memories)
     {
         var user = new User(Guid.NewGuid(), "Ada");
         var readingBranch = memories.Memory(new EmptyWarps())
@@ -811,7 +811,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenTheBranchReadBackItsOwnRemoval(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenTheBranchReadBackItsOwnRemoval(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -831,7 +831,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsWhatTheOtherBranchWrote_WhenTheCommitWentStale(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsWhatTheOtherBranchWrote_WhenTheCommitWentStale(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -857,7 +857,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenOutsideTheScope(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenOutsideTheScope(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var post = new Post(Guid.NewGuid(), Guid.NewGuid(), "someone else's", 0, DateTime.UtcNow);
@@ -875,7 +875,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_StreamsOnlyEntitiesInsideTheScope(IFreshMemories memories)
+    public async Task Entities_All_StreamsOnlyEntitiesInsideTheScope(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -898,7 +898,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_StreamOnlyEntitiesInsideTheScope(IFreshMemories memories)
+    public async Task Aggregate_Results_StreamOnlyEntitiesInsideTheScope(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -919,7 +919,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorsPostsAreOutsideTheScope(IFreshMemories memories)
+    public async Task Aggregate_Results_AreEmpty_WhenTheAuthorsPostsAreOutsideTheScope(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
@@ -939,7 +939,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Recall_StreamsOnlyEntitiesInsideTheScope_ThroughAQuery(IFreshMemories memories)
+    public async Task Branch_Recall_StreamsOnlyEntitiesInsideTheScope_ThroughAQuery(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -964,7 +964,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Recall_CountsOnlyEntitiesInsideTheScope_ThroughAQuery(IFreshMemories memories)
+    public async Task Branch_Recall_CountsOnlyEntitiesInsideTheScope_ThroughAQuery(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var stranger = Guid.NewGuid();
@@ -984,7 +984,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_CountsNothing_WhenTheEntitiesAreOutsideTheScope(IFreshMemories memories)
+    public async Task Projection_Result_CountsNothing_WhenTheEntitiesAreOutsideTheScope(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -1005,7 +1005,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_PushesTheScopeCondition_WhenTheScopeStatesOne(IFreshMemories memories)
+    public async Task Entities_All_PushesTheScopeCondition_WhenTheScopeStatesOne(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -1027,7 +1027,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsNotFound_WhenTheBranchDeletedWhatItHadSaved(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsNotFound_WhenTheBranchDeletedWhatItHadSaved(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -1045,7 +1045,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsTheEntity_WhenTheBranchSavedWhatItHadDeleted(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsTheEntity_WhenTheBranchSavedWhatItHadDeleted(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -1067,7 +1067,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Branch_Save_Fails_WhenAnEntitysIdIdentifiesNothing(IFreshMemories memories)
+    public async Task Branch_Save_Fails_WhenAnEntitysIdIdentifiesNothing(IMemories memories)
     {
         var branch = memories.Memory(new EmptyWarps())
             .NewBranch();
@@ -1080,7 +1080,7 @@ public sealed class MemoryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Entities_Matching_StreamsOnlyEntitiesSatisfyingTheCondition_WhenItNamesAnInstantInUtc(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -1117,7 +1117,7 @@ public sealed class MemoryTests
     }
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_StreamsEveryEntity_WhenOneCommitSavedMoreThanAThousand(IFreshMemories memories)
+    public async Task Entities_All_StreamsEveryEntity_WhenOneCommitSavedMoreThanAThousand(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 1500)
@@ -1140,7 +1140,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_Entity_ReturnsTheLaterEntity_WhenACommitOfManyRewroteIt(IFreshMemories memories)
+    public async Task Entities_Entity_ReturnsTheLaterEntity_WhenACommitOfManyRewroteIt(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 100)
@@ -1165,7 +1165,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyRewroteIt(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyRewroteIt(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 100)
@@ -1197,7 +1197,7 @@ public sealed class MemoryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_WritesBothEntities_WhenSavesOfManyPrecedeAWritingOnAReadOfAnotherEntity(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -1231,7 +1231,7 @@ public sealed class MemoryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheEntity_WhenSavesOfManyPrecedeAMovedReadOfAnotherEntity(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -1262,7 +1262,7 @@ public sealed class MemoryTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyReadItBeforeItChanged(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -1294,7 +1294,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_StreamsWhatStayed_WhenOneCommitRemovedMostOfAThousand(IFreshMemories memories)
+    public async Task Entities_All_StreamsWhatStayed_WhenOneCommitRemovedMostOfAThousand(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 1000)
@@ -1322,7 +1322,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenACommitOfManyRemovesWhatItRead(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenACommitOfManyRemovesWhatItRead(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 100)
@@ -1348,7 +1348,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyRemovesWhatMovedSince(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenACommitOfManyRemovesWhatMovedSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 100)
@@ -1379,7 +1379,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Entities_All_StreamsEveryEntity_WhenACommitOfManyRemovalsWentStale(IFreshMemories memories)
+    public async Task Entities_All_StreamsEveryEntity_WhenACommitOfManyRemovalsWentStale(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var posts = Enumerable.Range(0, 100)
@@ -1411,7 +1411,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Recall_Projection_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime(IFreshMemories memories)
+    public async Task Recall_Projection_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime(IMemories memories)
     {
         Assert.Contains(
             $"{new TimesAskedQuery([])}",
@@ -1427,7 +1427,7 @@ public sealed class MemoryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Recall_Aggregate_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime(IFreshMemories memories)
+    public async Task Recall_Aggregate_Throws_WhenTheQueryAnswersDifferentlyTheSecondTime(IMemories memories)
     {
         Assert.Contains(
             $"{new TimesAskedResultsQuery([])}",

@@ -19,7 +19,7 @@ public sealed class PostCommentingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_PutsTheCommentOfTheMemberUnderThePost(IFreshMemories memories)
+    public async Task Yield_PutsTheCommentOfTheMemberUnderThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -42,7 +42,7 @@ public sealed class PostCommentingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_NamesTheMissingPost_BeforeTheBlankText(IFreshMemories memories)
+    public async Task Yield_NamesTheMissingPost_BeforeTheBlankText(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -60,7 +60,7 @@ public sealed class PostCommentingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_LeavesNoComment_WhenThereIsNoPost(IFreshMemories memories)
+    public async Task Yield_LeavesNoComment_WhenThereIsNoPost(IMemories memories)
     {
         var memory = memories.Memory();
         await memory.ScopedUseCase(
@@ -77,7 +77,7 @@ public sealed class PostCommentingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_IsUnacceptable_WhenTheTextIsBlank(IFreshMemories memories)
+    public async Task Yield_IsUnacceptable_WhenTheTextIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -97,7 +97,7 @@ public sealed class PostCommentingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenThePostIsDeletedMeanwhile(IFreshMemories memories)
+    public async Task Yield_AnswersConflict_WhenThePostIsDeletedMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();

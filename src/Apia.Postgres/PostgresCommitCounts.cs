@@ -3,14 +3,14 @@ using Apia.Memory.Branch.Counts;
 
 namespace Apia.Postgres;
 
-/// <summary>Commit counts in a Postgres table, which are read and raised in one session.</summary>
-public sealed class PostgresCommitCounts(IDocumentSession session, ICountTable table) : ICommitCounts
+/// <summary>Commit counts that are read and raised in one Postgres session.</summary>
+public sealed class PostgresCommitCounts(IDocumentSession session, ISessionCounts counts) : ICommitCounts
 {
-    public Task<long> Count<T>() => table.Count<T>(session);
+    public Task<long> Count<T>() => counts.Count<T>(session);
 
     public Task Raise<T>()
     {
-        table.Raise<T>(session);
+        counts.Raise<T>(session);
         return Task.CompletedTask;
     }
 }

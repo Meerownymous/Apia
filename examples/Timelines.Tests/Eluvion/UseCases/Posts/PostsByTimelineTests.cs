@@ -16,7 +16,7 @@ public sealed class PostsByTimelineTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_ListsThePostsNewestFirstWithTheirLabels(IFreshMemories memories)
+    public async Task Yield_ListsThePostsNewestFirstWithTheirLabels(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -40,7 +40,7 @@ public sealed class PostsByTimelineTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_TellsWhatAPostShows(IFreshMemories memories)
+    public async Task Yield_TellsWhatAPostShows(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -60,7 +60,7 @@ public sealed class PostsByTimelineTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenTheTimelineBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenTheTimelineBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

@@ -21,7 +21,7 @@ public sealed class FollowCreationTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_MakesTheMemberAFollowerOfTheOther(IFreshMemories memories)
+    public async Task Run_MakesTheMemberAFollowerOfTheOther(IMemories memories)
     {
         var memory = memories.Memory();
         var socialGraph = memory.Scoped(new SocialGraphScopes());
@@ -43,7 +43,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersAlreadyFollowed_FromReadsByIdAlone(IFreshMemories memories)
+    public async Task Run_AnswersAlreadyFollowed_FromReadsByIdAlone(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -66,7 +66,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersTheFollow_WhenTheFollowedMemberFollowsBack(IFreshMemories memories)
+    public async Task Run_AnswersTheFollow_WhenTheFollowedMemberFollowsBack(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -89,7 +89,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchMember_WhenNobodyHasTheId(IFreshMemories memories) =>
+    public async Task Run_AnswersNoSuchMember_WhenNobodyHasTheId(IMemories memories) =>
         Assert.True(
             await new FollowCreation(
                 memories.Memory()
@@ -101,7 +101,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoFollow_WhenNobodyHasTheId(IFreshMemories memories)
+    public async Task Run_LeavesNoFollow_WhenNobodyHasTheId(IMemories memories)
     {
         var socialGraph = memories.Memory()
             .Scoped(new SocialGraphScopes());
@@ -117,7 +117,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenMembersFollowThemselves(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenMembersFollowThemselves(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -135,7 +135,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoFollow_WhenMembersFollowThemselves(IFreshMemories memories)
+    public async Task Run_LeavesNoFollow_WhenMembersFollowThemselves(IMemories memories)
     {
         var memory = memories.Memory();
         var socialGraph = memory.Scoped(new SocialGraphScopes());
@@ -154,7 +154,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsOneFollow_WhenTheMemberFollowsAgain(IFreshMemories memories)
+    public async Task Run_KeepsOneFollow_WhenTheMemberFollowsAgain(IMemories memories)
     {
         var memory = memories.Memory();
         var socialGraph = memory.Scoped(new SocialGraphScopes());
@@ -176,7 +176,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersConflict_WhenTheOtherMemberLeavesMeanwhile(IFreshMemories memories)
+    public async Task Run_AnswersConflict_WhenTheOtherMemberLeavesMeanwhile(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Member(Guid.NewGuid(), "ada");
@@ -199,7 +199,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersOneFollow_WhenOneMemberRacesToFollowAnother(IFreshMemories memories)
+    public async Task Run_AnswersOneFollow_WhenOneMemberRacesToFollowAnother(IMemories memories)
     {
         const int RACERS = 8;
         var memory = memories.Memory();
@@ -226,7 +226,7 @@ public sealed class FollowCreationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersEveryFollow_WhenManyFollowOneMemberAtOnce(IFreshMemories memories)
+    public async Task Run_AnswersEveryFollow_WhenManyFollowOneMemberAtOnce(IMemories memories)
     {
         const int RACERS = 8;
         var memory = memories.Memory();

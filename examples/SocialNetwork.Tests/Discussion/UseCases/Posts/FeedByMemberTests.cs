@@ -14,7 +14,7 @@ public sealed class FeedByMemberTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsThePostsOfEveryoneTheMemberFollows_NewestFirst(IFreshMemories memories)
+    public async Task Run_ListsThePostsOfEveryoneTheMemberFollows_NewestFirst(IMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -67,7 +67,7 @@ public sealed class FeedByMemberTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsThePostWithItsAuthorItsTextAndItsTime(IFreshMemories memories)
+    public async Task Run_ListsThePostWithItsAuthorItsTextAndItsTime(IMemories memories)
     {
         var memory = memories.Memory();
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
@@ -90,7 +90,7 @@ public sealed class FeedByMemberTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesOutThePostsOfEveryoneElse(IFreshMemories memories)
+    public async Task Run_LeavesOutThePostsOfEveryoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var noon = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
@@ -116,7 +116,7 @@ public sealed class FeedByMemberTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsAPostForFollowers_WhenTheMemberFollowsItsAuthor(IFreshMemories memories)
+    public async Task Run_ListsAPostForFollowers_WhenTheMemberFollowsItsAuthor(IMemories memories)
     {
         var memory = memories.Memory();
         var adaId = Guid.NewGuid();
@@ -140,7 +140,7 @@ public sealed class FeedByMemberTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsNothing_WhenTheMemberFollowsNobody(IFreshMemories memories)
+    public async Task Run_ListsNothing_WhenTheMemberFollowsNobody(IMemories memories)
     {
         var memory = memories.Memory();
         await new GreetingPost(Guid.NewGuid())

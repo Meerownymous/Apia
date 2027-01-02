@@ -17,7 +17,7 @@ public sealed class VideoByPostTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_HandsOutTheVideoOfThePost(IFreshMemories memories)
+    public async Task Run_HandsOutTheVideoOfThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -42,7 +42,7 @@ public sealed class VideoByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchVideo_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchVideo_WhenThePostBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -67,7 +67,7 @@ public sealed class VideoByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchVideo_ForAPostWithoutFootage(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchVideo_ForAPostWithoutFootage(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

@@ -17,7 +17,7 @@ public sealed class ImageByPostTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_HandsOutTheImageOfThePost(IFreshMemories memories)
+    public async Task Run_HandsOutTheImageOfThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -42,7 +42,7 @@ public sealed class ImageByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchImage_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchImage_WhenThePostBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -67,7 +67,7 @@ public sealed class ImageByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchImage_ForAPostWithoutAPicture(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchImage_ForAPostWithoutAPicture(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -86,7 +86,7 @@ public sealed class ImageByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchImage_ForAPostShowingAVideo(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchImage_ForAPostShowingAVideo(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

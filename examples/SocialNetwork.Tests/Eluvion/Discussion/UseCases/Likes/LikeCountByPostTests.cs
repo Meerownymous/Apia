@@ -14,7 +14,7 @@ public sealed class LikeCountByPostTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_CountsTheLikesOfThePost(IFreshMemories memories)
+    public async Task Yield_CountsTheLikesOfThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -34,7 +34,7 @@ public sealed class LikeCountByPostTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersNoSuch_WhenThereIsNoPost(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenThereIsNoPost(IMemories memories)
     {
         var postId = Guid.NewGuid();
 

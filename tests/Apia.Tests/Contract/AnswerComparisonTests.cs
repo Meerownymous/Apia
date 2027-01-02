@@ -22,7 +22,7 @@ public sealed class AnswerComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheQuery_WhenAnotherBranchChangedTheAnswerOfAProjection(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -48,7 +48,7 @@ public sealed class AnswerComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheQuery_WhenAnotherBranchChangedTheAnswerOfAnAggregate(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -78,7 +78,7 @@ public sealed class AnswerComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheRead_WhenAnotherBranchChangedAnEntityTheBranchReadAll(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -108,7 +108,7 @@ public sealed class AnswerComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStale_WhenAnotherBranchAddedAnEntityToThoseTheBranchRead(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -130,7 +130,7 @@ public sealed class AnswerComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheRead_WhenAnotherBranchChangedWhatTheBranchReadMatching(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -156,7 +156,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenTheBranchStagedOneOfTheEntitiesItCounted(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenTheBranchStagedOneOfTheEntitiesItCounted(IMemories memories)
     {
         var author = Guid.NewGuid();
         var booking = memories.Memory(new EmptyWarps())
@@ -174,7 +174,7 @@ public sealed class AnswerComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsCommitted_WhenACountedEntityWasWrittenElsewhereBesideTheBranchsOwnEntity(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -195,7 +195,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenAnotherBranchsWriteLeftTheAnswerAsItWas(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenAnotherBranchsWriteLeftTheAnswerAsItWas(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -215,7 +215,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenTheAnswerChangedAndChangedBack(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenTheAnswerChangedAndChangedBack(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -239,7 +239,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenAnAnswerHoldingACollectionStayedAsItWas(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenAnAnswerHoldingACollectionStayedAsItWas(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -263,7 +263,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenTheBranchStreamedAllEntitiesAndNothingWroteOneSince(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenTheBranchStreamedAllEntitiesAndNothingWroteOneSince(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var plantingBranch = memory.NewBranch();
@@ -286,7 +286,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenAnotherBranchReplacedABlobOfAReadStream(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenAnotherBranchReplacedABlobOfAReadStream(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -317,7 +317,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_Commits_WhenAnAnswerOfSeveralOutcomesStands(IFreshMemories memories)
+    public async Task Commit_Commits_WhenAnAnswerOfSeveralOutcomesStands(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var sought = Guid.NewGuid();
@@ -342,7 +342,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenAnAnswerOfSeveralOutcomesChanged(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenAnAnswerOfSeveralOutcomesChanged(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var sought = Guid.NewGuid();
@@ -368,7 +368,7 @@ public sealed class AnswerComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsCommitted_WhenAnotherBranchWroteBesideTheScopeOfTheQuery(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -396,7 +396,7 @@ public sealed class AnswerComparisonTests
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
     public async Task Commit_ReportsStaleNamingTheQuery_WhenAnotherBranchWroteWithinTheScopeOfTheQuery(
-        IFreshMemories memories
+        IMemories memories
     )
     {
         var memory = memories.Memory(new EmptyWarps());
@@ -427,7 +427,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingEveryQuery_WhenSeveralTasksAskedAtOnce(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingEveryQuery_WhenSeveralTasksAskedAtOnce(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var authors = Enumerable.Range(0, 8)
@@ -457,7 +457,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnAnswerChangedBesideIt(IFreshMemories memories)
+    public async Task Commit_ReportsStaleNamingTheEntity_WhenAnAnswerChangedBesideIt(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -484,7 +484,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenAQueryThatAnsweredThrowsNow(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenAQueryThatAnsweredThrowsNow(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var plantingBranch = memory.NewBranch();
@@ -512,7 +512,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenItsOwnSaveMakesUpForAnEntityGoneFromTheAnswer(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenItsOwnSaveMakesUpForAnEntityGoneFromTheAnswer(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -545,7 +545,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenAnEntityTheQueryReadByIdChangedBack(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenAnEntityTheQueryReadByIdChangedBack(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var user = new User(Guid.NewGuid(), "Ada");
@@ -750,7 +750,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenOnlyAnIgnoredMemberOfTheAnswerChanged(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenOnlyAnIgnoredMemberOfTheAnswerChanged(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -770,7 +770,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenAnIgnoredMemberOfTheAnswerStayedAsItWas(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenAnIgnoredMemberOfTheAnswerStayedAsItWas(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var author = Guid.NewGuid();
@@ -790,7 +790,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsCommitted_WhenTheAnswerStayedEqualByAnEqualityOfItsOwn(IFreshMemories memories)
+    public async Task Commit_ReportsCommitted_WhenTheAnswerStayedEqualByAnEqualityOfItsOwn(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var askingBranch = memory.NewBranch();
@@ -809,7 +809,7 @@ public sealed class AnswerComparisonTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_ReportsStale_WhenTheAnswerChangedByAnEqualityOfItsOwn(IFreshMemories memories)
+    public async Task Commit_ReportsStale_WhenTheAnswerChangedByAnEqualityOfItsOwn(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var askingBranch = memory.NewBranch();

@@ -17,7 +17,7 @@ public sealed class AnswerVerifyingWarpsTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
+    public async Task Aggregate_Results_AreTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IMemories memories)
     {
         var createdAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var author = new User(Guid.NewGuid(), "Ada");
@@ -40,7 +40,7 @@ public sealed class AnswerVerifyingWarpsTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IFreshMemories memories)
+    public async Task Projection_Result_IsTheWarps_WhenTheWarpAnswersAsItsQueryDoes(IMemories memories)
     {
         var author = Guid.NewGuid();
         var memory = memories.Memory(new AnswerVerifyingWarps(new ConditionedPostCountWarp().AsWarps()));
@@ -225,7 +225,7 @@ public sealed class AnswerVerifyingWarpsTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Results_PassTheCheck_WhenTheScopeFiltersWhatTheWarpReadsPastIt(IFreshMemories memories)
+    public async Task Aggregate_Results_PassTheCheck_WhenTheScopeFiltersWhatTheWarpReadsPastIt(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();
@@ -267,7 +267,7 @@ public sealed class AnswerVerifyingWarpsTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Aggregate_Throws_WhenTheWarpLimitsBeforeTheScopeNarrows(IFreshMemories memories)
+    public async Task Aggregate_Throws_WhenTheWarpLimitsBeforeTheScopeNarrows(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var reader = Guid.NewGuid();

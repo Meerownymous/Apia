@@ -19,7 +19,7 @@ public sealed class PostTaggingTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LabelsThePost(IFreshMemories memories)
+    public async Task Run_LabelsThePost(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -42,7 +42,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsAPostWithSeveralLabels(IFreshMemories memories)
+    public async Task Run_KeepsAPostWithSeveralLabels(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -67,7 +67,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_KeepsOneTag_WhenTheSameLabelComesAgain(IFreshMemories memories)
+    public async Task Run_KeepsOneTag_WhenTheSameLabelComesAgain(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -92,7 +92,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_AnswersNoSuchPost_WhenItBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();
@@ -112,7 +112,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_IsUnacceptable_WhenTheLabelIsBlank(IFreshMemories memories)
+    public async Task Run_IsUnacceptable_WhenTheLabelIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -131,7 +131,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoTag_WhenTheLabelIsBlank(IFreshMemories memories)
+    public async Task Run_LeavesNoTag_WhenTheLabelIsBlank(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -152,7 +152,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesNoTag_WhenThePostBelongsToSomeoneElse(IFreshMemories memories)
+    public async Task Run_LeavesNoTag_WhenThePostBelongsToSomeoneElse(IMemories memories)
     {
         var memory = memories.Memory();
         var postId = Guid.NewGuid();

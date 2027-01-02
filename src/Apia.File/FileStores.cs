@@ -26,7 +26,7 @@ public sealed class FileStores(
                     parts.indexes.Of<T>(),
                     parts.changeSet,
                     parts.guard,
-                    new IndexedEntityFiles<T>(parts.directory, new SystemTextEntityJson<T>())
+                    new IndexedEntityFiles<T>(parts.directory, new JsonEntityFormat<T>())
                 )
         );
 }

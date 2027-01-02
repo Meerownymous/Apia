@@ -11,7 +11,7 @@ using Apia.Tests.Identity;
 namespace Apia.Tests.Backend;
 
 /// <summary>Memories in this process, with an added store for posts.</summary>
-public sealed class PostStoreRamMemories : IFreshMemories
+public sealed class PostStoreRamMemories : IMemories
 {
     public IMemory Memory(IWarps warps) => Memory(warps, Array.Empty<IFeature>());
 

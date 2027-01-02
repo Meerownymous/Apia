@@ -14,7 +14,7 @@ public sealed class AllocationsByEmployeeTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsTheEarliestAllocationFirst(IFreshMemories memories)
+    public async Task Run_ListsTheEarliestAllocationFirst(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -39,7 +39,7 @@ public sealed class AllocationsByEmployeeTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsTheIdTheDaysAndTheCapacity(IFreshMemories memories)
+    public async Task Run_ListsTheIdTheDaysAndTheCapacity(IMemories memories)
     {
         var memory = memories.Memory();
         var allocation = new Allocation(
@@ -69,7 +69,7 @@ public sealed class AllocationsByEmployeeTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ShowsAnEmployeeTheirOwnAllocations(IFreshMemories memories)
+    public async Task Run_ShowsAnEmployeeTheirOwnAllocations(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -100,7 +100,7 @@ public sealed class AllocationsByEmployeeTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_HidesTheAllocationsOfAColleague(IFreshMemories memories)
+    public async Task Run_HidesTheAllocationsOfAColleague(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -132,7 +132,7 @@ public sealed class AllocationsByEmployeeTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ShowsAManagerTheAllocationsOfAnotherTeam(IFreshMemories memories)
+    public async Task Run_ShowsAManagerTheAllocationsOfAnotherTeam(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");

@@ -11,7 +11,7 @@ public sealed class TimelinesByOwnerTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsEveryTimelineOfThePersonByTitle(IFreshMemories memories)
+    public async Task Run_ListsEveryTimelineOfThePersonByTitle(IMemories memories)
     {
         var memory = memories.Memory();
         var person = Guid.NewGuid();
@@ -32,7 +32,7 @@ public sealed class TimelinesByOwnerTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_LeavesOutTheTimelinesOfOtherPeople(IFreshMemories memories)
+    public async Task Run_LeavesOutTheTimelinesOfOtherPeople(IMemories memories)
     {
         var memory = memories.Memory();
         await new PlantableEntity<Timeline>(new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel"))
@@ -46,7 +46,7 @@ public sealed class TimelinesByOwnerTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ListsNothing_WhenThePersonHasNoTimeline(IFreshMemories memories) =>
+    public async Task Run_ListsNothing_WhenThePersonHasNoTimeline(IMemories memories) =>
         Assert.Empty(
             await new TimelinesByOwner(
                 memories.Memory()

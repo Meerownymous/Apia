@@ -16,7 +16,7 @@ public sealed class RawDataLocationQueryTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesTheLocation_ThatTheContentsHold(IFreshMemories memories)
+    public async Task Result_NamesTheLocation_ThatTheContentsHold(IMemories memories)
     {
         var contents = new RamContents();
         var memory = memories.Memory(new EmptyWarps(), contents);
@@ -38,7 +38,7 @@ public sealed class RawDataLocationQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_IsNoSingleLocation_WhenTheRawDataLiesInPieces(IFreshMemories memories)
+    public async Task Result_IsNoSingleLocation_WhenTheRawDataLiesInPieces(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -57,7 +57,7 @@ public sealed class RawDataLocationQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_IsIncomplete_WhenAPieceIsMissing(IFreshMemories memories)
+    public async Task Result_IsIncomplete_WhenAPieceIsMissing(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var id = Guid.NewGuid();
@@ -74,7 +74,7 @@ public sealed class RawDataLocationQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_IsNotFound_WhenThereIsNoBlob(IFreshMemories memories) =>
+    public async Task Result_IsNotFound_WhenThereIsNoBlob(IMemories memories) =>
         Assert.IsType<NoSuch<Guid>>(
             (
                 await memories.Memory(new EmptyWarps())
@@ -85,7 +85,7 @@ public sealed class RawDataLocationQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_NamesTheLocation_ToTheOwner(IFreshMemories memories)
+    public async Task Result_NamesTheLocation_ToTheOwner(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());
@@ -104,7 +104,7 @@ public sealed class RawDataLocationQueryTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshBlobMemoriesBundle))]
-    public async Task Result_IsNotFound_WhenTheScopeForbidsTheBlob(IFreshMemories memories)
+    public async Task Result_IsNotFound_WhenTheScopeForbidsTheBlob(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var scan = new Scan(Guid.NewGuid(), Guid.NewGuid());

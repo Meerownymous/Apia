@@ -4,12 +4,12 @@ using Xunit;
 
 namespace Apia.Tests.Identity;
 
-public sealed class ReadableValuesTests
+public sealed class ReadableValueBytesTests
 {
     [Fact]
     public void Bytes_AllocatesLessThanHalf_OnceTheClassIsKnown()
     {
-        var knowing = new ReadableValues();
+        var knowing = new ReadableValueBytes();
         knowing.Bytes(
             new RatedPicture(1, 4),
             (_, _) => Guid.NewGuid()
@@ -20,7 +20,7 @@ public sealed class ReadableValuesTests
             (_, _) => Guid.NewGuid()
         );
         var afterKnowing = GC.GetAllocatedBytesForCurrentThread();
-        new ReadableValues()
+        new ReadableValueBytes()
             .Bytes(
                 new RatedPicture(1, 4),
                 (_, _) => Guid.NewGuid()
@@ -36,7 +36,7 @@ public sealed class ReadableValuesTests
     [Fact]
     public void Bytes_AreTheSame_ForRefusalsWithTheSameContent()
     {
-        var values = new ReadableValues();
+        var values = new ReadableValueBytes();
 
         Assert.Equal(
             values.Bytes(new Conflict("taken"), (_, _) => Guid.NewGuid()),
@@ -47,7 +47,7 @@ public sealed class ReadableValuesTests
     [Fact]
     public void Bytes_Differ_ForRefusalsWithAnotherContent()
     {
-        var values = new ReadableValues();
+        var values = new ReadableValueBytes();
 
         Assert.NotEqual(
             values.Bytes(new NoSuch<int>(7), (_, _) => Guid.NewGuid()),
@@ -58,7 +58,7 @@ public sealed class ReadableValuesTests
     [Fact]
     public void Bytes_Differ_ForRefusalsOfAnotherKind()
     {
-        var values = new ReadableValues();
+        var values = new ReadableValueBytes();
 
         Assert.NotEqual(
             values.Bytes(new NoSuch<int>(7), (_, _) => Guid.NewGuid()),

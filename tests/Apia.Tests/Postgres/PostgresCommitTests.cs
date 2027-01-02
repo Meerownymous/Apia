@@ -39,7 +39,7 @@ public sealed class PostgresCommitTests
                 () =>
                     new AnyPost()
                         .Plant(memory)
-            ).Number()
+            ).Value()
         );
     }
 
@@ -70,7 +70,7 @@ public sealed class PostgresCommitTests
                     await branch.Save(post with { LikeCount = 1 });
                     await AssertBranch.Commits(() => branch.Commit());
                 }
-            ).Number()
+            ).Value()
         );
     }
 
@@ -166,7 +166,7 @@ public sealed class PostgresCommitTests
             await new StatementCount(
                 database,
                 $"select count(*) from pg_locks where locktype = 'advisory' and objid = {LOCK_KEY}"
-            ).Number()
+            ).Value()
         );
     }
 }

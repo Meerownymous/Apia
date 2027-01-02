@@ -16,7 +16,7 @@ public sealed class OwnedUseCaseTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ShowsTheTimelineOfThePerson(IFreshMemories memories)
+    public async Task Run_ShowsTheTimelineOfThePerson(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -40,7 +40,7 @@ public sealed class OwnedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_HidesTheTimelineOfAnotherPerson(IFreshMemories memories)
+    public async Task Run_HidesTheTimelineOfAnotherPerson(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -64,7 +64,7 @@ public sealed class OwnedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesToSaveATimelineOfAnotherPerson(IFreshMemories memories)
+    public async Task Run_RefusesToSaveATimelineOfAnotherPerson(IMemories memories)
     {
         var memory = memories.Memory();
 
@@ -86,7 +86,7 @@ public sealed class OwnedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_ShowsTheImageOfThePerson(IFreshMemories memories)
+    public async Task Run_ShowsTheImageOfThePerson(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -116,7 +116,7 @@ public sealed class OwnedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_HidesTheImageOfAnotherPerson(IFreshMemories memories)
+    public async Task Run_HidesTheImageOfAnotherPerson(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -146,7 +146,7 @@ public sealed class OwnedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesToDeleteTheImageOfAnotherPerson(IFreshMemories memories)
+    public async Task Run_RefusesToDeleteTheImageOfAnotherPerson(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -177,7 +177,7 @@ public sealed class OwnedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_HidesTheVideoOfAnotherPerson(IFreshMemories memories)
+    public async Task Run_HidesTheVideoOfAnotherPerson(IMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");

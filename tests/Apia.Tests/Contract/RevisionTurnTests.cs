@@ -11,7 +11,7 @@ public sealed class RevisionTurnTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Commit_RenewsEveryRevisionOnce_WhenAsManyBranchesCommitOneAfterAnother(IFreshMemories memories)
+    public async Task Commit_RenewsEveryRevisionOnce_WhenAsManyBranchesCommitOneAfterAnother(IMemories memories)
     {
         var memory = memories.Memory(new EmptyWarps());
         var revisionIds = new RevisionIds();

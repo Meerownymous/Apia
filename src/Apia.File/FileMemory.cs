@@ -149,6 +149,6 @@ public sealed class FileMemory(
             new AsIdentity<CommitCount>(count => count.Id),
             changeSet,
             guard,
-            new IndexedEntityFiles<CommitCount>(directory, new SystemTextEntityJson<CommitCount>())
+            new IndexedEntityFiles<CommitCount>(directory, new JsonEntityFormat<CommitCount>())
         );
 }

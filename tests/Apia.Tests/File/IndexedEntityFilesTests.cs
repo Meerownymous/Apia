@@ -29,7 +29,7 @@ public sealed class IndexedEntityFilesTests
         Assert.Equal(
             1,
             (
-                await new IndexedEntityFiles<User>(directory, new SystemTextEntityJson<User>())
+                await new IndexedEntityFiles<User>(directory, new JsonEntityFormat<User>())
                     .Changes(
                         new Dictionary<Guid, Versioned<User>>(),
                         users.Select(user => user.UserId)

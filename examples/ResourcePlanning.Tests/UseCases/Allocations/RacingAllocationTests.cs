@@ -13,7 +13,7 @@ public sealed class RacingAllocationTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansOnce_WhenManagersRaceForTheLastCapacityOfOneEmployee(IFreshMemories memories)
+    public async Task Run_PlansOnce_WhenManagersRaceForTheLastCapacityOfOneEmployee(IMemories memories)
     {
         var memory = memories.Memory();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");
@@ -54,7 +54,7 @@ public sealed class RacingAllocationTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_PlansEveryEmployee_WhenOneManagerRacesForEachOfThem(IFreshMemories memories)
+    public async Task Run_PlansEveryEmployee_WhenOneManagerRacesForEachOfThem(IMemories memories)
     {
         var memory = memories.Memory();
         var relaunch = new Project(Guid.NewGuid(), "Relaunch");

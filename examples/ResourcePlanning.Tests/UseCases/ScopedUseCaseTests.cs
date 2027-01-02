@@ -17,7 +17,7 @@ public sealed class ScopedUseCaseTests
 {
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesAManagerToPlanAnotherTeam(IFreshMemories memories)
+    public async Task Run_RefusesAManagerToPlanAnotherTeam(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -44,7 +44,7 @@ public sealed class ScopedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesAnEmployeeToPlanThemself(IFreshMemories memories)
+    public async Task Run_RefusesAnEmployeeToPlanThemself(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -71,7 +71,7 @@ public sealed class ScopedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesAManagerToExtendTheirTeam(IFreshMemories memories)
+    public async Task Run_RefusesAManagerToExtendTheirTeam(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -97,7 +97,7 @@ public sealed class ScopedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesAnEmployeeToBecomeAManager(IFreshMemories memories)
+    public async Task Run_RefusesAnEmployeeToBecomeAManager(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -123,7 +123,7 @@ public sealed class ScopedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesAManagerToDeleteAnAllocationOfAnotherTeam(IFreshMemories memories)
+    public async Task Run_RefusesAManagerToDeleteAnAllocationOfAnotherTeam(IMemories memories)
     {
         var memory = memories.Memory();
         var otherManagerId = Guid.NewGuid();
@@ -158,7 +158,7 @@ public sealed class ScopedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesAManagerToDeleteTheirTeam(IFreshMemories memories)
+    public async Task Run_RefusesAManagerToDeleteTheirTeam(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -185,7 +185,7 @@ public sealed class ScopedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_RefusesAnEmployeeToDeleteTheirAllocation(IFreshMemories memories)
+    public async Task Run_RefusesAnEmployeeToDeleteTheirAllocation(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
@@ -214,7 +214,7 @@ public sealed class ScopedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Run_HidesTheAllocationOfAColleague_ReadById(IFreshMemories memories)
+    public async Task Run_HidesTheAllocationOfAColleague_ReadById(IMemories memories)
     {
         var memory = memories.Memory();
         var allocationId = Guid.NewGuid();
@@ -240,7 +240,7 @@ public sealed class ScopedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(WarpedMemoriesBundle))]
-    public async Task Run_AnswersThroughTheWarpOfTheMemory(IFreshMemories memories)
+    public async Task Run_AnswersThroughTheWarpOfTheMemory(IMemories memories)
     {
         var memory = memories.Memory();
         var managerId = Guid.NewGuid();
@@ -265,7 +265,7 @@ public sealed class ScopedUseCaseTests
 
     [SkippableTheory]
     [ClassData(typeof(WarpedMemoriesBundle))]
-    public async Task Run_AnswersThroughTheWarpOfTheMemoryWithinTheScope_OnTheBranchOfTheUseCase(IFreshMemories memories)
+    public async Task Run_AnswersThroughTheWarpOfTheMemoryWithinTheScope_OnTheBranchOfTheUseCase(IMemories memories)
     {
         var memory = memories.Memory();
         var ada = new Employee(Guid.NewGuid(), "Ada");
