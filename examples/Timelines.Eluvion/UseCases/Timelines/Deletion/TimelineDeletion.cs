@@ -22,9 +22,8 @@ public sealed class TimelineDeletion(IMemorizing memorizing)
             .Effect(new DeletionsInBranch<Post>(branch))
             .Effect(new TagDeletionsInBranch(branch))
             .Effect(new BlobDeletionsInBranch(branch))
-            .Craft(new Succeeded<Post[]>())
             .CraftOrElse(
-                new CommittedBranch<Done>(branch, new Conflict("The timeline or its posts changed in the meantime. Try again.")),
+                new CommittedBranch(branch, new Conflict("The timeline or its posts changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })

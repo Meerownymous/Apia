@@ -5,7 +5,6 @@ using Eluvion.UseCase;
 using OneOf;
 using Replycate;
 using SocialNetwork.Discussion.UseCases.Comments;
-using SocialNetwork.Eluvion.UseCases;
 
 namespace SocialNetwork.Eluvion.Discussion.UseCases.Posts.Commenting;
 
@@ -18,9 +17,8 @@ public sealed class PostCommenting(IMemorizing discussion, Func<DateTime> now)
             .VerifiedAgainst(new UnknownPost(branch), new BlankText())
             .Craft(new WishAsComment(now))
             .Effect(new InBranch<Comment>(branch))
-            .Craft(new Succeeded<Comment>())
             .CraftOrElse(
-                new CommittedBranch<Done>(branch, new Conflict("The post changed in the meantime. Try again.")),
+                new CommittedBranch(branch, new Conflict("The post changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })

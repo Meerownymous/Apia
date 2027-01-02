@@ -89,7 +89,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_AnswersConflict_WhenThePostIsDeletedMeanwhile(IFreshMemories memories)
+    public async Task Yield_AnswersNoSuch_WhenThePostIsDeletedMeanwhile(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -100,7 +100,7 @@ public sealed class PostTaggingTests
         ).Plant(memory);
 
         Assert.Equal<object>(
-            new Conflict("The post changed in the meantime. Try again."),
+            new NoSuch<Guid>(postId),
             (
                 await new PostTagging(
                     new CommitDelayingMemorizing(
@@ -114,7 +114,7 @@ public sealed class PostTaggingTests
 
     [SkippableTheory]
     [ClassData(typeof(FreshMemoriesBundle))]
-    public async Task Yield_TagsThePostInTheNextRun_WhenAnotherChangeComesFirst(IFreshMemories memories)
+    public async Task Yield_TagsThePostInTheNextAttempt_WhenAnotherChangeComesFirst(IFreshMemories memories)
     {
         var memory = memories.Memory();
         var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
@@ -141,13 +141,44 @@ public sealed class PostTaggingTests
                 memory.Memorizing(),
                 () => delays.Dequeue()()
             )
-        ).RetryingWhen(outcome => outcome is { Value: Conflict }, attempts: 2)
-            .Yield(new(travel.OwnerId, post.PostId, "coffee"));
+        ).Yield(new(travel.OwnerId, post.PostId, "coffee"));
 
         Assert.Equal(
             1,
             await memory.Recall()
                 .Projection(new CountQuery<Tag>())
+        );
+    }
+
+    [SkippableTheory]
+    [ClassData(typeof(FreshMemoriesBundle))]
+    public async Task Yield_AnswersConflict_WhenAnotherChangeComesFirstInEachAttempt(IFreshMemories memories)
+    {
+        var memory = memories.Memory();
+        var travel = new Timeline(Guid.NewGuid(), Guid.NewGuid(), "Travel");
+        var post = new Post(
+            Guid.NewGuid(),
+            travel.TimelineId,
+            travel.OwnerId,
+            PostKind.Place,
+            "Café Central",
+            new DateTime(2026, 1, 1, 12, 1, 0, DateTimeKind.Utc)
+        );
+        await new Scenario(
+            new PlantableEntity<Timeline>(travel),
+            new PlantableEntity<Post>(post)
+        ).Plant(memory);
+
+        Assert.Equal<object>(
+            new Conflict("The post changed in the meantime. Try again."),
+            (
+                await new PostTagging(
+                    new CommitDelayingMemorizing(
+                        memory.Memorizing(),
+                        () => AssertMemory.Commits(() => memory.Commit(branch => branch.Save(post with { Text = $"{Guid.NewGuid()}" })))
+                    )
+                ).Yield(new(travel.OwnerId, post.PostId, "coffee"))
+            ).Value
         );
     }
 }

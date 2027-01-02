@@ -1140,10 +1140,9 @@ public sealed class PostTagging(IMemorizing memorizing)
             .Craft(new WishAsTag())
             // We stage the tag.
             .Effect(new InBranch<Tag>(branch))
-            .Craft(new TagAsDone())
             // We commit. If we are too late, we say why.
             .CraftOrElse(
-                new CommittedBranch<Done>(
+                new CommittedBranch(
                     branch,
                     new Conflict("The post changed in the meantime.")
                 ),

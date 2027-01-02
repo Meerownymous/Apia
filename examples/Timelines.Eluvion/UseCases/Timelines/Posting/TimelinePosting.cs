@@ -17,9 +17,8 @@ public sealed class TimelinePosting(IMemorizing memorizing, Func<DateTime> now)
             .VerifiedAgainst(new UnknownTimeline(branch), new UnfitText())
             .Craft(new WishAsPost(now))
             .Effect(new InBranch<Post>(branch))
-            .Craft(new Succeeded<Post>())
             .CraftOrElse(
-                new CommittedBranch<Done>(branch, new Conflict("The timeline changed in the meantime. Try again.")),
+                new CommittedBranch(branch, new Conflict("The timeline changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })

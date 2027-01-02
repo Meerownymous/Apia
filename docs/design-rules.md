@@ -199,8 +199,9 @@ new AsMemory(
   text says what happened and contains nothing stored. Take it from Replycate if one fits, such as `Conflict`.
 - If the commit of a use case is stale, its caller gets that refusal. Without Eluvion, a caller that wants a new
   decision wraps the whole use case in a decorator, which runs it once more on a new branch with new scopes:
-  `RetryingWhen` in `examples/ResourcePlanning`. With Eluvion, a use case repeats its own chain. Never repeat a use case
-  that reads a stream, such as an upload, because the second run finds it empty.
+  `RetryingWhen` in `examples/ResourcePlanning`. With Eluvion, a use case repeats its own chain:
+  `.RetriedOn(new Any<Conflict>(), attempts: 2)` in `examples/Timelines.Eluvion`. Never repeat a use case that reads a
+  stream, such as an upload, because the second run finds it empty.
 
 ### Storage
 
@@ -226,9 +227,9 @@ new AsMemory(
 - `CommittedBranch` answers `Done`, or the `Conflict` that the use case gives it if the commit is stale:
   `.Craft(new CommittedBranch(branch, new Conflict("The post changed in the meantime.")))`. The value before it is a
   class, because a struct doesn't compile there.
-- `CommittedBranch<T>` answers the value instead, for a use case with a result of its own, such as an id. If the use
-  case has other refusals, `CraftOrElse` puts the `Conflict` beside them:
-  `.CraftOrElse(new CommittedBranch<Done>(branch, new Conflict("The post changed in the meantime.")), (_, conflict) => conflict)`.
+- `CommittedBranch<T>` answers the value instead, for a use case with a result of its own, such as an id.
+- If the use case has other refusals, `CraftOrElse` puts the `Conflict` beside them:
+  `.CraftOrElse(new CommittedBranch(branch, new Conflict("The post changed in the meantime.")), (_, conflict) => conflict)`.
 
 ### Folders
 

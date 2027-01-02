@@ -20,9 +20,8 @@ public sealed class PostDeletion(IMemorizing memorizing)
             .Effect(new DeletionsInBranch<Post>(branch))
             .Effect(new TagDeletionsInBranch(branch))
             .Effect(new BlobDeletionsInBranch(branch))
-            .Craft(new Succeeded<Post[]>())
             .CraftOrElse(
-                new CommittedBranch<Done>(branch, new Conflict("The post or its images and videos changed in the meantime. Try again.")),
+                new CommittedBranch(branch, new Conflict("The post or its images and videos changed in the meantime. Try again.")),
                 (_, conflict) => conflict
             );
     })
