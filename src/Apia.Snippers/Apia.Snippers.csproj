@@ -37,7 +37,7 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" PrivateAssets="all" />
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all" />
-        <PackageReference Include="Snippers.Boilerplate" Version="0.1.0-preview.14" PrivateAssets="all" />
+        <PackageReference Include="Snippers.Boilerplate" Version="0.1.0-preview.16" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>

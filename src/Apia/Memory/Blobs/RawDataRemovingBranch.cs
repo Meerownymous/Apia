@@ -83,12 +83,11 @@ public sealed class RawDataRemovingBranch<TDetails>(
     private async Task<IReadOnlyCollection<Guid>> NamedLocations()
     {
         var locations = await StoredPieces();
-        foreach (
-            var id in
-                savedPieces.Values
-                    .Select(piece => piece.BlobId)
-                    .Concat(changedIds)
-                    .Distinct()
+        foreach (var id in
+            savedPieces.Values
+                .Select(piece => piece.BlobId)
+                .Concat(changedIds)
+                .Distinct()
         )
             locations.AddRange(
                 await committedRecall.Entities<BlobLocation<TDetails>>()

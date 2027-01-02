@@ -169,7 +169,7 @@ public sealed class IndexedEntityFiles<T> : EntityFilesEnvelope<T>
             {
                 var entity = EntityAtPlace(json, saved.Value, log);
                 if (known.EntityAsValues(entity.Entity)
-                    .Any(asked.Values.Contains)
+                        .Any(asked.Values.Contains)
                 )
                     held.Add(KeyValuePair.Create(saved.Key, entity));
             }
